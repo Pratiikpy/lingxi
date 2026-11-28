@@ -64,3 +64,28 @@ describe.skipIf(!hasRclone)("the daily backup (R5)", () => {
     expect(left).toEqual([day(10), today].sort());
   });
 });
+
+describe("a Drive failure keeps its reason, and a passing one is retried over minutes (R81)", () => {
+  it("shortens rclone's quoted request address, so the error after it survives the cut", async () => {
+    const { failureReason } = await import("../deploy/backupReason.mjs");
+    const url = `https://www.googleapis.com/drive/v3/files?alt=json&fields=${"files%28id%2Cname%2Csize".repeat(12)}&q=x`;
+    const err = [
+      "2026/11/29 03:34:45 NOTICE: gdrive: This remote uses rclone's shared Google Drive client_id",
+      `2026/11/29 03:34:45 ERROR : arena.json.d/0.json: Failed to copy: couldn't list directory: Get "${url}": dial tcp: lookup www.googleapis.com: no such host`,
+    ].join("\n");
+    const r = failureReason(err);
+    expect(r.length).toBeLessThanOrEqual(300);
+    expect(r).toContain('Get "https://www.googleapis.com/…"');
+    expect(r).toContain("no such host");
+    expect(r).not.toContain("NOTICE");
+  });
+
+  it("spreads rclone's retries over minutes, rather than three back to back", async () => {
+    const { DRIVE_RETRY } = await import("../deploy/backupReason.mjs");
+    expect(DRIVE_RETRY).toEqual(["--retries", "5", "--retries-sleep", "2m"]);
+    const script = readFileSync(join(root, "deploy", "backup.mjs"), "utf8");
+    // the copy and the check both carry them
+    expect(script.match(/\.\.\.DRIVE_RETRY/g)?.length).toBe(2);
+    expect(script).toContain("failureReason(");
+  });
+});

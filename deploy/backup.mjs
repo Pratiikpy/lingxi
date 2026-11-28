@@ -18,6 +18,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statS
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DRIVE_RETRY, failureReason } from "./backupReason.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.LINGXI_DATA_DIR ?? join(root, "services", "api", "data");
@@ -106,11 +107,14 @@ try {
   const cutoff = Date.now() - KEEP_DAYS * 86_400_000;
   for (const d of readdirSync(DIR))
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) < cutoff) rmSync(join(DIR, d), { recursive: true, force: true });
-  execFileSync("rclone", ["copy", dest, `${REMOTE}/${date}`, ...stayHere], { stdio: "pipe" });
+  // a passing Drive fault is waited out: rclone's retries, spread over minutes (R81)
+  execFileSync("rclone", ["copy", dest, `${REMOTE}/${date}`, ...stayHere, ...DRIVE_RETRY], { stdio: "pipe" });
   // the same files, the same sizes, or it does not count (the files kept here are left out of both sides)
-  execFileSync("rclone", ["check", dest, `${REMOTE}/${date}`, "--size-only", "--one-way", ...stayHere], {
-    stdio: "pipe",
-  });
+  execFileSync(
+    "rclone",
+    ["check", dest, `${REMOTE}/${date}`, "--size-only", "--one-way", ...stayHere, ...DRIVE_RETRY],
+    { stdio: "pipe" },
+  );
   // older Drive copies than 30 days go
   const driveCutoff = Date.now() - DRIVE_KEEP_DAYS * 86_400_000;
   const days = execFileSync("rclone", ["lsf", "--dirs-only", REMOTE], { encoding: "utf8" })
@@ -120,11 +124,8 @@ try {
   for (const d of days) execFileSync("rclone", ["purge", `${REMOTE}/${d}`], { stdio: "pipe" });
   status.drive = true;
 } catch (e) {
-  status.error = String(e.stderr ?? e.message ?? e)
-    .split("\n")
-    .filter((l) => !/NOTICE/.test(l))
-    .join(" ")
-    .slice(0, 300);
+  // the reason, kept past rclone's long request addresses (R81)
+  status.error = failureReason(e.stderr ?? e.message ?? e);
 }
 writeFileSync(join(DIR, "last.json"), JSON.stringify(status, null, 1));
 process.stdout.write(`${JSON.stringify(status)}\n`);
