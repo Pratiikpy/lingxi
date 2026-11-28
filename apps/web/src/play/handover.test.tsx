@@ -5,7 +5,7 @@
  * fell to the page and a key pressed then did nothing (CI's keyboard spec, 7888ba4: Space on an instinct switch lost).
  * The place is now kept across the swap, and no swap is made while a key is held down.
  */
-import { act, createElement } from "react";
+import { act, createElement, startTransition } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,6 +47,34 @@ async function setUp() {
 }
 
 describe("the keyboard's place across the handover (R58)", () => {
+  it("the focus is back on the same switch in the same task the new screen is drawn in, before any key can land (R77)", async () => {
+    const { Hatch, keepFocus, mount } = await setUp();
+    const first = await mount();
+    first.host.querySelectorAll<HTMLButtonElement>(".instinct")[0]!.focus();
+    keepFocus(first.host.querySelector(".hatch"));
+    await act(async () => first.root.unmount());
+    first.host.remove();
+    // the full game draws its screen in a transition (main.tsx): the focus is read the moment the screen enters the
+    // page, before React's next task, where effects that wait for the paint run; a key pressed then must find the switch
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const atDraw = new Promise<Element | null>((done) => {
+      const watch = new MutationObserver(() => {
+        if (!host.querySelector(".instinct")) return;
+        watch.disconnect();
+        done(document.activeElement);
+      });
+      watch.observe(host, { childList: true, subtree: true });
+    });
+    startTransition(() => root.render(createElement(Hatch, { onHatch: () => {} })));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await atDraw, "the switch has the focus as the screen is drawn").toBe(host.querySelectorAll(".instinct")[0]);
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    await act(async () => root.unmount());
+  });
+
   it("the switch that had the focus has it again on the screen the full game draws", async () => {
     const { keepFocus, mount } = await setUp();
     const first = await mount();

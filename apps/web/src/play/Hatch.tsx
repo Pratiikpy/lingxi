@@ -1,7 +1,7 @@
 /** First run: pick one of three eggs, name it, watch it hatch. */
 
 import { OnChainNote } from "../OnChainNote";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SHELL, drawEgg, drawPet } from "@lingxi/art";
 import { useHoldings } from "../game/holders";
@@ -96,7 +96,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   }, [isCracking]);
   // R58: drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back
   const screen = useRef<HTMLElement>(null);
-  useEffect(() => void restoreFocus(screen.current), []);
+  // R77: in the same task the screen is drawn in (a layout effect), not after the paint: a key pressed in between went
+  // to the page, and its click was lost
+  useLayoutEffect(() => void restoreFocus(screen.current), []);
   return (
     <main ref={screen} className="hatch" aria-labelledby="hatch-h">
       <div className="hatch-head">
