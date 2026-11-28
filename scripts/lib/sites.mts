@@ -119,6 +119,20 @@ export function currentness(
   return { current: false, why: `serves ${s.commit.slice(0, 12)}, and what it is built from changed since: redeploy` };
 }
 
+/**
+ * The commit the README says the on-chain copy was built from ("published <date> from commit <hash>"), or null when it
+ * names none. The copy is published once (each publish costs OKB), so the README says which build it holds, and the
+ * claims sheet holds the copy's own build.json to that.
+ */
+export function readmeCopyCommit(readme: string): string | null {
+  return /published \d{4}-\d{2}-\d{2} from commit ([0-9a-f]{7,40})\b/.exec(readme)?.[1] ?? null;
+}
+
+/** Whether a copy built from `s` is the build the README names: that commit, never with uncommitted changes. */
+export function copyIsNamed(s: Served, named: string): boolean {
+  return !s.dirty && s.commit.startsWith(named);
+}
+
 /** Where the README's images say which live build they were taken from (A100). */
 export const SHOTS_FILE = "docs/readme/shots.json";
 

@@ -8,7 +8,15 @@
  */
 
 import { type RunDeps, judgeVerdict, runTest } from "./lib/claimsRun.mts";
-import { SITE_INPUTS, currentness, onChainFile, onChainWhole, parseBuild } from "./lib/sites.mts";
+import {
+  SITE_INPUTS,
+  copyIsNamed,
+  currentness,
+  onChainFile,
+  onChainWhole,
+  parseBuild,
+  readmeCopyCommit,
+} from "./lib/sites.mts";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -562,21 +570,25 @@ const AUTO: Record<string, Check> = {
       container,
     ])) as boolean;
     expect(live, "1.2.419.tape is not live");
-    // and it carries this build: its build.json, read from X Layer, names this commit or one nothing it is made of has
-    // changed since (A85); "is live" alone said nothing of what it serves
-    const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+    // and it carries the build the README names: its build.json, read from X Layer, names the commit the README gives
+    // (A85: "is live" alone said nothing of what it serves). The copy is published once, as each publish costs OKB, so
+    // the README says which build it holds; how far it lags this checkout is the status check's sites row (it is
+    // pending there between publishes, and fails at --milestone)
+    const named = readmeCopyCommit(readFileSync(join(root, "README.md"), "utf8"));
+    expect(named !== null, "the README does not say which commit the on-chain copy was built from");
     const built = parseBuild(await onChainFile(root, "build.json"));
     if (typeof built === "string") throw new Error(`the on-chain copy: ${built}`);
-    const { current, why } = currentness(
+    expect(
+      copyIsNamed(built, named!),
+      `the README says the on-chain copy is ${named}; its build.json names ${built.commit.slice(0, 12)}${built.dirty ? " with uncommitted changes" : ""}`,
+    );
+    const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+    const { why } = currentness(
       built,
       head,
       (commit) => spawnSync("git", ["diff", "--quiet", commit, head, "--", ...SITE_INPUTS], { cwd: root }).status === 0,
     );
-    // published once, with the hand-in build: before it a copy behind is pending, at the hand-in (--milestone) it fails
-    if (!current && !atMilestone)
-      throw new Pending(`the on-chain copy ${why} (published once, with the hand-in build)`);
-    expect(current, `the on-chain copy ${why}`);
-    return `1.2.419.tape is live, container ${container}, and ${why}`;
+    return `1.2.419.tape is live, container ${container}, built from ${named} as the README says; against this checkout it ${why}`;
   },
   "live-pages": async () => {
     const bad: string[] = [];

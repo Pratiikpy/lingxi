@@ -45,7 +45,8 @@ describe("a store write that fails is noted (R45)", () => {
 
 describe("whether the server can save (R45)", () => {
   it("can, with no failure and room on the disk", () => {
-    watchDisk(dir());
+    // the disk stands in at twice the alarm: this PC's own disk is read by the test below, and is not this test's
+    watchDisk(dir(), () => DISK_ALARM_GB * 2);
     expect(storeOk()).toBe(true);
   });
 

@@ -19,10 +19,14 @@ import { mnemonicToAccount } from "viem/accounts";
 // the suite's harness compiles as CommonJS (the repo root has no module type): Node hands an ES module a CommonJS
 // module's `module.exports` as its default export and no named ones, so the harness is taken whole, typed as it is
 import * as harness from "../e2e/harness/procs.ts";
+import * as anvilStateModule from "../e2e/harness/anvilState.ts";
 import { assertLocal, giveOkb, giveToken } from "../packages/chain/scripts/lib/forkFund.ts";
 
 const { answers, forkArgs, freePort, start, stopSaving, waitFor } = (harness as unknown as { default: typeof harness })
   .default;
+const { anvilStateBefore, anvilStateSince, removeAnvilState } = (
+  anvilStateModule as unknown as { default: typeof anvilStateModule }
+).default;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fork = JSON.parse(readFileSync(join(root, "e2e/fork.json"), "utf8")) as harness.PinnedFork;
 /** Foundry's and Hardhat's public test mnemonic: its keys hold nothing anywhere real. */
@@ -46,11 +50,14 @@ async function forkTestsIn(pkg: string): Promise<boolean> {
   const port = await freePort();
   const rpc = `http://127.0.0.1:${port}`;
   assertLocal(rpc);
+  // R78: the state folder this run's anvil makes is noted, to be removed after (a hard stop on Windows leaves it)
+  const stateBefore = anvilStateBefore();
   const anvil = start("anvil", process.env.ANVIL_BIN ?? "anvil", forkArgs(fork, port), {
     cwd: dir,
     env: process.env,
     log: join(dir, "anvil.log"),
   });
+  let state: string[] = [];
   let ok = false;
   try {
     await waitFor(
@@ -64,6 +71,7 @@ async function forkTestsIn(pkg: string): Promise<boolean> {
       60_000,
       anvil.log,
     );
+    state = anvilStateSince(stateBefore);
     const pub = createPublicClient({ transport: http(rpc, { timeout: 60_000 }) }) as PublicClient;
     const deployment = JSON.parse(readFileSync(join(root, "packages/chain/deployments/xlayer.json"), "utf8")) as Record<
       string,
@@ -110,6 +118,7 @@ async function forkTestsIn(pkg: string): Promise<boolean> {
     ok = status === 0;
   } finally {
     await stopSaving(anvil);
+    removeAnvilState(state);
     if (ok) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
     else console.error(`fork tests in ${pkg} failed; the fork's log and files are in ${dir}`);
   }
