@@ -129,9 +129,9 @@ export function DuelArrival({
   if (arrival.kind === "lost") {
     const { token } = arrival;
     return (
-      <div className="fam-modal" role="dialog" aria-modal="true">
+      <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="duel-missing-msg">
         <div className="fam-card">
-          <p>
+          <p id="duel-missing-msg">
             {lang === "zh"
               ? "找不到这个切磋链接：它可能已经过期，或者暂时连不上服务器。可以再试一次，或请朋友重新发一个。"
               : "This spar link can't be found: it may have expired, or the server can't be reached right now. Try again, or ask your friend for a new one."}
@@ -159,9 +159,11 @@ export function DuelArrival({
   }
   if (arrival.kind === "error") {
     return (
-      <div className="fam-modal" role="dialog" aria-modal="true">
+      <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="duel-broken-msg">
         <div className="fam-card">
-          <p>{lang === "zh" ? "这个切磋链接坏了，打不开。" : "This spar link is damaged and can't be opened."}</p>
+          <p id="duel-broken-msg">
+            {lang === "zh" ? "这个切磋链接坏了，打不开。" : "This spar link is damaged and can't be opened."}
+          </p>
           <button type="button" className="btn" onClick={close} data-dismiss>
             {lang === "zh" ? "好的" : "OK"}
           </button>

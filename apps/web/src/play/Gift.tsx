@@ -264,9 +264,11 @@ export function GiftArrival() {
   if (!state) return null;
   if ("error" in state) {
     return (
-      <div className="fam-modal" role="dialog" aria-modal="true">
+      <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="gift-broken-msg">
         <div className="fam-card">
-          <p>{lang === "zh" ? "这份礼物的链接坏了，打不开。" : "This gift's link is damaged and can't be opened."}</p>
+          <p id="gift-broken-msg">
+            {lang === "zh" ? "这份礼物的链接坏了，打不开。" : "This gift's link is damaged and can't be opened."}
+          </p>
           <button type="button" className="btn" data-dismiss onClick={close}>
             {lang === "zh" ? "好的" : "OK"}
           </button>

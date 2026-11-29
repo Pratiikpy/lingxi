@@ -258,9 +258,9 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
   }
   if (!answer.yes || !family) {
     return (
-      <div className="fam-modal" role="dialog" aria-modal="true">
+      <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="family-none-msg">
         <div className="fam-card">
-          <p>{noFamilyText(answer, partnerIsChild, lang)}</p>
+          <p id="family-none-msg">{noFamilyText(answer, partnerIsChild, lang)}</p>
           <button type="button" className="btn" data-dismiss onClick={clear}>
             {lang === "zh" ? "好的" : "OK"}
           </button>

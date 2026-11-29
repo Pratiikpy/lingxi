@@ -62,6 +62,14 @@ describe("a dialog that covers the game is modal (R73)", () => {
     expect(unmarked).toEqual([]);
   });
 
+  it("every dialog has a name a screen reader says when it opens (R93)", () => {
+    // an aria-label, or aria-labelledby naming its heading or, for a one-sentence message, that sentence
+    const unnamed = found
+      .filter(({ tag }) => !/aria-label(ledby)?=/.test(tag))
+      .map(({ file, tag }) => `${file}: ${tag.replace(/\s+/g, " ").slice(0, 90)}`);
+    expect(unnamed).toEqual([]);
+  });
+
   it("the covering family-style dialog is always modal", () => {
     const fam = found.filter(({ tag }) => /className="fam-modal/.test(tag));
     expect(fam.length).toBeGreaterThanOrEqual(10);

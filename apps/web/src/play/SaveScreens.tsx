@@ -63,7 +63,7 @@ export function ElsewhereOverlay() {
   const role = useSaveState((s) => s.role);
   if (role !== "elsewhere") return null;
   return (
-    <div className="save-overlay" role="dialog" aria-modal="true">
+    <div className="save-overlay" role="dialog" aria-modal="true" aria-labelledby="save-elsewhere-title">
       <ElsewhereScreen />
     </div>
   );

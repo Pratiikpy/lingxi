@@ -286,9 +286,9 @@ export function SitArrival() {
   const close = () => setArrival(null);
   if ("error" in arrival)
     return (
-      <div className="fam-modal" role="dialog" aria-modal="true">
+      <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="sitting-missing-msg">
         <div className="fam-card">
-          <p>
+          <p id="sitting-missing-msg">
             {lang === "zh"
               ? "这个照看链接打不开了（可能已经结束）。"
               : "This sitting link can't be opened (it may have ended)."}
