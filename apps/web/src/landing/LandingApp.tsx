@@ -7,7 +7,7 @@
  */
 
 import { OnChainNote } from "../OnChainNote";
-import { type ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { STARTERS, compileProgram, gateCount } from "@lingxi/brain";
 import { CHARACTERS } from "@lingxi/world";
@@ -16,7 +16,7 @@ import { usePageMeta } from "../i18n/pageMeta";
 import { type HeroPhase, PHASES, phaseNow } from "./heroPhase";
 import { hardwareWebGl } from "./heroArt";
 import { COPY } from "./copy";
-import { AnywhereSection, Cards, FairSection, LandingFoot, StyleSection, Tour } from "./LandingSections";
+import { AnywhereSection, Cards, FairSection, LandingFoot, Near, StyleSection, Tour } from "./LandingSections";
 import "../play/play.css";
 import "./landing.css";
 
@@ -68,29 +68,6 @@ const TeachDemo = lazy(() => import("./LandingDemos").then((m) => ({ default: m.
 const SparDemo = lazy(() => import("./LandingDemos").then((m) => ({ default: m.SparDemo })));
 const GrowStrip = lazy(() => import("./LandingScenes").then((m) => ({ default: m.GrowStrip })));
 const FriendsScene = lazy(() => import("./LandingScenes").then((m) => ({ default: m.FriendsScene })));
-
-/**
- * P3: a demo's place, held at its size, mounting the demo only once it comes within 200 px of view (or at once
- * without IntersectionObserver), so the first screen loads none of the game and nothing below moves when it arrives.
- */
-function Near({ kind, children }: { kind: "mind" | "teach" | "spar" | "grow" | "friends"; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return void setNear(true);
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), {
-      rootMargin: "200px 0px",
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className={`demo-slot demo-${kind}`}>
-      {near && <Suspense fallback={null}>{children}</Suspense>}
-    </div>
-  );
-}
 
 export function LandingApp() {
   const { lang, toggle } = useLandingLang();

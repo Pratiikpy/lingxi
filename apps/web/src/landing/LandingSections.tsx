@@ -12,8 +12,17 @@ type Lang = "en" | "zh";
 
 const DressedStrip = lazy(() => import("./LandingScenes").then((m) => ({ default: m.DressedStrip })));
 
-/** A drawn scene's place, held at its size, mounting it only once it comes within 200 px of view (as Near does). */
-function Nearby({ className, children }: { className: string; children: ReactNode }) {
+/**
+ * P3: a demo's place, held at its size, mounting the demo only once it comes within 200 px of view (or at once
+ * without IntersectionObserver), so the first screen loads none of the game and nothing below moves when it arrives.
+ */
+export function Near({
+  kind,
+  children,
+}: {
+  kind: "mind" | "teach" | "spar" | "grow" | "friends" | "dress";
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -26,7 +35,7 @@ function Nearby({ className, children }: { className: string; children: ReactNod
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className={`demo-slot ${className}`}>
+    <div ref={ref} className={`demo-slot demo-${kind}`}>
       {near && <Suspense fallback={null}>{children}</Suspense>}
     </div>
   );
@@ -88,9 +97,9 @@ export function StyleSection({ lang }: { lang: Lang }) {
           <i />
           wardrobe
         </div>
-        <Nearby className="demo-dress">
+        <Near kind="dress">
           <DressedStrip />
-        </Nearby>
+        </Near>
       </div>
     </section>
   );
