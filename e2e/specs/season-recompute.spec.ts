@@ -2,7 +2,8 @@
  * A84: recomputing the season in the browser. A full week of 64 heavy minds (each card's instinct at its gate budget,
  * with the most lessons a card holds) is every pet against every other from both sides, seconds of work; it used to be
  * fought on the page's main thread and froze the game for all of it. It is fought in a worker now: while it runs the
- * page keeps answering (no task on the main thread over 200 ms), the button says it is re-fighting, and the answer is
+ * page keeps answering (no task on the main thread over 200 ms, or, on a machine whose own drawing costs more, no task
+ * longer than the quiet page's own, R87), the button says it is re-fighting, and the answer is
  * the same table the server published.
  */
 import { NAND, REF, bytesToHex, encode, type Element } from "../../packages/brain/src";
@@ -17,6 +18,12 @@ import {
 import { type Opened, expect, hatch, test } from "../fixtures";
 
 const cpu = `0x${"ab".repeat(20)}`;
+/** The page's promise: no task on the main thread over this while the season is refought (A84). */
+const BOUND_MS = 200;
+/** How long the quiet page is watched before the refight, for what its own drawing costs on this machine (R87). */
+const QUIET_MS = 4_000;
+/** What the worker may add to a frame by sharing the CPU with it. */
+const SHARED_CPU_MS = 100;
 const hex = (els: Element[]) => bytesToHex(encode(els)).slice(2);
 
 /** An owned instinct at the gate budget: three references to a part of 999 NANDs (the reviewer's heavy card). */
@@ -113,6 +120,21 @@ for (const look of [
         for (const e of list.getEntries()) w.tasks.push([e.startTime, e.duration]);
       }).observe({ type: "longtask", buffered: false });
     });
+    // R87: the same page, quiet, first. The room keeps drawing behind the sheet (on desktop it shows beside it), and on a
+    // runner with no GPU each of its frames is drawn in software: on CI they took 125 to 210 ms with no recompute at all
+    // (the failure on 5efd179: ten frames of 125 to 177 ms during the screenshot, the page's worst 208 ms). The bound is
+    // what the recompute may add: 200 ms where frames are cheap (a real GPU), else the quiet page's own worst plus a
+    // margin for the worker sharing the CPU. A season fought on the main thread is one task of seconds, and still fails.
+    await page.waitForTimeout(QUIET_MS);
+    const quiet = await page.evaluate(() => (window as unknown as { tasks: Array<[number, number]> }).tasks.length);
+    const quietWorst = Math.max(
+      0,
+      ...(await page.evaluate(
+        (n) => (window as unknown as { tasks: Array<[number, number]> }).tasks.slice(0, n).map(([, ms]) => ms),
+        quiet,
+      )),
+    );
+    const bound = Math.max(BOUND_MS, quietWorst + SHARED_CPU_MS);
     await button.click();
     await expect(button, "it says it is re-fighting, and cannot be pressed twice").toContainText(look.busy);
     await expect(button).toBeDisabled();
@@ -132,23 +154,27 @@ for (const look of [
           requestAnimationFrame(() => done(performance.now() - t));
         }),
     );
-    expect(answered, "a frame is drawn while the season is refought").toBeLessThan(200);
+    expect(answered, "a frame is drawn while the season is refought").toBeLessThan(bound);
     const result = page.locator(".ss-check .ss-ok");
     await result.waitFor({ timeout: 120_000 });
     expect(await result.innerText(), "the same table the server published").toContain(look.same);
     await expect(button).toBeEnabled();
-    const tasks = await page.evaluate(() => (window as unknown as { tasks: Array<[number, number]> }).tasks);
+    const tasks = (await page.evaluate(() => (window as unknown as { tasks: Array<[number, number]> }).tasks)).slice(
+      quiet,
+    );
     const pages = tasks.filter(([at, ms]) => at + ms < shotFrom || at > shotTo);
     const longest = Math.max(0, ...pages.map(([, ms]) => ms));
     expect(
       longest,
-      `no task on the main thread over 200 ms while 4,032 bouts were refought (the screenshot's own, left out: ${
+      `no task on the main thread over ${Math.round(bound)} ms while 4,032 bouts were refought (the quiet page's worst: ${Math.round(
+        quietWorst,
+      )} ms; the screenshot's own, left out: ${
         tasks
           .filter((t) => !pages.includes(t))
           .map(([, ms]) => `${Math.round(ms)} ms`)
           .join(", ") || "none"
       })`,
-    ).toBeLessThan(200);
+    ).toBeLessThan(bound);
     await page.screenshot({ path: test.info().outputPath(`season-same-${look.lang}-${look.scheme}-${look.size}.png`) });
   });
 }
