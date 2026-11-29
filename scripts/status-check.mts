@@ -22,6 +22,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasBannedName, scanNames } from "../packages/world/src/names.ts";
 import { retryNote, steadyFetch } from "./lib/steadyFetch.mts";
+import { backupProblem } from "./lib/backupVerdict.mts";
 import { SERVER_INPUTS, SHOTS_FILE, SITE_INPUTS, currentness, onChainFile, parseBuild } from "./lib/sites.mts";
 import { LINGXI_SITE } from "../packages/chain/src/site.ts";
 
@@ -374,12 +375,10 @@ async function siteChecks(): Promise<void> {
     const failing = Object.entries(j.detail?.jobs ?? {})
       .filter(([, v]) => v !== "ok")
       .map(([k, v]) => `${k} ${v}`);
-    // a day's backup must have reached both places, and the relayer must not be running low
-    const b = j.detail?.backup;
-    if (j.detail && (!b || b.ageHours > 26 || !b.local || !b.drive))
-      failing.push(
-        `backup ${b ? `${b.ageHours}h old, local ${b.local}, drive ${b.drive}${b.error ? `: ${b.error}` : ""}` : "never ran"}`,
-      );
+    // a day's backup must have reached both places with nothing failing (R109: a prune too), and the relayer must not
+    // be running low
+    const backup = j.detail ? backupProblem(j.detail.backup) : null;
+    if (backup) failing.push(backup);
     if (j.detail?.relayerLow) failing.push(`relayer low: ${j.detail.relayerOkb} OKB`);
     // R45: a disk running full, or a store write that failed in the last day, fails the check with what failed
     const disk = j.detail?.disk;
