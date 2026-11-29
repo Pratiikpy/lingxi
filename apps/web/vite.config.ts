@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "no
 import { pathToFileURL } from "node:url";
 import { join, relative, resolve } from "node:path";
 import { hasBannedName, scanNames } from "../../packages/world/src/names";
-import { homeRoomArt, offlineFiles } from "./src/boot/offlineList";
+import { homeNeighbourArt, homeRoomArt, offlineFiles, starterBagArt } from "./src/boot/offlineList";
 
 /** build.json beside the pages: the commit a build came from, so anyone can check what a site is serving. */
 function buildStamp(): Plugin {
@@ -89,14 +89,28 @@ function offlineWorker(): Plugin {
           : [],
       );
       // the home room is where every pet starts and comes back to: its picture for each time of day opens offline at
-      // any hour, with the food the pet thinks of when hungry (src/scene/petLife.ts), which every room draws; the other
-      // rooms' pictures are kept as they are visited (sw.js)
+      // any hour, with the food the pet thinks of when hungry (src/scene/petLife.ts), which every room draws. R90: and
+      // what a new pet's sheets show beside it: the starter bag's food, and the rooms the map draws next to home; the
+      // other rooms' pictures are kept as they are visited (sw.js)
       const sheet = JSON.parse(
         readFileSync(resolve(__dirname, "../../packages/world/src/data/world.json"), "utf8"),
       ) as {
-        rooms: Array<{ index: number; bgs: Record<string, string> }>;
+        rooms: Array<{
+          index: number;
+          x: number;
+          y: number;
+          z: number;
+          exits?: number[];
+          bgs: Record<string, string>;
+        }>;
+        items: Array<{ index: number; art?: string }>;
       };
-      const room = [...homeRoomArt(sheet.rooms), "art/items/rice_mochi.png"];
+      const room = [
+        ...homeRoomArt(sheet.rooms),
+        "art/items/rice_mochi.png",
+        ...starterBagArt(sheet.items),
+        ...homeNeighbourArt(sheet.rooms),
+      ];
       files = offlineFiles(chunks, "play.html", ["manifest.webmanifest", "favicon.png", ...room]);
     },
     closeBundle() {

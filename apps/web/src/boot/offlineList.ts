@@ -43,6 +43,53 @@ export function homeRoomArt(rooms: ReadonlyArray<{ index: number; bgs: Record<st
   return [...new Set(Object.values(home.bgs))];
 }
 
+/**
+ * R90: the bag every new pet starts with (packages/world/src/world.ts newWorld, which the build cannot import either;
+ * offlineList.test.ts holds the two together). The Bag shows each with its picture, and Feed lists them.
+ */
+export const STARTER_BAG: readonly number[] = [11130, 11313, 11301];
+
+/** The pictures of the starter bag's items, from the world's sheet: a new pet's food opens offline with its picture. */
+export function starterBagArt(items: ReadonlyArray<{ index: number; art?: string }>): string[] {
+  return STARTER_BAG.map((id) => {
+    const art = items.find((i) => i.index === id)?.art;
+    if (!art)
+      throw new Error(`the world's sheet draws no picture for the starter item ${id}: it would be missing offline`);
+    return art;
+  });
+}
+
+/**
+ * R90: the rooms the map draws beside home, by their day picture. The map shows a picture for the rooms visited and the
+ * ones next to where the pet is (packages/world/src/places.ts neighbours: the same floor one step away, or joined by an
+ * exit), so a new pet's map, at home, draws these; the rest of the world is kept as it is visited (sw.js).
+ */
+export function homeNeighbourArt(
+  rooms: ReadonlyArray<{
+    index: number;
+    x: number;
+    y: number;
+    z: number;
+    exits?: readonly number[];
+    bgs: Record<string, string>;
+  }>,
+): string[] {
+  const home = rooms.find((r) => r.index === HOME_INDEX);
+  if (!home)
+    throw new Error(`the world's sheet has no home room (${HOME_INDEX}): the game would open offline without it`);
+  const near = new Set<number>();
+  for (const o of rooms)
+    if (o.index !== home.index && o.z === home.z && Math.abs(o.x - home.x) + Math.abs(o.y - home.y) === 1)
+      near.add(o.index);
+  for (const r of rooms)
+    for (const e of r.exits ?? []) {
+      if (r.index === home.index) near.add(e);
+      if (e === home.index) near.add(r.index);
+    }
+  const day = [...near].map((i) => rooms.find((r) => r.index === i)?.bgs.day);
+  return [...new Set(day.filter((p): p is string => !!p))];
+}
+
 /** The files the game keeps: the page and its extras first, then its code, styles and faces, each once. */
 export function offlineFiles(chunks: readonly BuiltChunk[], page: string, extra: readonly string[]): string[] {
   const byName = new Map(chunks.map((c) => [c.fileName, c]));

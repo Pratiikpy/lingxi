@@ -5,9 +5,17 @@
  * screens it loads later (a sheet, a mini-game, the room's renderer).
  */
 import { describe, expect, it } from "vitest";
-import { HOME, HOME_ROOM } from "@lingxi/world";
+import { HOME, HOME_ROOM, ROOMS, neighbours, newWorld } from "@lingxi/world";
 import sheet from "../../../../packages/world/src/data/world.json";
-import { type BuiltChunk, HOME_INDEX, homeRoomArt, offlineFiles } from "./offlineList";
+import {
+  type BuiltChunk,
+  HOME_INDEX,
+  STARTER_BAG,
+  homeNeighbourArt,
+  homeRoomArt,
+  offlineFiles,
+  starterBagArt,
+} from "./offlineList";
 
 const chunk = (fileName: string, part: Partial<BuiltChunk> = {}): BuiltChunk => ({
   fileName,
@@ -116,5 +124,30 @@ describe("the home room's pictures, kept for every hour (R61)", () => {
 
   it("a sheet without the home room is an error", () => {
     expect(() => homeRoomArt(sheet.rooms.filter((r) => r.index !== HOME_INDEX))).toThrow(/home room/);
+  });
+});
+
+describe("what a new pet sees offline: its bag's food and the rooms on its map (R90)", () => {
+  // the review: offline, in a profile that never opened the Bag or the Map online, Maple Gum and the Golden Apple
+  // showed broken pictures under Feed, and so did the rooms next to home on the map
+  it("the build's starter bag is the bag the world gives a new pet", () => {
+    expect([...STARTER_BAG].sort()).toEqual(Object.keys(newWorld("any").bag).map(Number).sort());
+  });
+
+  it("every food in it keeps its picture", () => {
+    const art = starterBagArt(sheet.items);
+    expect(art.sort()).toEqual(
+      ["art/items/golden_apple.png", "art/items/maple_flavor_ghost_gum.png", "art/items/rice_mochi.png"].sort(),
+    );
+  });
+
+  it("the rooms the map draws beside home are the world's neighbours of home, by their day picture", () => {
+    const want = neighbours(HOME).map((i) => ROOMS[i]!.bgs.day);
+    expect(want.length).toBeGreaterThan(0);
+    expect(homeNeighbourArt(sheet.rooms).sort()).toEqual([...new Set(want)].sort());
+  });
+
+  it("an item the sheet does not draw is an error, not a picture quietly missing offline", () => {
+    expect(() => starterBagArt(sheet.items.filter((i) => i.index !== 11301))).toThrow(/11301/);
   });
 });
