@@ -27,6 +27,7 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { FACTORY, xLayer } from "../src/tapeout";
 import type { Deployment } from "../src/registry";
+import { type FileInfo, isGone, uploadOrder } from "./lib/dewebPublish";
 
 const OPENER = "0x536adD8F30f03b69f6fbF29d425A816A0dC50106" as const;
 const SITES = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6" as const;
@@ -215,7 +216,8 @@ if (
 
 let uploaded = 0;
 let skipped = 0;
-for (const f of manifest.files) {
+// the pages last, so a publish that stops part way leaves the old pages naming the old bundles (R85)
+for (const f of uploadOrder(manifest.files)) {
   const data = readFileSync(resolve(webDir, "dist-deweb", f.path));
   const info = (await pub.readContract({
     address: SITES,
@@ -295,15 +297,28 @@ if (stale.includes(".well-known/tapeapi.json"))
   throw new Error(
     "the build has no .well-known/tapeapi.json: publishing it would remove the agent API's service manifest from chain (scripts/tap-manifest.mts)",
   );
-for (const p of stale)
-  await send(`remove ${p}`, {
-    address: SITES,
-    abi: sitesAbi,
-    functionName: "removeFile",
-    args: [container, p],
-    account,
-    chain,
-  });
+for (const p of stale) {
+  try {
+    await send(`remove ${p}`, {
+      address: SITES,
+      abi: sitesAbi,
+      functionName: "removeFile",
+      args: [container, p],
+      account,
+      chain,
+    });
+  } catch (e) {
+    // R85: a removal whose answer the node lost may have landed, and its retry then reverts on a file already gone
+    const info = (await pub.readContract({
+      address: SITES,
+      abi: sitesAbi,
+      functionName: "fileInfo",
+      args: [container, p],
+    })) as FileInfo;
+    if (!isGone(info)) throw e;
+    console.log(`  ${p} was already removed (an attempt landed; its answer was lost)`);
+  }
+}
 if (stale.length) console.log(`removed ${stale.length} files the build no longer has`);
 
 if (
