@@ -26,7 +26,7 @@
 
 ## In three minutes
 
-1. **Play.** Open [lingxi.knole.me/play.html](https://lingxi.knole.me/play.html), pick an egg and hatch it: no wallet, no sign-up. The same game runs from X Layer itself at [1-2-419.tapekit.org](https://1-2-419.tapekit.org/) (open its front page first) and in Telegram at [@LingxiPetBot](https://t.me/LingxiPetBot/Play).
+1. **Play.** Open [lingxi.knole.me/play.html](https://lingxi.knole.me/play.html), pick an egg and hatch it: no wallet, no sign-up. The game opens a little at a time (the map and the bag on the pet's second day, spars on its third); to see every part now, tap a locked tab and choose **Open everything now** (现在全部打开). The same game runs from X Layer itself at [1-2-419.tapekit.org](https://1-2-419.tapekit.org/) (open its front page first) and in Telegram at [@LingxiPetBot](https://t.me/LingxiPetBot/Play).
 2. **Teach it.** In the Mind tab, type a rule in English or Chinese, or take a Pet School lesson. The rule becomes gates in the pet's own circuit, and the thinking strip lights it up when it fires.
 3. **Check it.** The [proof page](https://lingxi.knole.me/verify.html#1) replays pet #1's saved days on X Layer from your browser, through public RPCs; `pnpm judge:check` does the same from a terminal.
 4. **See what is real.** The [live-numbers page](https://lingxi.knole.me/numbers.html) reads every figure from the chain and says whose activity it is: so far, the team's own testing.
