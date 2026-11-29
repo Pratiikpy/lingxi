@@ -27,7 +27,7 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { FACTORY, xLayer } from "../src/tapeout";
 import type { Deployment } from "../src/registry";
-import { type FileInfo, isGone, uploadOrder } from "./lib/dewebPublish";
+import { type FileInfo, canAffordPages, isGone, isPage, uploadOrder } from "./lib/dewebPublish";
 
 const OPENER = "0x536adD8F30f03b69f6fbF29d425A816A0dC50106" as const;
 const SITES = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6" as const;
@@ -216,8 +216,50 @@ if (
 
 let uploaded = 0;
 let skipped = 0;
+
+/**
+ * R107: the pages are priced before the first is sent (each chunk still to go, by its own gas estimate, at today's gas
+ * price), and the publish stops there unless the wallet holds that and a quarter more: a page of two chunks cut short
+ * between them would break that page, while a stop before the pages leaves the old build whole.
+ */
+async function pagesWithinReach(files: typeof manifest.files): Promise<void> {
+  const gasPrice = await pub.getGasPrice();
+  let gas = 0n;
+  for (const f of files.filter((x) => isPage(x.path))) {
+    const data = readFileSync(resolve(webDir, "dist-deweb", f.path));
+    const info = (await pub.readContract({
+      address: SITES,
+      abi: sitesAbi,
+      functionName: "fileInfo",
+      args: [container, f.path],
+    })) as readonly [number, string, Hex, number, bigint];
+    const chunks = Math.ceil(data.length / CHUNK) || 1;
+    const have = info[2].toLowerCase() === f.sha256.toLowerCase() ? Number(info[4]) : 0;
+    if (have >= chunks && info[0] === data.length) continue;
+    const type = TYPES[f.path.slice(f.path.lastIndexOf(".") + 1).toLowerCase()] ?? "text/html; charset=utf-8";
+    for (let i = have; i < chunks; i++)
+      gas += await pub.estimateContractGas({
+        address: SITES,
+        abi: sitesAbi,
+        functionName: "putFile",
+        args: [container, `${f.path}.plan-${i}`, type, f.sha256, toHex(data.subarray(i * CHUNK, (i + 1) * CHUNK))],
+        account: account.address,
+      } as never);
+  }
+  const cost = gas * gasPrice;
+  const balance = await pub.getBalance({ address: account.address });
+  if (!canAffordPages(balance, cost))
+    throw new Error(
+      `the pages cost about ${formatEther(cost)} OKB to send and the deployer holds ${formatEther(balance)}: stopped before them, so the copy on chain is still the old build, whole (the new bundles sent so far sit beside it). Add OKB and run this again; it goes on from here`,
+    );
+}
+let pagesPriced = false;
 // the pages last, so a publish that stops part way leaves the old pages naming the old bundles (R85)
 for (const f of uploadOrder(manifest.files)) {
+  if (!pagesPriced && isPage(f.path)) {
+    pagesPriced = true;
+    await pagesWithinReach(manifest.files);
+  }
   const data = readFileSync(resolve(webDir, "dist-deweb", f.path));
   const info = (await pub.readContract({
     address: SITES,

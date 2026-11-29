@@ -62,3 +62,23 @@ describe("a removal whose answer was lost (R85)", () => {
     expect(script).toMatch(/if \(!isGone\(/);
   });
 });
+
+describe("the pages are sent only when the wallet holds their cost (R107)", () => {
+  it("a wallet holding the pages' cost and a quarter more may send them; one that holds less stops before them", async () => {
+    const { canAffordPages } = await import("../scripts/lib/dewebPublish");
+    const cost = 1_000_000_000_000_000n;
+    expect(canAffordPages(1_250_000_000_000_000n, cost)).toBe(true);
+    expect(canAffordPages(1_249_999_999_999_999n, cost)).toBe(false);
+    expect(canAffordPages(0n, 0n), "no page left to send").toBe(true);
+  });
+
+  it("the publish prices the pages before the first is sent, and stops there when the wallet is short", async () => {
+    const { readFileSync } = await import("node:fs");
+    const script = readFileSync(new URL("../scripts/publish-deweb.ts", import.meta.url), "utf8");
+    const check = script.indexOf("await pagesWithinReach(");
+    const firstPut = script.indexOf('functionName: "putFile"', script.indexOf("for (const f of uploadOrder("));
+    expect(check, "the check is made").toBeGreaterThan(0);
+    expect(check, "inside the upload loop, before any file of it is sent").toBeLessThan(firstPut);
+    expect(script).toMatch(/if \(!canAffordPages\(/);
+  });
+});
