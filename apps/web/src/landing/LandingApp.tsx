@@ -1,12 +1,12 @@
 /**
  * The Lingxi landing page. Every section shows the real thing: real sprites,
  * the pet's real compiled circuit, real Pet School lessons, real rooms and real
- * measured numbers, and the spar is the real engine. Ten parts: hero, growth,
- * mind, teaching, world and residents, friends, spars, proof, start, footer.
+ * measured numbers, and the spar is the real engine. In order: hero, everything in it, growth, mind, teaching, world
+ * and residents, friends, spars and seasons, outfits, where to play, what is free, proof, the TapeOut community, start,
+ * footer.
  */
 
 import { OnChainNote } from "../OnChainNote";
-import { SiteFoot } from "../SiteFoot";
 import { type ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { STARTERS, compileProgram, gateCount } from "@lingxi/brain";
@@ -16,8 +16,20 @@ import { usePageMeta } from "../i18n/pageMeta";
 import { type HeroPhase, PHASES, phaseNow } from "./heroPhase";
 import { hardwareWebGl } from "./heroArt";
 import { COPY } from "./copy";
+import { AnywhereSection, Cards, FairSection, LandingFoot, StyleSection, Tour } from "./LandingSections";
 import "../play/play.css";
 import "./landing.css";
+
+/** The sections the header links, in the order of its words (copy.ts, nav). */
+const NAV = ["grow", "mind", "teach", "world", "friends", "proof"] as const;
+
+/** The open pages beside the proof page, by their words in copy.ts. */
+const MORE = [
+  ["tree", "tree.html"],
+  ["numbers", "numbers.html"],
+  ["circuits", "circuits.html"],
+  ["agents", "agents.html"],
+] as const;
 
 const ROOMS = [
   ["65_forest-hut/backgrounds/room65a.png", "home", "家"],
@@ -103,11 +115,11 @@ export function LandingApp() {
             <small>灵犀</small>
           </a>
           <div className="l-links">
-            <a href="#grow">{c.nav[0]}</a>
-            <a href="#mind">{c.nav[1]}</a>
-            <a href="#teach">{c.nav[2]}</a>
-            <a href="#friends">{c.nav[3]}</a>
-            <a href="#proof">{c.nav[4]}</a>
+            {NAV.map((to, i) => (
+              <a key={to} href={`#${to}`}>
+                {c.nav[i]}
+              </a>
+            ))}
           </div>
           <div className="l-right">
             <button type="button" className="round-btn" onClick={toggle}>
@@ -147,6 +159,8 @@ export function LandingApp() {
       </header>
 
       <main className="l-main">
+        <Tour lang={lang} />
+
         <section id="grow" className="l-sec" aria-labelledby="grow-h">
           <p className="l-label">{c.growLabel}</p>
           <h2 id="grow-h">{c.growH}</h2>
@@ -209,6 +223,13 @@ export function LandingApp() {
           <p className="l-label">{c.worldLabel}</p>
           <h2 id="world-h">{c.worldH}</h2>
           <p className="l-p">{c.worldP}</p>
+          <ul className="l-facts l-facts-row">
+            {c.worldFacts.map(([n, d]) => (
+              <li key={d}>
+                <b>{n}</b> {d}
+              </li>
+            ))}
+          </ul>
           <ul className="rooms">
             {ROOMS.map(([src, en, zh]) => (
               <li key={src}>
@@ -226,14 +247,7 @@ export function LandingApp() {
             <p className="l-label">{c.friendsLabel}</p>
             <h2 id="friends-h">{c.friendsH}</h2>
             <p className="l-p">{c.friendsP}</p>
-            <ul className="l-cards">
-              {c.friendsCards.map(([h, d]) => (
-                <li key={h}>
-                  <b>{h}</b>
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ul>
+            <Cards items={c.friendsCards} />
           </div>
           <Near kind="friends">
             <FriendsScene reduce={reduce} />
@@ -246,6 +260,7 @@ export function LandingApp() {
             <h2 id="spars-h">{c.sparH}</h2>
             <p className="l-p">{c.sparP}</p>
             <p className="l-coach">{c.sparCoach}</p>
+            <Cards items={c.sparCards} />
           </div>
           <div className="l-window">
             <div className="cardbar" aria-hidden="true">
@@ -260,6 +275,10 @@ export function LandingApp() {
           </div>
         </section>
 
+        <StyleSection lang={lang} />
+        <AnywhereSection lang={lang} />
+        <FairSection lang={lang} />
+
         <section id="proof" className="l-sec l-proof" aria-labelledby="proof-h">
           <p className="l-label">{c.proofLabel}</p>
           <h2 id="proof-h">{c.proofH}</h2>
@@ -272,9 +291,19 @@ export function LandingApp() {
               </li>
             ))}
           </ol>
-          <a className="l-cta ghost" href="verify.html#1">
-            {c.proofCta}
-          </a>
+          <div className="l-more">
+            <a className="l-cta ghost" href="verify.html#1">
+              {c.proofCta}
+            </a>
+            <p>
+              <span>{c.proofMore}</span>
+              {MORE.map(([key, href]) => (
+                <a key={href} href={href}>
+                  {c[key]}
+                </a>
+              ))}
+            </p>
+          </div>
         </section>
 
         <section id="holders" className="l-sec l-holders" aria-labelledby="holders-h">
@@ -292,6 +321,8 @@ export function LandingApp() {
           <a className="l-cta ghost" href="play.html">
             {c.holdCta}
           </a>
+          <p className="l-label l-sub">{c.laneH}</p>
+          <p className="l-p">{c.laneP}</p>
         </section>
 
         <section id="start" className="l-sec l-start" aria-labelledby="start-h">
@@ -306,27 +337,7 @@ export function LandingApp() {
       <section className="l-note">
         <OnChainNote lang={lang} />
       </section>
-      <footer className="l-foot">
-        <span>Lingxi · 灵犀</span>
-        <span>{c.foot}</span>
-        <a className="l-foot-link" href="agents.html">
-          {c.agents}
-        </a>
-        <a className="l-foot-link" href="tree.html">
-          {c.tree}
-        </a>
-        <a className="l-foot-link" href="numbers.html">
-          {c.numbers}
-        </a>
-        {/* anyone can read what runs, on chain and in the repo (A60) */}
-        <a className="l-foot-link" href="verify.html#contracts">
-          {c.contracts}
-        </a>
-        <a className="l-foot-link" href="https://github.com/Pratiikpy/lingxi" target="_blank" rel="noopener noreferrer">
-          {c.source}
-        </a>
-        <SiteFoot lang={lang} />
-      </footer>
+      <LandingFoot lang={lang} />
     </>
   );
 }

@@ -9,14 +9,14 @@ for (const look of [
     lang: "en",
     scheme: "light",
     size: "phone",
-    contracts: "The contracts on X Layer, and their verified source",
+    contracts: "The contracts, and their verified source",
     source: "The source code, on GitHub",
   },
   {
     lang: "zh",
     scheme: "dark",
     size: "desktop",
-    contracts: "X Layer 上的合约及其已验证的源码",
+    contracts: "合约及其已验证的源码",
     source: "源代码，在 GitHub 上",
   },
 ] as const) {
