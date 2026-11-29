@@ -264,7 +264,7 @@ button.btn:disabled {
   border-color: #2b2140;
 }
 .builder select {
-  min-height: 40px;
+  min-height: 44px;
   border: 2px dashed var(--line);
   border-radius: var(--r-sm);
   background: var(--card);
@@ -550,7 +550,7 @@ button.btn:disabled {
   color: var(--ink-soft);
 }
 .sb-grid select {
-  min-height: 34px;
+  min-height: 44px;
   border: 2px solid var(--line);
   border-radius: 10px;
   background: var(--card);

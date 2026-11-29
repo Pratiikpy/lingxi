@@ -685,6 +685,28 @@ input[type="checkbox"]:disabled {
     transition: none;
   }
 }
+/* R89: in high-contrast mode the system paints every background in its own colours, the tick's among them, so the tick
+   took the box's colour and a ticked box looked like an empty one. There the system's own tick box is used, drawn in
+   the system's colours, ticked or not */
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+    width: 20px;
+    height: 20px;
+    border: none;
+    box-shadow: none;
+  }
+  input[type="checkbox"]::before {
+    content: none;
+  }
+}
+
+/* R96: every select in the game is at least 44 px tall. A browser draws no pseudo-elements on a select, so the touch
+   area the small buttons carry (::after) cannot reach it: it is drawn that size instead. A sheet's own rule may style
+   it, never shorter */
+select {
+  min-height: 44px;
+}
 
 /* sheets */
 /* R69: a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,
@@ -3474,8 +3496,9 @@ html:has(.sheet) {
   font: 800 18px/1.25 var(--round);
   color: var(--ink);
 }
-/* its own size, whatever other sheet's styles have loaded; a 44 px touch area round it (.btn.small-btn::after) */
-.me-part-back {
+/* its own size, whatever other sheet's styles have loaded; a 44 px touch area round it (.btn.small-btn::after). R96:
+   three classes, so the quests sheet's .btn.small-btn (32 px), which loads after, cannot outrank it */
+.btn.small-btn.me-part-back {
   flex: none;
   min-height: 36px;
   padding: 0 12px;

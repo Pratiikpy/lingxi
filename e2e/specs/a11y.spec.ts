@@ -241,3 +241,38 @@ for (const look of [
     expect(found).toEqual({});
   });
 }
+
+for (const look of LOOKS) {
+  test(`in high-contrast mode a tick box still shows whether it is ticked (${look.lang}, ${look.scheme}, ${look.size}) (R89)`, async ({
+    player,
+  }) => {
+    const p = await player(look);
+    const { page } = p;
+    await hatch(p, "Tik");
+    // Windows' high-contrast themes repaint every background in the system's colours; the game's tick box drew its tick
+    // as a background, so ticked and unticked became the same picture
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.keyboard.press("Escape");
+    await page.locator(".tab[data-hint=tab-spar]").click();
+    const box = page.locator(".sp-cheer input");
+    await box.scrollIntoViewIfNeeded();
+    await expect(box).not.toBeChecked();
+    // only the inside of the box, where the tick is drawn, with the focus away from it: the border's colour follows the
+    // focus and the state, and on its own made the two pictures differ while the tick itself could not be seen
+    const inside = async () => {
+      await box.evaluate((el) => (el as HTMLElement).blur());
+      const r = await box.boundingBox();
+      if (!r) throw new Error("the tick box is not on screen");
+      return page.screenshot({
+        clip: { x: r.x + 5, y: r.y + 5, width: r.width - 10, height: r.height - 10 },
+        animations: "disabled",
+      });
+    };
+    const off = await inside();
+    await box.check();
+    await expect(box).toBeChecked();
+    const on = await inside();
+    await page.screenshot({ path: test.info().outputPath(`tick-forced-${look.lang}-${look.scheme}-${look.size}.png`) });
+    expect(on.equals(off), "ticked and unticked look different").toBe(false);
+  });
+}
