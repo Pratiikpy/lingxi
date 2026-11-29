@@ -1,5 +1,5 @@
 import "../boot/staleBuild";
-import { StrictMode, startTransition } from "react";
+import { StrictMode, startTransition, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/pixelify-sans";
 import "@fontsource-variable/baloo-2";
@@ -12,7 +12,7 @@ import { receivePets } from "../game/move";
 import { LoadFailed } from "./LoadFailed";
 import { type GameParts, isFirstVisit, loadGame } from "./gameParts";
 import { startErrorReports } from "../boot/errorReport";
-import { watchHandover } from "./handoverFocus";
+import { HANDOVER_SETTLE_MS, watchHandover } from "./handoverFocus";
 
 // P8: this page's own uncaught errors go to the server (none with no server, as the on-chain copy is built)
 startErrorReports();
@@ -20,7 +20,15 @@ startErrorReports();
 startTelegram();
 // R99: from the first moment, before any screen is swapped for another (the prerendered hatch screen for the first
 // visit's, that for the full game's): the focus is followed as it moves, and a press a swap splits still lands
-watchHandover();
+const stopWatching = watchHandover();
+/** R103: the watching ends once the full game has been on screen long enough for a press begun before its swap to end */
+function HandoverSettled(): null {
+  useEffect(() => {
+    const t = setTimeout(stopWatching, HANDOVER_SETTLE_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
+}
 const root = createRoot(document.getElementById("root")!);
 
 // P6: the game opens offline once it has been visited (public/sw.js). The on-chain copy is built with VITE_OFFLINE=off
@@ -73,6 +81,7 @@ function showGame({ PlayApp, CrashGuard }: GameParts): void {
       <StrictMode>
         <CrashGuard>
           <PlayApp />
+          <HandoverSettled />
         </CrashGuard>
       </StrictMode>,
     ),

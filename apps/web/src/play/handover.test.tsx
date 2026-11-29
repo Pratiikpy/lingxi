@@ -229,3 +229,73 @@ describe("a press the handover splits still lands, once (R99)", () => {
     }
   });
 });
+
+describe("a touch is the browser's to finish, and the watching ends with the handover (R103)", () => {
+  // the review of R85 to R102: on a phone the browser clicks the control under the finger when a tap ends, wherever it
+  // began, so the watcher's own click made a split tap act twice (3 of 3 slowed first visits flipped a switch back)
+  const touch = (type: "pointerdown" | "pointerup", el: Element) =>
+    el.dispatchEvent(new PointerEvent(type, { button: 0, pointerType: "touch", bubbles: true }));
+  const space = (type: "keydown" | "keyup", el: Element) =>
+    el.dispatchEvent(new KeyboardEvent(type, { key: " ", code: "Space", bubbles: true }));
+
+  /** The screen drawn, then the watching started on the page it is in (setUp makes the page anew). */
+  async function swapped(which: number) {
+    const { mount } = await setUp();
+    const { watchHandover } = await import("./handoverFocus");
+    const stop = watchHandover();
+    const first = await mount();
+    const old = first.host.querySelectorAll<HTMLButtonElement>(".instinct")[which]!;
+    return {
+      old,
+      stop,
+      swap: async () => {
+        await act(async () => first.root.unmount());
+        first.host.remove();
+        const second = await mount();
+        return second.host.querySelectorAll<HTMLButtonElement>(".instinct")[which]!;
+      },
+    };
+  }
+
+  it("a tap the swap splits gets no click from the watcher: the browser's own lands once", async () => {
+    const { old, swap, stop } = await swapped(0);
+    try {
+      touch("pointerdown", old);
+      const now = await swap();
+      // React applies what a click changed before the switch is read
+      await act(async () => void touch("pointerup", now));
+      expect(now.getAttribute("aria-checked"), "the watcher added nothing").toBe("false");
+    } finally {
+      stop();
+    }
+  });
+
+  it("a browser click right after the watcher's own, on the same control, is let go", async () => {
+    const { old, swap, stop } = await swapped(1);
+    try {
+      old.focus();
+      space("keydown", old);
+      const now = await swap();
+      await act(async () => void space("keyup", now));
+      expect(now.getAttribute("aria-checked")).toBe("true");
+      // a second click arriving at once, as a browser's own would: the switch stays on
+      await act(async () => now.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+      expect(now.getAttribute("aria-checked"), "one press, one change").toBe("true");
+    } finally {
+      stop();
+    }
+  });
+
+  it("once the watching stops it keeps no place: a hatch screen drawn later takes no focus", async () => {
+    const { mount } = await setUp();
+    const { watchHandover } = await import("./handoverFocus");
+    const stop = watchHandover();
+    const first = await mount();
+    first.host.querySelectorAll<HTMLButtonElement>(".instinct")[2]!.focus();
+    stop();
+    await act(async () => first.root.unmount());
+    first.host.remove();
+    await mount();
+    expect(document.activeElement).toBe(document.body);
+  });
+});

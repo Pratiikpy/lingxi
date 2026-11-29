@@ -54,17 +54,29 @@ const PRESSABLE =
   'button, [role="switch"], [role="radio"], [role="checkbox"], input[type="checkbox"], input[type="radio"]';
 const HATCH = ".hatch";
 
+/** R103: how long after the watcher finishes a press a click of the browser's own on that control is taken as the same. */
+export const ECHO_MS = 600;
+/** R103: how long the watching goes on once the full game is on screen: a press begun before the swap ends within it. */
+export const HANDOVER_SETTLE_MS = 2_000;
+
 /**
  * R99: a press the handover splits, still landing. A button acts on Space when the key comes up, on the element that got
- * it down, and a click needs its pointer's down and up on one element. The swap lands whenever React commits it, which
+ * it down, and a mouse's click needs its down and up on one element. The swap lands whenever React commits it, which
  * may be between the two (CI's keyboard spec, 52bd4a7: Space on an instinct switch did nothing, after R77): the down
  * reaches the old screen's control, the up the new screen's same control, and neither acts. While this watches, such a
  * press is finished on the new control, once; a press the swap did not split is left to the browser. And the focus is
  * noted as it moves on a hatch screen, so the screen drawn next puts it back where the player last was, however late its
- * swap lands. It watches only hatch screens, and is cheap: the page runs it for its whole life (main.tsx).
+ * swap lands.
+ *
+ * R103: a touch is left to the browser, which clicks the control under the finger when a tap ends wherever it began, so
+ * finishing it too made a split tap act twice (the review of R85 to R102: a switch flipped back on 3 of 3 slowed first
+ * visits); and a click of the browser's own on a control the watcher has just clicked is let go, whatever made it. The
+ * page watches from its start until the full game has been on screen for HANDOVER_SETTLE_MS (main.tsx); stopping
+ * forgets the place, so a hatch screen drawn later (a second egg) takes no focus from an old one.
  */
 export function watchHandover(doc: Document = document): () => void {
   let press: { el: HTMLElement; place: Place } | null = null;
+  let finished: { el: HTMLElement; at: number } | null = null;
   const control = (t: EventTarget | null): HTMLElement | null =>
     t instanceof Element ? t.closest<HTMLElement>(PRESSABLE) : null;
   const begin = (t: EventTarget | null) => {
@@ -79,7 +91,19 @@ export function watchHandover(doc: Document = document): () => void {
     // not split: the browser acts on it as ever
     if (!p || p.el.isConnected) return;
     const el = control(t);
-    if (el?.closest(HATCH) && sameControl(el, p.place)) el.click();
+    if (!el?.closest(HATCH) || !sameControl(el, p.place)) return;
+    el.click();
+    // noted after its own click, so the next click on it within ECHO_MS is the browser's echo of the same press
+    finished = { el, at: Date.now() };
+  };
+  // R103: the press is finished once; a click of the browser's own that follows on the same control is not a second one
+  const onClick = (e: MouseEvent) => {
+    const f = finished;
+    if (!f) return;
+    finished = null;
+    if (Date.now() - f.at > ECHO_MS || control(e.target) !== f.el) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
   };
   const onFocus = (e: FocusEvent) => {
     const at = e.target;
@@ -92,23 +116,26 @@ export function watchHandover(doc: Document = document): () => void {
   const onKeyUp = (e: KeyboardEvent) => {
     if (e.key === " ") end(e.target);
   };
+  // R103: a mouse's or a pen's press; a touch is the browser's to finish
   const onPointerDown = (e: PointerEvent) => {
-    if (e.button === 0) begin(e.target);
+    if (e.button === 0 && e.pointerType !== "touch") begin(e.target);
   };
   const onPointerUp = (e: PointerEvent) => {
-    if (e.button === 0) end(e.target);
+    if (e.button === 0 && e.pointerType !== "touch") end(e.target);
   };
   doc.addEventListener("focusin", onFocus, true);
   doc.addEventListener("keydown", onKeyDown, true);
   doc.addEventListener("keyup", onKeyUp, true);
   doc.addEventListener("pointerdown", onPointerDown, true);
   doc.addEventListener("pointerup", onPointerUp, true);
+  doc.addEventListener("click", onClick, true);
   return () => {
     doc.removeEventListener("focusin", onFocus, true);
     doc.removeEventListener("keydown", onKeyDown, true);
     doc.removeEventListener("keyup", onKeyUp, true);
     doc.removeEventListener("pointerdown", onPointerDown, true);
     doc.removeEventListener("pointerup", onPointerUp, true);
+    doc.removeEventListener("click", onClick, true);
     kept = null;
   };
 }
