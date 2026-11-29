@@ -80,12 +80,58 @@ describe("a Drive failure keeps its reason, and a passing one is retried over mi
     expect(r).not.toContain("NOTICE");
   });
 
-  it("spreads rclone's retries over minutes, rather than three back to back", async () => {
+  it("spreads rclone's retries over minutes for the copy, rather than three back to back", async () => {
     const { DRIVE_RETRY } = await import("../deploy/backupReason.mjs");
     expect(DRIVE_RETRY).toEqual(["--retries", "5", "--retries-sleep", "2m"]);
     const script = readFileSync(join(root, "deploy", "backup.mjs"), "utf8");
-    // the copy and the check both carry them
-    expect(script.match(/\.\.\.DRIVE_RETRY/g)?.length).toBe(2);
+    // the copy carries them; the check compares once whatever they say, so the script retries it itself (R91)
+    expect(script.match(/\.\.\.DRIVE_RETRY/g)?.length).toBe(1);
+    expect(script).toMatch(/\["copy", dest, `\$\{REMOTE\}\/\$\{date\}`, \.\.\.stayHere, \.\.\.DRIVE_RETRY\]/);
     expect(script).toContain("failureReason(");
+  });
+});
+
+describe("the Drive steps rclone does not retry are retried by the backup itself (R91)", () => {
+  it("a step that fails and then works is tried again after the wait, and its answer kept", async () => {
+    const { retrying } = await import("../deploy/backupReason.mjs");
+    const waits: number[] = [];
+    let calls = 0;
+    const out = retrying(
+      () => {
+        calls++;
+        if (calls < 3) throw new Error("couldn't list directory");
+        return "checked";
+      },
+      { tries: 4, waitMs: 120_000, sleep: (ms) => void waits.push(ms) },
+    );
+    expect(out).toBe("checked");
+    expect(calls).toBe(3);
+    expect(waits).toEqual([120_000, 120_000]);
+  });
+
+  it("a step that keeps failing throws its last failure after the last try, with no wait after it", async () => {
+    const { retrying } = await import("../deploy/backupReason.mjs");
+    const waits: number[] = [];
+    let calls = 0;
+    expect(() =>
+      retrying(
+        () => {
+          calls++;
+          throw new Error(`fault ${calls}`);
+        },
+        { tries: 4, waitMs: 1, sleep: (ms) => void waits.push(ms) },
+      ),
+    ).toThrow("fault 4");
+    expect(waits).toHaveLength(3);
+  });
+
+  it("the check and the prune are retried; a prune that keeps failing leaves the day's checked copy counted", () => {
+    const script = readFileSync(join(root, "deploy", "backup.mjs"), "utf8");
+    expect(script).toMatch(/retrying\(\(\) =>\s*execFileSync\("rclone", \["check"/);
+    const drive = script.indexOf("status.drive = true;");
+    const prune = script.indexOf('["lsf", "--dirs-only", REMOTE]');
+    expect(drive).toBeGreaterThan(0);
+    expect(prune, "the prune runs after today's copy is counted").toBeGreaterThan(drive);
+    expect(script).toMatch(/status\.error = `older Drive copies not removed: \$\{failureReason\(/);
   });
 });

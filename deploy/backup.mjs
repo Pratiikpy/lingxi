@@ -18,7 +18,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statS
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DRIVE_RETRY, failureReason } from "./backupReason.mjs";
+import { DRIVE_RETRY, failureReason, retrying } from "./backupReason.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = process.env.LINGXI_DATA_DIR ?? join(root, "services", "api", "data");
@@ -109,20 +109,28 @@ try {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) < cutoff) rmSync(join(DIR, d), { recursive: true, force: true });
   // a passing Drive fault is waited out: rclone's retries, spread over minutes (R81)
   execFileSync("rclone", ["copy", dest, `${REMOTE}/${date}`, ...stayHere, ...DRIVE_RETRY], { stdio: "pipe" });
-  // the same files, the same sizes, or it does not count (the files kept here are left out of both sides)
-  execFileSync(
-    "rclone",
-    ["check", dest, `${REMOTE}/${date}`, "--size-only", "--one-way", ...stayHere, ...DRIVE_RETRY],
-    { stdio: "pipe" },
+  // the same files, the same sizes, or it does not count (the files kept here are left out of both sides). rclone's
+  // check compares once, whatever its --retries, so a passing fault is waited out here (R91)
+  retrying(() =>
+    execFileSync("rclone", ["check", dest, `${REMOTE}/${date}`, "--size-only", "--one-way", ...stayHere], {
+      stdio: "pipe",
+    }),
   );
-  // older Drive copies than 30 days go
-  const driveCutoff = Date.now() - DRIVE_KEEP_DAYS * 86_400_000;
-  const days = execFileSync("rclone", ["lsf", "--dirs-only", REMOTE], { encoding: "utf8" })
-    .split("\n")
-    .map((l) => l.replace(/\/$/, "").trim())
-    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) < driveCutoff);
-  for (const d of days) execFileSync("rclone", ["purge", `${REMOTE}/${d}`], { stdio: "pipe" });
   status.drive = true;
+  // older Drive copies than 30 days go. Today's copy is there and checked whatever happens here, so a prune that keeps
+  // failing is reported beside it, not as the day's Drive copy failing (R91)
+  try {
+    retrying(() => {
+      const driveCutoff = Date.now() - DRIVE_KEEP_DAYS * 86_400_000;
+      const days = execFileSync("rclone", ["lsf", "--dirs-only", REMOTE], { encoding: "utf8" })
+        .split("\n")
+        .map((l) => l.replace(/\/$/, "").trim())
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) < driveCutoff);
+      for (const d of days) execFileSync("rclone", ["purge", `${REMOTE}/${d}`], { stdio: "pipe" });
+    });
+  } catch (e) {
+    status.error = `older Drive copies not removed: ${failureReason(e.stderr ?? e.message ?? e)}`;
+  }
 } catch (e) {
   // the reason, kept past rclone's long request addresses (R81)
   status.error = failureReason(e.stderr ?? e.message ?? e);
