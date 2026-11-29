@@ -24,6 +24,11 @@ const BOUND_MS = 200;
 const QUIET_MS = 4_000;
 /** What the worker may add to a frame by sharing the CPU with it. */
 const SHARED_CPU_MS = 100;
+/**
+ * R108: the bound's ceiling. A season fought on the main thread is one task of seconds; a quiet page whose own worst
+ * task reaches this cannot tell that from its drawing, so the run says so instead of passing on it.
+ */
+const CEILING_MS = 1_000;
 const hex = (els: Element[]) => bytesToHex(encode(els)).slice(2);
 
 /** An owned instinct at the gate budget: three references to a part of 999 NANDs (the reviewer's heavy card). */
@@ -134,7 +139,11 @@ for (const look of [
         quiet,
       )),
     );
-    const bound = Math.max(BOUND_MS, quietWorst + SHARED_CPU_MS);
+    expect(
+      quietWorst,
+      `the quiet page's own worst task is under ${CEILING_MS} ms, or this machine cannot tell a frame from a season fought on the main thread`,
+    ).toBeLessThan(CEILING_MS - SHARED_CPU_MS);
+    const bound = Math.min(CEILING_MS, Math.max(BOUND_MS, quietWorst + SHARED_CPU_MS));
     await button.click();
     await expect(button, "it says it is re-fighting, and cannot be pressed twice").toContainText(look.busy);
     await expect(button).toBeDisabled();
