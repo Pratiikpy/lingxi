@@ -142,3 +142,90 @@ describe("the handover waits while a key is held (R58)", () => {
     await act(async () => root.unmount());
   });
 });
+
+describe("a press the handover splits still lands, once (R99)", () => {
+  // CI's keyboard spec again (52bd4a7): Space on an instinct switch did nothing. A button acts on Space when the key comes
+  // up, on the element that got it down; the swap can land between the two, whenever React commits it, so the down went
+  // to the old screen's switch and the up to the new one's, and neither acted. The same for a finger or a mouse.
+  const space = (type: "keydown" | "keyup", el: Element) =>
+    el.dispatchEvent(new KeyboardEvent(type, { key: " ", code: "Space", bubbles: true }));
+  const pointer = (type: "pointerdown" | "pointerup", el: Element) =>
+    el.dispatchEvent(new PointerEvent(type, { button: 0, bubbles: true }));
+
+  async function split(press: (old: Element) => void, release: (now: Element) => void, which: number) {
+    const { mount } = await setUp();
+    const { watchHandover } = await import("./handoverFocus");
+    const stop = watchHandover();
+    try {
+      const first = await mount();
+      const old = first.host.querySelectorAll<HTMLButtonElement>(".instinct")[which]!;
+      old.focus();
+      press(old);
+      await act(async () => first.root.unmount());
+      first.host.remove();
+      const second = await mount();
+      const now = second.host.querySelectorAll<HTMLButtonElement>(".instinct")[which]!;
+      release(now);
+      return now;
+    } finally {
+      stop();
+    }
+  }
+
+  it("Space down on the old screen's switch and up on the new one's turns it on, once", async () => {
+    const now = await split(
+      (old) => space("keydown", old),
+      (n) => space("keyup", n),
+      0,
+    );
+    expect(document.activeElement, "the focus came back to it").toBe(now);
+    expect(now.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("a finger down on the old screen's switch and up on the new one's turns it on, once", async () => {
+    const now = await split(
+      (old) => pointer("pointerdown", old),
+      (n) => pointer("pointerup", n),
+      2,
+    );
+    expect(now.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("a press the swap did not split is left to the browser: no second click is added", async () => {
+    const { mount } = await setUp();
+    const { watchHandover } = await import("./handoverFocus");
+    const stop = watchHandover();
+    try {
+      const screen = await mount();
+      const sw = screen.host.querySelectorAll<HTMLButtonElement>(".instinct")[1]!;
+      sw.focus();
+      space("keydown", sw);
+      space("keyup", sw);
+      pointer("pointerdown", sw);
+      pointer("pointerup", sw);
+      // the test's browser adds no click of its own for Space, so any change here would be one this module added
+      expect(sw.getAttribute("aria-checked")).toBe("false");
+    } finally {
+      stop();
+    }
+  });
+
+  it("the focus goes back to where the player last was, however late the swap lands", async () => {
+    const { mount } = await setUp();
+    const { watchHandover } = await import("./handoverFocus");
+    const stop = watchHandover();
+    try {
+      const first = await mount();
+      const switches = first.host.querySelectorAll<HTMLButtonElement>(".instinct");
+      switches[0]!.focus();
+      // the player moves on after the hand-over began: the place kept is the latest one, not where the swap started
+      switches[2]!.focus();
+      await act(async () => first.root.unmount());
+      first.host.remove();
+      const second = await mount();
+      expect(document.activeElement).toBe(second.host.querySelectorAll(".instinct")[2]);
+    } finally {
+      stop();
+    }
+  });
+});

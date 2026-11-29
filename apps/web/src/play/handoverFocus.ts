@@ -26,21 +26,90 @@ const textOf = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim
 const sameControl = (el: HTMLElement, p: Place) =>
   el.tagName === p.tag && el.className === p.cls && textOf(el) === p.text;
 
-/** Notes where the focus is inside `root` (the hatch screen), to be put back once the full game has drawn it again. */
-export function keepFocus(root: Element | null): void {
-  kept = null;
-  const at = document.activeElement;
-  if (!root || !(at instanceof HTMLElement) || !root.contains(at)) return;
+/** Where `at` is among `root`'s controls, told apart as the same screen drawn again will draw it; null when not one. */
+function placeOf(root: Element, at: HTMLElement): Place | null {
   const index = focusables(root).indexOf(at);
-  if (index < 0) return;
+  if (index < 0) return null;
   const input = at instanceof HTMLInputElement ? at : null;
-  kept = {
+  return {
     index,
     tag: at.tagName,
     cls: at.className,
     text: textOf(at),
     start: input?.selectionStart ?? null,
     end: input?.selectionEnd ?? null,
+  };
+}
+
+/** Notes where the focus is inside `root` (the hatch screen), to be put back once the full game has drawn it again. */
+export function keepFocus(root: Element | null): void {
+  kept = null;
+  const at = document.activeElement;
+  if (!root || !(at instanceof HTMLElement) || !root.contains(at)) return;
+  kept = placeOf(root, at);
+}
+
+/** The controls a press of Space acts on, and a pointer's press: where a press that a swap splits is finished (R99). */
+const PRESSABLE =
+  'button, [role="switch"], [role="radio"], [role="checkbox"], input[type="checkbox"], input[type="radio"]';
+const HATCH = ".hatch";
+
+/**
+ * R99: a press the handover splits, still landing. A button acts on Space when the key comes up, on the element that got
+ * it down, and a click needs its pointer's down and up on one element. The swap lands whenever React commits it, which
+ * may be between the two (CI's keyboard spec, 52bd4a7: Space on an instinct switch did nothing, after R77): the down
+ * reaches the old screen's control, the up the new screen's same control, and neither acts. While this watches, such a
+ * press is finished on the new control, once; a press the swap did not split is left to the browser. And the focus is
+ * noted as it moves on a hatch screen, so the screen drawn next puts it back where the player last was, however late its
+ * swap lands. It watches only hatch screens, and is cheap: the page runs it for its whole life (main.tsx).
+ */
+export function watchHandover(doc: Document = document): () => void {
+  let press: { el: HTMLElement; place: Place } | null = null;
+  const control = (t: EventTarget | null): HTMLElement | null =>
+    t instanceof Element ? t.closest<HTMLElement>(PRESSABLE) : null;
+  const begin = (t: EventTarget | null) => {
+    const el = control(t);
+    const root = el?.closest(HATCH);
+    const place = el && root ? placeOf(root, el) : null;
+    press = el && place ? { el, place } : null;
+  };
+  const end = (t: EventTarget | null) => {
+    const p = press;
+    press = null;
+    // not split: the browser acts on it as ever
+    if (!p || p.el.isConnected) return;
+    const el = control(t);
+    if (el?.closest(HATCH) && sameControl(el, p.place)) el.click();
+  };
+  const onFocus = (e: FocusEvent) => {
+    const at = e.target;
+    const root = at instanceof HTMLElement ? at.closest(HATCH) : null;
+    if (root && at instanceof HTMLElement) kept = placeOf(root, at) ?? kept;
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === " " && !e.repeat) begin(e.target);
+  };
+  const onKeyUp = (e: KeyboardEvent) => {
+    if (e.key === " ") end(e.target);
+  };
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button === 0) begin(e.target);
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    if (e.button === 0) end(e.target);
+  };
+  doc.addEventListener("focusin", onFocus, true);
+  doc.addEventListener("keydown", onKeyDown, true);
+  doc.addEventListener("keyup", onKeyUp, true);
+  doc.addEventListener("pointerdown", onPointerDown, true);
+  doc.addEventListener("pointerup", onPointerUp, true);
+  return () => {
+    doc.removeEventListener("focusin", onFocus, true);
+    doc.removeEventListener("keydown", onKeyDown, true);
+    doc.removeEventListener("keyup", onKeyUp, true);
+    doc.removeEventListener("pointerdown", onPointerDown, true);
+    doc.removeEventListener("pointerup", onPointerUp, true);
+    kept = null;
   };
 }
 
@@ -52,6 +121,9 @@ export function restoreFocus(root: Element | null): boolean {
   const p = kept;
   kept = null;
   if (!p || !root) return false;
+  // R99: only a focus the swap took away is put back; one the player already has somewhere is left where it is
+  const at0 = document.activeElement;
+  if (at0 instanceof HTMLElement && at0 !== document.body && at0.isConnected) return false;
   const all = focusables(root);
   const at = all[p.index];
   const el = at && sameControl(at, p) ? at : all.find((e) => sameControl(e, p));
