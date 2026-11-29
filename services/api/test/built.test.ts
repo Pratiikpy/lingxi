@@ -39,6 +39,11 @@ function quietEnv(port: number): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PORT: String(port),
+    // R106: what the server keeps in the system's temp folder (its waiting moves, lingxi-moves-<port>) goes in this
+    // scratch folder too, removed with it; the built server runs no tsx, so no compile cache is moved with it
+    TEMP: dir,
+    TMP: dir,
+    TMPDIR: dir,
     LINGXI_SECRETS: join(dir, "none.env"),
     LINGXI_IP_KEY_FILE: join(dir, "ip-key"),
     LINGXI_SITE: siteOfItsOwn(dir),

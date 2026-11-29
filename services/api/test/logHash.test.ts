@@ -20,7 +20,9 @@ const tmp = () => mkdtempSync(join(tmpdir(), "lx-hash-"));
 describe("a diary's hash is worked out off the request thread (A114)", () => {
   it("the worker's hash is the chain's", async () => {
     const words = junk("1", 2_000).words;
-    expect(await createLogHasher()(words)).toBe(chainAll(ZERO_HASH, words));
+    // R110: a budget this test's own time allows (cold, on a busy machine, a first hash may pass the 5 s one); the
+    // budget itself is tested below, at 1 ms
+    expect(await createLogHasher({ budgetMs: 25_000 })(words)).toBe(chainAll(ZERO_HASH, words));
   });
 
   it("one runs at a time and a few wait; past that, and past the budget, the answer is null, never a guess", async () => {
@@ -41,7 +43,12 @@ describe("a diary's hash is worked out off the request thread (A114)", () => {
 
   it("a junk post at the send limit leaves the server answering others while it is checked", async () => {
     const store = createDiaryStore(tmp(), { now: () => NOW });
-    const app = withDiaries(new Hono(), store, async () => onChain("0x" + "ab".repeat(32)));
+    // R110: the hasher's worker started, and its code compiled, before the post: the server keeps one worker for every
+    // hash (A145), so the post meets a warm one; cold, its first hash could pass the 5 s budget under a full parallel run
+    // and be answered "busy", which is not what this test asks about
+    const hash = createLogHasher({ budgetMs: 25_000 });
+    expect(await hash([1], "198.51.100.9"), "the worker answers").not.toBeNull();
+    const app = withDiaries(new Hono(), store, async () => onChain("0x" + "ab".repeat(32)), hash);
     const words = junk("5", 100_000);
     const body = JSON.stringify(words);
     // what the hash costs on this thread, measured now, so the bound holds on a busy machine as on an idle one
@@ -106,7 +113,10 @@ describe("the hash queue is shared fairly, and the worker is kept (A145)", () =>
     expect(hash.workersStarted(), `one worker for five hashes (${Math.round(five)} ms)`).toBe(1);
     const slow = createLogHasher({ budgetMs: 1 });
     expect(await slow(junk("1", 100_000).words, "198.51.100.2")).toBeNull();
-    expect(await createLogHasher({ budgetMs: 5_000 })(words, "198.51.100.3")).toBe(want);
+    // R110: the worker past its budget was ended, so the next hash is given a new one; counted, not timed (a fresh
+    // hasher with a 5 s budget, as here before, met a cold worker and missed it on a busy machine)
+    expect(await slow(junk("1", 100_000).words, "198.51.100.3")).toBeNull();
+    expect(slow.workersStarted(), "a new worker after one past its budget").toBe(2);
   });
 
   it("a log that does not match costs its sender at least 64 KB of its day, however small", async () => {

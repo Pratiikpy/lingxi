@@ -14,7 +14,9 @@ const lesson = { when: { hunger: [3] }, then: { want: 5, mood: 2 } };
 
 describe("the mind check, in a worker (A62)", () => {
   it("says a mind is the circuit on chain, or is not, from a worker thread", async () => {
-    const check = createMindChecker();
+    // R110: a budget this test's own time allows, so a worker started and compiled cold on a busy machine is not "slow";
+    // the budget itself is the next test's
+    const check = createMindChecker({ budgetMs: 55_000 });
     expect(await check(gentle, "gentle", card([]))).toBe("same");
     expect(await check(gentle, "gentle", card([lesson]))).toBe("different");
   }, 60_000);

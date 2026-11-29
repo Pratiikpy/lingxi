@@ -6,6 +6,14 @@ import { Hono } from "hono";
 import { ZERO_HASH, chainAll } from "@lingxi/game";
 import { DIARY_FLOOR_WORDS, DIARY_WORDS_PER_MINUTE, MAX_SPENDERS, createDiaryStore } from "../src/diaries";
 import { withDiaries } from "../src/server";
+import { createLogHasher } from "../src/logHash";
+
+/**
+ * R110: the diaries' hasher with a budget these tests' own time allows: cold, on a busy machine, a worker's first hash
+ * may pass the server's 5 s budget and be answered "busy", which is not what these tests ask about (logHash.test.ts
+ * tests the budget itself)
+ */
+const roomyHasher = () => createLogHasher({ budgetMs: 25_000 });
 
 const words = [0x1234, 0x0001, 0xffff, 0x2a2a];
 const log = {
@@ -47,7 +55,7 @@ describe("public diaries", () => {
 
   it("serves it to anyone, streamed from its file, and refuses a log for another pet's page", async () => {
     const store = createDiaryStore(tmp(), { now: () => NOW });
-    const app = withDiaries(new Hono(), store, async (id) => (id === "7" ? onChain(hash) : null));
+    const app = withDiaries(new Hono(), store, async (id) => (id === "7" ? onChain(hash) : null), roomyHasher());
     const post = (id: string, body: unknown) =>
       app.request(`/api/pets/${id}/log`, {
         method: "POST",
@@ -173,7 +181,7 @@ describe("diaries bounded (A39)", () => {
 
   it("answers a refusal a player can meet with ok: false, not an error a browser would log", async () => {
     const store = createDiaryStore(tmp(), { now: () => NOW, perAddressBytesPerDay: 10 });
-    const app = withDiaries(new Hono(), store, async () => onChain(hash));
+    const app = withDiaries(new Hono(), store, async () => onChain(hash), roomyHasher());
     const r = await app.request("/api/pets/7/log", {
       method: "POST",
       headers: { "content-type": "application/json" },
