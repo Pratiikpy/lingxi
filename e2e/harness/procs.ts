@@ -150,9 +150,10 @@ export interface PinnedFork {
  * from both official endpoints with longer timeouts and more retries was tried, and on CI it made the fork tests' own
  * requests time out. anvil logs what it does (no --silent), so a run's anvil.log shows a failed read of X Layer (the
  * endpoint answers a burst from one address with CloudFront 403, which anvil does not retry); its cache is kept between
- * CI runs (stopSaving), so few reads leave the machine. LINGXI_E2E_UPSTREAM overrides the endpoint.
+ * CI runs (stopSaving), so few reads leave the machine. LINGXI_E2E_UPSTREAM overrides the endpoint. The states anvil
+ * spills to disk go to `statesDir`, the run's own folder, removed once anvil has stopped (R86, anvilState.ts).
  */
-export function forkArgs(fork: PinnedFork, port: number): string[] {
+export function forkArgs(fork: PinnedFork, port: number, statesDir: string): string[] {
   return [
     "--fork-url",
     process.env.LINGXI_E2E_UPSTREAM ?? fork.rpc,
@@ -162,5 +163,7 @@ export function forkArgs(fork: PinnedFork, port: number): string[] {
     String(port),
     "--chain-id",
     "196",
+    "--cache-path",
+    statesDir,
   ];
 }

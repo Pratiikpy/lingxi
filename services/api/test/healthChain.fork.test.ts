@@ -6,7 +6,7 @@
  * (`pnpm test:fork`): the node here is a fork of that fork, so killing it leaves the other tests' chain alone.
  */
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,7 +35,14 @@ describe.skipIf(!FORK)("a killed node, on the health report (R12)", () => {
     "the report says the chain is ok, the node is killed, and within a minute it says unreachable and why",
     async () => {
       const port = await freePort();
-      const node = spawn("anvil", ["--fork-url", FORK!, "--port", String(port), "--silent"], { stdio: "ignore" });
+      // this test's own folder: the node's spilled states (R86) and the report's data folder, removed after
+      const own = mkdtempSync(join(tmpdir(), "lingxi-health-fork-"));
+      mkdirSync(join(own, "data"));
+      const node = spawn(
+        "anvil",
+        ["--fork-url", FORK!, "--port", String(port), "--silent", "--cache-path", join(own, "anvil-states")],
+        { stdio: "ignore" },
+      );
       const gone = new Promise<void>((yes) => node.once("exit", () => yes()));
       try {
         const head = chainHead(`http://127.0.0.1:${port}`);
@@ -56,7 +63,7 @@ describe.skipIf(!FORK)("a killed node, on the health report (R12)", () => {
           modelBudget: createTokenBudget({ perDay: 1_000 }),
           relayer: null,
           watch: { head, indexed: () => 0 },
-          dataDir: mkdtempSync(join(tmpdir(), "lingxi-health-fork-")),
+          dataDir: join(own, "data"),
         });
         expect((await report.detail()).chain, "the node answers").toBe("ok");
 
@@ -74,6 +81,8 @@ describe.skipIf(!FORK)("a killed node, on the health report (R12)", () => {
         expect(took, "named within a minute of the node dying").toBeLessThan(MINUTE);
       } finally {
         node.kill();
+        await gone;
+        rmSync(own, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
       }
     },
     4 * MINUTE,

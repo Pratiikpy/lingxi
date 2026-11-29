@@ -7,7 +7,7 @@
  * mnemonic every Foundry and Hardhat install ships, and their balances are written into the fork.
  */
 
-import { anvilStateBefore, anvilStateSince, removeAnvilState } from "./anvilState";
+import { anvilStatesDir, removeAnvilStates } from "./anvilState";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createPublicClient, http, toHex, type Address, type PublicClient } from "viem";
@@ -39,8 +39,6 @@ export interface Run {
   players: Player[];
   /** every process this run started, to stop after */
   procs: Array<Pick<Started, "name" | "pid" | "log">>;
-  /** the state folder this run's anvil made, removed once it has stopped (R78) */
-  anvilState?: string[];
 }
 
 /** A test wallet's account; its key never leaves this process except into the game's dev server it signs for. */
@@ -55,7 +53,6 @@ export async function startRun(): Promise<Run> {
   const dir = join(ROOT, "e2e/.run", new Date().toISOString().replace(/[:.]/g, "-"));
   mkdirSync(join(dir, "stores"), { recursive: true });
   const procs: Run["procs"] = [];
-  let anvilState: string[] = [];
   const keep = (p: Started) => {
     procs.push({ name: p.name, pid: p.pid, log: p.log });
     return p;
@@ -65,10 +62,8 @@ export async function startRun(): Promise<Run> {
     const forkPort = await freePort();
     const rpc = `http://127.0.0.1:${forkPort}`;
     assertLocal(rpc);
-    // R78: the state folder this run's anvil makes is noted, to be removed after (a hard stop on Windows leaves it)
-    const stateBefore = anvilStateBefore();
     const anvil = keep(
-      start("anvil", process.env.ANVIL_BIN ?? "anvil", forkArgs(FORK, forkPort), {
+      start("anvil", process.env.ANVIL_BIN ?? "anvil", forkArgs(FORK, forkPort, anvilStatesDir(dir)), {
         cwd: dir,
         env: process.env,
         log: join(dir, "anvil.log"),
@@ -85,7 +80,6 @@ export async function startRun(): Promise<Run> {
       60_000,
       anvil.log,
     );
-    anvilState = anvilStateSince(stateBefore);
     const pub = createPublicClient({ transport: http(rpc) }) as PublicClient;
     // the fork's new blocks start at the real time, as mainnet's do: by default anvil carries on from the pinned
     // block's own time (18 Nov 2026), and the server counts "the last 7 days" from the real clock, so from 25 Nov
@@ -275,7 +269,7 @@ export async function startRun(): Promise<Run> {
     }
     for (const a of addresses.slice(3)) players.push({ index: players.length, address: a, web: "" });
 
-    const run: Run = { dir, fork: { rpc, block: FORK.block }, api, players, procs, anvilState };
+    const run: Run = { dir, fork: { rpc, block: FORK.block }, api, players, procs };
     // each run keeps its own record, so two runs on one machine never read each other's; the specs find it by the
     // environment the global setup hands its workers
     writeFileSync(join(dir, "run.json"), JSON.stringify(run, null, 2));
@@ -283,7 +277,7 @@ export async function startRun(): Promise<Run> {
     return run;
   } catch (e) {
     for (const p of procs.reverse()) stop(p);
-    removeAnvilState(anvilState);
+    removeAnvilStates(dir);
     throw e;
   }
 }
@@ -316,13 +310,14 @@ async function warmUp(web: string, log: string): Promise<void> {
   }
 }
 
-export async function stopRun(run: Pick<Run, "procs" | "dir" | "anvilState">): Promise<void> {
+export async function stopRun(run: Pick<Run, "procs" | "dir">): Promise<void> {
   // anvil last, and gently, so it saves the state it fetched for the next run (stopSaving)
   for (const p of [...run.procs].reverse()) {
     if (p.name === "anvil") await stopSaving(p);
     else stop(p);
   }
-  removeAnvilState(run.anvilState ?? []);
+  // the chain states anvil spilled are no log: they go once it has stopped (R86)
+  removeAnvilStates(run.dir);
   // the logs and stores stay for a look; the dev servers' bundled dependencies (most of a run's size) do not
   for (const name of readdirSync(run.dir))
     if (name.startsWith("vite-cache-")) rmSync(join(run.dir, name), { recursive: true, force: true, maxRetries: 3 });
