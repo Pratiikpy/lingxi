@@ -1,7 +1,8 @@
 /** The pieces of the game screen: top bar, meters, care buttons, thinking strip, tabs. */
 
 import { isOpen, useReveal } from "../game/reveal";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { fitName } from "./fitName";
 import { AnimatePresence, motion } from "motion/react";
 import { useVoice } from "../game/voice";
 import { decidingPart, mindForPet } from "../game/store";
@@ -111,6 +112,21 @@ export function TopBar({
   const now = gameNow();
   const done = [daily.fed, daily.played, daily.cleaned, daily.petted];
   const n = done.filter(Boolean).length;
+  // R101: the name sized so no word of it is cut while a smaller size would hold it (fitName.ts), again whenever its
+  // box changes size (a phone turned, the daily marks filling in, the web font arriving)
+  const nameBox = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const h = nameBox.current;
+    const b = h?.querySelector<HTMLElement>("b");
+    const box = h?.parentElement;
+    if (!h || !b || !box) return;
+    const run = () => fitName(b);
+    run();
+    void document.fonts?.ready.then(run);
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(run);
+    watch?.observe(box);
+    return () => watch?.disconnect();
+  }, [pet.name]);
   return (
     <header className="top">
       <div className="who">
@@ -129,7 +145,7 @@ export function TopBar({
         </div>
         <div style={{ minWidth: 0 }}>
           {/* P5: the room's one level-one heading is the pet's name, its title on screen too */}
-          <h1 className="who-title">
+          <h1 className="who-title" ref={nameBox}>
             <PetName name={pet.name} petId={recordOf(pet)?.petId} />
           </h1>
           {/* R33: one rule for the line under the name: its stage and its day where both fit (landscape and wider), its

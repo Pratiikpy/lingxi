@@ -60,6 +60,8 @@
   line-height: 1.05;
   overflow: hidden;
   overflow-wrap: anywhere;
+  /* R101: a word too long for its box even at its smallest (fitName.ts) breaks with a hyphen where the browser can */
+  hyphens: auto;
   padding-block: 4px;
   margin-block: -4px;
 }
