@@ -483,8 +483,11 @@ describe("live rooms send a card once per change, limit asks, and let quiet conn
 
   it("a connection silent past the idle time is closed with 4001, and one that does not answer pings is dropped", async () => {
     // the idle time far past the ping cycle, so which rule closed a socket shows in its close code alone (an idle close
-    // is 4001), never in a wall-clock bound a busy machine can miss
-    const quiet = new LiveRooms(undefined, undefined, { idleMs: 2_000, pingMs: 150 });
+    // is 4001), never in a wall-clock bound a busy machine can miss. The ping cycle is a bound too: a live socket's pong
+    // must come back within one cycle, and at 150 ms a loaded machine (the full parallel run, R83) delayed it past that,
+    // so the quiet socket was dropped as dead (1006). A cycle of 1.5 s leaves that margin ten times over; the dead socket
+    // still goes within two cycles, well before the idle time
+    const quiet = new LiveRooms(undefined, undefined, { idleMs: 7_500, pingMs: 1_500 });
     const server = createServer();
     attachLive(server, quiet, ["http://ok.test"]);
     await new Promise<void>((r) => server.listen(0, r));
