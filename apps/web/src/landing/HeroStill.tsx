@@ -6,7 +6,19 @@
 import { useEffect, useRef } from "react";
 import type { HeroPhase } from "./heroPhase";
 import { drawPet, toRgba } from "@lingxi/art";
-import { BG, GROUND, PET_AT, ROOM, heroScale, isNarrowBand } from "./heroArt";
+import {
+  BG,
+  GROUND,
+  OVER_BAND,
+  PET_AT,
+  ROOM,
+  clearSpans,
+  figureOn,
+  heroScale,
+  isNarrowBand,
+  nearestClear,
+  overBand,
+} from "./heroArt";
 import { PALETTE_OF } from "../scene/palette";
 
 /** The pet's resting frame as a small canvas, in the scene's size for this width (heroArt.ts). */
@@ -56,10 +68,14 @@ export function HeroStill({ phase }: { phase: HeroPhase }) {
         ctx.drawImage(img, 0, 0, size, size);
         ctx.restore();
       }
-      // the pet stands on the ground line, centred where the living scene starts it
+      // the pet stands on the ground line where the living scene starts it: on clear ground (heroArt.clearSpans)
       const pet = petCanvas(isNarrowBand(w));
-      const px = heroScale(h) * dpr;
-      const x = Math.round(Math.round((w / heroScale(h)) * PET_AT) * px - (pet.width * px) / 2);
+      const art = drawPet("gentle", isNarrowBand(w) ? "child" : "adult", { expression: "neutral" });
+      const room = heroScale(h);
+      const px = room * dpr;
+      const spans = clearSpans(Math.ceil(w / room), room, figureOn(h, room, ROOM - GROUND, art), overBand(el));
+      const at = nearestClear(Math.round((w / room) * PET_AT), spans);
+      const x = Math.round(at * px - (pet.width * px) / 2);
       ctx.drawImage(pet, x, top + GROUND * px - pet.height * px, pet.width * px, pet.height * px);
     };
     img.onload = () => {
@@ -69,6 +85,8 @@ export function HeroStill({ phase }: { phase: HeroPhase }) {
     img.src = BG[phase];
     const ro = new ResizeObserver(draw);
     ro.observe(el);
+    // the words over the band change size with the language and as fonts arrive, and move what is clear
+    el.parentElement?.querySelectorAll(OVER_BAND).forEach((o) => ro.observe(o));
     return () => {
       ro.disconnect();
       img.onload = null;

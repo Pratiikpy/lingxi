@@ -119,6 +119,9 @@ export function LandingApp() {
               {c.quiet}
             </a>
           </div>
+          {/* the hint invites taps on the living scene (the still has nothing to tap); under the buttons, where the pet
+              never stands, so it covers none of the ground (Prateek, 2026-11-29) */}
+          {living && <p className="l-hint">{c.hint}</p>}
         </div>
         {/* R28: after the headline in the page, so it is reached after it; on a phone it sits in its own row under the
             buttons, clear of the pet (landing.css) */}
@@ -131,8 +134,6 @@ export function LandingApp() {
             </button>
           ))}
         </div>
-        {/* the hint invites taps on the living scene; the still has nothing to tap */}
-        {living && <p className="l-hint">{c.hint}</p>}
       </header>
 
       <main className="l-main">

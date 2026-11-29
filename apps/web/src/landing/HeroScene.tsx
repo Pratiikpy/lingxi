@@ -11,7 +11,22 @@ import { useEffect, useRef } from "react";
 import { Application, Assets, Container, Sprite, type Texture } from "pixi.js";
 // the site sends a script policy without eval; this module gives Pixi the code paths that never need it
 import "pixi.js/unsafe-eval";
-import { BG, GROUND, PET_AT, ROOM, heroScale, isNarrowBand } from "./heroArt";
+import {
+  BG,
+  GROUND,
+  OVER_BAND,
+  PET_AT,
+  ROOM,
+  type Span,
+  clearSpans,
+  figureOn,
+  heroScale,
+  isNarrowBand,
+  nearestClear,
+  overBand,
+  spanOf,
+} from "./heroArt";
+import { drawCat, drawPet } from "@lingxi/art";
 import { catTexture, glyphTexture, petTexture } from "../scene/textures";
 
 export { type HeroPhase, phaseNow } from "./heroPhase";
@@ -108,13 +123,36 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
           for (const c of tiles.children) (c as Sprite).texture = t;
         });
       };
-      const ro = new ResizeObserver(layout);
-      ro.observe(el);
 
       const state = { x: 0, target: 0, dir: 1, hopAt: -1, nextWander: performance.now() + 2500 };
       const catState = { x: 30, dir: 1, mode: "walk" as "walk" | "sit" | "nap", until: performance.now() + 6000 };
       state.x = state.target = Math.round(span * PET_AT);
       catState.x = Math.round(span * 0.22);
+      // Prateek, 2026-11-29: the pet and the cat keep to clear ground, never standing behind a word or a button
+      // (heroArt.clearSpans): the pet starts, wanders and answers a tap there, and the cat turns where its ground ends
+      let petSpans: Span[] = [];
+      let catHome: Span | undefined;
+      const settle = () => {
+        const over = overBand(el);
+        const h = el.clientHeight;
+        const p = drawPet("gentle", isNarrowBand(el.clientWidth) ? "child" : "adult", { expression: "neutral" });
+        petSpans = clearSpans(span, scale, figureOn(h, scale, ROOM - ground, p), over);
+        const catSpans = clearSpans(span, scale, figureOn(h, scale, ROOM - ground - 5, drawCat("sit0")), over);
+        state.target = nearestClear(state.target, petSpans);
+        if (reduceMotion) state.x = state.target;
+        catState.x = nearestClear(catState.x, catSpans);
+        catHome = spanOf(catState.x, catSpans);
+      };
+      settle();
+      state.x = state.target;
+      const ro = new ResizeObserver(() => {
+        layout();
+        settle();
+      });
+      ro.observe(el);
+      // the words over the band change size with the language and as fonts arrive, and move what is clear
+      const watch = new ResizeObserver(settle);
+      el.parentElement?.querySelectorAll(OVER_BAND).forEach((o) => watch.observe(o));
       const hearts: Array<{ s: Sprite; vy: number; life: number }> = [];
       pet.on("pointertap", () => {
         state.hopAt = performance.now();
@@ -132,7 +170,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
       app.stage.on("pointertap", (e) => {
         if (e.target === pet) return;
         const local = world.toLocal(e.global);
-        state.target = Math.max(16, Math.min(span - 16, local.x));
+        state.target = nearestClear(Math.max(16, Math.min(span - 16, local.x)), petSpans);
       });
 
       let blinkAt = performance.now() + 1500;
@@ -142,11 +180,9 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
         const frames = Math.min(4, app.ticker.deltaTime);
         if (!reduceMotion) {
           if (now > state.nextWander && Math.abs(state.target - state.x) < 1) {
-            // wander on either side of the middle, where the headline's buttons sit
-            const side = Math.random() < 0.5 ? 0 : 1;
-            const lo = side ? span * 0.66 : 24;
-            const hi = side ? span - 24 : span * 0.34;
-            state.target = lo + Math.random() * Math.max(0, hi - lo);
+            // wander along the clear ground it stands on, so it never walks behind a word or a button
+            const here = spanOf(state.x, petSpans) ?? petSpans[0];
+            if (here) state.target = here[0] + Math.random() * (here[1] - here[0]);
             state.nextWander = now + 4000 + Math.random() * 5000;
           }
           const dx = state.target - state.x;
@@ -185,7 +221,9 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
         if (!reduceMotion) {
           if (catState.mode === "walk") {
             catState.x += catState.dir * 0.16 * frames;
-            if (catState.x > span - 10 || catState.x < 10) catState.dir *= -1;
+            const [lo, hi] = catHome ?? [10, span - 10];
+            if (catState.x >= hi) catState.dir = -1;
+            else if (catState.x <= lo) catState.dir = 1;
           }
           if (now > catState.until) {
             catState.mode = catState.mode === "walk" ? (Math.random() < 0.35 ? "nap" : "sit") : "walk";
@@ -224,6 +262,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
       document.addEventListener("visibilitychange", onVis);
       cleanup = () => {
         ro.disconnect();
+        watch.disconnect();
         document.removeEventListener("visibilitychange", onVis);
       };
     })();

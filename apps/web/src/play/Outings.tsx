@@ -12,6 +12,7 @@ import {
   DESTINATION,
   ITEM,
   STEPS_PER_FIND,
+  STEPS_PER_MINUTE,
   TRAVEL_RECIPES,
   WALK_MINUTES,
   tripBack,
@@ -165,8 +166,8 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
         <p className="label">{L("Go for a walk", "去散步")}</p>
         <p className="small">
           {L(
-            `${WALK_MINUTES} minutes together. On a phone, your real steps count; ${pet.name} finds something every ${STEPS_PER_FIND} steps (the first two walks a day).`,
-            `一起走 ${WALK_MINUTES} 分钟。用手机时按你真实的步数算；每 ${STEPS_PER_FIND} 步${pet.name}会找到一样东西（每天前两次散步）。`,
+            `${WALK_MINUTES} minutes together. On a phone your real steps count; on a computer, each minute counts as ${STEPS_PER_MINUTE} steps. ${pet.name} finds something every ${STEPS_PER_FIND} steps (the first two walks a day).`,
+            `一起走 ${WALK_MINUTES} 分钟。用手机时按你真实的步数算；用电脑时，每分钟算 ${STEPS_PER_MINUTE} 步。每 ${STEPS_PER_FIND} 步${pet.name}会找到一样东西（每天前两次散步）。`,
           )}
         </p>
         <button type="button" className="btn primary" disabled={starting || tooTired} onClick={() => void begin()}>

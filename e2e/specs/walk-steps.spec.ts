@@ -64,14 +64,26 @@ for (const look of [
   });
 }
 
-test("a device with no step sensor walks by minutes, and says so (en, light, phone) (P9, R1)", async ({ player }) => {
-  test.setTimeout(180_000);
-  const p = await player({ lang: "en", scheme: "light", size: "phone" });
-  const { page } = p;
-  await hatch(p, "Momo");
-  await sheet(page, "map");
-  await page.getByRole("button", { name: "Start walking" }).click();
-  await expect(page.locator(".outing-steps")).toContainText("from minutes: this device has no step sensor", {
-    timeout: 30_000,
+for (const look of [
+  { lang: "en", scheme: "light", size: "phone" },
+  { lang: "zh", scheme: "dark", size: "desktop" },
+] as const) {
+  test(`a device with no step sensor walks by minutes, and says so before and during the walk (${look.lang}, ${look.scheme}, ${look.size}) (P9, R1)`, async ({
+    player,
+  }) => {
+    test.setTimeout(180_000);
+    const p = await player(look);
+    const { page } = p;
+    await hatch(p, "Momo");
+    await sheet(page, "map");
+    // Prateek, 2026-11-29: the card said only how a phone counts; a computer's walk is counted by the clock, and it says so
+    await expect(page.locator(".outing-card").first()).toContainText(
+      p.t("on a computer, each minute counts as 100 steps", "用电脑时，每分钟算 100 步"),
+    );
+    await page.getByRole("button", { name: p.t("Start walking", "出发散步") }).click();
+    await expect(page.locator(".outing-steps")).toContainText(
+      p.t("from minutes: this device has no step sensor", "按分钟算：这台设备没有计步传感器"),
+      { timeout: 30_000 },
+    );
   });
-});
+}

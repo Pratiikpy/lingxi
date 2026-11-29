@@ -12,7 +12,31 @@
      without a box over the picture */
   --over-art:
     -1px 0 0 #2b2140, 1px 0 0 #2b2140, 0 -1px 0 #2b2140, 0 1px 0 #2b2140, -1px -1px 0 #2b2140, 1px -1px 0 #2b2140,
-    -1px 1px 0 #2b2140, 1px 1px 0 #2b2140, 0 3px 0 rgba(43, 33, 64, 0.7);
+    -1px 1px 0 #2b2140, 1px 1px 0 #2b2140, -2px 0 0 #2b2140, 2px 0 0 #2b2140, 0 -2px 0 #2b2140, 0 2px 0 #2b2140,
+    -2px -1px 0 #2b2140, 2px -1px 0 #2b2140, -2px 1px 0 #2b2140, 2px 1px 0 #2b2140, -1px -2px 0 #2b2140,
+    1px -2px 0 #2b2140, -1px 2px 0 #2b2140, 1px 2px 0 #2b2140, 0 4px 0 rgba(43, 33, 64, 0.75);
+}
+/* Prateek, 2026-11-29: the words over the scene blurred into bright leaves (the links, "See how it thinks", the title
+   at day and dusk). Two soft plum shades sit between the scene and the words, never over the pet's ground: one down
+   from the top behind the links, one round the title. Neither takes a tap; the scene under them still does. */
+.l-hero::before,
+.l-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.l-hero::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(27, 22, 48, 0.62),
+    rgba(27, 22, 48, 0.28) 64px,
+    rgba(27, 22, 48, 0) 128px
+  );
+}
+.l-hero::after {
+  background: radial-gradient(ellipse 44% 36% at 50% 33%, rgba(27, 22, 48, 0.42), rgba(27, 22, 48, 0) 72%);
 }
 .hero-scene {
   position: absolute;
@@ -65,6 +89,7 @@
   color: #fff7e8;
   font-family: var(--round);
   font-weight: 800;
+  font-size: 16px;
   text-decoration: none;
   text-shadow: var(--over-art);
   /* R9: each link 44 px tall and at least 44 wide (a two-character Chinese link was 34 by 35) */
@@ -154,7 +179,16 @@
   font-size: clamp(42px, 8vw, 92px);
   line-height: 0.96;
   color: #fff7e8;
-  text-shadow: 0 4px 0 #2b2140;
+  text-shadow:
+    -2px 0 0 #2b2140,
+    2px 0 0 #2b2140,
+    0 -2px 0 #2b2140,
+    0 2px 0 #2b2140,
+    -2px -2px 0 #2b2140,
+    2px -2px 0 #2b2140,
+    -2px 2px 0 #2b2140,
+    2px 2px 0 #2b2140,
+    0 6px 0 #2b2140;
   text-wrap: balance;
 }
 .l-copy p {
@@ -175,23 +209,38 @@
   margin-top: 20px;
 }
 .l-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid #2b2140;
+  border-radius: var(--r-pill);
+  background: rgba(255, 247, 232, 0.94);
+  color: #2b2140;
   font-family: var(--round);
   font-weight: 800;
-  color: #fff7e8;
-  text-shadow: var(--over-art);
-  text-underline-offset: 5px;
-  text-decoration-thickness: 2px;
-  padding: 10px 4px;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 4px 0 #2b2140;
+  transition:
+    transform var(--t-micro) var(--ease),
+    box-shadow var(--t-micro) var(--ease);
 }
-.l-hint {
-  position: absolute;
-  z-index: 2;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: 14px;
-  margin: 0;
-  padding: 6px 12px;
+.l-quiet:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #2b2140;
+}
+.l-quiet:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #2b2140;
+}
+.l-copy .l-hint {
+  display: inline-block;
+  max-width: none;
+  margin: 14px auto 0;
+  padding: 5px 12px;
   border-radius: var(--r-pill);
-  background: rgba(43, 33, 64, 0.78);
+  background: rgba(43, 33, 64, 0.8);
   color: #fff7e8;
   font-family: var(--round);
   font-weight: 700;
@@ -576,7 +625,7 @@
     font-size: 11.5px;
     text-align: center;
   }
-  .l-hint {
+  .l-copy .l-hint {
     display: none;
   }
 }
@@ -807,11 +856,13 @@
   background: linear-gradient(rgba(43, 33, 64, 0.5), rgba(43, 33, 64, 0));
   pointer-events: none;
 }
+/* top right, under the header, on the page's column: in a bottom corner it stood on the pet's ground, and a wide and
+   short screen put the pet behind it (Prateek, 2026-11-29) */
 .l-phase {
   color: #2b2140;
   position: absolute;
-  right: max(16px, calc((100% - 1120px) / 2));
-  bottom: 56px;
+  right: max(16px, calc((100% - 1088px) / 2));
+  top: 84px;
   z-index: 2;
   display: flex;
   gap: 2px;
@@ -870,7 +921,7 @@
   .l-phase {
     position: relative;
     right: auto;
-    bottom: auto;
+    top: auto;
     align-self: center;
     margin-top: var(--s5);
   }
@@ -1238,5 +1289,12 @@
 @media (min-width: 861px) {
   .demo-friends {
     justify-self: end;
+  }
+}
+/* a short desktop band (1280 by 720 and less tall) has no room under the buttons for the hint: it was cut by the band's
+   bottom edge, so it is left out there; the pet still answers taps */
+@media (min-width: 861px) and (max-height: 740px) {
+  .l-copy .l-hint {
+    display: none;
   }
 }
