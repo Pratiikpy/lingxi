@@ -121,6 +121,20 @@ test("the two fee rails: an OKB piece pays the project, a BEM piece is burned, a
       })
       .toBe(true);
     await expect(earned).toContainText("来自 OKB 衣服市场");
+    // R111: the BEM piece's burn too, before the recount compares: the server counts the two markets in its own minute,
+    // and CI on c9eb92b ran the recount while the page still read 0 burned (the chain, 0.015 BEM)
+    const burnt = (BEM_PRICE * 300n + 9_999n) / 10_000n;
+    await expect
+      .poll(
+        async () => {
+          const n = (await (await fetch(`${run.api}/api/numbers?fresh=${Date.now()}`)).json()) as {
+            burned?: { market?: string | number };
+          };
+          return BigInt(n.burned?.market ?? 0) >= burnt;
+        },
+        { message: "the BEM piece's burn is counted", timeout: 240_000, intervals: [10_000] },
+      )
+      .toBe(true);
   });
 
   await test.step("the recount, by its own path from this fork, agrees with every number on the page", async () => {
