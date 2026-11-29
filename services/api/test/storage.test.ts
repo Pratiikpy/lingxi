@@ -5,10 +5,10 @@
  * free space and the writes that failed; and the public answer says `store: false` while the server cannot save, so the
  * outside check can tell the owner.
  */
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { saveJson, writeFlushed } from "../src/durable";
 import { DISK_ALARM_GB, diskFreeGb, forgetStorage, storeOk, watchDisk, writeFailures } from "../src/storage";
 import { createApp } from "../src/server";
@@ -18,7 +18,16 @@ import { createTokenBudget } from "../src/tokenBudget";
 
 afterEach(() => forgetStorage());
 
-const dir = () => mkdtempSync(join(tmpdir(), "lingxi-storage-"));
+// every test's folder is removed after the file (R95: they were left behind, 310 of them)
+const made: string[] = [];
+afterAll(() => {
+  for (const d of made) rmSync(d, { recursive: true, force: true, maxRetries: 3 });
+});
+const dir = () => {
+  const d = mkdtempSync(join(tmpdir(), "lingxi-storage-"));
+  made.push(d);
+  return d;
+};
 const MIN = 60_000;
 
 describe("a store write that fails is noted (R45)", () => {
