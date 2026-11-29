@@ -6,7 +6,7 @@
  * e2e/specs/header-name.spec.ts.
  */
 import { describe, expect, it } from "vitest";
-import { NAME_MIN_PX, fittedSize } from "./fitName";
+import { NAME_MIN_PX, characters, fittedSize, longestFitting } from "./fitName";
 
 describe("the size the header's name is drawn at (R101)", () => {
   it("keeps its own size when its words fit", () => {
@@ -22,5 +22,20 @@ describe("the size the header's name is drawn at (R101)", () => {
   });
   it("the floor is a heading's size still read at a glance", () => {
     expect(NAME_MIN_PX).toBe(14);
+  });
+});
+
+describe("a name two lines cannot hold, shortened between its characters (R104)", () => {
+  it("counts a character as a reader sees it: an emoji, a Chinese character, a letter", () => {
+    expect(characters("Mochi")).toHaveLength(5);
+    expect(characters("小团子")).toEqual(["小", "团", "子"]);
+    expect(characters("Bo👩‍🚀")).toEqual(["B", "o", "👩‍🚀"]);
+  });
+  it("keeps the most characters that fit with the ellipsis after them", () => {
+    const chars = characters("小团子球球球球球球球球球");
+    // a box that holds eight characters' width, the ellipsis counting as one
+    expect(longestFitting(chars, (shown) => characters(shown).length <= 8)).toBe(7);
+    expect(longestFitting(chars, () => true)).toBe(chars.length);
+    expect(longestFitting(chars, () => false)).toBe(0);
   });
 });

@@ -112,15 +112,15 @@ export function TopBar({
   const now = gameNow();
   const done = [daily.fed, daily.played, daily.cleaned, daily.petted];
   const n = done.filter(Boolean).length;
-  // R101: the name sized so no word of it is cut while a smaller size would hold it (fitName.ts), again whenever its
-  // box changes size (a phone turned, the daily marks filling in, the web font arriving)
+  // R101, R104: the name sized to fit its two lines whole, or shortened with its whole name on the heading (fitName.ts),
+  // again whenever its box changes size (a phone turned, the daily marks filling in, the web font arriving)
   const nameBox = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const h = nameBox.current;
     const b = h?.querySelector<HTMLElement>("b");
     const box = h?.parentElement;
     if (!h || !b || !box) return;
-    const run = () => fitName(b);
+    const run = () => fitName(b, h);
     run();
     void document.fonts?.ready.then(run);
     const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(run);

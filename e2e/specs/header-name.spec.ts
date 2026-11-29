@@ -49,3 +49,46 @@ for (const width of [390, 360]) {
     expect((await nameLayout(p.page)).size, "a name that fits keeps its own size").toBe(18);
   });
 }
+
+/** What the header's name draws, at what size, in how many lines, and how much of it the box hides below. */
+async function drawn(page: Page) {
+  return page.evaluate(() => {
+    const b = document.querySelector<HTMLElement>(".who-title b")!;
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    return {
+      shown: b.textContent ?? "",
+      heading: document.querySelector(".who-title")!.getAttribute("aria-label"),
+      lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+      hidden: b.scrollHeight - b.clientHeight,
+    };
+  });
+}
+
+test("a name that needs three lines at its own size steps down to two, every word whole; nothing shows below (R104)", async ({
+  player,
+}) => {
+  const p = await player({ lang: "en", scheme: "light", size: "phone" });
+  await p.page.setViewportSize({ width: 360, height: 844 });
+  await hatch(p, "Ana Bo Cy Di");
+  await expect.poll(async () => (await drawn(p.page)).shown).toBe("Ana Bo Cy Di");
+  const four = await drawn(p.page);
+  expect(four.lines, "two lines").toBeLessThanOrEqual(2);
+  expect(four.hidden, "no third line under the box").toBeLessThanOrEqual(1);
+  expect((await nameLayout(p.page)).words).toEqual({ Ana: true, Bo: true, Cy: true, Di: true });
+});
+
+test("a Chinese name too long for two lines even at the floor ends in an ellipsis, its whole name on the heading (R104)", async ({
+  player,
+}) => {
+  const p = await player({ lang: "zh", scheme: "dark", size: "phone" });
+  const name = "小团子球球球球球球球球球";
+  await hatch(p, name);
+  await expect.poll(async () => (await drawn(p.page)).shown.endsWith("…")).toBe(true);
+  const long = await drawn(p.page);
+  expect(name.startsWith(long.shown.slice(0, -1)), "a beginning of the name").toBe(true);
+  expect(long.heading, "the whole name for a screen reader").toBe(name);
+  expect(long.lines).toBeLessThanOrEqual(2);
+  expect(long.hidden, "no third line under the box").toBeLessThanOrEqual(1);
+  await p.page.locator(".top").screenshot({ path: test.info().outputPath("name-long-zh.png") });
+});
