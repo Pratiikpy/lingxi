@@ -18,3 +18,18 @@ describe("quote marks in English are Latin ones", () => {
     expect(css).toMatch(/--body: "Noto Sans SC"/);
   });
 });
+
+describe("quote marks in Chinese are full-width ones (R97)", () => {
+  // the review: on a Chinese page, Pet School's "“有玩具要和朋友分享”" drew its quotes 5.3 px wide, the line being set
+  // in --round, whose first face (Baloo 2) is a Latin one with narrow quotes
+  it("a CJK face is declared for the curly quotes alone, from the faces Chinese text is set in", () => {
+    expect(css).toMatch(
+      /font-family: "Lingxi CJK Quotes";\s*src:\s*local\("Noto Sans SC"\), local\("Noto Sans CJK SC"\)[^;]*local\("Microsoft YaHei"\)[^;]*;\s*unicode-range: U\+2018-201F;/,
+    );
+  });
+  it("a Chinese page puts it first in the rounded faces (labels follow them), and an English page does not", () => {
+    expect(css).toMatch(/html:lang\(zh\) \{\s*--round:\s*"Lingxi CJK Quotes", "Baloo 2 Variable"/);
+    expect(css).toMatch(/--round: "Baloo 2 Variable"/);
+    expect(css).toMatch(/--label: var\(--round\)/);
+  });
+});

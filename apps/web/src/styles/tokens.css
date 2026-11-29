@@ -255,3 +255,18 @@ html:lang(en) {
     "Lingxi Latin Quotes", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI",
     sans-serif;
 }
+/* R97: and the other way round. Labels and titles are set in --round, whose first face, Baloo 2, is a Latin one: on a
+   Chinese page its narrow quotes (5.3 px at 16 px) stood cramped against the characters. There the quote marks come
+   from the faces Chinese text is set in (on Android, Noto Sans CJK; on Apple, PingFang; on Windows, YaHei) */
+@font-face {
+  font-family: "Lingxi CJK Quotes";
+  src:
+    local("Noto Sans SC"), local("Noto Sans CJK SC"), local("NotoSansCJKsc-Regular"), local("Source Han Sans SC"),
+    local("PingFang SC"), local("PingFangSC-Regular"), local("Microsoft YaHei"), local("Hiragino Sans GB");
+  unicode-range: U+2018-201F;
+}
+html:lang(zh) {
+  --round:
+    "Lingxi CJK Quotes", "Baloo 2 Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-rounded, system-ui,
+    sans-serif;
+}
