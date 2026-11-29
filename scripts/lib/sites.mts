@@ -24,6 +24,12 @@ export const SITE_INPUTS = [
   ":(exclude)**/*.test.ts",
   ":(exclude)**/*.test.tsx",
 ];
+/**
+ * What the README's images are made of: the site, less the landing's own page. The images are taken from the proof,
+ * tree, numbers and game pages (scripts/readme-shots.mts, readme-phones.mts), never from the landing, and no other page
+ * imports the landing's files (both held by sites.test.mts), so a change to the landing alone leaves every image true.
+ */
+export const README_IMAGE_INPUTS = [...SITE_INPUTS, ":(exclude)apps/web/src/landing", ":(exclude)apps/web/index.html"];
 /** And the live server's own code and settings, with the request schemas it validates by (the game reads only their types). */
 export const SERVER_INPUTS = [
   "services/api/src",

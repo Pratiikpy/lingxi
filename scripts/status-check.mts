@@ -23,7 +23,15 @@ import { fileURLToPath } from "node:url";
 import { hasBannedName, scanNames } from "../packages/world/src/names.ts";
 import { retryNote, steadyFetch } from "./lib/steadyFetch.mts";
 import { backupProblem } from "./lib/backupVerdict.mts";
-import { SERVER_INPUTS, SHOTS_FILE, SITE_INPUTS, currentness, onChainFile, parseBuild } from "./lib/sites.mts";
+import {
+  README_IMAGE_INPUTS,
+  SERVER_INPUTS,
+  SHOTS_FILE,
+  SITE_INPUTS,
+  currentness,
+  onChainFile,
+  parseBuild,
+} from "./lib/sites.mts";
 import { LINGXI_SITE } from "../packages/chain/src/site.ts";
 
 type Verdict = "PASS" | "FAIL" | "PENDING";
@@ -326,7 +334,8 @@ async function siteChecks(): Promise<void> {
         !currentness(
           { commit: shots[f].commit, dirty: false, builtAt: "" },
           head,
-          (c) => spawnSync("git", ["diff", "--quiet", c, head, "--", ...SITE_INPUTS], { cwd: root }).status === 0,
+          (c) =>
+            spawnSync("git", ["diff", "--quiet", c, head, "--", ...README_IMAGE_INPUTS], { cwd: root }).status === 0,
         ).current,
     );
     const why = missing.length
