@@ -322,7 +322,7 @@ export function HandheldApp() {
     <main className="hh-page">
       <header className="hh-head">
         <div className="v-head">
-          <a className="v-brand" href="play.html">
+          <a className="v-brand" href="index.html">
             Lingxi · 灵犀
           </a>
           <button type="button" className="v-lang" onClick={switchLanguage}>

@@ -200,7 +200,7 @@ export function VerifyApp() {
   return (
     <main className="verify">
       <header className="v-head">
-        <a href="play.html" className="v-brand">
+        <a href="index.html" className="v-brand">
           Lingxi · 灵犀
         </a>
         <button type="button" className="v-lang" onClick={toggle}>
