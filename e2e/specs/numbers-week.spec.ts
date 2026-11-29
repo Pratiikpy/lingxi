@@ -105,35 +105,46 @@ test("the numbers page counts the week, tells a free keep from an own-wallet kee
 
   let after: Live = before;
   await test.step("the live numbers count both keeps apart, the week's hatches, and the circuits taped out", async () => {
+    // R100: other specs in this job keep pets on the same fork at the same time (save-day keeps two), so the numbers
+    // grow by theirs too: CI on 037926e counted 3 own-wallet keeps here, ours and theirs. This window shows both kinds
+    // counted; the exact count is the recount's below, which reads the chain by its own path and must agree on every
+    // total, so a keep put in the wrong kind, or counted twice, still fails there
     await expect
       .poll(
         async () => (
           (after = await live(run.api)),
-          [after.kept!.own - before.kept!.own, after.kept!.sponsored - before.kept!.sponsored]
+          [after.kept!.own - before.kept!.own >= 1, after.kept!.sponsored - before.kept!.sponsored >= 1]
         ),
-        { message: "one more own-wallet keep and one more sponsored keep", timeout: 300_000, intervals: [10_000] },
+        { message: "the own-wallet keep and the sponsored keep counted", timeout: 300_000, intervals: [10_000] },
       )
-      .toEqual([1, 1]);
+      .toEqual([true, true]);
     expect(after.kept!.other, "no pet counted as kept by a stranger").toBe(before.kept!.other);
-    expect(after.week!.hatched - before.week!.hatched, "both hatches fall in the last 7 days").toBe(2);
+    expect(after.week!.hatched - before.week!.hatched, "both hatches fall in the last 7 days").toBeGreaterThanOrEqual(
+      2,
+    );
     expect(after.week!.hatchers, "two wallets hatched this week").toBeGreaterThanOrEqual(2);
+    // the week's count is the processor's own (C7): on a fork of mainnet it holds the real week's circuits too, so it
+    // grows by exactly the circuits taped out since the baseline, and is never below them (P3a). The processor's count
+    // moves the moment a circuit is taped out and the walk a little after, so with other specs taping out on this fork
+    // too (R100) the two are read until the walk has caught up
     await expect
-      .poll(async () => ((after = await live(run.api)), after.circuits!.minted - before.circuits!.minted), {
-        message: "the keeps' circuits were walked",
-        timeout: 300_000,
-        intervals: [10_000],
-      })
-      .toBeGreaterThanOrEqual(1);
+      .poll(
+        async () => {
+          after = await live(run.api);
+          const walked = after.circuits!.minted - before.circuits!.minted;
+          return [walked >= 1, after.circuits!.last7d! - before.circuits!.last7d! === walked];
+        },
+        {
+          message: "the keeps' circuits were walked, and the week's count grew by exactly them",
+          timeout: 300_000,
+          intervals: [10_000],
+        },
+      )
+      .toEqual([true, true]);
     expect(
       after.circuits!.total,
       "the processor's own count is at least the circuits walked since the fork",
     ).toBeGreaterThanOrEqual(after.circuits!.minted);
-    // the week's count is the processor's own (C7): on a fork of mainnet it holds the real week's circuits too, so it
-    // grows by exactly the circuits taped out here, and is never below them (P3a)
-    expect(
-      after.circuits!.last7d! - before.circuits!.last7d!,
-      "the week's count grows by the circuits taped out here",
-    ).toBe(after.circuits!.minted - before.circuits!.minted);
     expect(after.circuits!.last7d!, "the week holds at least what was walked since the fork").toBeGreaterThanOrEqual(
       after.circuits!.minted,
     );
