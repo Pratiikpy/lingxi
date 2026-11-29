@@ -210,6 +210,22 @@ describe("a lesson's seen-sets, compact in memory (P10)", () => {
           l.report(key, ip(2_000_000 + u));
         }
     };
+    // R102: the same paths run once first, on a library thrown away, so what the engine allocates the first time it runs
+    // them (its compiled code, its caches) is not counted as the lessons': measured cold, a lesson at its largest read
+    // 14 KB in a fresh process and 11.0 KB under CI's coverage, and warm 9.6 to 10.0 KB, run after run
+    {
+      const warm = createLibrary(undefined, { max: 8, perSharer: 1_000 });
+      const warmKeys: string[] = [];
+      for (let i = 0; warmKeys.length < 8; i++) {
+        const r = warm.share(rule(10_000 + i) as never, "Mochi", "10.9.0.2", 1);
+        if (r.ok && r.isNew) warmKeys.push(r.key);
+      }
+      for (const key of warmKeys)
+        for (let u = 0; u < 266; u++) {
+          warm.use(key, ip(3_000_000 + u));
+          warm.report(key, ip(4_000_000 + u));
+        }
+    }
     const [exact, lib] = await bytesEach(
       n,
       () => createLibrary(undefined, { max: n, perSharer: 1_000 }),
