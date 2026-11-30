@@ -17,6 +17,7 @@ import { releaseSource } from "./releases";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { serve } from "@hono/node-server";
+import { outwaitTheTunnel } from "./keepAlive";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
@@ -370,6 +371,8 @@ if (isMain) {
   // forged cf-connecting-ip (see clientIp.ts)
   const hostname = process.env.LINGXI_HOST ?? "127.0.0.1";
   const server = serve({ fetch: app.fetch, port, hostname });
+  // the tunnel keeps idle connections 90 s; the server must keep them longer, or a reused one is reset (a 502)
+  outwaitTheTunnel(server as import("node:http").Server);
   // R17: each start is written down, so the report can say which had no release or watchdog action before it
   if (LEDGER_FILE) noteRestart(LEDGER_FILE, "server", "start");
   attachLive(server, live, origins);

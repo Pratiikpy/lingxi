@@ -70,7 +70,7 @@ const fromNetworkFirst = async (request, event) => {
   const cache = await caches.open(CACHE);
   // the one request to the network: its answer is kept whenever it comes, however late (R10)
   const fresh = fetch(request).then(async (answer) => {
-    if (answer.ok) await cache.put(request, answer.clone());
+    if (answer.status === 200) await cache.put(request, answer.clone());
     return answer;
   });
   const slow = new Promise((yes) => setTimeout(() => yes("slow"), PAGE_WAIT_MS));
@@ -93,25 +93,52 @@ const fromCacheFirst = async (request) => {
   const kept = await caches.match(request, SAME_FOR_ALL);
   if (kept) return kept;
   const answer = await fetch(request);
-  if (answer.ok) await (await caches.open(CACHE)).put(request, answer.clone());
+  if (answer.status === 200) await (await caches.open(CACHE)).put(request, answer.clone());
   return answer;
 };
 
+/**
+ * A sound or other media file is asked in ranges ("Range: bytes=0-"), and the network answers 206, Partial Content,
+ * which Cache Storage refuses to keep: putting it threw, the refusal was caught as a failed fetch, and the file was
+ * reported missing, so no sound ever played on a first visit. Media files are therefore fetched and kept whole, and the
+ * range asked for is cut from the whole copy here, online or offline.
+ */
+const RANGE = /^bytes=(\d*)-(\d*)$/;
+const sliced = async (whole, range) => {
+  const m = RANGE.exec(range.trim());
+  const body = await whole.arrayBuffer();
+  const size = body.byteLength;
+  if (!m || (m[1] === "" && m[2] === "")) return new Response(body, { status: 200, headers: whole.headers });
+  const start = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  const end = m[1] === "" || m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (start >= size || start > end)
+    return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+  const headers = new Headers(whole.headers);
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  headers.set("content-length", String(end - start + 1));
+  headers.set("accept-ranges", "bytes");
+  return new Response(body.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers });
+};
+
 const fromCacheThenRefresh = async (request, event) => {
+  const range = request.headers.get("range");
+  // a range is asked of the whole file: kept and fetched whole, under the file's own address
+  const whole = range ? request.url : request;
   const cache = await caches.open(ART);
-  const kept = await cache.match(request, SAME_FOR_ALL);
-  const fresh = fetch(request)
+  const kept = await cache.match(whole, SAME_FOR_ALL);
+  const fresh = fetch(whole)
     .then(async (answer) => {
-      if (answer.ok) await cache.put(request, answer.clone());
+      // only a whole answer is kept; a partial one (206) cannot be
+      if (answer.status === 200) await cache.put(whole, answer.clone());
       return answer;
     })
     .catch(() => undefined);
   if (kept) {
     event.waitUntil(fresh);
-    return kept;
+    return range ? sliced(kept, range) : kept;
   }
   const answer = await fresh;
-  if (answer) return answer;
+  if (answer) return range && answer.status === 200 ? sliced(answer, range) : answer;
   throw new Error("offline, and this art is not kept");
 };
 
