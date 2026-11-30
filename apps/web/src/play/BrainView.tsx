@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useMemo, useRef } from "react";
+import { itemSize, labelSize, lineOf, spread } from "./brainLabels";
 import {
   INPUT_FIELDS,
   compileProgram,
@@ -123,21 +124,31 @@ export function BrainView({ pet, reduceMotion }: { pet: Pet; reduceMotion: boole
         else ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
       }
-      // labels: input fields on the left, outputs on the right
-      ctx.font = `600 11px ${css.getPropertyValue("--round") || "system-ui"}`;
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = soft;
-      ctx.textAlign = "right";
-      for (const f of INPUT_FIELDS) {
+      // labels: input fields on the left, outputs on the right, each as near its pins as a line apart allows
+      // (brainLabels.ts: on a short room the pins crowd together and their labels lay on each other)
+      const font = css.getPropertyValue("--round") || "system-ui";
+      const edge = 6;
+      const ins: Array<[string, number, string]> = INPUT_FIELDS.map((f) => {
         const ys = Array.from({ length: f.bits }, (_, b) => pos.get(2 + f.lo + b)?.[1] ?? 0);
-        const y = (Math.min(...ys) + Math.max(...ys)) / 2;
-        ctx.fillText(lang === "zh" ? FIELD_ZH[f.name]! : f.name, left - 10, y);
-      }
+        return [lang === "zh" ? FIELD_ZH[f.name]! : f.name, (Math.min(...ys) + Math.max(...ys)) / 2, soft];
+      });
       const memYs = net.latches.map((_, j) => pos.get(latchBase + j)?.[1] ?? 0);
-      if (memYs.length) {
-        ctx.fillStyle = node;
-        ctx.fillText(lang === "zh" ? "记忆" : "memory", left - 10, (Math.min(...memYs) + Math.max(...memYs)) / 2);
-      }
+      if (memYs.length)
+        ins.push([lang === "zh" ? "记忆" : "memory", (Math.min(...memYs) + Math.max(...memYs)) / 2, node]);
+      const inSize = labelSize(ins.length, edge, H - edge);
+      const inAt = spread(
+        ins.map(([, y]) => y),
+        lineOf(inSize),
+        edge + inSize / 2,
+        H - edge - inSize / 2,
+      );
+      ctx.font = `600 ${inSize}px ${font}`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "right";
+      ins.forEach(([text, , color], i) => {
+        ctx.fillStyle = color;
+        ctx.fillText(text, left - 10, inAt[i]!);
+      });
       ctx.textAlign = "left";
       const out = trace.out;
       const groups: Array<[string, number[], string]> = [
@@ -145,24 +156,37 @@ export function BrainView({ pet, reduceMotion }: { pet: Pet; reduceMotion: boole
         [lang === "zh" ? "心情" : "mood", [3, 4], MOOD_NAMES[lang][(out >> 3) & 3]!],
         [lang === "zh" ? "习惯" : "habit", [5, 6, 7], ""],
       ];
-      for (const [name, bits, value] of groups) {
-        const ys = bits.map((b) => pos.get(outFirst + b)?.[1] ?? 0);
-        const y = (Math.min(...ys) + Math.max(...ys)) / 2;
+      // each output is two lines, its name over its value: the pair is spread as one
+      const outSize = itemSize(groups.length, 2, 4, edge, H - edge);
+      const pair = lineOf(outSize) * 2 + 4;
+      const outAt = spread(
+        groups.map(([, bits]) => {
+          const ys = bits.map((b) => pos.get(outFirst + b)?.[1] ?? 0);
+          return (Math.min(...ys) + Math.max(...ys)) / 2;
+        }),
+        pair,
+        edge + pair / 2,
+        H - edge - pair / 2,
+      );
+      const half = lineOf(outSize) / 2 + 1;
+      ctx.font = `600 ${outSize}px ${font}`;
+      groups.forEach(([name, , value], i) => {
+        const y = outAt[i]!;
         const x = W - right + 12;
         ctx.fillStyle = soft;
-        ctx.fillText(name, x, y - 7);
+        ctx.fillText(name, x, y - half);
         ctx.fillStyle = ink;
-        if (front >= cols && value && name === groups[0]![0]) {
+        if (front >= cols && value && i === 0) {
           // the decision wears its behaviour colour, as it does everywhere else
           const w = ctx.measureText(value).width;
           ctx.fillStyle = WANT_COLORS[out & 7]!;
           ctx.beginPath();
-          ctx.roundRect(x - 4, y, w + 8, 15, 7);
+          ctx.roundRect(x - 4, y + half - outSize * 0.68, w + 8, outSize * 1.36, outSize * 0.64);
           ctx.fill();
           ctx.fillStyle = "#2b2140";
         }
-        if (front >= cols) ctx.fillText(value, x, y + 7);
-      }
+        if (front >= cols) ctx.fillText(value, x, y + half);
+      });
       if (front < cols) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);

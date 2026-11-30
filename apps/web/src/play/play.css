@@ -1065,16 +1065,20 @@ html:has(.sheet) {
    caption and "TapeOut bytes" and "Verilog" ran past the overlay's foot, under the thinking strip */
 .circuit-overlay .brainview canvas {
   flex: 1 1 0;
-  min-height: 0;
+  /* never squeezed past where its labels read (brainLabels.ts): 296 gates in 95 px were a smudge */
+  min-height: 150px;
   height: auto;
   background: transparent;
   border-color: rgba(255, 243, 226, 0.5);
   --ink: #fff3e2;
   --ink-soft: #c9beea;
 }
+/* the circuit scrolls inside the overlay's padding, which ends at the thinking strip: a room too short for it at a
+   readable height (a 360 by 740 phone) scrolls it, and its caption and buttons are reached above the strip */
 .circuit-overlay .brainview {
   flex: 1 1 0;
   min-height: 0;
+  overflow-y: auto;
 }
 /* and while the circuit is open the pet's quest call steps aside: it sat over the circuit's "want" output */
 :has(> .circuit-overlay) .pet-quest {
