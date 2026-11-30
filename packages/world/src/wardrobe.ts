@@ -282,9 +282,24 @@ export function giveLaurel(w: WorldState): WorldState {
   return wd.owned.includes("laurel") ? w : { ...w, wardrobe: { ...wd, owned: [...wd.owned, "laurel"] } };
 }
 
-/** The set a full outfit completes: a piece in every slot, all of one theme. */
+/** The slots a theme has pieces for (Winter walk has no face piece, Scholar no hat). */
+const slotsOf = (set: string): Set<WearSlot> =>
+  new Set(
+    Object.values(PIECES)
+      .filter((p) => p.set === set)
+      .map((p) => p.slot),
+  );
+
+/**
+ * The set an outfit completes: the outfit is wholly one theme, a piece of it in every slot that theme has and nothing
+ * else worn. A theme with no piece for a slot leaves that slot empty (P6: asking for a piece in all three slots meant
+ * Winter walk and Scholar, two pieces each, could never give their titles).
+ */
 export function setOf(outfit: Outfit): string | null {
-  const sets = WEAR_SLOTS.map((s) => (outfit[s] ? PIECES[outfit[s]!]?.set : undefined));
-  if (sets.some((x) => !x)) return null;
-  return sets.every((x) => x === sets[0]) ? sets[0]! : null;
+  const worn = WEAR_SLOTS.filter((s) => outfit[s]);
+  const sets = worn.map((s) => PIECES[outfit[s]!]?.set);
+  const set = sets[0];
+  if (!set || sets.some((x) => x !== set)) return null;
+  const has = slotsOf(set);
+  return WEAR_SLOTS.every((s) => has.has(s) === worn.includes(s)) ? set : null;
 }

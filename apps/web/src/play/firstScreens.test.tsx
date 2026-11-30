@@ -35,13 +35,27 @@ async function mount(el: () => ReactElement) {
 describe("the first screens (B5)", () => {
   it("the familiarity meter says what it is in words, at nothing known too, and explains itself on a tap", async () => {
     await visit({ at: Date.UTC(2026, 10, 22, 9) });
-    const { Familiar } = await import("./Familiar");
-    const { host, close } = await mount(() => createElement(Familiar, { known: 0, size: 5 }));
+    const { Familiar, FamiliarWhy } = await import("./Familiar");
+    // P4: the chip in the room, its explanation in the notice lane, as the game lays them out
+    const { host, close, rerender } = await mount(() =>
+      createElement("div", null, createElement(Familiar, { known: 0, size: 5 }), createElement(FamiliarWhy)),
+    );
     const chip = host.querySelector("button.familiar")!;
     expect(chip.textContent).toContain("Known 0/5");
     expect(host.querySelector(".familiar-why")).toBeNull();
     await act(async () => (chip as HTMLButtonElement).click());
+    await rerender();
     expect(host.querySelector(".familiar-why")?.textContent).toMatch(/Look around here often/);
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+    expect(chip.getAttribute("aria-controls")).toBe(host.querySelector(".familiar-why")!.id);
+    // Escape closes it, as a second tap does
+    await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    await rerender();
+    expect(host.querySelector(".familiar-why"), "closed on Escape").toBeNull();
+    await act(async () => (chip as HTMLButtonElement).click());
+    await act(async () => (chip as HTMLButtonElement).click());
+    await rerender();
+    expect(host.querySelector(".familiar-why"), "closed on a second tap").toBeNull();
     close();
   });
 

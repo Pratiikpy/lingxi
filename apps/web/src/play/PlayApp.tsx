@@ -33,6 +33,7 @@ import { VisitorCards } from "./app/VisitorCards";
 import { Announcer } from "./Announcer";
 import { PetButton } from "./PetButton";
 import { OfflineNote } from "./OfflineNote";
+import { FamiliarWhy } from "./Familiar";
 import { useHatchDraft } from "./hatchDraft";
 import { TabBar, ThinkStrip, ToastView, TopBar, VoiceBubble, type Tab } from "./parts";
 import { useVoice } from "../game/voice";
@@ -492,6 +493,8 @@ function PetNotices({
       <NoticeLane>
         {/* R24: while the connection is down, first and for as long as it lasts; the notices below still take turns */}
         <OfflineNote />
+        {/* what the player just asked about, before any passing notice (P4) */}
+        {!circuit && <FamiliarWhy />}
         {/* a lesson being tried out: the pet's words about it are the one thing shown (H5) */}
         {trial && !quiet && <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} />} />}
         <QuestToast onOpenBook={() => pick("quests")} />

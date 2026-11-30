@@ -283,11 +283,17 @@ export const SETS: Readonly<Record<string, { name: { en: string; zh: string }; t
   drop: { name: { en: "Tape-out", zh: "流片" }, title: { en: "Tape-out engineer", zh: "流片工程师" } },
 };
 
-/** The set a full outfit completes, if any: one piece in each slot, all from the same set. */
+/**
+ * The set an outfit completes, if any: the outfit is wholly one set, a piece of it in every slot the set has pieces for
+ * and nothing else worn (the rule @lingxi/world's setOf keeps; P6: Winter walk and Scholar have two pieces each).
+ */
 export function completeSet(outfit: Outfit): string | null {
-  const sets = SLOTS.map((s) => (outfit[s] ? wearableOf(outfit[s]!)?.set : undefined));
-  if (sets.some((x) => !x)) return null;
-  return sets.every((x) => x === sets[0]) && SETS[sets[0]!] ? sets[0]! : null;
+  const worn = SLOTS.filter((s) => outfit[s]);
+  const sets = worn.map((s) => wearableOf(outfit[s]!)?.set);
+  const set = sets[0];
+  if (!set || !SETS[set] || sets.some((x) => x !== set)) return null;
+  const has = new Set(WEARABLES.filter((w) => w.set === set).map((w) => w.slot));
+  return SLOTS.every((s) => has.has(s) === worn.includes(s)) ? set : null;
 }
 
 /** Pieces in a set, by slot. */

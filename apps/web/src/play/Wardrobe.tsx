@@ -88,8 +88,8 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
           ) : (
             <p className="small">
               {L(
-                "Wear one piece of a theme in each slot for a title. Looks only: it never changes how it plays.",
-                "每个位置都穿同一主题的一件，就能得到称号。只是好看，不影响任何玩法。",
+                "Wear a whole set for a title: a piece of one theme in each slot it has. Looks only: it never changes how it plays.",
+                "穿齐一整套就能得到称号：同一主题有几个位置，就每个位置穿一件。只是好看，不影响任何玩法。",
               )}
             </p>
           )}
