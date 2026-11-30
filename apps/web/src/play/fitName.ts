@@ -69,17 +69,20 @@ export function fitName(el: HTMLElement, heading: HTMLElement | null, min = NAME
   const base = parseFloat(getComputedStyle(el).fontSize);
   if (!Number.isFinite(base) || el.clientWidth === 0) return;
   const fitsBox = () => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
+  // whole words need a pixel to spare: scrollWidth is rounded, and a word that only rounds into the box overflows it
+  const fitsWhole = () => el.scrollWidth < el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
   // words whole while the size steps down: to the heading's floor, and further, to WHOLE_MIN_PX, before any word
   // is broken (P7)
   el.style.overflowWrap = "normal";
   const fitsAt = (s: number) => {
     el.style.fontSize = `${s}px`;
-    return fitsBox();
+    return fitsWhole();
   };
   const whole = Math.min(min, WHOLE_MIN_PX);
   const wholeSize = fittedSize(base, whole, fitsAt);
   if (fitsAt(wholeSize)) {
-    el.style.overflowWrap = "";
+    // kept whole: words stay unbroken, so a width that rounded into the box can never be broken by the stylesheet's
+    // own wrapping (seen at 390 px: "Momobalo" over "n")
     el.style.fontSize = wholeSize >= base ? "" : `${wholeSize}px`;
     return;
   }

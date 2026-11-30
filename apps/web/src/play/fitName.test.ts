@@ -71,7 +71,7 @@ describe("a one-word name kept whole as small as it may go before it breaks (P7)
     const el = headerName("Momobalon");
     fitName(el, null);
     expect(el.style.fontSize).toBe(`${WHOLE_MIN_PX}px`);
-    expect(el.style.overflowWrap, "no word broken").toBe("");
+    expect(el.style.overflowWrap, "its word can never be broken").toBe("normal");
     expect(el.firstChild?.nodeValue).toBe("Momobalon");
   });
   it("an eleven-letter name, too wide at any whole size, is drawn at the heading floor and may break, as before", () => {
