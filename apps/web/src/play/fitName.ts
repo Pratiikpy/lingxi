@@ -8,14 +8,20 @@
  * between any two characters, so it is never too wide), and a cut name's hidden third line showed its top over the day
  * line (the name's 4 px of padding, which keeps its letters' tails, is where that line begins).
  *
- * Now the name steps down from its own size (the stylesheet's: 18 px on a phone, 20 on a desktop) to a floor until it
- * fits in its two lines without a word cut; at the floor, words may break; and only a name too long for two lines even
+ * Now the name steps down from its own size (the stylesheet's: 18 px on a phone, 20 on a desktop) until it fits in its
+ * two lines without a word cut, as small as WHOLE_MIN_PX (P7); when no size keeps its words whole, it is drawn at the
+ * floor and words may break; and only a name too long for two lines even
  * then is shortened, with "…", to what two lines hold, its whole name given to screen readers on the heading. There is
  * never a third line, so nothing of one shows.
  */
 
 /** The smallest the name is drawn at: a heading still read at a glance. */
 export const NAME_MIN_PX = 14;
+/**
+ * P7: how small a name may go to stay whole before a word is broken. A one-word name of nine or ten letters needs
+ * 10 to 11 px in a phone's 56 px box; broken at 14 px it read "Mom" over "o". Below this a word is broken as before.
+ */
+export const WHOLE_MIN_PX = 11;
 const ELLIPSIS = "…";
 
 /** The largest whole size from `base` down to `min` at which `fits(size)` holds; `min` when none does. */
@@ -63,12 +69,22 @@ export function fitName(el: HTMLElement, heading: HTMLElement | null, min = NAME
   const base = parseFloat(getComputedStyle(el).fontSize);
   if (!Number.isFinite(base) || el.clientWidth === 0) return;
   const fitsBox = () => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
-  // words whole while the size steps down
+  // words whole while the size steps down: to the heading's floor, and further, to WHOLE_MIN_PX, before any word
+  // is broken (P7)
   el.style.overflowWrap = "normal";
-  const size = fittedSize(base, min, (s) => {
+  const fitsAt = (s: number) => {
     el.style.fontSize = `${s}px`;
     return fitsBox();
-  });
+  };
+  const whole = Math.min(min, WHOLE_MIN_PX);
+  const wholeSize = fittedSize(base, whole, fitsAt);
+  if (fitsAt(wholeSize)) {
+    el.style.overflowWrap = "";
+    el.style.fontSize = wholeSize >= base ? "" : `${wholeSize}px`;
+    return;
+  }
+  // no size keeps every word whole: the heading's own floor, where a word may break
+  const size = min;
   el.style.fontSize = size >= base ? "" : `${size}px`;
   // at the floor a word may break; and a name two lines cannot hold even so is shortened to what they hold
   el.style.overflowWrap = "";
