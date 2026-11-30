@@ -23,6 +23,8 @@ import {
   levelCost,
   natureOf,
   stageOf,
+  BEAT_MS,
+  STAGE_DAYS,
 } from "@lingxi/game";
 import { useSkillsUi } from "./Skills";
 import { useLang, useT, type Key } from "../i18n";
@@ -387,6 +389,17 @@ export function EvolutionChart({ pet }: { pet: Pet }) {
   const grown = ["adult", "elder"].includes(stageOf(pet, now));
   // once grown the form is fixed; before that, the chart shows where today's care is heading
   const e = pet.form ? { form: pet.form } : evolve(evolutionInputs(pet, now));
+  // P8: time spent with a need at zero does not count toward growing up (G5), so the day it grows up moves back by
+  // every whole day of it; the promise names that day, and says why when it moved
+  const stalled = (pet.stalledBeats ?? 0) * BEAT_MS;
+  const revealDay = STAGE_DAYS.adult + Math.floor(stalled / 86_400_000);
+  const stalledHours = Math.round(stalled / 3_600_000);
+  const why =
+    stalledHours < 1
+      ? ""
+      : lang === "zh"
+        ? `它有 ${stalledHours} 小时某样需要见底，那段时间不算长大。`
+        : ` It spent ${stalledHours} ${stalledHours === 1 ? "hour" : "hours"} with a need at zero, which doesn't count towards growing up.`;
   return (
     <div className="evo">
       <p className="small">
@@ -395,8 +408,8 @@ export function EvolutionChart({ pet }: { pet: Pet }) {
             ? `${pet.name}长成了「${FORM_NAMES[e.form].zh}」。`
             : `${pet.name} grew into a ${FORM_NAMES[e.form].en}.`
           : lang === "zh"
-            ? `照现在这样，${pet.name}会长成「${FORM_NAMES[e.form].zh}」。到第 8 天揭晓。`
-            : `Raised like this, ${pet.name} will grow into a ${FORM_NAMES[e.form].en}. Revealed on day 8.`}
+            ? `照现在这样，${pet.name}会长成「${FORM_NAMES[e.form].zh}」。长大时揭晓：第 ${revealDay} 天。${why}`
+            : `Raised like this, ${pet.name} will grow into a ${FORM_NAMES[e.form].en}. Revealed when it grows up, on day ${revealDay}.${why}`}
       </p>
       <ul className="evo-list">
         {FORMS.map((f) => (

@@ -10,6 +10,7 @@ import { usePageMeta } from "../i18n/pageMeta";
 import { useGame } from "../game/store";
 import { chirp, play } from "../game/sound";
 import { DecorBar } from "./DecorBar";
+import { HostAway } from "./HostAway";
 import { NoticeLane } from "./NoticeLane";
 // Collection is loaded on first use (P3); its styles still load with the game, in their place (P3a)
 import "./badges.css";
@@ -493,6 +494,8 @@ function PetNotices({
       <NoticeLane>
         {/* R24: while the connection is down, first and for as long as it lasts; the notices below still take turns */}
         <OfflineNote />
+        {/* P12: in a friend's home with the friend away, said once the live room has had time to bring them */}
+        <HostAway />
         {/* what the player just asked about, before any passing notice (P4) */}
         {!circuit && <FamiliarWhy />}
         {/* a lesson being tried out: the pet's words about it are the one thing shown (H5) */}

@@ -618,7 +618,8 @@
   }
 }
 /* P4: the explanation is a notice of the room's lane (Familiar.tsx), drawn as the lane's other notices are */
-.notice-lane > .familiar-why {
+.notice-lane > .familiar-why,
+.notice-lane > .host-away {
   position: relative;
   width: fit-content;
   max-width: 100%;
