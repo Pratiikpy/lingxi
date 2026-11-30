@@ -65,10 +65,25 @@ inEveryLook(
       await page.goto(`${p.web}/verify.html#${record.petId}`);
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(page.locator(".v-line"), "nothing wrong with its line").toHaveCount(0, { timeout: 60_000 });
-      await expect(page.locator("body")).toContainText(look.lang === "zh" ? "团团" : "Momo", { timeout: 60_000 });
+      // the page names a pet by its number (names live in PetLook), and lists its life from the chain's own events
+      await expect(page.locator("body")).toContainText(`#${record.petId}`, { timeout: 60_000 });
+      // read from the chain itself: days saved 1
+      await expect(page.locator("body"), "the chain's own count of saved days").toContainText(/Days saved\s*1/i, {
+        timeout: 60_000,
+      });
+      // the history below is the indexer's list of the chain's events, a little behind it: the saved day joins it
+      for (let i = 0; i < 12 && !(await page.getByText(/Day 1 saved/).count()); i++) {
+        await page.waitForTimeout(15_000);
+        await page.reload();
+      }
+      await expect(page.getByText(/Day 1 saved/).first(), "the indexer lists the saved day").toBeVisible({
+        timeout: 30_000,
+      });
       await snap(p, J, "verify", true);
       await page.goto(`${p.web}/tree.html#${record.petId}`);
-      await expect(page.locator("body")).toContainText(look.lang === "zh" ? "团团" : "Momo", { timeout: 60_000 });
+      await expect(page.locator("body"), "the tree finds it by its number").toContainText(`#${record.petId}`, {
+        timeout: 60_000,
+      });
       await snap(p, J, "tree", true);
     },
 );
