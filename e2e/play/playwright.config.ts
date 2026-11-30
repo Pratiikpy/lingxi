@@ -9,7 +9,8 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: ".",
   testMatch: /\.play\.ts$/,
-  globalSetup: "../global-setup.ts",
+  // the fork, the server and the game, unless a running site is played (play.ts, LINGXI_PLAY_SITE)
+  ...(process.env.LINGXI_PLAY_SITE ? {} : { globalSetup: "../global-setup.ts" }),
   // its own folder: the browser suite empties test-results when it starts
   outputDir: "../../test-results-play",
   workers: 1,

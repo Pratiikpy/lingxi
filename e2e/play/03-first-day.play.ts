@@ -41,7 +41,12 @@ inEveryLook("journey 3: the first day, every care and every locked part", (look)
   await act(page, "feed").click();
   await page.locator(".sheet").waitFor();
   await snap(p, J, "feed-list");
-  await page.locator(".sheet .foods .food").first().click();
+  // each food's own button, named for what it feeds: "Feed: Butterfly Mochi"
+  await page
+    .locator(".sheet")
+    .getByRole("button", { name: new RegExp(`^${p.t("Feed", "喂食")}[:：]`) })
+    .first()
+    .click();
   await expect.poll(() => careCount(page, "feed"), { message: "the meal is counted" }).toBe(fed + 1);
   await page.keyboard.press("Escape");
   await expect.poll(() => meter(page, 0), { message: "Full goes up" }).toBeGreaterThan(full);
@@ -76,7 +81,12 @@ inEveryLook("journey 3: the first day, every care and every locked part", (look)
   const bubble = page.locator("[aria-label*='wants to say something'], [aria-label*='想说']").first();
   if (await bubble.count()) {
     await tapMoving(bubble);
-    await page.waitForTimeout(800);
+    // the pet's "!" is a quest it wants to tell: its dialog is read, then closed the way a player leaves it
+    const dialog = page.locator(".fam-modal");
+    await dialog.waitFor({ timeout: 10_000 });
+    await snap(p, J, "quest-dialog");
+    await page.keyboard.press("Escape");
+    await expect(dialog, "Escape closes the quest's dialog").toHaveCount(0);
   }
   await snap(p, J, "patted");
 
@@ -103,7 +113,7 @@ inEveryLook("journey 3: the first day, every care and every locked part", (look)
     .getByRole("button", { name: p.t("Open everything now", "现在全部打开") })
     .click();
   await expect(page.locator(".tab-locked")).toHaveCount(0);
-  await page.locator(".tab[data-hint=tab-map]").click();
-  await page.locator(".sheet").waitFor();
+  // and the part asked for opens at once
+  await expect(page.locator(".sheet"), "the map opens").toBeVisible();
   await snap(p, J, "map-open");
 });

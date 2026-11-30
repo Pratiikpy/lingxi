@@ -5,7 +5,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { type Look, type Opened, type PlayerOptions, test } from "../fixtures";
+import { type Look, type Opened, type PlayerOptions, test as base } from "../fixtures";
 import type { Run } from "../harness/run";
 
 export const LOOKS: readonly Look[] = (["phone", "desktop"] as const).flatMap((size) =>
@@ -29,6 +29,29 @@ export async function snap(p: Opened, journey: string, step: string, full = fals
   return path;
 }
 const counters = new Map<string, number>();
+
+/**
+ * LINGXI_PLAY_SITE plays a journey on a site already running (the live one) instead of the suite's fork: for the parts
+ * of the game that pay nothing and need no wallet, as a stranger meets it. Each player is a fresh browser there.
+ */
+const SITE = process.env.LINGXI_PLAY_SITE;
+export const test = SITE
+  ? base.extend({
+      // eslint-disable-next-line no-empty-pattern
+      run: async ({}, use) =>
+        use({
+          dir: "",
+          fork: { rpc: "", block: 0 },
+          api: SITE,
+          players: [0, 1, 2].map((index) => ({
+            index,
+            address: "0x0000000000000000000000000000000000000000",
+            web: SITE,
+          })),
+          procs: [],
+        } as never),
+    })
+  : base;
 
 /** What a journey plays with: the harness's run and its fresh players. */
 export interface Journey {
