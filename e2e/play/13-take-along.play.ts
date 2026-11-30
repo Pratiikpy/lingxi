@@ -24,7 +24,15 @@ inEveryLook("journey 13: offline, the save file, the handheld", (look) => async 
   const pet = (await savedPet(page)) as { bornAt: number };
 
   // offline, after a first visit
-  await page.waitForTimeout(3_000);
+  // a first visit ends with the offline copy kept: the worker controls the page and its store holds the game page
+  await page.waitForFunction(
+    async () =>
+      !!navigator.serviceWorker?.controller &&
+      (await caches.keys()).some((k) => k.startsWith("lingxi-") && k !== "lingxi-art") &&
+      !!(await caches.match("play.html", { ignoreSearch: true })),
+    undefined,
+    { timeout: 60_000, polling: 500 },
+  );
   await p.ctx.setOffline(true);
   await page.reload();
   await page.locator(".stage").waitFor({ timeout: 60_000 });

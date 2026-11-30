@@ -109,21 +109,32 @@ inEveryLook("journey 15: the mini-games, won, lost and left", (look) => async ({
   await snap(p, J, "catch-done");
 
   // the hiding game: watch where it hides, pick it each round
-  // the third game changes with the season; it is always the third card
+  // the third game changes with the season; it is always the third card. The pet hides in one cup the whole game
+  // (Games.tsx: \`hidden\` is chosen once) and each cup is one element that only moves, so the cup seen holding it at
+  // the first peek is the one to pick every round; the peek is recorded as it happens, from before the game opens
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: number };
+    w.seen = -1;
+    new MutationObserver(() => {
+      const pets = [...document.querySelectorAll(".spot .spot-pet")] as HTMLElement[];
+      const i = pets.findIndex((s) => s.style.opacity === "1");
+      if (i !== -1 && w.seen === -1) w.seen = i;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+  });
   await open(page, 2);
+  // an object, not the index: waitForFunction waits for a truthy answer, and the first cup is 0
+  const where = await page.waitForFunction(
+    () => {
+      const seen = (window as unknown as { seen: number }).seen;
+      return seen === -1 ? null : { cup: seen };
+    },
+    undefined,
+    { timeout: 30_000 },
+  );
+  const { cup } = (await where.jsonValue()) as { cup: number };
   for (let round = 0; round < 3 && (await page.locator(".seek-area").count()); round++) {
-    const where = await page.waitForFunction(
-      () => {
-        const pets = [...document.querySelectorAll(".spot .spot-pet")];
-        const i = pets.findIndex((s) => getComputedStyle(s).opacity === "1");
-        return i === -1 ? null : i;
-      },
-      undefined,
-      { timeout: 15_000 },
-    );
-    const i = (await where.jsonValue()) as number;
-    await expect(page.locator(".spot").nth(i)).toBeEnabled({ timeout: 20_000 });
-    await page.locator(".spot").nth(i).click();
+    await expect(page.locator(".spot").nth(cup)).toBeEnabled({ timeout: 30_000 });
+    await page.locator(".spot").nth(cup).click();
     await page.waitForTimeout(1500);
   }
   await expect(page.locator(".game-result")).toBeVisible({ timeout: 20_000 });

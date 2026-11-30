@@ -109,9 +109,39 @@ inEveryLook("journey 7b: garden, walk, trip and quests", (look) => async ({ play
   await snap(p, J, "walk-done");
   await page.keyboard.press("Escape");
 
+  // a walk tires it: a tired pet can neither walk nor travel (the map says so), so it sleeps first, as a player lets it
+  await sheet(page, "map");
+  const tired = await page.getByRole("button", { name: p.t("Too tired to walk", "太累了，走不动") }).count();
+  await page.keyboard.press("Escape");
+  if (tired) {
+    await snap(p, J, "too-tired");
+    await page.locator(".act[data-hint=sleep]").click();
+    // an hour at a time, as a player checking in: it sleeps until rested, and is woken once it is (Outings.tsx: a pet
+    // is too tired asleep or under 150 energy)
+    const state = () =>
+      page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("lingxi.pets.v2")!) as {
+          pets: Array<{ asleep?: boolean; meters: { energy: number } }>;
+          active?: number;
+        };
+        const pet = s.pets[s.active ?? 0]!;
+        return { asleep: !!pet.asleep, energy: pet.meters.energy / 60 };
+      });
+    for (let h = 0; h < 16; h++) {
+      await wait(page, 60 * MIN);
+      const now = await state();
+      if (now.energy >= 300 && now.asleep) await page.locator(".act[data-hint=sleep]").click();
+      if (now.energy >= 300) break;
+    }
+    expect((await state()).asleep, "awake again").toBe(false);
+  }
+
   // a trip to the seaside: away, then home with its finds
   const sea = DESTINATIONS.find((d) => d.id === "seaside")!;
   await wait(page, 30 * MIN);
+  // at night a tired pet goes back to sleep by itself: a player wakes it before choosing a trip
+  if ((await page.locator(".act[data-hint=sleep]").innerText()).match(/Wake|叫醒/))
+    await page.locator(".act[data-hint=sleep]").click();
   await sheet(page, "map");
   const bagBefore = Object.values(await bagOf(page)).reduce((a, b) => a + b, 0);
   await page.locator(".outing-place", { hasText: sea.name[look.lang] }).click();

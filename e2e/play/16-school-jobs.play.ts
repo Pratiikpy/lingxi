@@ -47,6 +47,20 @@ async function nurse(page: Page): Promise<void> {
   for (let i = 0; i < 3 && (await page.locator(".sheet").count()); i++) await page.keyboard.press("Escape");
   if (await act("clean").isEnabled()) await act("clean").click();
   await page.waitForTimeout(500);
+  // and a quick game, as a daily player plays: whatever the score, a finished game cheers it up (sim.ts, play)
+  await act("play").click();
+  await page.locator(".game-card").nth(1).click();
+  const pads = page.locator(".pads .pad");
+  await expect(pads.first()).toBeEnabled({ timeout: 20_000 });
+  for (let i = 0; i < 10 && !(await page.locator(".game-result").count()); i++) {
+    await pads
+      .nth(i % 4)
+      .click({ timeout: 5_000 })
+      .catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  await expect(page.locator(".game-result")).toBeVisible({ timeout: 30_000 });
+  for (let i = 0; i < 3 && (await page.locator(".sheet").count()); i++) await page.keyboard.press("Escape");
 }
 
 const games = async (page: Page) => {
