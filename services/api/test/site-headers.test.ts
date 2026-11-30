@@ -1,6 +1,6 @@
 /** The built site's security headers: HTTPS pinned, and scripts only from where the pages really load them. */
 import { createHash } from "node:crypto";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Hono } from "hono";
@@ -18,6 +18,9 @@ function site() {
     join(root, "play.html"),
     `<!doctype html><script>${INLINE}</script><script type="module" src="./assets/b.js"></script>`,
   );
+  for (const f of ["sw.js", "build.json", "manifest.webmanifest"]) writeFileSync(join(root, f), "x");
+  mkdirSync(join(root, "assets"));
+  writeFileSync(join(root, "assets", "a-1234abcd.js"), "x");
   return withSite(new Hono(), relative(process.cwd(), root));
 }
 
@@ -45,5 +48,16 @@ describe("site headers", () => {
     );
     // a file written with Windows line ends is hashed as the browser sees it, with LF
     expect(scriptPolicy("<script>a\r\nb</script>").hashes).toEqual(scriptPolicy("<script>a\nb</script>").hashes);
+  });
+
+  // P13: Cloudflare kept the service worker four hours when the server named no policy, so a release reached players
+  // late; a file that keeps its name across releases is always asked for again, and a hashed one is kept a year
+  it("asks again for every file that keeps its name across releases, and keeps hashed assets", async () => {
+    const app = site();
+    for (const path of ["/sw.js", "/build.json", "/manifest.webmanifest", "/", "/play.html"])
+      expect((await app.request(path)).headers.get("cache-control"), path).toBe("no-cache");
+    expect((await app.request("/assets/a-1234abcd.js")).headers.get("cache-control")).toBe(
+      "public, max-age=31536000, immutable",
+    );
   });
 });

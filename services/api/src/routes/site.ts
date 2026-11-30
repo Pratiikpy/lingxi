@@ -42,6 +42,9 @@ export function scriptPolicy(html: string): { hashes: string[] } {
   return { hashes };
 }
 
+/** Files a release replaces under the same name: the service worker, the JSON it and the pages read, the manifest. */
+const KEEPS_ITS_NAME = /^\/(?:[^/]+\.(?:js|json|webmanifest))$/;
+
 /**
  * The built site: a folder (tests, a rehearsal) or the live release of a releases folder (A10). Pages come only from
  * the live folder; an asset it does not have may be one an earlier release still serves, for a page that was open
@@ -94,6 +97,9 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
     if (csp) c.header("Content-Security-Policy", csp);
     // a page is always asked for again (a cheap 304 while unchanged), so no browser keeps one past a deploy (A4)
     if (sent === "/" || sent.endsWith(".html")) c.header("Cache-Control", "no-cache");
+    // a file that keeps its name across releases, the service worker above all: with no policy of ours, Cloudflare
+    // keeps its own copy for four hours, and a release's worker reached players hours late (P13, 2026-11-30)
+    else if (KEEPS_ITS_NAME.test(sent)) c.header("Cache-Control", "no-cache");
     if (c.req.path !== "/play.html") c.header("X-Frame-Options", "SAMEORIGIN");
     c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   });
