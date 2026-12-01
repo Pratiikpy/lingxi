@@ -16,7 +16,6 @@
  * In every other look the clearing, Sprout and the board are played and looked at in whatever phase the server is in.
  */
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { parseAbi } from "viem";
@@ -26,6 +25,7 @@ import { villageWeek, voteOpens, weekClose, weekStart } from "../../packages/gam
 import { dismiss, expect, hatch, sheet } from "../fixtures";
 import { keepOnChain } from "../helpers/browser";
 import { forkOf } from "../helpers/chain";
+import { onTheGreen, openBoard, serverTime } from "../helpers/village";
 import type { Run } from "../harness/run";
 import { inEveryLook, snap, test } from "./play";
 
@@ -36,24 +36,6 @@ const BOOK = parseAbi([
   "function weekAt(uint256 i) view returns ((uint64 week, uint64 recordedAt, address processor, uint256 circuitId, bytes32 tally))",
 ]);
 const ROOT = join(__dirname, "..", "..");
-
-/** Moves the server's village clock to `at` (the harness's clock file; a local node's only). */
-function serverTime(run: Run, at: number): void {
-  writeFileSync(run.village.clockFile, String(at - Date.now()));
-}
-
-/** The pet stands on the clearing (room 49): the save says so, and the game is opened again. */
-async function onTheGreen(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const w = JSON.parse(localStorage.getItem("lingxi.world.v1")!) as { room: number; visited: number[] };
-    w.room = 49;
-    if (!w.visited.includes(49)) w.visited = [...w.visited, 49];
-    localStorage.setItem("lingxi.world.v1", JSON.stringify(w));
-  });
-  await page.reload();
-  await page.locator(".stage").waitFor({ timeout: 60_000 });
-  await dismiss(page);
-}
 
 const villageOf = async (run: Run, voter?: string) =>
   (await (await fetch(`${run.api}/api/village${voter ? `?voter=${voter}` : ""}`)).json()) as {
@@ -71,13 +53,6 @@ const voterOf = (page: Page) =>
     return raw ? (JSON.parse(raw) as { key: string }).key : null;
   });
 
-async function openBoard(page: Page) {
-  await page
-    .getByRole("button", { name: /Village board|村子的公告板/ })
-    .first()
-    .click();
-  await expect(page.locator(".village-week")).toBeVisible({ timeout: 30_000 });
-}
 async function closeSheet(page: Page) {
   await page.keyboard.press("Escape");
   await expect(page.locator(".village")).toHaveCount(0);
@@ -87,7 +62,7 @@ inEveryLook("journey 27: the village green, Sprout and the board", (look) => asy
   const p = await player(look);
   const { page } = p;
   await hatch(p, look.lang === "zh" ? "团团" : "Momo");
-  await onTheGreen(page);
+  await onTheGreen(page, dismiss);
   // Sprout stands on the green, and coming by is counted once
   await expect(page.getByRole("button", { name: p.t("Feed Sprout", "喂小苗") })).toBeVisible({ timeout: 30_000 });
   await snap(p, J, "green");
@@ -113,7 +88,7 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   for (const [i, name] of ["Momo", "Bean", "Kiki"].entries()) {
     const p = await player({ ...look, wallet: i });
     await hatch(p, name);
-    await onTheGreen(p.page);
+    await onTheGreen(p.page, dismiss);
     await expect(p.page.getByRole("button", { name: "Feed Sprout" })).toBeVisible({ timeout: 30_000 });
     players.push(p);
   }

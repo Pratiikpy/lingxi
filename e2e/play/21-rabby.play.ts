@@ -22,6 +22,10 @@ import { testAccount } from "../harness/run";
 import { expect } from "../fixtures";
 import { forkOf } from "../helpers/chain";
 import { test } from "./play";
+import { onTheGreen, openBoard, serverTime } from "../helpers/village";
+import { villageWeek, voteOpens, weekStart } from "../../packages/game/src/village";
+
+const HOUR = 3_600_000;
 
 const EXT = join(__dirname, "..", "fixtures", "rabby", "ext");
 const PASSWORD = `lingxi-rabby-${Date.now()}`;
@@ -238,6 +242,36 @@ test("journey 21: keep a pet on X Layer with a real wallet extension (Rabby), re
     });
     expect(owner.toLowerCase(), "owned by the Rabby account").toBe(ACCOUNT.address.toLowerCase());
     await shot(page, "07-kept");
+
+    // row V: a verified vote on the village board, its keeper's signature asked of the wallet. Next Monday a lesson is
+    // proposed (the voter key is met); on Saturday the vote is marked verified as the kept pet's keeper
+    const no = villageWeek(Date.now()).no + 1;
+    serverTime(run, weekStart(no) + 10 * HOUR);
+    await onTheGreen(page);
+    for (let i = 0; i < 3 && (await page.locator(".fam-modal").count()); i++) {
+      await page.locator(".fam-modal button").last().click();
+      await page.waitForTimeout(400);
+    }
+    await openBoard(page);
+    await page.getByRole("button", { name: /Propose a lesson for Sprout/ }).click();
+    await page.getByRole("button", { name: "Look at it" }).click();
+    await page.getByRole("button", { name: "Propose to the village" }).click();
+    await expect(page.locator(".village-msg.is-good")).toContainText("Proposed.");
+    await page.keyboard.press("Escape");
+    serverTime(run, voteOpens(no) + 2 * HOUR);
+    await openBoard(page);
+    await expect(page.locator(".village-verify input")).toBeChecked();
+    await shot(page, "08-village-vote");
+    await page.getByRole("button", { name: "Vote for this" }).first().click();
+    const signed = await drainPopups(ctx, id, "09-village-sign", 3);
+    test.info().annotations.push({ type: "Rabby asked for the vote", description: signed.join(" || ") || "nothing" });
+    await expect(page.locator(".village-msg.is-good")).toContainText("marked verified as Momo", { timeout: 60_000 });
+    await shot(page, "10-village-voted");
+    // read back from the server: one vote, verified, by this pet's keeper
+    const v = (await (await fetch(`${run.api}/api/village`)).json()) as {
+      proposals: { votes: number; verified: number }[];
+    };
+    expect(v.proposals[0]).toMatchObject({ votes: 1, verified: 1 });
   } finally {
     await ctx.close().catch(() => {});
     game.kill();
