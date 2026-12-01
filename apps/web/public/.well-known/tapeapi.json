@@ -201,10 +201,32 @@
         "structuredContent": "object"
       },
       "description": "Propose a lesson"
+    },
+    {
+      "name": "village_board",
+      "priceBEM": "0",
+      "params": {},
+      "returns": {
+        "content": "array",
+        "structuredContent": "object"
+      },
+      "description": "This week on Lingxi's village green: whether proposals or votes are open and until when, the proposed lessons for Sprout (the pet the whole town teaches) with their votes, and the lessons and circuit Sprout has now."
+    },
+    {
+      "name": "village_week",
+      "priceBEM": "0",
+      "params": {
+        "week": "integer"
+      },
+      "returns": {
+        "content": "array",
+        "structuredContent": "object"
+      },
+      "description": "One closed week of the village pet, or the last one: its proposals, votes and voters, the lesson Sprout learned, the circuit taped out on X Layer, the SHA-256 of its public tally file as VillageBook records it, and where to check it."
     }
   ],
   "mcp": {
     "endpoint": "https://lingxi.knole.me/mcp",
-    "toolsSha256": "9f6d5238d9dd629e3f6babd3979c7108759dd50c09d879a1edc4829371aff028"
+    "toolsSha256": "921c24df22f2314d3e4b0a3a390d42e07bc4c255627c32df635e2c00b6114555"
   }
 }
