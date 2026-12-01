@@ -20,6 +20,7 @@ import {
   tallyFile,
   tallySha256,
   villagePhase,
+  voteOpens,
   villageWeek,
   weekClose,
   weekStart,
@@ -91,11 +92,22 @@ export interface VillageView {
   week: number;
   label: string;
   phase: "propose" | "vote" | "closed";
+  /** the server's clock, so a game signs and counts down by it */
+  now: number;
   opened: number;
+  votes: number;
   closes: number;
   proposals: { id: string; rule: Rule; at: number; votes: number; verified: number }[];
   lessons: Rule[];
   circuitId: string | null;
+}
+
+/** One voter key's place in this week: from when it may vote, its proposals, its vote. */
+export interface VillageMine {
+  seen: number | null;
+  votesFrom: number | null;
+  proposed: string[];
+  voted: { proposal: string; verified: boolean } | null;
 }
 
 export type ProposeResult =
@@ -195,7 +207,9 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
         week: no,
         label,
         phase: villagePhase(at),
+        now: at,
         opened: weekStart(no),
+        votes: voteOpens(no),
         closes: weekClose(no),
         proposals: w.proposals.map((p) => ({
           id: p.id,
@@ -205,6 +219,20 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
         })),
         lessons: state.lessons,
         circuitId: state.circuitId ?? null,
+      };
+    },
+
+    /** A voter key's place in this week. */
+    mine(voter: string, at = now()): VillageMine {
+      const k = key(voter);
+      const first = state.voters[k];
+      const w = state.weeks[villageWeek(at).no] ?? { proposals: [], votes: [] };
+      const v = w.votes.find((x) => x.voter === k);
+      return {
+        seen: first ?? null,
+        votesFrom: first === undefined ? null : first + KNOWN_BEFORE_VOTING,
+        proposed: w.proposals.filter((p) => p.by === k).map((p) => p.id),
+        voted: v ? { proposal: v.proposal, verified: v.verified } : null,
       };
     },
 

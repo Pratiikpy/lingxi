@@ -70,7 +70,9 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
 
   app.get("/api/village", (c) => {
     c.header("Cache-Control", "no-store");
-    return c.json(store.view());
+    const voter = c.req.query("voter");
+    if (voter !== undefined && !/^0x[0-9a-fA-F]{40}$/.test(voter)) return c.json({ ok: false, reason: "invalid" }, 400);
+    return c.json({ ...store.view(), ...(voter ? { me: store.mine(voter) } : {}) });
   });
 
   app.get("/api/village/history", (c) => {

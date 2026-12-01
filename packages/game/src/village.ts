@@ -53,6 +53,9 @@ export function villageWeek(ms: number): { no: number; label: string } {
 /** When a week starts, as a UTC moment (Monday 00:00 Beijing time). */
 export const weekStart = (no: number): number => no * WEEK + FIRST_MONDAY - BEIJING;
 
+/** When a week's voting opens, as a UTC moment (Saturday 00:00 Beijing time). */
+export const voteOpens = (no: number): number => weekStart(no) + VOTE_FROM;
+
 /** When a week's voting closes, as a UTC moment (Sunday 20:00 Beijing time). */
 export const weekClose = (no: number): number => weekStart(no) + CLOSE_AFTER;
 

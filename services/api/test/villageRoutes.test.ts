@@ -73,6 +73,23 @@ describe("the village routes", () => {
     };
     expect(view.phase).toBe("vote");
     expect(view.proposals[0]!.votes).toBe(1);
+    // the voter's own place: met three days before Monday, so voting from then plus two days; its proposal and vote
+    const me = (await (await app.request(`/api/village?voter=${voter.address}`)).json()) as {
+      now: number;
+      votes: number;
+      me: { seen: number; votesFrom: number; proposed: string[]; voted: { proposal: string; verified: boolean } };
+    };
+    expect(me.now).toBe(SAT);
+    expect(me.votes).toBe(MON + 5 * DAY);
+    expect(me.me).toEqual({
+      seen: MON - 3 * DAY,
+      votesFrom: MON - DAY,
+      proposed: [pr.id],
+      voted: { proposal: pr.id, verified: false },
+    });
+    const stranger = (await (await app.request(`/api/village?voter=0x${"9".repeat(40)}`)).json()) as { me: unknown };
+    expect(stranger.me).toEqual({ seen: null, votesFrom: null, proposed: [], voted: null });
+    expect((await app.request("/api/village?voter=bob")).status).toBe(400);
   });
 
   it("a verified vote: its keeper signs too, and the chain says they keep that pet", async () => {
