@@ -48,6 +48,8 @@ export interface VillageView {
   circuitId: string | null;
   /** the town's care for Sprout today */
   today: TownToday;
+  /** this week's close has finished */
+  learned?: boolean;
   me?: VillageMine;
 }
 

@@ -4,7 +4,7 @@
  * and the same situation is asked of X Layer, whose answer is marked beside it. Nothing is saved or changes the pet.
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { boundingBox, drawPet } from "@lingxi/art";
+import { type Palette, boundingBox, drawPet } from "@lingxi/art";
 import { encodeSenses, runBeat, stateBits } from "@lingxi/brain";
 import type { Brain, Pet } from "@lingxi/game";
 import { useLang } from "../i18n";
@@ -63,9 +63,11 @@ export interface CircuitToyProps {
   reduceMotion: boolean;
   /** asks X Layer (the game's and the landing's live client; tests pass their own) */
   ask: (target: ToyTarget, s: { stateBits: readonly number[]; word: number }) => Promise<LiveAnswer>;
+  /** colours other than its line's (Sprout, the village pet, is mint) */
+  palette?: Palette;
 }
 
-export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask }: CircuitToyProps) {
+export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palette }: CircuitToyProps) {
   const zh = useLang((s) => s.lang) === "zh";
   const lang = zh ? "zh" : "en";
   const L = (en: string, cn: string) => (zh ? cn : en);
@@ -162,7 +164,13 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask }: Circ
       </div>
 
       <div className="toy-answer">
-        <Sprite canvas={art.canvas} crop={art.crop} palette={PALETTE_OF[pet.line]} scale={4} label={pet.name} />
+        <Sprite
+          canvas={art.canvas}
+          crop={art.crop}
+          palette={palette ?? PALETTE_OF[pet.line]}
+          scale={4}
+          label={pet.name}
+        />
         <div className="toy-says">
           <p className="toy-doing" aria-live="polite">
             {L(`${pet.name} would ${doing}`, `${pet.name}会：${doing}`)}

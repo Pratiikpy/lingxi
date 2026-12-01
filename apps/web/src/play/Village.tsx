@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { type Rule, compileProgram, fastBrain, stateBits } from "@lingxi/brain";
 import { type Pet, VILLAGE_LESSONS, createPet, villageProgram } from "@lingxi/game";
+import { MINT } from "@lingxi/art";
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
 import { noteEvent } from "../game/tally";
@@ -147,7 +148,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
         // fresh while it is open and on screen
         timer = setTimeout(
           () => (document.visibilityState === "visible" ? read() : (timer = setTimeout(read, OPEN_ASK_MS))),
-          v.phase === "closed" ? CLOSING_ASK_MS : OPEN_ASK_MS,
+          v.phase === "closed" && !v.learned ? CLOSING_ASK_MS : OPEN_ASK_MS,
         );
       });
     read();
@@ -263,10 +264,15 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                   `Voting closes in ${until(view.closes - view.now, false)}.`,
                   `投票还有 ${until(view.closes - view.now, true)} 截止。`,
                 )
-              : L(
-                  `Voting has closed. ${name} is learning this week's winner now.`,
-                  `投票已截止，${name}正在学这周的第一名。`,
-                )}
+              : view.learned
+                ? L(
+                    `Voting has closed and ${name} has learned this week's winner. A new week opens on Monday.`,
+                    `投票已截止，${name}已经学会了这周的第一名。周一开始新的一周。`,
+                  )
+                : L(
+                    `Voting has closed. ${name} is learning this week's winner now.`,
+                    `投票已截止，${name}正在学这周的第一名。`,
+                  )}
         </p>
       </header>
 
@@ -403,6 +409,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             hour={new Date().getHours()}
             reduceMotion={reduce}
             ask={askLive}
+            palette={MINT}
           />
         )}
       </section>

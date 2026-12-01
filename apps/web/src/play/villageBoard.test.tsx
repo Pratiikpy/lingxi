@@ -28,6 +28,7 @@ const base: VillageView = {
   lessons: [],
   circuitId: null,
   today: { came: 0, fed: 0, petted: 0 },
+  learned: false,
   me: { cared: [], seen: NOW - 5 * DAY, votesFrom: NOW - 3 * DAY, proposed: [], voted: null },
 };
 const village = {
@@ -252,5 +253,11 @@ describe("the village board", () => {
     await draw();
     expect(host.textContent).toContain("Too many new voters joined from your network today. Try tomorrow.");
     expect(button("Propose a lesson")).toBeUndefined();
+  });
+
+  it("after the close has finished, says Sprout has learned and a new week opens on Monday", async () => {
+    village.view = { ...base, phase: "closed", learned: true };
+    await draw();
+    expect(host.textContent).toContain("Voting has closed and Sprout has learned this week's winner.");
   });
 });

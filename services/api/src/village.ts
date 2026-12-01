@@ -114,6 +114,8 @@ export interface VillageView {
   circuitId: string | null;
   /** the town's care for Sprout today */
   today: TownToday;
+  /** this week's close has finished: Sprout has learned its winner (or kept its brain) */
+  learned: boolean;
 }
 
 export type CareResult = { ok: true; today: TownToday } | { ok: false; reason: "unknown" | "already" };
@@ -255,6 +257,7 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
         lessons: state.lessons,
         circuitId: state.circuitId ?? null,
         today: todayAt(at),
+        learned: !!w.closing?.done,
       };
     },
 
