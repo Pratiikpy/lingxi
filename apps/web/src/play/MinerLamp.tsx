@@ -87,8 +87,8 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
               <span className="small">
                 {mine.level < 4 &&
                   L(
-                    `${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB more brightens it (lines at ${LAMP_STEPS.join(", ")} FAB).`,
-                    `再挖 ${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB 会更亮（分界：${LAMP_STEPS.join("、")} FAB）。`,
+                    `${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB more brightens it (lines at ${LAMP_STEPS.map((n) => n.toLocaleString("en-US")).join(", ")} FAB).`,
+                    `再挖 ${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB 会更亮（分界：${LAMP_STEPS.map((n) => n.toLocaleString("en-US")).join("、")} FAB）。`,
                   )}
               </span>
             </p>

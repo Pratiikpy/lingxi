@@ -81,7 +81,7 @@ describe("the miner's lamp in the Pet tab", () => {
     server.answer = answer(250n * FAB_UNIT, 3);
     await draw();
     expect(host.textContent).toContain("250 FAB mined: bright, with rays");
-    expect(host.textContent).toContain("1750 FAB more brightens it");
+    expect(host.textContent).toContain("1,750 FAB more brightens it (lines at 10, 200, 2,000 FAB)");
     expect(host.textContent).toContain("up to block 77,397,597");
     expect(host.querySelector(".miner-lamp-source a")?.getAttribute("href")).toContain("oklink.com/xlayer/tx/0x111");
     expect(host.querySelectorAll(".miner-lamp-source a"), "one link a transaction").toHaveLength(2);

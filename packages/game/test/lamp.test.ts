@@ -30,6 +30,7 @@ describe("the miner's lamp", () => {
     expect(fabText(65_731_703_673n)).toBe("657.31");
     expect(fabText(150_000_000n)).toBe("1.5");
     expect(fabText(999n)).toBe("0");
+    expect(fabText(1_134_501_912_117n)).toBe("11,345.01");
     expect(toNextLevel(0n)).toBe(1n);
     expect(toNextLevel(fab(9))).toBe(fab(1));
     expect(toNextLevel(fab(2_000))).toBeNull();

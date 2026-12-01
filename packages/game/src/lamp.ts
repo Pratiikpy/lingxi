@@ -21,11 +21,12 @@ export function lampLevel(claimed: bigint): LampLevel {
   return level;
 }
 
-/** FAB claimed as a person reads it: whole FAB with up to two decimals, never rounded up past a level's line. */
+/** FAB claimed as a person reads it: whole FAB in groups of three, up to two decimals, never rounded up past a line. */
 export function fabText(claimed: bigint): string {
   const whole = claimed / FAB_UNIT;
   const cents = (claimed % FAB_UNIT) / (FAB_UNIT / 100n);
-  return cents === 0n ? whole.toString() : `${whole}.${cents.toString().padStart(2, "0").replace(/0$/, "")}`;
+  const grouped = whole.toLocaleString("en-US");
+  return cents === 0n ? grouped : `${grouped}.${cents.toString().padStart(2, "0").replace(/0$/, "")}`;
 }
 
 /** How much more FAB lights the next level, or null at the top. */
