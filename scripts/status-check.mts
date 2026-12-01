@@ -81,11 +81,15 @@ function run(cmd: string, cmdArgs: string[], cwd = root, timeoutMs = 30 * 60_000
   return { ok: p.status === 0, out };
 }
 
+/**
+ * The end of a failing step's output, led by every line in it that reports a failure, so a failure printed early in a
+ * long run (one claim of 88, say) is named even where the whole output is not kept, as on CI.
+ */
 function tail(out: string): string {
-  return out
-    .trim()
-    .split(/\r?\n/)
-    .slice(-TAIL_LINES)
+  const lines = out.trim().split(/\r?\n/);
+  const last = lines.slice(-TAIL_LINES);
+  const failures = lines.filter((l, i) => /^\s*(FAIL|✘)\s/.test(l) && i < lines.length - TAIL_LINES);
+  return [...(failures.length ? ["failing, from earlier in the output:", ...failures, "…"] : []), ...last]
     .map((l) => `          ${l}`)
     .join("\n");
 }
