@@ -73,7 +73,7 @@ Kinds of check:
 | sourcify | README, proof page | All eleven contracts are verified on Sourcify as an exact match of creation and runtime bytecode. | auto:sourcify |
 | growth | landing, README | In a week a pet grows from baby to adult (adult on day 8). | auto:growth |
 | rooms | landing, README | Seventy places to wander. | auto:rooms |
-| quests | README | 80 story quests and three dailies a day. | facts:quests |
+| quests | README | 81 story quests, three dailies a day and a fourth at the weekend (the village vote). | facts:quests |
 | items | README | 116 items and 39 recipes. | facts:items |
 | skills | README | Four skill trees, 72 skills. | facts:skills |
 | residents | README | Nine residents and five Builders' Lane pets, each greeted by its own circuit. | facts:residents |

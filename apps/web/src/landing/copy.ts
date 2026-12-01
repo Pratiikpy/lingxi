@@ -7,10 +7,10 @@
  */
 export const FACTS = {
   rooms: 70,
-  quests: 80,
+  quests: 81,
   arcs: 12,
   dailies: 3,
-  dailyPool: 42,
+  dailyPool: 43,
   pieces: 29,
   residents: 9,
   lane: 5,

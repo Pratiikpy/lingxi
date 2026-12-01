@@ -119,6 +119,9 @@ export const EVENTS = [
   "lane-checked", // a Behemoth step checked against BNB Chain
   "child-born", // a little one welcomed
   "adopted", // a pet adopted from the adoption centre (store.ts welcome)
+  "village-proposed", // a lesson proposed for Sprout on the village board (play/Village.tsx)
+  "village-voted", // a vote cast on the village board (play/Village.tsx)
+  "sprout-fed", // Sprout fed on the green (play/app/RoomView.tsx SproutCare)
 ] as const;
 const EVENT_SET = new Set<string>(EVENTS);
 

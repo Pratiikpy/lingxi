@@ -162,11 +162,14 @@ class Player {
     this.afford(3 * ITEM[mochi]!.price!);
     for (let i = 0; i < 3; i++) this.must(buy(this.w, mochi), "buy mochi");
   }
-  /** The pet looked after: fed when hungry, bathed when dusty, woken from hibernation. */
-  tend() {
+  /**
+   * The pet looked after: fed when hungry (below `hungry`), bathed when dusty, woken from hibernation. Waiting to give
+   * a meal at its time of day, the line is lower, so the bag's meal is kept for it.
+   */
+  tend(hungry = 500) {
     if (this.pet.hibernating && !this.feed()) this.life.care({ kind: "pet" }, this.now);
     if (this.pet.sick) this.life.care({ kind: "medicine" }, this.now);
-    if (this.life.food() < 500) this.feed();
+    if (this.life.food() < hungry) this.feed();
     if (this.pet.meters.clean / 60 < 400) this.life.care({ kind: "clean" }, this.now);
   }
   /** Spent: fed, put to bed, and left to sleep (an hour at a time) until it has its energy back, then woken. */
@@ -208,11 +211,11 @@ class Player {
     }
   }
   /** Until the pet's local time of day is `time` (night, morning, day, evening), the game closed. */
-  waitFor(time: string) {
+  waitFor(time: string, hungry = 500) {
     const from = this.now;
     for (let h = 0; h < 24 && TIMES_OF_DAY[timeOfDay(localHour(this.pet, beatOf(this.now)))] !== time; h++) {
       this.away(60);
-      this.tend();
+      this.tend(hungry);
     }
     this.waited += (this.now - from) / HOUR;
   }
@@ -428,14 +431,22 @@ class Player {
     const goal = tallyOf(this.w, "CARE", index) + n;
     for (let tries = 0; tallyOf(this.w, "CARE", index) < goal; tries++) {
       if (tries > 48) throw new OutOfReach(`care "${index}" never counted`);
-      if (time) this.waitFor(time);
+      // a meal is bought before waiting for its time of day: buying may mean sparring for coins, which takes hours,
+      // and a player does not let breakfast time pass at the shop (the village vote's weekend daily moved one
+      // breakfast onto a day the bag was eaten empty)
+      if (kind === "feed") this.stock();
+      if (time) this.waitFor(time, kind === "feed" ? 150 : 500);
       if (kind === "medicine") {
         if (!this.pet.sick) throw new OutOfReach("a medicine counts only when it heals, and this pet is well");
         this.life.care({ kind: "medicine" }, this.now);
       } else if (kind === "feed") {
-        // a full pet is overfed, which the client does not count: wait for it to be hungry
+        // a full pet is overfed, which the client does not count: wait for it to be hungry. A pet still asleep at
+        // breakfast time is woken first, as a player would
         if (this.life.food() >= 880) this.away(60);
-        else this.feed();
+        else {
+          if (this.pet.asleep) this.life.care({ kind: "wake" }, this.now);
+          this.feed();
+        }
       } else if (kind === "sleep") this.life.care({ kind: "lightsOff" }, this.now);
       else if (kind === "wake") {
         if (!this.pet.asleep) this.life.care({ kind: "lightsOff" }, this.now);

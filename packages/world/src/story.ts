@@ -42,7 +42,7 @@ export interface QuestDef {
   /** story arc (1 to 12); dailies have a group instead */
   arc?: number;
   /** a daily's slot; "request" is a resident's errand, offered in the social slot every other day (G4) */
-  group?: "care" | "social" | "explore" | "request";
+  group?: "care" | "social" | "explore" | "request" | "village";
   /** "pet", a resident id, or a Builders' Lane resident (`lane:<id>`) */
   giver: string;
   title: Text;
@@ -58,6 +58,8 @@ export interface QuestDef {
   hint?: string;
   /** D9: the parts of the game a daily sends the player to (the map, the bag), so a day offers none behind a lock */
   needs?: readonly Part[];
+  /** a daily offered only on these days of the player's week (0 Sunday to 6 Saturday): the village vote's weekend */
+  weekdays?: readonly number[];
 }
 
 /** A part of the game that opens on a later day (the web's reveal: the map and bag on day 2, spars on day 3). */
@@ -70,6 +72,9 @@ export type Part = "map" | "bag" | "spar";
  * waits on another player (a friend's pet visiting) is not one a player can take alone, so it does not count; the rest
  * need only what they all need.
  */
+/** Events that happen on the village green (room 49), so a quest counting them needs the map. */
+const GREEN_EVENTS = new Set(["village-proposed", "village-voted", "sprout-fed"]);
+
 export function partsOf(c: Condition): Part[] {
   if (c.type === "ANY") {
     const solo = (c.of ?? []).filter((x) => !(x.type === "EVENT" && x.index === "visited-by-friend"));
@@ -82,6 +87,8 @@ export function partsOf(c: Condition): Part[] {
     out.add("map");
   if (c.type === "GIVE" || c.type === "GIVE_TO") out.add("bag");
   if (c.type === "TOGETHER_WHEN" && typeof c.index === "string" && c.index.endsWith("-outside")) out.add("map");
+  // row V: the village board and Sprout stand on the green, a walk away from home
+  if (c.type === "EVENT" && typeof c.index === "string" && GREEN_EVENTS.has(c.index)) out.add("map");
   return [...out];
 }
 
@@ -271,6 +278,11 @@ export function pickDailies(
       of[g === "request" ? (hash(`${seed}:request`) + dayNo) % of.length : hash(`${seed}:${day}:${g}`) % of.length]!.id,
     );
   }
+  // row V: on its days of the week (the vote's weekend) the village's daily comes as a fourth, so the three picked as
+  // ever stay the same and a player meets the vote every weekend
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  for (const q of pool)
+    if (q.kind === "daily" && q.group === "village" && q.weekdays?.includes(weekday) && reachable(q)) out.push(q.id);
   return out;
 }
 

@@ -9,7 +9,7 @@ import { T, anyOf, coins, daily, from, item, obj, say } from "./helpers";
 
 const d = (
   id: string,
-  group: "care" | "social" | "explore",
+  group: "care" | "social" | "explore" | "village",
   q: Omit<Parameters<typeof daily>[0], "id" | "group" | "giver">,
 ): QuestDef => daily({ id: `d-${id}`, group, giver: "pet", ...q });
 
@@ -57,6 +57,28 @@ export const DAILIES: QuestDef[] = [
     rewards: [coins(10)],
   }),
   // ── social ──
+  // row V: the village votes on the weekend, so this one is offered only then
+  d("green-vote", "village", {
+    weekdays: [6, 0],
+    needs: ["map"],
+    title: T("Vote on the green", "去村子绿地投票"),
+    intro: [
+      say(
+        "sparkly",
+        "It's the weekend: the village is voting on what Sprout learns next. Shall we go and have our say?",
+        "周末了，村子在投票决定小苗下一课学什么。我们去投一票吧？",
+      ),
+    ],
+    outro: [
+      say(
+        "happy",
+        "Our vote is in. Sprout will learn the winner on Sunday night.",
+        "我们投过了。小苗周日晚上就会学会第一名。",
+      ),
+    ],
+    objectives: [obj(from("EVENT", "village-voted", 1), "Vote on the village board", "在村子公告板上投一票")],
+    rewards: [coins(10)],
+  }),
   d("hello", "social", {
     needs: ["map"],
     title: T("Say hello", "打个招呼"),

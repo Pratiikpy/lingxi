@@ -11,6 +11,7 @@ import { type Rule, compileProgram, fastBrain, stateBits } from "@lingxi/brain";
 import { type Pet, VILLAGE_LESSONS, createPet, villageProgram } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
+import { noteEvent } from "../game/tally";
 import { recordOf, relaySignerFor } from "../game/chain";
 import { API_BASE } from "../game/apiBase";
 import { explorerTx } from "../game/network";
@@ -165,6 +166,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
     const r = await proposeLesson(view.week, draft);
     say(r, L("Proposed. Voting opens on Saturday.", "已提议。周六开始投票。"));
     if (r.ok) {
+      noteEvent("village-proposed");
       setDraft(null);
       setBuilding(false);
     }
@@ -179,6 +181,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
     try {
       const kept = verify && record ? { petId: record.petId, signer: await relaySignerFor(record.petId) } : undefined;
       const r = await voteFor(view.week, proposal, kept);
+      if (r.ok) noteEvent("village-voted");
       say(
         r,
         r.ok && r.verified

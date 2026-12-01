@@ -288,8 +288,8 @@ export function QuestBook() {
           </div>
           <p className="small qb-note">
             {L(
-              `Three a day: one care, one social, one explore, from ${DAILIES.filter((q) => q.group !== "request").length} small things that rotate. On about half the days the social one is a resident asking for something (${DAILIES.filter((q) => q.group === "request").length} errands, the residents taking turns). A new three each morning; missing a day costs nothing. On your pet's first day there are two: the social one waits until the map opens.`,
-              `每天三件：照顾、交朋友、探索各一件，从 ${DAILIES.filter((q) => q.group !== "request").length} 件小事里轮换。大约一半的日子，交朋友那件会换成居民托你办的事（共 ${DAILIES.filter((q) => q.group === "request").length} 件，居民轮流来托）。每天早上换新的三件；错过一天也没关系。宠物的第一天只有两件：交朋友那件要等地图打开。`,
+              `Three a day: one care, one social, one explore, from ${DAILIES.filter((q) => q.group !== "request" && q.group !== "village").length} small things that rotate. At the weekend a fourth: vote on the village green. On about half the days the social one is a resident asking for something (${DAILIES.filter((q) => q.group === "request").length} errands, the residents taking turns). A new three each morning; missing a day costs nothing. On your pet's first day there are two: the social one waits until the map opens.`,
+              `每天三件：照顾、交朋友、探索各一件，从 ${DAILIES.filter((q) => q.group !== "request" && q.group !== "village").length} 件小事里轮换。周末还有第四件：去村子绿地投票。大约一半的日子，交朋友那件会换成居民托你办的事（共 ${DAILIES.filter((q) => q.group === "request").length} 件，居民轮流来托）。每天早上换新的三件；错过一天也没关系。宠物的第一天只有两件：交朋友那件要等地图打开。`,
             )}
           </p>
         </>

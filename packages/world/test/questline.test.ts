@@ -16,22 +16,30 @@ const base = STORY[0]!;
 const bad = (over: Partial<QuestDef>): string[] => questLineErrors([{ ...base, ...over }]);
 
 describe("the quest line", () => {
-  it("has the 80 story quests in 12 arcs, the 15 dailies of 36-QUEST-LINE.md and the residents' 27 requests (G4), and passes every check", () => {
-    expect(STORY).toHaveLength(80);
-    expect(STORY.map((q) => q.id)).toEqual(Array.from({ length: 80 }, (_, i) => `q${String(i + 1).padStart(2, "0")}`));
-    const perArc = [11, 7, 8, 7, 7, 6, 6, 6, 8, 5, 5, 4];
+  it("has the 81 story quests in 12 arcs (the village pet's, row V, last), the 16 dailies (36-QUEST-LINE.md and the village vote) and the residents' 27 requests (G4), and passes every check", () => {
+    expect(STORY).toHaveLength(81);
+    expect(STORY.map((q) => q.id)).toEqual(Array.from({ length: 81 }, (_, i) => `q${String(i + 1).padStart(2, "0")}`));
+    const perArc = [11, 7, 8, 7, 7, 6, 6, 6, 8, 5, 5, 5];
     perArc.forEach((n, i) =>
       expect(
         STORY.filter((q) => q.arc === i + 1),
         `arc ${i + 1}`,
       ).toHaveLength(n),
     );
-    expect(DAILIES).toHaveLength(15 + 27);
+    expect(DAILIES).toHaveLength(16 + 27);
     // three requests for each of the nine residents, each given by that resident
     expect(DAILIES.filter((q) => q.group === "request")).toHaveLength(27);
     for (const q of DAILIES.filter((x) => x.group === "request"))
       expect(q.id.startsWith(`r-${q.giver}-`), q.id).toBe(true);
-    for (const g of ["care", "social", "explore"]) expect(DAILIES.filter((q) => q.group === g)).toHaveLength(5);
+    // five of each kind, and the village vote, a fourth at the weekend
+    for (const [g, n] of [
+      ["care", 5],
+      ["social", 5],
+      ["explore", 5],
+      ["village", 1],
+    ] as const)
+      expect(DAILIES.filter((q) => q.group === g)).toHaveLength(n);
+    expect(DAILIES.find((q) => q.id === "d-green-vote")?.weekdays).toEqual([6, 0]);
     expect(ONBOARDING).toHaveLength(11);
     expect(() => checkGame()).not.toThrow();
   });
@@ -107,15 +115,19 @@ describe("the first-lesson quest (B9)", () => {
 });
 
 describe("residents' requests are offered (G4)", () => {
-  it("on about half the days the social daily is a resident's request, and every request comes round within four months", async () => {
+  it("on about half the days the social daily is a resident's request, the village vote comes as a fourth every weekend day, and every request comes round within four months", async () => {
     const { pickDailies } = await import("../src/story");
     const offered = new Set<string>();
     let requestDays = 0;
     const days = 120;
     for (let d = 0; d < days; d++) {
-      const day = new Date(Date.UTC(2026, 10, 23) + d * 86_400_000).toISOString().slice(0, 10);
+      const at = new Date(Date.UTC(2026, 10, 23) + d * 86_400_000);
+      const day = at.toISOString().slice(0, 10);
       const ids = pickDailies(DAILIES, "seed-g4", day);
-      expect(ids).toHaveLength(3);
+      // row V: the village votes at the weekend, so its daily is a fourth then, and never on a weekday
+      const weekend = at.getUTCDay() === 0 || at.getUTCDay() === 6;
+      expect(ids, day).toHaveLength(weekend ? 4 : 3);
+      expect(ids.includes("d-green-vote"), day).toBe(weekend);
       const r = ids.find((id) => id.startsWith("r-"));
       if (r) {
         requestDays++;
@@ -132,7 +144,7 @@ describe("no daily sends a player to a lock (D9)", () => {
   it("every daily that needs the map or the bag says so, and a day with them closed offers none of them", async () => {
     const { DAILIES, pickDailies } = await import("../src");
     const needs = (id: string) => DAILIES.find((q) => q.id === id)?.needs ?? [];
-    for (const id of ["d-hello", "d-friend", "d-behemoth", "d-diver", "d-walk", "d-rooms"])
+    for (const id of ["d-hello", "d-friend", "d-behemoth", "d-diver", "d-walk", "d-rooms", "d-green-vote"])
       expect(needs(id), id).toContain("map");
     expect(needs("d-gift")).toContain("bag");
     for (const q of DAILIES.filter((x) => x.group === "request")) expect(q.needs, q.id).toEqual(["map", "bag"]);
@@ -145,7 +157,8 @@ describe("no daily sends a player to a lock (D9)", () => {
       offered += picked.length;
       for (const id of picked) expect(needs(id), `${day} ${id}`).toEqual([]);
       // with everything open, the social slot and the requests come back
-      expect(pickDailies(DAILIES, `seed-${k}`, day)).toHaveLength(3);
+      const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
+      expect(pickDailies(DAILIES, `seed-${k}`, day)).toHaveLength(weekend ? 4 : 3);
     }
     expect(offered).toBe(240);
   });

@@ -217,4 +217,35 @@ export const ARC_11_12: QuestDef[] = [
     ],
     rewards: [coins(80), decor("portrait")],
   }),
+  quest(81, 12, "pet", [ever("VISIT", 49, 1)], {
+    title: T("The village pet", "村宠"),
+    intro: [
+      say(
+        "shy",
+        "A little pet on the green belongs to everyone. Its name is Sprout, and the whole town teaches it.",
+        "绿地上有一只属于大家的小宠物，叫小苗，全镇的人一起教它。",
+      ),
+      say(
+        "sparkly",
+        "Let's feed it, then put our say on the village board: a lesson on weekdays, a vote at the weekend.",
+        "我们去喂喂它，然后在村子公告板上说说我们的想法：平日提一课，周末投一票。",
+      ),
+    ],
+    outro: [
+      say(
+        "happy",
+        "Each week's winner joins Sprout's brain on X Layer, for anyone to check. A little of it is ours now.",
+        "每周获胜的那一课会加进小苗的大脑，存在 X Layer 上，谁都能查。现在它也有一点是我们的了。",
+      ),
+    ],
+    objectives: [
+      obj(from("EVENT", "sprout-fed", 1), "Feed Sprout on the green", "在绿地上喂小苗"),
+      obj(
+        anyOf(from("EVENT", "village-proposed", 1), from("EVENT", "village-voted", 1)),
+        "Propose a lesson or vote on the village board",
+        "在村子公告板上提一课或投一票",
+      ),
+    ],
+    rewards: [coins(40)],
+  }),
 ];
