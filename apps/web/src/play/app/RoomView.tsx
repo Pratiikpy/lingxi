@@ -22,6 +22,7 @@ import { API_BASE } from "../../game/apiBase";
 import { SPROUT_NAME, sproutInScene, sproutNow, useSprout } from "../../game/sproutScene";
 import { useWorldMessage } from "./worldMessage";
 import { noteEvent } from "../../game/tally";
+import { noteVillageDay } from "../../game/villageDays";
 import type { DayPhase } from "../../scene/dayPhase";
 import type { PetStage } from "../../scene/palette";
 import { Familiar } from "../Familiar";
@@ -298,6 +299,7 @@ function SproutCare({ lang }: { lang: Lang }) {
     }
     play("success");
     if (what === "feed") noteEvent("sprout-fed");
+    noteVillageDay(what === "feed" ? { fed: true } : { petted: true });
     const now = sproutNow(useSprout.getState(), new Date().getHours(), what);
     show({ id: "sprout", ms: 4_000, text: `${name}: ${now.line[lang === "zh" ? "zh" : "en"]}` });
   };

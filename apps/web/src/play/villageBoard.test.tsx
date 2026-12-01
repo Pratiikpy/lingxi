@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 8, 4);
 const lesson = { when: { hunger: [3] }, then: { want: 1, mood: 2 } };
 const base: VillageView = {
-  week: 2918,
+  week: 2970,
   label: "2026-W50",
   phase: "propose",
   now: NOW,
@@ -118,7 +118,7 @@ describe("the village board", () => {
     expect(host.textContent).toContain("Teach Sprout:");
     await click("Propose to the village");
     expect(village.sent).toHaveLength(1);
-    expect(village.sent[0]).toMatchObject({ propose: 2918 });
+    expect(village.sent[0]).toMatchObject({ propose: 2970 });
     expect(host.textContent).toContain("Proposed. Voting opens on Saturday.");
   });
 
@@ -144,7 +144,7 @@ describe("the village board", () => {
     expect(host.textContent).toContain("3 votes, 1 verified");
     expect(host.querySelector<HTMLInputElement>(".village-verify input")?.checked).toBe(true);
     await click("Vote for this");
-    expect(village.sent).toEqual([{ vote: 2918, proposal: "p1", petId: "7" }]);
+    expect(village.sent).toEqual([{ vote: 2970, proposal: "p1", petId: "7" }]);
     expect(host.textContent).toContain("Voted, marked verified as Momo's keeper.");
   });
 
@@ -158,7 +158,7 @@ describe("the village board", () => {
     await draw();
     expect(host.querySelector(".village-verify")).toBeNull();
     await click("Vote for this");
-    expect(village.sent).toEqual([{ vote: 2918, proposal: "p1", petId: null }]);
+    expect(village.sent).toEqual([{ vote: 2970, proposal: "p1", petId: null }]);
   });
 
   it("a new voter is told when its vote counts, and is offered no button", async () => {
@@ -191,7 +191,7 @@ describe("the village board", () => {
     village.view = { ...base, lessons: [lesson as never], circuitId: "512" };
     village.history = [
       {
-        week: 2917,
+        week: 2969,
         label: "2026-W49",
         sha: "0xab",
         winner: "p0",
@@ -213,6 +213,6 @@ describe("the village board", () => {
     expect(host.textContent).toContain("#512 号电路");
     expect(host.querySelector(".toy")).not.toBeNull();
     const links = Array.from(host.querySelectorAll(".village-proofs a")).map((a) => a.getAttribute("href"));
-    expect(links.at(-1)).toMatch(/\/api\/village\/tally\/2917$/);
+    expect(links.at(-1)).toMatch(/\/api\/village\/tally\/2969$/);
   });
 });

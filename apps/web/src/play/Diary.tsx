@@ -5,7 +5,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { drawPet, toRgba } from "@lingxi/art";
-import { type Pet, diaryOf, diaryText, mindBrain, stageOf, ruleGrowth } from "@lingxi/game";
+import type { Rule } from "@lingxi/brain";
+import { type Pet, diaryOf, diaryText, mindBrain, stageOf, ruleGrowth, villageProgram, weekClose } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
 import { useWorld } from "../game/world";
@@ -15,6 +16,10 @@ import { PALETTE_OF, type PetStage } from "../scene/palette";
 import { now } from "../game/gameClock";
 import { recordOf } from "../game/chain";
 import { diaryFooter } from "./diaryFooter";
+import { localDayOf, readVillageDays } from "../game/villageDays";
+import { API_BASE } from "../game/apiBase";
+import { chipsFor } from "./ruleText";
+import { ruleSpoken } from "./rowAct";
 
 type Lang = "en" | "zh";
 const drawn = (s: string): PetStage => (s === "elder" ? "adult" : (s as PetStage));
@@ -103,6 +108,7 @@ export function DiaryPanel({ pet }: { pet: Pet }) {
           ? "每一句都来自它今天真实的念头，重放它的电路得出。"
           : "Every line comes from its real thoughts today, replayed through its circuit."}
       </p>
+      <GreenLines lang={lang} name={pet.name} />
       <button type="button" className="btn" disabled={busy} onClick={share}>
         {lang === "zh" ? "分享今天这页" : "Share today's page"}
       </button>
@@ -196,4 +202,55 @@ function wrap(g: CanvasRenderingContext2D, text: string, max: number): string[] 
   }
   if (cur) out.push(cur);
   return out;
+}
+
+/** Row V: what you and the pet did on the village green today, as the board accepted it; nothing when nothing was done. */
+function GreenLines({ lang, name }: { lang: Lang; name: string }) {
+  const zh = lang === "zh";
+  const page = readVillageDays()[localDayOf(now())] ?? {};
+  // on Monday, what Sprout learned at the weekend's close, read from the board's history
+  const monday = new Date(now()).getDay() === 1;
+  const [learned, setLearned] = useState<Rule | null>(null);
+  useEffect(() => {
+    if (!monday || API_BASE === "") return;
+    let live = true;
+    void import("../game/village").then(async (v) => {
+      const newest = (await v.readVillageHistory())?.[0];
+      // only a week that closed in the last two days, and that had a winner
+      if (live && newest?.winner && newest.lessons[0] && now() - weekClose(newest.week) < 2 * 86_400_000)
+        setLearned(newest.lessons[0]);
+    });
+    return () => {
+      live = false;
+    };
+  }, [monday]);
+  const sprout = zh ? "小苗" : "Sprout";
+  const said = (r: Rule) => {
+    const c = chipsFor(villageProgram([]), r, zh ? "zh" : "en");
+    return ruleSpoken(c.when, c.then, lang);
+  };
+  const lines: string[] = [];
+  if (learned)
+    lines.push(zh ? `${sprout}这周学会了：${said(learned)}` : `This week ${sprout} learned: ${said(learned)}`);
+  if (page.fed && page.petted)
+    lines.push(
+      zh ? `我们去绿地喂了${sprout}，还摸了摸它。` : `${name} and I fed ${sprout} on the green, and petted it too.`,
+    );
+  else if (page.fed) lines.push(zh ? `我们去绿地喂了${sprout}。` : `${name} and I fed ${sprout} on the green.`);
+  else if (page.petted) lines.push(zh ? `我们去绿地摸了摸${sprout}。` : `${name} and I petted ${sprout} on the green.`);
+  for (const r of page.proposed ?? [])
+    lines.push(zh ? `我们给${sprout}提了一课：${said(r)}` : `We proposed a lesson for ${sprout}: ${said(r)}`);
+  if (page.voted)
+    lines.push(zh ? `我们投票给了这一课：${said(page.voted)}` : `We voted for this lesson: ${said(page.voted)}`);
+  if (!lines.length) return null;
+  return (
+    <>
+      <p className="label">{zh ? "在村子绿地" : "On the village green"}</p>
+      <ul className="diary-lines">
+        {lines.map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+    </>
+  );
 }

@@ -14,7 +14,7 @@ vi.mock("./apiBase", () => ({ API_BASE: "https://api.test" }));
 const HOUR = 3_600_000;
 const SERVER_NOW = Date.UTC(2026, 11, 12, 4); // a Saturday on the server
 const view = {
-  week: 2918,
+  week: 2970,
   label: "2026-W50",
   phase: "vote",
   now: SERVER_NOW,
