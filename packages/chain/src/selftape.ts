@@ -150,15 +150,19 @@ export async function quoteTapeout(
 
 export type TapeStep = "approve" | "mintNand" | "mintLatch" | "tapeout" | "verify";
 
-/** Runs the steps of a quote; `onStep` reports progress for the screen. */
-export async function tapeOutYourself(
+/**
+ * Prepares and sends a tape-out: approves the protocol fee, mints the gates still missing (each waited for), then sends
+ * the tape-out and returns its transaction at once, so a caller can keep it before waiting (the village's close, which
+ * must never send a second after a crash). `txs` lists the preparing transactions.
+ */
+export async function sendTapeout(
   pub: PublicClient,
   wallet: WalletClient,
   processor: Address,
   bytes: Uint8Array,
   q: TapeQuote,
   onStep: (s: TapeStep) => void = () => {},
-): Promise<{ brainId: bigint; txs: Hex[] }> {
+): Promise<{ hash: Hex; txs: Hex[] }> {
   const account = wallet.account;
   if (!account) throw new Error("wallet has no account");
   const chain = wallet.chain;
@@ -217,7 +221,8 @@ export async function tapeOutYourself(
   }
   onStep("tapeout");
   const hex = bytesToHex(bytes);
-  const { result } = await pub.simulateContract({
+  // simulated first, so a tape-out that would fail is never sent
+  await pub.simulateContract({
     address: processor,
     abi: processorAbi,
     functionName: "tapeout",
@@ -225,18 +230,52 @@ export async function tapeOutYourself(
     value: q.tapeoutFee,
     account,
   });
-  await send(
-    await wallet.writeContract({
-      address: processor,
-      abi: processorAbi,
-      functionName: "tapeout",
-      args: [hex, 16, 8],
-      value: q.tapeoutFee,
-      account,
-      chain,
-    }),
+  const hash = await wallet.writeContract({
+    address: processor,
+    abi: processorAbi,
+    functionName: "tapeout",
+    args: [hex, 16, 8],
+    value: q.tapeoutFee,
+    account,
+    chain,
+  });
+  return { hash, txs };
+}
+
+/** The ERC-721 Transfer a processor emits when it mints a taped-out circuit. */
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+/**
+ * Waits for a tape-out's receipt and reads the circuit it minted: the processor's own Transfer from the zero address.
+ * Works for a transaction sent before a restart, so a caller that kept the hash never needs to send again.
+ */
+export async function circuitFromReceipt(pub: PublicClient, processor: Address, hash: Hex): Promise<bigint> {
+  const r = await pub.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new RevertedOnChain("tapeout", hash);
+  const minted = r.logs.find(
+    (l) =>
+      l.address.toLowerCase() === processor.toLowerCase() &&
+      l.topics[0] === TRANSFER &&
+      l.topics[1] !== undefined &&
+      BigInt(l.topics[1]) === 0n &&
+      l.topics[3] !== undefined,
   );
-  const brainId = result as bigint;
+  if (!minted?.topics[3]) throw new Error(`tape-out ${hash} minted no circuit on ${processor}`);
+  return BigInt(minted.topics[3]);
+}
+
+/** Runs the steps of a quote; `onStep` reports progress for the screen. */
+export async function tapeOutYourself(
+  pub: PublicClient,
+  wallet: WalletClient,
+  processor: Address,
+  bytes: Uint8Array,
+  q: TapeQuote,
+  onStep: (s: TapeStep) => void = () => {},
+): Promise<{ brainId: bigint; txs: Hex[] }> {
+  const { hash, txs } = await sendTapeout(pub, wallet, processor, bytes, q, onStep);
+  const brainId = await circuitFromReceipt(pub, processor, hash);
+  txs.push(hash);
   onStep("verify");
   if (!(await circuitMatches(pub, processor, brainId, bytes)))
     throw new Error("the circuit on chain does not match the one compiled here");
