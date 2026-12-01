@@ -50,7 +50,7 @@
 
 ## How a pet thinks
 
-Once a minute the pet reads 16 input pins: how hungry, happy, rested and clean it is, the time of day, what you just did, whether a friend, a toy or something scary is near, and whether you are there. Its circuit answers on 8 output pins with what it does next, and its memory bits (8 in a starter brain, more in a child's) carry what it remembers into the next beat. The rule that fired is shown to you, lit up gate by gate.
+Once a minute the pet reads 16 input pins: how hungry, happy, rested and clean it is, the time of day, what you just did, whether a friend, a toy or something scary is near, and whether you are there. Its circuit answers on 8 output pins with what it does next, and its memory bits (8 in a starter brain, more in a child's) carry what it remembers into the next beat. The rule that fired is shown to you, lit up gate by gate. Try it yourself on the landing page or at the top of a new pet's Mind tab: flip what it senses, and X Layer's processor answers the same situation, with the block it answered at (a pet kept on X Layer is asked as itself).
 
 ```mermaid
 flowchart LR
@@ -246,7 +246,7 @@ Every number below is counted by `scripts/readme-facts.mts` from the suites them
 
 | Suite | Command | Passing |
 |---|---|---|
-| TypeScript, every package | `pnpm test` | <!--f:tests-->2394<!--/f--> (game <!--f:tests-game-->376<!--/f--> · world <!--f:tests-world-->197<!--/f--> · api <!--f:tests-api-->690<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->105<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->840<!--/f--> · art <!--f:tests-art-->10<!--/f-->) |
+| TypeScript, every package | `pnpm test` | <!--f:tests-->2425<!--/f--> (game <!--f:tests-game-->376<!--/f--> · world <!--f:tests-world-->197<!--/f--> · api <!--f:tests-api-->690<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->105<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->871<!--/f--> · art <!--f:tests-art-->10<!--/f-->) |
 | Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->254<!--/f--> |
 | Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->76<!--/f--> |
 | The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->817<!--/f--> |

@@ -31,7 +31,8 @@ import {
   keccak256,
   parseAbi,
 } from "viem";
-import { STARTERS, compileProgram, compileSeal, gateCount, stateBits } from "../packages/brain/src/index.ts";
+import { STARTERS, compileProgram, compileSeal, gateCount, runBeat, stateBits } from "../packages/brain/src/index.ts";
+import { packBits, unpackBits } from "../apps/web/src/play/toy.ts";
 import { EVOLUTION } from "../packages/game/src/index.ts";
 import { STAGE_DAYS } from "../packages/game/src/pet.ts";
 import {
@@ -589,6 +590,37 @@ const AUTO: Record<string, Check> = {
       (commit) => spawnSync("git", ["diff", "--quiet", commit, head, "--", ...SITE_INPUTS], { cwd: root }).status === 0,
     );
     return `1.2.419.tape is live, container ${container}, built from ${named} as the README says; against this checkout it ${why}`;
+  },
+  // row T: the circuit toy promises X Layer answers as the page does; asked here as the toy asks it (BUILD-STATUS 398)
+  "toy-agrees": async () => {
+    let seed = 11;
+    const rnd = (n: number) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return (seed >>> 8) % n;
+    };
+    const bad: string[] = [];
+    let same = 0;
+    for (const [line, prog] of Object.entries(STARTERS)) {
+      const id = BigInt(d.circuits[line]!.id);
+      const n = stateBits(prog);
+      for (let k = 0; k < 8; k++) {
+        const word = rnd(1 << 16);
+        const bits = Array.from({ length: n }, () => rnd(2));
+        const state = bits.reduce((v, b, i) => v + (b ? 2 ** i : 0), 0);
+        const local = runBeat(prog, bits, word);
+        const [next, out] = (await pub.readContract({
+          address: d.processor,
+          abi: processorAbi,
+          functionName: "step",
+          args: [id, packBits(state, n), packBits(word, 16)],
+        })) as readonly [Hex, Hex];
+        const want = local.state.reduce((v, b, i) => v + (b ? 2 ** i : 0), 0);
+        if (unpackBits(out) === local.out && unpackBits(next) === want) same++;
+        else bad.push(`${line} word ${word}`);
+      }
+    }
+    expect(!bad.length, `X Layer differs from the page: ${bad.join(", ")}`);
+    return `${same} situations on the three starter circuits: X Layer's step equals the page's beat in each`;
   },
   "live-pages": async () => {
     const bad: string[] = [];

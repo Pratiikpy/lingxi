@@ -23,6 +23,8 @@ export default tseslint.config(
       "apps/web/site/**",
       "**/node_modules/**",
       "e2e/.run/**",
+      // the wallet extension the Rabby journey loads: a third party's minified build, kept out of git
+      "e2e/fixtures/rabby/**",
       "test-results/**",
       "playwright-report/**",
       "contracts/**",

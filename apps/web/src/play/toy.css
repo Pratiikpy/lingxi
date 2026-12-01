@@ -1,0 +1,106 @@
+/* Row T, the circuit toy (BUILD-STATUS 398): six switches, the pet's answer beside its face, and its gates below. */
+.toy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.toy-switches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+.toy-switch {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: var(--round);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--t-micro) var(--ease),
+    background var(--t-micro) var(--ease);
+}
+.toy-switch:active {
+  transform: scale(0.96);
+}
+.toy-switch.is-on {
+  background: var(--tint);
+  border-color: var(--coral);
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--coral);
+}
+.toy-switch:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+.toy-answer {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.toy-answer > :first-child {
+  flex: none;
+}
+.toy-says {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toy-doing {
+  margin: 0;
+  font-family: var(--round);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--ink);
+}
+.toy-rule {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.toy-chain {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.toy-chain.is-ok {
+  color: var(--ink);
+}
+.toy-chain.is-ok::before {
+  content: "✓ ";
+  color: var(--green, #3f9b5b);
+  font-weight: 800;
+}
+.toy-chain.is-warn {
+  color: var(--coral);
+}
+.toy-chain.is-note {
+  font-style: italic;
+}
+@media (max-width: 480px) {
+  .toy-answer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toy-switch {
+    transition: none;
+  }
+}

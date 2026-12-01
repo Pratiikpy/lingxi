@@ -980,7 +980,8 @@
   display: block;
 }
 .demo-mind {
-  min-height: 368px;
+  /* the circuit toy (row T), measured 2026-12-01 in both languages, light and dark */
+  min-height: 576px;
 }
 .demo-teach {
   min-height: 184px;
@@ -990,7 +991,7 @@
 }
 @media (max-width: 767px) {
   .demo-mind {
-    min-height: 387px;
+    min-height: 709px;
   }
   html:lang(en) .demo-teach {
     min-height: 203px;

@@ -6,50 +6,43 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { CORAL, SKY, drawPet } from "@lingxi/art";
 import { STARTERS } from "@lingxi/brain";
-import { CURRENT_SPAR, PARTNERS, PET_SCHOOL, care, createPet, fight, fighterFrom } from "@lingxi/game";
+import { CURRENT_SPAR, PARTNERS, PET_SCHOOL, createPet, fight, fighterFrom } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { brainFor } from "../game/store";
-import { BrainView } from "../play/BrainView";
+import { CircuitToy } from "../play/CircuitToy";
+import { deployment } from "../game/network";
+import { chainTarget } from "../game/toyChain";
+import { askLive } from "../game/toyLive";
 import { Chips } from "../play/parts";
 import { Sprite } from "../play/Sprite";
 import { MOVE_WORDS, chipsFor } from "../play/ruleText";
 // the game's stylesheet comes with the demos that draw its parts, not with the landing's first paint
 import "../play/play.css";
 
+/**
+ * The Mind section (row T, BUILD-STATUS 398): the circuit toy on the gentle egg's brain. A visitor flips its senses,
+ * watches it decide and its gates light, and X Layer's processor answers the same, on the starter circuit taped out
+ * there.
+ */
 export function MindDemo({ reduce }: { reduce: boolean }) {
-  const { lang } = useLang();
   const brain = brainFor("gentle");
-  const [pet, setPet] = useState(() =>
+  const [pet] = useState(() =>
     createPet({ name: "Mochi", line: "gentle", now: Date.now(), tzOffsetMin: -new Date().getTimezoneOffset(), brain }),
   );
-  useEffect(() => {
-    if (reduce) return;
-    const kinds = [
-      { kind: "pet" },
-      { kind: "play" },
-      { kind: "feed", food: "apple" },
-      { kind: "talk" },
-      { kind: "clean" },
-    ] as const;
-    let i = 0;
-    const id = setInterval(() => {
-      setPet((p) => care(p, kinds[i++ % kinds.length]!, Date.now(), brain).pet);
-    }, 2600);
-    return () => clearInterval(id);
-  }, [brain, reduce]);
-  const rule = pet.last.rule >= 0 ? STARTERS.gentle.rules[pet.last.rule] : undefined;
-  const chips = rule ? chipsFor(STARTERS.gentle, rule, lang) : null;
+  const target = useMemo(() => chainTarget(pet, null, deployment?.circuits ?? {}), [pet]);
+  // the landing's pet is Mochi in English and 团子 in Chinese, as its facts call it
+  const { lang } = useLang();
+  const named = useMemo(() => ({ ...pet, name: lang === "zh" ? "团子" : "Mochi" }), [pet, lang]);
   return (
     <div className="mind-demo">
-      <BrainView pet={pet} reduceMotion={reduce} />
-      <div className="think-line" aria-live="off">
-        <em>{lang === "zh" ? "刚刚在想" : "just thought"}</em>
-        {chips ? (
-          <Chips when={chips.when} then={chips.then} want={chips.want} />
-        ) : (
-          <span className="chip">{lang === "zh" ? "发呆" : "rest"}</span>
-        )}
-      </div>
+      <CircuitToy
+        pet={named}
+        brain={brain}
+        target={target}
+        hour={new Date().getHours()}
+        reduceMotion={reduce}
+        ask={askLive}
+      />
     </div>
   );
 }

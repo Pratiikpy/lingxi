@@ -56,7 +56,7 @@ export const COPY = {
     mindLabel: "Its mind is a circuit you can read",
     mindH: "Every thought is a rule you can see.",
     mindP:
-      "Your pet does not run on a hidden script. Its brain is a TapeOut circuit of NAND gates with memory cells. Each minute it reads how it feels, what time it is and what you just did, and the rule that fires is shown to you, lit up gate by gate.",
+      "Your pet does not run on a hidden script. Its brain is a TapeOut circuit of NAND gates with memory cells. Each minute it reads how it feels, what time it is and what you just did, and the rule that fires is shown to you, lit up gate by gate. Try it: flip what Mochi senses, and X Layer's processor answers too.",
     facts: [
       "gates in Mochi's starter brain",
       "bits of memory it carries day to day",
@@ -218,7 +218,7 @@ export const COPY = {
     mindLabel: "看得懂的心智",
     mindH: "每一个念头，都是一条看得见的规则。",
     mindP:
-      "你的宠物不是在跑一段藏起来的脚本。它的大脑是一块由与非门和记忆单元组成的 TapeOut 电路。每分钟，它读取自己的感受、现在的时间、你刚做了什么，触发的那条规则会一门一门亮给你看。",
+      "你的宠物不是在跑一段藏起来的脚本。它的大脑是一块由与非门和记忆单元组成的 TapeOut 电路。每分钟，它读取自己的感受、现在的时间、你刚做了什么，触发的那条规则会一门一门亮给你看。试试看：拨一拨团子的感觉，X Layer 上的处理器也会给出同样的回答。",
     facts: ["个门组成团子的初始大脑", "位记忆，一天天带在身上", "种输入组合，每一种都对照规则测过"],
     teachLabel: "用你自己的话教它",
     teachH: "直接说，它就学会一条规则。",

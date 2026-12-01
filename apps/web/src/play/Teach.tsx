@@ -12,6 +12,7 @@ import { type Pet, lessonCapacity, checkLesson, stageOf } from "@lingxi/game";
 import { useLang, useT } from "../i18n";
 import { useWorld } from "../game/world";
 import { Sandbox } from "./Sandbox";
+import { MindToy } from "./MindToy";
 import { TryIt } from "./TryIt";
 import { OwnedInstinctPanel } from "./OwnedInstinct";
 import "./teach.css";
@@ -49,11 +50,13 @@ export function TeachPanel({ pet }: { pet: Pet }) {
               : `${pet.name} is a friend's pet staying with you; only its owner teaches it.`
           }
         />
+        <MindToy pet={pet} />
         <Sandbox pet={pet} />
       </div>
     );
   return (
     <div className="teach">
+      <MindToy pet={pet} />
       <div className="teach-head">
         <p className="label">{t("teach.learned", { name: pet.name })}</p>
         <span className="cap">{t("teach.capacity", { n: pet.lessons.length, max })}</span>
