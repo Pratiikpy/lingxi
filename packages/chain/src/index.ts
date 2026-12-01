@@ -28,6 +28,7 @@ export * from "./anchor";
 export * from "./receipts";
 export * from "./relayAuth";
 export * from "./villageAuth";
+export * from "./villageBookAbi";
 export * from "./sponsor";
 export * from "./player";
 export * from "./receive";

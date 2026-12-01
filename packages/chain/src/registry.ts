@@ -46,6 +46,10 @@ export interface Deployment {
   outfitMarketV2Block?: number;
   /** the holder gift contract and the outfit it gives (a design on the BEM market) */
   holderGift?: Address;
+  /** the village pet's week-by-week record (plan 41 row V), the block it was deployed at, and its one writer */
+  villageBook?: Address;
+  villageBookBlock?: number;
+  villageSigner?: Address;
   holderOutfit?: number;
   /** the adoption centre (plan 4.8) and the block it was deployed at */
   adoptionCentre?: Address;
