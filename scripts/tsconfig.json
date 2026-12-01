@@ -3,7 +3,12 @@
   "compilerOptions": {
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["**/*.mts"]
+  "include": [
+    "**/*.mts",
+    "../services/api/src/tapestore.d.ts"
+  ]
 }
