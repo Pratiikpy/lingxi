@@ -1301,3 +1301,15 @@
     display: none;
   }
 }
+
+/* Row V: this week on the village green, its line held so nothing below moves when it arrives */
+.l-village {
+  min-height: 3em;
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.l-village a {
+  color: var(--ink);
+  font-weight: 700;
+}

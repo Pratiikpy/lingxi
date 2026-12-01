@@ -7,7 +7,7 @@
  */
 
 import { OnChainNote } from "../OnChainNote";
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { STARTERS, compileProgram, gateCount } from "@lingxi/brain";
 import { CHARACTERS } from "@lingxi/world";
@@ -16,6 +16,8 @@ import { usePageMeta } from "../i18n/pageMeta";
 import { type HeroPhase, PHASES, phaseNow } from "./heroPhase";
 import { hardwareWebGl } from "./heroArt";
 import { COPY } from "./copy";
+import { API_BASE } from "../game/apiBase";
+import { LINGXI_SITE } from "@lingxi/chain/site";
 import { AnywhereSection, Cards, FairSection, LandingFoot, Near, StyleSection, Tour } from "./LandingSections";
 import "../play/controls.css";
 import "./landing.css";
@@ -164,6 +166,7 @@ export function LandingApp() {
                 <b>65,536</b> {c.facts[2]}
               </li>
             </ul>
+            <VillageLine lang={lang} />
           </div>
           <div className="l-window">
             <div className="cardbar" aria-hidden="true">
@@ -317,5 +320,41 @@ export function LandingApp() {
       </section>
       <LandingFoot lang={lang} />
     </>
+  );
+}
+
+/**
+ * Row V: this week on the village green, read from the live board once the page is open; its place is held so nothing
+ * below moves when it arrives, and it stays empty if the board cannot be read.
+ */
+function VillageLine({ lang }: { lang: "en" | "zh" }) {
+  const [week, setWeek] = useState<{ proposals: number; votes: number; phase: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${API_BASE || LINGXI_SITE}/api/village`, { cache: "no-store", signal: AbortSignal.timeout(8_000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v: { phase: string; proposals: { votes: number }[] } | null) => {
+        if (live && v && Array.isArray(v.proposals))
+          setWeek({
+            proposals: v.proposals.length,
+            votes: v.proposals.reduce((a, p) => a + p.votes, 0),
+            phase: v.phase,
+          });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  const zh = lang === "zh";
+  return (
+    <p className="l-village" aria-live="polite">
+      {week &&
+        (zh
+          ? `本周全镇一起在教村宠小苗：${week.proposals} 条提议，${week.votes} 票。`
+          : `This week the whole town is teaching Sprout, the village pet: ${week.proposals} proposal${week.proposals === 1 ? "" : "s"}, ${week.votes} vote${week.votes === 1 ? "" : "s"}.`)}
+      {week && " "}
+      {week && <a href="play.html">{zh ? "去村子绿地出一份力" : "Have your say on the green"}</a>}
+    </p>
   );
 }
