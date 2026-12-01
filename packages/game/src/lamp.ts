@@ -34,5 +34,6 @@ export function toNextLevel(claimed: bigint): bigint | null {
   const level = lampLevel(claimed);
   if (level === 0) return 1n;
   if (level === 4) return null;
-  return LAMP_STEPS[level - 1]! * FAB_UNIT - claimed;
+  const line = LAMP_STEPS[level - 1];
+  return line === undefined ? null : line * FAB_UNIT - claimed;
 }

@@ -32,7 +32,7 @@ export function lampWearable(level: number): Wearable {
       "OsssssssssssO",
       "OOOOOOOOOOOOO",
     ],
-    colors: { O, y: HELMET, s: SHADE, L: LENS[l]!, ...(RAY[l] ? { r: RAY[l] } : {}) },
+    colors: { O, y: HELMET, s: SHADE, L: LENS[l] ?? LENS[0], ...(RAY[l] ? { r: RAY[l] } : {}) },
   };
 }
 
