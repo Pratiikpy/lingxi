@@ -1,0 +1,292 @@
+/**
+ * Row V, the village pet (BUILD-STATUS 399): the server's store of the village. It keeps each week's proposals and
+ * votes as they arrived (with their signed requests, for the public tally file), the voter keys it has seen and when,
+ * the village brain's lessons, and its history. The rules of the week, the count and the tally file are @lingxi/game's
+ * (village.ts), shared with the game and anyone's recount.
+ *
+ * Limits against farming: a voter key votes only once the server has known it two days; an address brings at most
+ * three new keys a day; one vote per key a week, and one verified vote per pet a week; two proposals per key a week and
+ * forty open at once. Written with durable.ts, so a crash never loses the file.
+ *
+ * A week's close is kept as the steps it has finished (frozen, taped out, recorded, stored), so the close job resumes
+ * where it stopped and never repeats a step that spends.
+ */
+import type { Rule } from "@lingxi/brain";
+import {
+  type TallyInput,
+  checkProposal,
+  countVotes,
+  nextLessons,
+  tallyFile,
+  tallySha256,
+  villagePhase,
+  villageWeek,
+  weekClose,
+  weekStart,
+} from "@lingxi/game";
+import { createHash } from "node:crypto";
+import { loadJson, saveJson } from "./durable";
+
+const DAY = 86_400_000;
+/** A voter key may vote once the server has known it this long. */
+export const KNOWN_BEFORE_VOTING = 2 * DAY;
+/** New voter keys one address may bring in a day. */
+export const NEW_KEYS_PER_ADDRESS = 3;
+/** Proposals one key may make in a week, and how many may be open at once. */
+export const PROPOSALS_PER_KEY = 2;
+export const OPEN_PROPOSALS = 40;
+
+interface Proposal {
+  id: string;
+  rule: Rule;
+  by: string;
+  at: number;
+  signature: string;
+}
+interface Vote {
+  voter: string;
+  proposal: string;
+  verified: boolean;
+  petId?: string;
+  keeper?: string;
+  at: number;
+  signature: string;
+}
+export interface Closing {
+  /** the week's tally file, frozen at the close */
+  tally?: string;
+  sha?: `0x${string}`;
+  winner?: string | null;
+  /** the brain's lessons after this week (unchanged when no one won) */
+  lessons?: Rule[];
+  left?: Rule | null;
+  /** the circuit taped out for this week's brain, and the transaction */
+  circuitId?: string;
+  tapeTx?: string;
+  /** VillageBook's record of the week */
+  recordTx?: string;
+  /** the tally file on TapeRelay */
+  manifest?: string;
+  done?: boolean;
+}
+interface Week {
+  proposals: Proposal[];
+  votes: Vote[];
+  closing?: Closing;
+}
+interface State {
+  v: 1;
+  weeks: Record<string, Week>;
+  /** voter key (lower case) → when the server first saw it */
+  voters: Record<string, number>;
+  /** "address|day" → new keys that address brought that day */
+  newKeys: Record<string, number>;
+  /** the village brain's lessons now, newest first */
+  lessons: Rule[];
+  /** the brain's circuit now, once one has been taped out */
+  circuitId?: string;
+}
+
+export interface VillageView {
+  week: number;
+  label: string;
+  phase: "propose" | "vote" | "closed";
+  opened: number;
+  closes: number;
+  proposals: { id: string; rule: Rule; at: number; votes: number; verified: number }[];
+  lessons: Rule[];
+  circuitId: string | null;
+}
+
+export type ProposeResult =
+  | { ok: true; id: string; gates: number }
+  | {
+      ok: false;
+      reason: "notProposing" | "unknown" | "tooMany" | "full" | "duplicate" | "invalid" | "tooBig";
+      detail?: string;
+    };
+
+export type VoteResult =
+  | { ok: true; verified: boolean }
+  | { ok: false; reason: "notVoting" | "unknown" | "tooNew" | "voted" | "petVoted" | "noProposal" };
+
+const empty = (): State => ({ v: 1, weeks: {}, voters: {}, newKeys: {}, lessons: [] });
+
+export function createVillageStore(file: string, now: () => number = Date.now) {
+  const loaded = loadJson(file);
+  if (loaded.state === "damaged") throw new Error(`the village store ${file} cannot be read; it was kept aside`);
+  const state: State = loaded.state === "ok" ? (loaded.value as State) : empty();
+  const save = () => saveJson(file, state);
+  const weekOf = (no: number): Week => (state.weeks[no] ??= { proposals: [], votes: [] });
+  const key = (a: string) => a.toLowerCase();
+
+  return {
+    /** Notes a voter key on any signed request; false when its address has brought too many new keys today. */
+    seen(voter: string, address: string): boolean {
+      const k = key(voter);
+      if (state.voters[k] !== undefined) return true;
+      const slot = `${address}|${Math.floor(now() / DAY)}`;
+      if ((state.newKeys[slot] ?? 0) >= NEW_KEYS_PER_ADDRESS) return false;
+      state.newKeys[slot] = (state.newKeys[slot] ?? 0) + 1;
+      state.voters[k] = now();
+      // old days' counts are let go
+      const today = Math.floor(now() / DAY);
+      for (const s of Object.keys(state.newKeys)) if (Number(s.split("|")[1]) < today - 1) delete state.newKeys[s];
+      save();
+      return true;
+    },
+
+    propose(voter: string, rule: Rule, signature: string): ProposeResult {
+      const t = now();
+      if (villagePhase(t) !== "propose") return { ok: false, reason: "notProposing" };
+      const k = key(voter);
+      if (state.voters[k] === undefined) return { ok: false, reason: "unknown" };
+      const w = weekOf(villageWeek(t).no);
+      if (w.proposals.filter((p) => p.by === k).length >= PROPOSALS_PER_KEY) return { ok: false, reason: "tooMany" };
+      if (w.proposals.length >= OPEN_PROPOSALS) return { ok: false, reason: "full" };
+      const check = checkProposal(
+        rule,
+        state.lessons,
+        w.proposals.map((p) => p.rule),
+      );
+      if (!check.ok) return { ok: false, reason: check.reason, detail: check.detail };
+      const id = createHash("sha256")
+        .update(`${k}|${t}|${JSON.stringify(rule)}`)
+        .digest("hex")
+        .slice(0, 12);
+      w.proposals.push({ id, rule, by: k, at: t, signature });
+      save();
+      return { ok: true, id, gates: check.gates };
+    },
+
+    vote(
+      voter: string,
+      proposal: string,
+      kept: { petId: string; keeper: string } | null,
+      signature: string,
+    ): VoteResult {
+      const t = now();
+      if (villagePhase(t) !== "vote") return { ok: false, reason: "notVoting" };
+      const k = key(voter);
+      const first = state.voters[k];
+      if (first === undefined) return { ok: false, reason: "unknown" };
+      if (t - first < KNOWN_BEFORE_VOTING) return { ok: false, reason: "tooNew" };
+      const w = weekOf(villageWeek(t).no);
+      if (!w.proposals.some((p) => p.id === proposal)) return { ok: false, reason: "noProposal" };
+      if (w.votes.some((v) => v.voter === k)) return { ok: false, reason: "voted" };
+      if (kept && w.votes.some((v) => v.verified && v.petId === kept.petId)) return { ok: false, reason: "petVoted" };
+      w.votes.push({
+        voter: k,
+        proposal,
+        verified: !!kept,
+        ...(kept ? { petId: kept.petId, keeper: key(kept.keeper) } : {}),
+        at: t,
+        signature,
+      });
+      save();
+      return { ok: true, verified: !!kept };
+    },
+
+    view(at = now()): VillageView {
+      const { no, label } = villageWeek(at);
+      const w = state.weeks[no] ?? { proposals: [], votes: [] };
+      const { counts } = countVotes(w.proposals, w.votes);
+      return {
+        week: no,
+        label,
+        phase: villagePhase(at),
+        opened: weekStart(no),
+        closes: weekClose(no),
+        proposals: w.proposals.map((p) => ({
+          id: p.id,
+          rule: p.rule,
+          at: p.at,
+          ...(counts[p.id] ?? { votes: 0, verified: 0 }),
+        })),
+        lessons: state.lessons,
+        circuitId: state.circuitId ?? null,
+      };
+    },
+
+    /** The weeks whose voting has closed and whose close is not done, oldest first. */
+    toClose(at = now()): number[] {
+      return Object.keys(state.weeks)
+        .map(Number)
+        .filter((no) => at >= weekClose(no) && !state.weeks[no]?.closing?.done)
+        .sort((a, b) => a - b);
+    },
+
+    /** Freezes a week at its close: its tally file and its hash, the winner, the lessons after it. Once only. */
+    freeze(no: number): Closing {
+      const w = weekOf(no);
+      if (w.closing?.tally) return w.closing;
+      const input: TallyInput = {
+        week: no,
+        label: villageWeek(weekStart(no)).label,
+        proposals: w.proposals,
+        votes: w.votes.map((v) => ({
+          voter: v.voter,
+          proposal: v.proposal,
+          verified: v.verified,
+          at: v.at,
+          signature: v.signature,
+          ...(v.keeper ? { keeper: v.keeper } : {}),
+        })),
+      };
+      const tally = tallyFile(input);
+      const winnerId = countVotes(w.proposals, w.votes).winner;
+      const won = w.proposals.find((p) => p.id === winnerId)?.rule;
+      const after = won ? nextLessons(state.lessons, won) : { lessons: state.lessons, left: null };
+      w.closing = { tally, sha: tallySha256(tally), winner: winnerId, lessons: after.lessons, left: after.left };
+      save();
+      return w.closing;
+    },
+
+    /** Records a finished step of a week's close. */
+    step(no: number, done: Partial<Closing>): Closing {
+      const w = weekOf(no);
+      w.closing = { ...w.closing, ...done };
+      if (done.done && w.closing.lessons) {
+        state.lessons = w.closing.lessons;
+        if (w.closing.circuitId) state.circuitId = w.closing.circuitId;
+      }
+      save();
+      return w.closing;
+    },
+
+    closing(no: number): Closing | null {
+      return state.weeks[no]?.closing ?? null;
+    },
+
+    /** Every closed week's record, oldest first, for the history and the numbers page. */
+    history(): {
+      week: number;
+      closing: Closing;
+      proposals: number;
+      votes: number;
+      verified: number;
+      voters: number;
+    }[] {
+      return Object.keys(state.weeks)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .flatMap((no) => {
+          const w = state.weeks[no];
+          return w?.closing?.done
+            ? [
+                {
+                  week: no,
+                  closing: w.closing,
+                  proposals: w.proposals.length,
+                  votes: w.votes.length,
+                  verified: w.votes.filter((v) => v.verified).length,
+                  voters: new Set(w.votes.map((v) => v.voter)).size,
+                },
+              ]
+            : [];
+        });
+    },
+  };
+}
+
+export type VillageStore = ReturnType<typeof createVillageStore>;

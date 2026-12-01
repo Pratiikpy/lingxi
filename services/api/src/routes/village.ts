@@ -1,0 +1,150 @@
+/**
+ * Row V, the village pet (BUILD-STATUS 399): the village's routes.
+ *
+ *   GET  /api/village              this week: its phase and close, the proposals with their counts, the brain's lessons
+ *   GET  /api/village/history      every closed week: its circuit, its tally's hash, its records on chain and on TapeRelay
+ *   GET  /api/village/tally/:week  a frozen week's tally file, exactly as hashed into VillageBook
+ *   POST /api/village/hello        a signed first look: the server notes the voter key (it may vote two days later)
+ *   POST /api/village/propose      a signed proposal: one rule
+ *   POST /api/village/vote         a signed vote; with a keeper's signature and PetRegistry.isKeeper, a verified vote
+ *
+ * Every write is signed by the player's voter key (villageAuth.ts), fresh and never replayed, for this week and this
+ * act, and limited per address. An expected refusal (a closed phase, a duplicate, a key too new) answers 200 with its
+ * reason, as the season's do, so the game shows its own words; a request that is not one answers 400.
+ */
+import { type Context, Hono } from "hono";
+import { type SignedVillage, checkVillage } from "@lingxi/chain";
+import { cleanVillageRule, villageWeek, weekStart } from "@lingxi/game";
+import { clientIp } from "../clientIp";
+import { RateLimiter } from "../limit";
+import { createNonceBook } from "../relayGate";
+import type { VillageStore } from "../village";
+import { busy } from "./play";
+
+/** How long a nonce is kept: as long as a signed request may be used (villageAuth's ten minutes), and a margin. */
+const NONCE_KEEP_MS = 11 * 60_000;
+
+export interface VillageDeps {
+  now?: () => number;
+  /** PetRegistry.isKeeper on X Layer; without it, no vote can be verified */
+  isKeeper?: (petId: string, who: `0x${string}`) => Promise<boolean>;
+  writes?: RateLimiter;
+}
+
+export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = {}): Hono {
+  const now = deps.now ?? Date.now;
+  const writes = deps.writes ?? new RateLimiter(60, 3_600_000);
+  const nonces = createNonceBook();
+
+  /** Reads and checks a signed request; answers the refusal itself, or gives back the request and its signers. */
+  async function signed(
+    c: Context,
+    kind: "propose" | "vote",
+  ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
+    if (!writes.take(clientIp(c))) return busy(c);
+    let raw: unknown;
+    try {
+      raw = await c.req.json();
+    } catch {
+      return c.json({ ok: false, reason: "invalid" }, 400);
+    }
+    const t = now();
+    const check = await checkVillage(raw, t);
+    if (!check.ok) return c.json({ ok: false, reason: check.reason }, check.reason === "malformed" ? 400 : 200);
+    const s = raw as SignedVillage;
+    if (s.kind !== kind) return c.json({ ok: false, reason: "wrongAct" });
+    if (s.week !== villageWeek(t).no) return c.json({ ok: false, reason: "wrongWeek" });
+    const fresh = nonces.use(s.auth.nonce, t + NONCE_KEEP_MS, t);
+    if (fresh === "full") return busy(c);
+    if (!fresh) return c.json({ ok: false, reason: "replayed" });
+    let body: unknown;
+    try {
+      body = JSON.parse(s.payload);
+    } catch {
+      return c.json({ ok: false, reason: "invalid" }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!store.seen(check.voter, clientIp(c))) return c.json({ ok: false, reason: "newKeysToday" });
+    return { s, voter: check.voter, keeper: check.keeper, body: body as Record<string, unknown> };
+  }
+
+  app.get("/api/village", (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(store.view());
+  });
+
+  app.get("/api/village/history", (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json({
+      weeks: store.history().map((h) => ({
+        week: h.week,
+        label: villageWeek(weekStart(h.week)).label,
+        sha: h.closing.sha,
+        winner: h.closing.winner,
+        circuitId: h.closing.circuitId ?? null,
+        tapeTx: h.closing.tapeTx ?? null,
+        recordTx: h.closing.recordTx ?? null,
+        manifest: h.closing.manifest ?? null,
+        lessons: h.closing.lessons ?? [],
+        left: h.closing.left ?? null,
+        proposals: h.proposals,
+        votes: h.votes,
+        verified: h.verified,
+        voters: h.voters,
+      })),
+    });
+  });
+
+  app.get("/api/village/tally/:week", (c) => {
+    const week = Number(c.req.param("week"));
+    if (!Number.isSafeInteger(week) || week < 0) return c.json({ ok: false, reason: "invalid" }, 400);
+    const tally = store.closing(week)?.tally;
+    if (!tally) return c.json({ ok: false, reason: "notFrozen" }, 404);
+    c.header("Cache-Control", "public, max-age=3600");
+    c.header("content-type", "application/json; charset=utf-8");
+    return c.body(tally);
+  });
+
+  app.post("/api/village/hello", async (c) => {
+    const r = await signed(c, "propose");
+    if (r instanceof Response) return r;
+    return c.json({ ok: true });
+  });
+
+  app.post("/api/village/propose", async (c) => {
+    const r = await signed(c, "propose");
+    if (r instanceof Response) return r;
+    let rule;
+    try {
+      rule = cleanVillageRule(r.body.rule);
+    } catch (e) {
+      return c.json({ ok: false, reason: "invalid", detail: (e as Error).message }, 400);
+    }
+    return c.json(store.propose(r.voter, rule, JSON.stringify(r.s)));
+  });
+
+  app.post("/api/village/vote", async (c) => {
+    const r = await signed(c, "vote");
+    if (r instanceof Response) return r;
+    const proposal = r.body.proposal;
+    if (typeof proposal !== "string" || proposal.length > 64) return c.json({ ok: false, reason: "invalid" }, 400);
+    let kept: { petId: string; keeper: string } | null = null;
+    // a vote says it is a kept pet's only with its keeper's signature, and the chain must agree
+    if (r.keeper) {
+      const petId = r.body.petId;
+      if (typeof petId !== "string" || !/^\d{1,20}$/.test(petId)) return c.json({ ok: false, reason: "invalid" }, 400);
+      if (!deps.isKeeper) return c.json({ ok: false, reason: "noChain" }, 503);
+      let keeps: boolean;
+      try {
+        keeps = await deps.isKeeper(petId, r.keeper as `0x${string}`);
+      } catch {
+        return c.json({ ok: false, reason: "chainUnread" });
+      }
+      if (!keeps) return c.json({ ok: false, reason: "notKeeper" });
+      kept = { petId, keeper: r.keeper };
+    }
+    return c.json(store.vote(r.voter, proposal, kept, JSON.stringify(r.s)));
+  });
+
+  return app;
+}

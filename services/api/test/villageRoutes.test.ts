@@ -1,0 +1,185 @@
+/**
+ * Row V (BUILD-STATUS 399): the village's routes, with the real store and real signatures. Reading the week; a signed
+ * proposal and vote; a verified vote whose keeper the chain confirms; and every refusal: a tampered or replayed
+ * request, the wrong act, a request for another week, an address bringing too many new keys, a keeper the chain does
+ * not know, a closed week. The tally file is served once the week is frozen.
+ */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Hono } from "hono";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { addKeeper, signVillage } from "@lingxi/chain";
+import { cleanVillageRule, villageWeek } from "@lingxi/game";
+import { createVillageStore } from "../src/village";
+import { withVillage } from "../src/routes/village";
+
+const DAY = 86_400_000;
+const BJ = 8 * 3_600_000;
+const bj = (y: number, mo: number, d: number, h = 0) => Date.UTC(y, mo - 1, d, h) - BJ;
+const MON = bj(2026, 12, 7);
+const SAT = MON + 5 * DAY + 3_600_000;
+const lesson = (i: number) =>
+  cleanVillageRule({
+    when: { hunger: [i % 4], time: [(i >> 2) % 4], owner: [(i >> 4) % 2], energy: [(i >> 5) % 4] },
+    then: { want: 1 + (i % 7), mood: i % 4 },
+  });
+
+let dir: string;
+let now: { t: number };
+let app: Hono;
+let store: ReturnType<typeof createVillageStore>;
+const keepers = new Set<string>();
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "village-routes-"));
+  now = { t: MON - 3 * DAY };
+  store = createVillageStore(join(dir, "village.json"), () => now.t);
+  app = withVillage(new Hono(), store, {
+    now: () => now.t,
+    isKeeper: async (petId, who) => keepers.has(`${petId}|${who.toLowerCase()}`),
+  });
+  keepers.clear();
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+const post = (path: string, body: unknown, ip = "1.1.1.1") =>
+  app.request(path, {
+    method: "POST",
+    headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+    body: JSON.stringify(body),
+  });
+const week = () => villageWeek(now.t).no;
+
+describe("the village routes", () => {
+  it("a key is met, proposes, waits two days, and votes; the week reads back with the count", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    // a first signed look registers the key (the game sends one on opening the board)
+    const hello = await signVillage(voter, "propose", week(), { hello: true }, now.t);
+    expect(await (await post("/api/village/hello", hello)).json()).toEqual({ ok: true });
+    now.t = MON + DAY;
+    const p = await post(
+      "/api/village/propose",
+      await signVillage(voter, "propose", week(), { rule: lesson(1) }, now.t),
+    );
+    const pr = (await p.json()) as { ok: boolean; id: string };
+    expect(pr.ok).toBe(true);
+    now.t = SAT;
+    const v = await post("/api/village/vote", await signVillage(voter, "vote", week(), { proposal: pr.id }, now.t));
+    expect(await v.json()).toEqual({ ok: true, verified: false });
+    const view = (await (await app.request("/api/village")).json()) as {
+      phase: string;
+      proposals: { votes: number }[];
+    };
+    expect(view.phase).toBe("vote");
+    expect(view.proposals[0]!.votes).toBe(1);
+  });
+
+  it("a verified vote: its keeper signs too, and the chain says they keep that pet", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    const keeper = privateKeyToAccount(generatePrivateKey());
+    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    now.t = MON + DAY;
+    const id = (
+      (await (
+        await post("/api/village/propose", await signVillage(voter, "propose", week(), { rule: lesson(2) }, now.t))
+      ).json()) as { id: string }
+    ).id;
+    now.t = SAT;
+    const signed = await addKeeper(
+      keeper,
+      await signVillage(voter, "vote", week(), { proposal: id, petId: "4" }, now.t),
+    );
+    expect(await (await post("/api/village/vote", signed)).json()).toEqual({ ok: false, reason: "notKeeper" });
+    keepers.add(`4|${keeper.address.toLowerCase()}`);
+    const again = await addKeeper(
+      keeper,
+      await signVillage(voter, "vote", week(), { proposal: id, petId: "4" }, now.t),
+    );
+    expect(await (await post("/api/village/vote", again)).json()).toEqual({ ok: true, verified: true });
+  });
+
+  it("refuses a tampered request, a replayed one, the wrong act and another week", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    now.t = MON + DAY;
+    const s = await signVillage(voter, "propose", week(), { rule: lesson(3) }, now.t);
+    expect(
+      await (await post("/api/village/propose", { ...s, payload: JSON.stringify({ rule: lesson(4) }) })).json(),
+    ).toMatchObject({
+      ok: false,
+      reason: "badSignature",
+    });
+    expect(((await (await post("/api/village/propose", s)).json()) as { ok: boolean }).ok).toBe(true);
+    expect(await (await post("/api/village/propose", s)).json()).toMatchObject({ ok: false, reason: "replayed" });
+    const vote = await signVillage(voter, "vote", week(), { proposal: "x" }, now.t);
+    expect(await (await post("/api/village/propose", vote)).json()).toMatchObject({ ok: false, reason: "wrongAct" });
+    const old = await signVillage(voter, "propose", week() - 1, { rule: lesson(5) }, now.t);
+    expect(await (await post("/api/village/propose", old)).json()).toMatchObject({ ok: false, reason: "wrongWeek" });
+    expect((await post("/api/village/propose", { junk: true })).status).toBe(400);
+    expect((await post("/api/village/propose", "not json at all")).status).toBe(400);
+  });
+
+  it("an address bringing a fourth new key in a day is refused", async () => {
+    now.t = MON + DAY;
+    const r: unknown[] = [];
+    for (let i = 0; i < 4; i++) {
+      const k = privateKeyToAccount(generatePrivateKey());
+      r.push(
+        await (
+          await post("/api/village/hello", await signVillage(k, "propose", week(), { hello: true }, now.t), "7.7.7.7")
+        ).json(),
+      );
+    }
+    expect(r.slice(0, 3)).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
+    expect(r[3]).toEqual({ ok: false, reason: "newKeysToday" });
+  });
+
+  it("serves a week's tally file once it is frozen, and says when it is not", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    now.t = MON + DAY;
+    await post("/api/village/propose", await signVillage(voter, "propose", week(), { rule: lesson(6) }, now.t));
+    const no = week();
+    expect((await app.request(`/api/village/tally/${no}`)).status).toBe(404);
+    now.t = bj(2026, 12, 13, 21);
+    const c = store.freeze(no);
+    const res = await app.request(`/api/village/tally/${no}`);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(c.tally);
+    expect((await app.request("/api/village/tally/abc")).status).toBe(400);
+  });
+
+  it("history: every closed week with its circuit, hash, records and counts", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    now.t = MON + DAY;
+    const id = (
+      (await (
+        await post("/api/village/propose", await signVillage(voter, "propose", week(), { rule: lesson(7) }, now.t))
+      ).json()) as { id: string }
+    ).id;
+    now.t = SAT;
+    await post("/api/village/vote", await signVillage(voter, "vote", week(), { proposal: id }, now.t));
+    const no = week();
+    now.t = bj(2026, 12, 13, 21);
+    const c = store.freeze(no);
+    store.step(no, { circuitId: "33", tapeTx: "0xtape", recordTx: "0xrecord", manifest: "abc", done: true });
+    const h = (await (await app.request("/api/village/history")).json()) as { weeks: Record<string, unknown>[] };
+    expect(h.weeks).toEqual([
+      expect.objectContaining({
+        week: no,
+        label: "2026-W50",
+        sha: c.sha,
+        winner: id,
+        circuitId: "33",
+        tapeTx: "0xtape",
+        recordTx: "0xrecord",
+        manifest: "abc",
+        proposals: 1,
+        votes: 1,
+        verified: 0,
+        voters: 1,
+      }),
+    ]);
+  });
+});
