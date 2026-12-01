@@ -231,6 +231,8 @@ export async function startRun(): Promise<Run> {
     serverEnv.LINGXI_RELAYER_KEY_FILE = s("relayer.env");
     // the village: its store, its signer, and a clock a journey may move forward (a local node's only), checked often
     serverEnv.LINGXI_VILLAGE_STORE = s("village.json");
+    // row M: the PoD claims index reads FabX's real claims from X Layer (through the ecosystem's node) into this run
+    serverEnv.LINGXI_POD_CLAIMS_STORE = s("pod-claims.json");
     serverEnv.LINGXI_VILLAGE_KEY_FILE = villageKey;
     serverEnv.LINGXI_VILLAGE_CLOCK_FILE = clockFile;
     serverEnv.LINGXI_VILLAGE_CLOSE_EVERY_MS = "2000";
