@@ -22,7 +22,7 @@ const arg = (n: string, f?: string) => {
 
 const ROOT = join(import.meta.dirname, "..");
 const d = JSON.parse(
-  readFileSync(arg("deployment", join(ROOT, "packages/chain/deployments/xlayer.json"))!, "utf8"),
+  readFileSync(arg("deployment") ?? join(ROOT, "packages/chain/deployments/xlayer.json"), "utf8"),
 ) as Deployment;
 const rpc = arg("rpc", d.rpc) ?? "https://rpc.xlayer.tech";
 const api = arg("api", "https://lingxi.knole.me");
