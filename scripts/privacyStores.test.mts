@@ -43,6 +43,7 @@ const NAMED: Record<string, [string, string]> = {
       "lane",
       "market-v1",
       "packets",
+      "pod-claims",
       "red-packet-claims",
       "refs",
       "sales-xlayer",
@@ -81,6 +82,7 @@ const ENV_STORES: Record<string, string> = {
   LINGXI_STANDINGS_FILE: "standings",
   LINGXI_PUSH_STORE: "push-subscriptions",
   LINGXI_VILLAGE_STORE: "village",
+  LINGXI_POD_CLAIMS_STORE: "pod-claims",
 };
 
 /** Settings that are not data about players, each with why: the server's own signing keys, kept under .secrets. */

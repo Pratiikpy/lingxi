@@ -90,8 +90,8 @@ const PRIVACY: Section[] = [
         "每只宠物、每个钱包请灵犀流片新心智的次数（宠物编号和钱包地址，在 X Layer 上本来就是公开的），好让免费流片公平分配。",
       ],
       [
-        "Copies of what anyone can read on X Layer, so pages load quickly: pets, their saves and families, sales, circuits, breeding consents, red-packet claims, goals and the daily challenge's block; and the team's own wallets, so the numbers page can tell the team's activity from players'.",
-        "任何人都能在 X Layer 上读到的内容的副本，好让页面打开得快：宠物、它们的存档和家族、交易、电路、繁育同意、红包领取记录、目标和每日挑战的区块；还有团队自己的钱包，好让数字页把团队的活动和玩家的分开。",
+        "Copies of what anyone can read on X Layer, so pages load quickly: pets, their saves and families, sales, circuits, breeding consents, red-packet claims, goals, the daily challenge's block and FabX's mining claims (for the miner's lamp); and the team's own wallets, so the numbers page can tell the team's activity from players'.",
+        "任何人都能在 X Layer 上读到的内容的副本，好让页面打开得快：宠物、它们的存档和家族、交易、电路、繁育同意、红包领取记录、目标、每日挑战的区块和 FabX 的挖矿领取记录（用于矿工灯）；还有团队自己的钱包，好让数字页把团队的活动和玩家的分开。",
       ],
       [
         "On the village board: the voter key your browser made (it holds nothing), the lessons you propose and your votes, for a verified vote the pet and its keeper's address, and the days you came by, fed or petted Sprout. Each week's tally file is public, and lists every proposal and vote with its voter key. To limit new voters per network, only the code described below is kept.",

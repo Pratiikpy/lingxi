@@ -34,6 +34,7 @@ const NAMED: Record<string, [string, string]> = {
   goals: ["goals", "目标"],
   numbers: ["the numbers", "各项数字"],
   village: ["the village board", "村子的公告板"],
+  lamp: ["a wallet's FabX mining", "一个钱包的 FabX 挖矿记录"],
   holders: ["which TapeCode-Test1 a wallet holds", "一个钱包持有哪些 TapeCode-Test1"],
   // what the player sends, and the forwarded chain reads, are named on the note's other lines
   rpc: ["The game's reads of X Layer", "游戏对 X Layer 的读取"],
