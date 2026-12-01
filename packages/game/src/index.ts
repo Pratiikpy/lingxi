@@ -49,3 +49,4 @@ export * from "./lightBulb";
 export * from "./letters";
 export * from "./worldSeason";
 export * from "./personality";
+export * from "./village";

@@ -84,7 +84,8 @@ export type LessonCheck =
 /** Why a lesson was refused. */
 export type LessonCheckReason = Extract<LessonCheck, { ok: false }>["reason"];
 
-const sameRule = (a: Rule, b: Rule) => JSON.stringify([a.when, a.then]) === JSON.stringify([b.when, b.then]);
+/** Two rules are the same lesson when they decide on the same situations the same way. */
+export const sameRule = (a: Rule, b: Rule) => JSON.stringify([a.when, a.then]) === JSON.stringify([b.when, b.then]);
 
 export function checkLesson(
   line: StarterLine,
