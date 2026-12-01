@@ -19,7 +19,7 @@ import type { VillageStore } from "./village";
 export interface CloseIo {
   processor: `0x${string}`;
   /** sends the tape-out of `bytes` from the village signer and returns its transaction at once */
-  tapeOut: (bytes: Uint8Array) => Promise<string>;
+  tapeOut: (bytes: Uint8Array, nands: number, latches: number) => Promise<string>;
   /** waits for a tape-out's receipt, reads the circuit it minted, checks its netlist is `bytes`; the circuit id */
   circuitFromTx: (tx: string, bytes: Uint8Array) => Promise<bigint>;
   /** whether VillageBook already has this week */
@@ -32,9 +32,10 @@ export interface CloseIo {
 export async function runClose(store: VillageStore, no: number, io: CloseIo): Promise<void> {
   let c = store.freeze(no);
   if (c.done) return;
-  const bytes = netlistBytes(compileProgram(villageProgram(c.lessons ?? [])));
+  const net = compileProgram(villageProgram(c.lessons ?? []));
+  const bytes = netlistBytes(net);
   if (c.winner) {
-    if (!c.tapeTx) c = store.step(no, { tapeTx: await io.tapeOut(bytes) });
+    if (!c.tapeTx) c = store.step(no, { tapeTx: await io.tapeOut(bytes, net.gates.length, net.latches.length) });
     if (!c.circuitId && c.tapeTx) c = store.step(no, { circuitId: String(await io.circuitFromTx(c.tapeTx, bytes)) });
   } else if (!c.circuitId) {
     // no one won: the brain stays the one before, if there is one

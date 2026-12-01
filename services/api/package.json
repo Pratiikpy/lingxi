@@ -18,6 +18,7 @@
     "@lingxi/chain": "workspace:*",
     "@lingxi/game": "workspace:*",
     "@lingxi/world": "workspace:*",
+    "@tapestore/client": "0.1.0-test.132",
     "hono": "4.13.19",
     "viem": "2.57.7",
     "web-push": "3.6.7",

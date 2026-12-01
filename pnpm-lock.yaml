@@ -381,6 +381,9 @@ importers:
       '@lingxi/world':
         specifier: workspace:*
         version: link:../../packages/world
+      '@tapestore/client':
+        specifier: 0.1.0-test.132
+        version: 0.1.0-test.132
       hono:
         specifier: 4.13.19
         version: 4.13.19
@@ -1069,6 +1072,10 @@ packages:
 
   '@taperelay/client@0.1.0-test.132':
     resolution: {integrity: sha512-vHRmejjc6EOu0mDGgXqmhGLx5imeki1BkzUuy4IOk8iiFufNKFkAuT3hZqvGa8RyTdKTU8Y0eKaCDjz14SOkKg==}
+    engines: {node: '>=22.12.0'}
+
+  '@tapestore/client@0.1.0-test.132':
+    resolution: {integrity: sha512-uB5RkWSZC7CFkT0NwqsQUGHEQXrdReQsg/cCdqbWcYtAiqo6AHIfPeAs/4v88zivv4oJgRHDUbl/sALLaedzUw==}
     engines: {node: '>=22.12.0'}
 
   '@ts-graphviz/adapter@2.0.6':
@@ -3287,6 +3294,13 @@ snapshots:
       '@noble/ciphers': 2.4.0
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
+
+  '@tapestore/client@0.1.0-test.132':
+    dependencies:
+      '@noble/ciphers': 2.4.0
+      '@noble/curves': 2.4.0
+      '@noble/hashes': 2.4.0
+      '@taperelay/client': 0.1.0-test.132
 
   '@ts-graphviz/adapter@2.0.6':
     dependencies:

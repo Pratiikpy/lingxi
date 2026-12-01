@@ -57,6 +57,7 @@ import { readChain, homeChainOf } from "./boot/chain";
 import { healthDetail } from "./boot/health";
 import { relayChecks, mountSponsor } from "./boot/relay";
 import { createSeasons, startKeepsakes } from "./boot/seasons";
+import { mountVillage } from "./boot/village";
 import { mountOpenApis } from "./boot/openApis";
 import { startRegistryJobs } from "./boot/registryJobs";
 
@@ -358,6 +359,8 @@ if (isMain) {
   withSeason(app, seasons, undefined, undefined, prove);
   mountOpenApis({ jobs, rpcMain, chainCtx, visitorPub, dataDir, app, seasons });
   startKeepsakes({ jobs, chainCtx, relayer, seasons });
+  // plan 41 row V: the village pet's week, and its close when the village signer is set up
+  mountVillage({ app, jobs, chainCtx, dataDir, isKeeper, rpc: rpcMain });
   startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn });
   const pusher = makePusher();
   if (pusher) {
