@@ -74,10 +74,17 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-async function open(body: unknown, lang: "en" | "zh" = "en") {
+async function open(body: unknown, lang: "en" | "zh" = "en", village?: { now: unknown; weeks: unknown }) {
   vi.stubGlobal("fetch", async (url: string) => ({
     ok: true,
-    json: async () => (String(url).includes("/api/numbers") ? body : { ok: false }),
+    json: async () =>
+      String(url).includes("/api/numbers")
+        ? body
+        : village && String(url).endsWith("/api/village/history")
+          ? { weeks: village.weeks }
+          : village && String(url).endsWith("/api/village")
+            ? village.now
+            : { ok: false },
   }));
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const { useLang } = await import("../i18n");
@@ -194,5 +201,30 @@ describe("when the numbers cannot be read (R33)", () => {
     expect(p.host.querySelector('[role="status"]')).toBeNull();
     p.close();
     vi.useRealTimers();
+  });
+});
+
+describe("the village pet's figures (row V)", () => {
+  it("this week's proposals and votes and the last closed weeks, once read; none shown until then", async () => {
+    const plain = await open(numbers());
+    expect(plain.text()).not.toContain("The village pet");
+    plain.close();
+    const p = await open(numbers(), "en", {
+      now: {
+        label: "2026-W51",
+        phase: "vote",
+        proposals: [
+          { votes: 3, verified: 1 },
+          { votes: 2, verified: 0 },
+        ],
+      },
+      weeks: [{ week: 2970, label: "2026-W50", proposals: 4, votes: 9, verified: 2, voters: 9, circuitId: "512" }],
+    });
+    expect(p.text()).toContain("The village pet");
+    expect(p.text()).toContain("This week, 2026-W51");
+    expect(p.text()).toContain("Proposals / votes so far (1 verified), voting.");
+    expect(p.text()).toContain("Week 2026-W50");
+    expect(p.text()).toContain("from 9 voter keys; Sprout's brain: circuit #512.");
+    p.close();
   });
 });

@@ -16,6 +16,7 @@ import "../tree/tree.css";
 import "./numbers.css";
 import { LINGXI_SITE } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
+import { type VillageNumbers, villageRows } from "./village";
 import { readJson } from "../game/readJson";
 
 /** An address short enough to wrap on a phone; the market's own link beside it leads to the full record. */
@@ -97,7 +98,7 @@ interface Numbers {
 
 type Lang = "en" | "zh";
 /** `team`: how much of the figure is the team's own activity (C2), shown under the value */
-type Row = {
+export type Row = {
   label: [string, string];
   value: string;
   counts: [string, string];
@@ -152,7 +153,7 @@ function goalRows(g: GoalsBody, lang: Lang): { title: [string, string]; readTo: 
   };
 }
 
-type Section = { title: [string, string]; readTo?: number; items: Row[] };
+export type Section = { title: [string, string]; readTo?: number; items: Row[] };
 
 /** The page's sections, in order; one that has nothing to show yet gives none. */
 function rows(n: Numbers, lang: Lang): Section[] {
@@ -627,6 +628,7 @@ export function NumbersApp() {
   const [data, setData] = useState<Numbers | null>(null);
   const [err, setErr] = useState(false);
   const [goals, setGoals] = useState<GoalsBody | null>(null);
+  const [village, setVillage] = useState<VillageNumbers | null>(null);
   // each Try again is a read now: the page's reading starts over, and says it is reading meanwhile
   const [tries, setTries] = useState(0);
   const tryAgain = () => {
@@ -649,6 +651,13 @@ export function NumbersApp() {
         })
         // numbers already shown stay; the message shows only when there are none (a read that took too long lands here)
         .catch(() => setErr(true));
+      // the village's own figures show once read; the rest of the page does not wait on them
+      Promise.all([
+        readJson<VillageNumbers["now"]>(`${base}/api/village`),
+        readJson<{ weeks: VillageNumbers["weeks"] }>(`${base}/api/village/history`),
+      ])
+        .then(([now, h]) => now?.label && Array.isArray(h?.weeks) && setVillage({ now, weeks: h.weeks }))
+        .catch(() => undefined);
       readJson<GoalsBody & { ok: boolean }>(`${base}/api/goals`)
         .then((j) => j.ok && setGoals(j))
         // the goals have their own page; here they show only once read, and the figures above do not wait on them
@@ -702,7 +711,11 @@ export function NumbersApp() {
         </p>
       )}
       {data &&
-        [...rows(data, lang as Lang), ...(goals ? [goalRows(goals, lang as Lang)] : [])].map((group) => (
+        [
+          ...rows(data, lang as Lang),
+          ...(goals ? [goalRows(goals, lang as Lang)] : []),
+          ...(village ? [villageRows(village)] : []),
+        ].map((group) => (
           <section key={group.title[0]} className="nb-group">
             <h2>{lang === "zh" ? group.title[1] : group.title[0]}</h2>
             {group.readTo !== undefined && data.head - group.readTo > BEHIND && (
