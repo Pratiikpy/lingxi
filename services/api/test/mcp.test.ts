@@ -59,7 +59,13 @@ describe("the MCP server at /mcp (Streamable HTTP, 2025-11-25)", () => {
   it("lists exactly the pinned tools, with a digest and no hidden text", async () => {
     const { rpc } = server();
     const tools = (await rpc("tools/list")).body.result.tools;
-    expect(tools.map((t: { name: string }) => t.name)).toEqual(["read_pet", "run_spar", "propose_lesson"]);
+    expect(tools.map((t: { name: string }) => t.name)).toEqual([
+      "read_pet",
+      "run_spar",
+      "propose_lesson",
+      "village_board",
+      "village_week",
+    ]);
     expect(toolsDigest(tools)).toBe(toolsDigest(MCP_TOOLS));
     expect(toolsDigest(tools)).toMatch(/^[0-9a-f]{64}$/);
     expect(hiddenText(tools)).toEqual([]);

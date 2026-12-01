@@ -357,10 +357,11 @@ if (isMain) {
   const { sponsorOn } = mountSponsor({ chainCtx, relayer, dataDir, app });
   const { seasons, prove } = createSeasons({ chainCtx, visitorPub, dataDir, isKeeper });
   withSeason(app, seasons, undefined, undefined, prove);
-  mountOpenApis({ jobs, rpcMain, chainCtx, visitorPub, dataDir, app, seasons });
-  startKeepsakes({ jobs, chainCtx, relayer, seasons });
   // plan 41 row V: the village pet's week, and its close when the village signer is set up
-  mountVillage({ app, jobs, chainCtx, dataDir, isKeeper, rpc: rpcMain });
+  const village = mountVillage({ app, jobs, chainCtx, dataDir, isKeeper, rpc: rpcMain });
+  mountOpenApis({ jobs, rpcMain, chainCtx, visitorPub, dataDir, app, seasons, village: village.store });
+  startKeepsakes({ jobs, chainCtx, relayer, seasons });
+
   startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn });
   const pusher = makePusher();
   if (pusher) {

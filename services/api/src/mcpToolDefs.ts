@@ -1,5 +1,6 @@
 /**
- * The tools Lingxi's MCP server offers (plan H7, TAP-15): reading a pet, running a spar, proposing a lesson. Kept free
+ * The tools Lingxi's MCP server offers (plan H7, TAP-15): reading a pet, running a spar, proposing a lesson, and
+ * reading the village pet's board and weeks (row V). Kept free
  * of the game's packages so the manifest script can hash exactly what the server lists: the manifest pins the SHA-256
  * of these definitions, and a change to any covered member makes the signed methods refuse with TOOLS_CHANGED until a
  * new manifest is published. The text is plain ASCII on purpose (TAP-15 §3.4).
@@ -103,6 +104,32 @@ export const MCP_TOOLS = [
         },
       },
       required: ["rule"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "village_board",
+    title: "Read the village board",
+    description:
+      "This week on Lingxi's village green: whether proposals or votes are open and until when, the proposed lessons for Sprout (the pet the whole town teaches) with their votes, and the lessons and circuit Sprout has now. Read-only: players propose and vote in the game.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "village_week",
+    title: "Read a closed village week",
+    description:
+      "One closed week of the village pet, or the last one: its proposals, votes and voters, the lesson Sprout learned, the circuit taped out on X Layer, the SHA-256 of its public tally file as VillageBook records it, and where to check it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        week: {
+          type: "integer",
+          minimum: 0,
+          description: "The week's number, for example 2970; the last closed week when absent",
+        },
+      },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },

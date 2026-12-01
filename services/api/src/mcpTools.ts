@@ -25,6 +25,8 @@ import { LESSON_CAPACITY, MAX_GATES, checkLesson, composeProgram } from "@lingxi
 import { petView, runSpar } from "./agentApi";
 import { RateLimiter } from "./limit";
 import type { McpToolName } from "./mcpToolDefs";
+import { villageBoardTool, villageWeekTool } from "./mcpVillage";
+import type { VillageStore } from "./village";
 
 export class ToolArgsError extends Error {}
 
@@ -36,6 +38,8 @@ export interface ToolResult {
 
 export interface ToolDeps {
   chain?: { pub: PublicClient; deployment: Deployment };
+  /** the village pet's store (row V), read-only here */
+  village?: VillageStore;
   /** proposals across every caller: each reads 65,536 situations twice (about 0.1 s on the shared event loop) */
   proposals?: RateLimiter;
 }
@@ -49,13 +53,13 @@ type Line = (typeof LINES)[number];
 /** How many changed situations a proposal shows as examples. */
 const EXAMPLES = 3;
 
-const text = (t: string, data?: Record<string, unknown>, isError = false): ToolResult => ({
+export const text = (t: string, data?: Record<string, unknown>, isError = false): ToolResult => ({
   content: [{ type: "text", text: t }],
   ...(data ? { structuredContent: data } : {}),
   ...(isError ? { isError: true } : {}),
 });
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-const only = (args: Record<string, unknown>, allowed: readonly string[]) => {
+export const only = (args: Record<string, unknown>, allowed: readonly string[]) => {
   const extra = Object.keys(args).filter((k) => !allowed.includes(k));
   if (extra.length) throw new ToolArgsError(`unknown argument ${extra[0]}; this tool takes ${allowed.join(", ")}`);
 };
@@ -272,6 +276,10 @@ export async function callTool(
       return runSparTool(args);
     case "propose_lesson":
       return proposeLessonTool(args, deps);
+    case "village_board":
+      return villageBoardTool(args, deps.village);
+    case "village_week":
+      return villageWeekTool(args, deps.village);
     default:
       throw new ToolArgsError(`no tool ${String(name).slice(0, 64)}`);
   }

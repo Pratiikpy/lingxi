@@ -23,6 +23,7 @@ import { createAgentStore } from "../agents";
 import { withAgentApi } from "../agentApi";
 import { withTapApi } from "../tapApi";
 import { handleMcp, withMcp } from "../mcp";
+import type { VillageStore } from "../village";
 import { MCP_TOOLS } from "../mcpToolDefs";
 import { createPapersStore, withPapers } from "../papers";
 import { withRpcProxy } from "../rpc";
@@ -53,6 +54,7 @@ export function mountOpenApis({
   dataDir,
   app,
   seasons,
+  village,
 }: {
   jobs: ReturnType<typeof createJobs>;
   rpcMain: string;
@@ -61,6 +63,8 @@ export function mountOpenApis({
   dataDir: string;
   app: Hono;
   seasons: ReturnType<typeof createSeasonStore>;
+  /** the village pet's store (row V), for the read-only village tools */
+  village?: VillageStore;
 }) {
   // the open agent API reads pets from the deployment the game runs on
   const rpc = rpcMain;
@@ -71,7 +75,7 @@ export function mountOpenApis({
     ...(chain ? { chain: { ...chain, pub: visitorPub } } : {}),
   });
   // the MCP server (TAP-15): reading a pet, running a spar, proposing a lesson
-  const toolDeps = chain ? { chain: { ...chain, pub: visitorPub } } : {};
+  const toolDeps = { ...(chain ? { chain: { ...chain, pub: visitorPub } } : {}), ...(village ? { village } : {}) };
   withMcp(app, toolDeps);
   // the same operations as TAP-13 methods, every answer signed by the key the published manifest names (H7)
   const tapKey = readEnvFile(process.env.LINGXI_TAP_KEY_FILE).TAP_SIGNER_PRIVATE_KEY;
