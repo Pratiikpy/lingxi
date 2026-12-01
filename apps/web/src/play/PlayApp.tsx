@@ -88,6 +88,7 @@ import "./play.css";
 import { ElsewhereOverlay, SaveBanner } from "./SaveScreens";
 import { SaveFileSheet, useSaveFileUi } from "./SaveFile";
 import { now } from "../game/gameClock";
+import { useLamp } from "../game/lamp";
 
 // P3: the room scene and its engine (PIXI) load beside the game, not before it: the screens paint first
 
@@ -203,6 +204,10 @@ export function PlayApp() {
 
   // the page's language, title and description, in the reader's language (A111)
   usePageMeta("play");
+  // row M: the miner's lamp's glow is read again once a day, for the wallet its reading was made for
+  useEffect(() => {
+    void useLamp.getState().refresh();
+  }, []);
 
   const close = useCallback(() => setTab("home"), []);
   // the spar screen closing, by any route, ends the fight on it, as the screen's own state would

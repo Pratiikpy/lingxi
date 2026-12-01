@@ -3,7 +3,7 @@
  * (play/WorldPanels.tsx) so the game's notice lane does not load the map and bag screens with the game (P3).
  */
 import { DECOR_BY_ID, ITEM } from "@lingxi/world";
-import { WEARABLE } from "@lingxi/art";
+import { wearableOf } from "@lingxi/art";
 import type { Key, useT } from "../i18n";
 import type { WorldNotice } from "./world";
 
@@ -54,8 +54,8 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
   if (nt.kind === "compost") return t("world.compost");
   if (nt.kind === "sewn")
     return lang === "zh"
-      ? `新衣服：${WEARABLE[nt.text ?? ""]?.name.zh ?? ""}。去宠物页穿上吧。`
-      : `New outfit: ${WEARABLE[nt.text ?? ""]?.name.en ?? ""}. Put it on from the pet page.`;
+      ? `新衣服：${wearableOf(nt.text ?? "")?.name.zh ?? ""}。去宠物页穿上吧。`
+      : `New outfit: ${wearableOf(nt.text ?? "")?.name.en ?? ""}. Put it on from the pet page.`;
   if (nt.kind === "built")
     return lang === "zh"
       ? `做好了${DECOR_BY_ID[nt.text ?? ""]?.name.zh ?? ""}，可以摆在家里了。`

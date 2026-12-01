@@ -10,6 +10,7 @@ import {
   buyPiece as buyPieceRule,
   wear as wearRule,
   giveLaurel as giveLaurelRule,
+  giveLamp as giveLampRule,
 } from "@lingxi/world";
 import { wearableOf } from "@lingxi/art";
 import { useDesigns } from "./designs";
@@ -24,7 +25,7 @@ export function wardrobeActions(
   get: () => WorldStore,
 ): Pick<
   WorldStore,
-  "make" | "buyPiece" | "wear" | "saveLook" | "wearLook" | "renameLook" | "deleteLook" | "giveLaurel"
+  "make" | "buyPiece" | "wear" | "saveLook" | "wearLook" | "renameLook" | "deleteLook" | "giveLaurel" | "giveLamp"
 > {
   return {
     make: (kind, id) => {
@@ -101,6 +102,12 @@ export function wardrobeActions(
       if (next === get().world) return;
       save(next);
       set({ world: next, notice: { id: nextId(), kind: "sewn", text: "laurel" } });
+    },
+    giveLamp: () => {
+      const next = giveLampRule(get().world);
+      if (next === get().world) return;
+      save(next);
+      set({ world: next, notice: { id: nextId(), kind: "sewn", text: "lamp" } });
     },
   };
 }

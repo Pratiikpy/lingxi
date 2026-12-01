@@ -95,6 +95,8 @@ export interface WorldStore {
   renameLook: (id: string, name: string) => boolean;
   deleteLook: (id: string) => boolean;
   giveLaurel: () => void;
+  /** the miner's lamp, once a wallet's FabX mining is read (row M) */
+  giveLamp: () => void;
   /** walks and trips (W4, W5) */
   startWalk: (sensor: boolean) => void;
   addSteps: (n: number) => void;

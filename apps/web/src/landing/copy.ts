@@ -11,7 +11,7 @@ export const FACTS = {
   arcs: 12,
   dailies: 3,
   dailyPool: 43,
-  pieces: 29,
+  pieces: 30,
   residents: 9,
   lane: 5,
   royaltyPct: 10,

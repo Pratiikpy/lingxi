@@ -9,6 +9,7 @@ import { play } from "../game/sound";
 import { Icon, type IconName } from "./icons";
 import { HolderGiftPanel } from "./HolderGift";
 import { errorText } from "../game/errorText";
+import { MinerLampPanel } from "./MinerLamp";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -124,6 +125,7 @@ export function HoldersPanel({ pet }: { pet: Pet }) {
         )}
       </div>
       {held && <HolderGiftPanel pet={pet} wallet={held.wallet} />}
+      {held && <MinerLampPanel pet={pet} wallet={held.wallet} />}
       {held && (
         <p className="small">
           {L(
