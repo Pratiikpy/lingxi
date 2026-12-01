@@ -83,7 +83,11 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       setCircuit(null);
       setCircuitError(e instanceof BrainTooBigError ? { tooBig: { gates: e.gates, max: e.max } } : { unread: true });
     }
-    history.replaceState(null, "", `#${forId}`);
+    // the address names the pet shown, unless it names a section (verify.html#village): that is kept, and the
+    // section, which the pet's card has just pushed down, is brought back into view
+    const here = location.hash.slice(1);
+    if (!here || /^\d+$/.test(here)) history.replaceState(null, "", `#${forId}`);
+    else requestAnimationFrame(() => document.getElementById(here)?.scrollIntoView());
   }, []);
   const notFound = useCallback(() => {
     setPet(null);

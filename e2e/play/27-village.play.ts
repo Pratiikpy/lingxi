@@ -258,6 +258,11 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
 
   // the proof page checks the week in the browser
   await a.page.goto(`${a.web}/verify.html#village`);
+  // the link lands on the village section, and keeps its address once the pet's card has loaded above it
+  await expect(a.page.locator("#village")).toBeInViewport({ timeout: 30_000 });
+  await a.page.waitForTimeout(2_000);
+  expect(new URL(a.page.url()).hash).toBe("#village");
+  await expect(a.page.locator("#village")).toBeInViewport();
   await a.page.getByRole("button", { name: "Check every week" }).click();
   await expect(a.page.locator("#village .v-ok").filter({ hasText: `circuit #${history.circuitId}` })).toContainText(
     `tally checks · circuit #${history.circuitId} is this brain`,
