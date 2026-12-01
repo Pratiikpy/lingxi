@@ -20,6 +20,8 @@ export const PIECES: Readonly<Record<string, { slot: WearSlot; set: string }>> =
   crown: { slot: "head", set: "royal" },
   bow: { slot: "head", set: "picnic" },
   laurel: { slot: "head", set: "champion" },
+  // row M: the miner's lamp, given to a wallet that has mined FAB; its glow follows the wallet's mining
+  lamp: { slot: "head", set: "miner" },
   glasses: { slot: "face", set: "scholar" },
   shades: { slot: "face", set: "royal" },
   hearts: { slot: "face", set: "picnic" },
@@ -274,6 +276,12 @@ export function wear(w: WorldState, petKey: string, slot: WearSlot, id: string |
   if (id === null) delete current[slot];
   else current[slot] = id;
   return { ok: true, world: { ...w, wardrobe: { ...wd, worn: { ...wd.worn, [petKey]: current } } } };
+}
+
+/** The miner's lamp, given once to a player whose wallet has mined FAB with FabX (row M). */
+export function giveLamp(w: WorldState): WorldState {
+  const wd = wardrobe(w);
+  return wd.owned.includes("lamp") ? w : { ...w, wardrobe: { ...wd, owned: [...wd.owned, "lamp"] } };
 }
 
 /** The champion's laurel, given once to a season's winner on this device. */

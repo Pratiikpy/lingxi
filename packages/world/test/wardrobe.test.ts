@@ -6,6 +6,7 @@ import {
   MAKE_RECIPES,
   PIECES,
   buyPiece,
+  giveLamp,
   giveLaurel,
   make,
   newWorld,
@@ -46,15 +47,16 @@ describe("the wardrobe", () => {
       for (const x of r.ins) expect(ITEM[x.item]).toBeTruthy();
       expect(r.kind === "outfit" ? PIECES[r.id] : DECOR_BY_ID[r.id]).toBeTruthy();
     }
-    // every piece can be sewn, except the champion's laurel, the keepsakes the story quests give, and the limited pieces held on chain
+    // every piece can be sewn, except the champion's laurel, the miner's lamp (earned by mining, row M), the keepsakes
+    // the story quests give, and the limited pieces held on chain
     for (const [id, p] of Object.entries(PIECES))
-      if (id !== "laurel" && p.set !== "story" && p.set !== "lane" && p.set !== "drop")
+      if (id !== "laurel" && p.set !== "miner" && p.set !== "story" && p.set !== "lane" && p.set !== "drop")
         expect(
           MAKE_RECIPES.some((r) => r.id === id && r.kind === "outfit"),
           id,
         ).toBe(true);
     for (const [id, p] of Object.entries(PIECES))
-      if (p.set === "story" || p.set === "lane" || p.set === "drop")
+      if (p.set === "story" || p.set === "lane" || p.set === "drop" || p.set === "miner")
         expect(
           MAKE_RECIPES.some((r) => r.id === id),
           id,
@@ -110,5 +112,13 @@ describe("the wardrobe", () => {
     expect(make(rich(), "outfit", "laurel")).toEqual({ ok: false, reason: "noRecipe" });
     const w = giveLaurel(giveLaurel(rich()));
     expect(ownedPieces(w)).toEqual(["laurel"]);
+  });
+
+  it("the miner's lamp comes only from mining, once, and is worn on the head", () => {
+    expect(make(rich(), "outfit", "lamp")).toEqual({ ok: false, reason: "noRecipe" });
+    const w = giveLamp(giveLamp(rich()));
+    expect(ownedPieces(w)).toEqual(["lamp"]);
+    const worn = wear(w, "pet-1", "head", "lamp");
+    expect(worn.ok && outfitOf(worn.world, "pet-1")).toEqual({ head: "lamp" });
   });
 });
