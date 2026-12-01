@@ -43,7 +43,8 @@ contract VillageBook {
 
     /// @notice Records a week: its number (later than the last one recorded; a quiet week may be skipped), the
     /// processor and circuit of that week's brain, and the SHA-256 of its tally file. The circuit must exist on a real
-    /// TapeOut processor with a pet brain's shape (16 inputs, 8 outputs, LX-PET/1).
+    /// TapeOut processor with a pet brain's shape (16 inputs, 8 outputs). That the circuit is the week's LX-PET/1 brain is
+    /// checked off chain: anyone compiles the tally's lessons and compares the netlist (checkVillageWeek, the recount).
     function record(uint64 week, address processor, uint256 circuitId, bytes32 tally) external {
         if (msg.sender != writer) revert NotWriter();
         uint64 last = _weeks.length == 0 ? 0 : _weeks[_weeks.length - 1].week;
