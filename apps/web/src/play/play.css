@@ -135,7 +135,6 @@
  * round buttons and the face on a narrow phone, the quest mark, the room's pills, the day's card), an invisible area
  * grows it to exactly 44 px around its centre and never shrinks a larger one: inset min(0, 50% - 22px) on each side.
  */
-.round-btn,
 .pill,
 .who-face-btn,
 .room-pill button,
@@ -150,7 +149,6 @@
    and the mail's tabs (40), the Decorate bar's shelves (30), a spar's hint (32), the wardrobe's slots (36), the
    lessons' and the sandbox's values (34), the red packet's split (38), the handheld's steppers (40) and the sheets'
    fold-outs (20 to 42). Where they wrap in rows the rows were spaced so the areas do not overlap */
-.round-btn::after,
 .pill::after,
 .who-face-btn::after,
 .room-pill button::after,
@@ -169,26 +167,6 @@
    drawing is never larger than the face, so nothing needs clipping */
 .who-face.who-face-btn {
   overflow: visible;
-}
-.round-btn {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  white-space: nowrap;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  background: var(--card);
-  color: var(--ink);
-  cursor: pointer;
-  font-family: var(--round);
-  font-weight: 800;
-  font-size: 13px;
-  transition: transform var(--t-micro) var(--ease);
-}
-.round-btn:active {
-  transform: scale(0.94);
 }
 
 /* main */
@@ -494,27 +472,6 @@
   border-radius: var(--r-md);
   background: var(--card);
   overflow: hidden;
-}
-.cardbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--tint);
-  border-bottom: 2px solid var(--line);
-  font-family: var(--label);
-  font-weight: 700;
-  font-size: 14px;
-}
-.cardbar i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--card);
-}
-.cardbar i:first-child {
-  background: var(--coral);
 }
 .pad {
   padding: 14px;
@@ -975,10 +932,6 @@ html:has(.sheet) {
 @media (max-width: 480px) {
   .daily small {
     display: none;
-  }
-  .round-btn {
-    width: 40px;
-    height: 40px;
   }
   .pill {
     gap: var(--s2);
@@ -2159,10 +2112,6 @@ html:has(.sheet) {
   .kin {
     font-size: 14px;
     gap: 3px;
-  }
-  .round-btn {
-    width: 38px;
-    height: 38px;
   }
   .top-right {
     /* P5: 6 px apart, so each round button's 44 px touch area stays clear of its neighbour's */

@@ -17,7 +17,7 @@ import { type HeroPhase, PHASES, phaseNow } from "./heroPhase";
 import { hardwareWebGl } from "./heroArt";
 import { COPY } from "./copy";
 import { AnywhereSection, Cards, FairSection, LandingFoot, Near, StyleSection, Tour } from "./LandingSections";
-import "../play/play.css";
+import "../play/controls.css";
 import "./landing.css";
 
 /** The sections the header links, in the order of its words (copy.ts, nav). */

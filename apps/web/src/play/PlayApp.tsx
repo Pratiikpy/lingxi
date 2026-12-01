@@ -80,6 +80,7 @@ import { deferred } from "./Lazy";
 import { unreadCount, useMail } from "../game/mail";
 import { Icon } from "./icons";
 import { Sprite } from "./Sprite";
+import "./controls.css";
 import "./play.css";
 import { ElsewhereOverlay, SaveBanner } from "./SaveScreens";
 import { SaveFileSheet, useSaveFileUi } from "./SaveFile";

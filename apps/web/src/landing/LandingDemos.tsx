@@ -13,6 +13,8 @@ import { BrainView } from "../play/BrainView";
 import { Chips } from "../play/parts";
 import { Sprite } from "../play/Sprite";
 import { MOVE_WORDS, chipsFor } from "../play/ruleText";
+// the game's stylesheet comes with the demos that draw its parts, not with the landing's first paint
+import "../play/play.css";
 
 export function MindDemo({ reduce }: { reduce: boolean }) {
   const { lang } = useLang();
