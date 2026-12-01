@@ -32,7 +32,12 @@ const answer = (claimed: bigint, level: number, more: Record<string, unknown> = 
   fab: (claimed / FAB_UNIT).toString(),
   level,
   claims: 3,
-  last: [{ tx: "0x" + "1".repeat(64), block: 77_300_000, amount: "100" }],
+  // two claims in one transaction (claimMany), then another
+  last: [
+    { tx: "0x" + "1".repeat(64), block: 77_300_000, amount: "100" },
+    { tx: "0x" + "1".repeat(64), block: 77_300_000, amount: "50" },
+    { tx: "0x" + "2".repeat(64), block: 77_200_000, amount: "70" },
+  ],
   contract: "0x4F6A2312D80753BdAFd35DDB1Bf4BB14C43F8265",
   readTo: 77_397_597,
   caughtUp: true,
@@ -79,6 +84,7 @@ describe("the miner's lamp in the Pet tab", () => {
     expect(host.textContent).toContain("1750 FAB more brightens it");
     expect(host.textContent).toContain("up to block 77,397,597");
     expect(host.querySelector(".miner-lamp-source a")?.getAttribute("href")).toContain("oklink.com/xlayer/tx/0x111");
+    expect(host.querySelectorAll(".miner-lamp-source a"), "one link a transaction").toHaveLength(2);
     await act(async () => button("Take the lamp")!.click());
     const { useWorld } = await import("../game/world");
     expect(useWorld.getState().world.wardrobe?.owned).toContain("lamp");

@@ -118,6 +118,8 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
               `读自 X Layer 上 FabX 的 PoD 合约 ${mine.contract.slice(0, 6)}…${mine.contract.slice(-4)}，读到第 ${mine.readTo.toLocaleString("en-US")} 个区块，${new Date(mine.at).toLocaleString("zh-CN")}：共 ${mine.claims} 次领取。`,
             )}{" "}
             {mine.last
+              // one link a transaction: a claim of several miners at once (claimMany) is one transaction
+              .filter((c, i, all) => all.findIndex((x) => x.tx === c.tx) === i)
               .map((c) => ({ c, href: explorerTx(c.tx) }))
               .filter((x): x is { c: (typeof mine.last)[number]; href: string } => !!x.href)
               .slice(0, 3)
