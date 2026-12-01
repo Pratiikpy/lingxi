@@ -18,12 +18,44 @@ import { type SignedVillage, checkVillage } from "@lingxi/chain";
 import { VILLAGE_CARE, type VillageCare, cleanVillageRule, villageWeek, weekStart } from "@lingxi/game";
 import { clientIp } from "../clientIp";
 import { RateLimiter } from "../limit";
-import { createNonceBook } from "../relayGate";
 import type { VillageStore } from "../village";
 import { busy } from "./play";
 
 /** How long a nonce is kept: as long as a signed request may be used (villageAuth's ten minutes), and a margin. */
 const NONCE_KEEP_MS = 11 * 60_000;
+/** Signed requests one voter key may send while its nonces are kept: enough for a player, too few to fill the book. */
+const PER_KEY = 30;
+/** A pet's number as the chain writes it: no leading zeros, so one pet is one string. */
+const PET_ID = /^(0|[1-9]\d{0,19})$/;
+
+/** The wider network a caller belongs to: an IPv6 /64 widened to its /48; an IPv4 address as it is. */
+export function networkOf(caller: string): string {
+  const m = /^([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4}):[0-9a-f]{1,4}::\/64$/i.exec(caller);
+  return m ? `${m[1]}:${m[2]}:${m[3]}::/48` : caller;
+}
+
+/**
+ * The village's nonces: kept per voter key (so one key's flood never crowds out another's), each key held to
+ * PER_KEY at a time, and the whole book bounded; a request is refused as replayed only by its own key's nonces.
+ */
+export function createVillageNonces(cap = 200_000, perKey = PER_KEY) {
+  const seen = new Map<string, number>();
+  const byKey = new Map<string, number[]>();
+  return {
+    use(signer: string, nonce: string, until: number, now: number): boolean | "full" {
+      const k = signer.toLowerCase();
+      const mine = (byKey.get(k) ?? []).filter((t) => t > now);
+      if (mine.length >= perKey) return "full";
+      if (seen.size >= cap) for (const [n, t] of seen) if (t < now) seen.delete(n);
+      if (seen.size >= cap) return "full";
+      const key = `${k}:${nonce}`;
+      if (seen.has(key)) return false;
+      seen.set(key, until);
+      byKey.set(k, [...mine, until]);
+      return true;
+    },
+  };
+}
 
 export interface VillageDeps {
   now?: () => number;
@@ -35,14 +67,17 @@ export interface VillageDeps {
 export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = {}): Hono {
   const now = deps.now ?? Date.now;
   const writes = deps.writes ?? new RateLimiter(60, 3_600_000);
-  const nonces = createNonceBook();
+  const nonces = createVillageNonces();
+  // the wider network is held to its own share, so one IPv6 /48 cannot pass as thousands of callers
+  const networks = new RateLimiter(240, 3_600_000);
 
   /** Reads and checks a signed request; answers the refusal itself, or gives back the request and its signers. */
   async function signed(
     c: Context,
     kind: "propose" | "vote" | "care",
   ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
-    if (!writes.take(clientIp(c))) return busy(c);
+    const caller = clientIp(c);
+    if (!writes.take(caller) || !networks.take(networkOf(caller))) return busy(c);
     let raw: unknown;
     try {
       raw = await c.req.json();
@@ -55,7 +90,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     const s = raw as SignedVillage;
     if (s.kind !== kind) return c.json({ ok: false, reason: "wrongAct" });
     if (s.week !== villageWeek(t).no) return c.json({ ok: false, reason: "wrongWeek" });
-    const fresh = nonces.use(s.auth.nonce, t + NONCE_KEEP_MS, t);
+    const fresh = nonces.use(s.auth.signer, s.auth.nonce, t + NONCE_KEEP_MS, t);
     if (fresh === "full") return busy(c);
     if (!fresh) return c.json({ ok: false, reason: "replayed" });
     let body: unknown;
@@ -66,7 +101,8 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     }
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ ok: false, reason: "invalid" }, 400);
     // a key past its address's three new ones today may still care for Sprout; proposing and voting wait for a later day
-    if (!store.seen(check.voter, clientIp(c)) && kind !== "care") return c.json({ ok: false, reason: "newKeysToday" });
+    if (!store.seen(check.voter, caller, networkOf(caller)) && kind !== "care")
+      return c.json({ ok: false, reason: "newKeysToday" });
     return { s, voter: check.voter, keeper: check.keeper, body: body as Record<string, unknown> };
   }
 
@@ -150,7 +186,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     // a vote says it is a kept pet's only with its keeper's signature, and the chain must agree
     if (r.keeper) {
       const petId = r.body.petId;
-      if (typeof petId !== "string" || !/^\d{1,20}$/.test(petId)) return c.json({ ok: false, reason: "invalid" }, 400);
+      if (typeof petId !== "string" || !PET_ID.test(petId)) return c.json({ ok: false, reason: "invalid" }, 400);
       if (!deps.isKeeper) return c.json({ ok: false, reason: "noChain" }, 503);
       let keeps: boolean;
       try {

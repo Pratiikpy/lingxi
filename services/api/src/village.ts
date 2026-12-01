@@ -37,6 +37,8 @@ const DAY = 86_400_000;
 export const KNOWN_BEFORE_VOTING = 2 * DAY;
 /** New voter keys one address may bring in a day. */
 export const NEW_KEYS_PER_ADDRESS = 3;
+/** New voter keys a wider network (an IPv6 /48, the size one customer is given) may bring in a day. */
+export const NEW_KEYS_PER_NETWORK = 12;
 /** Proposals one key may make in a week, and how many may be open at once. */
 export const PROPOSALS_PER_KEY = 2;
 export const OPEN_PROPOSALS = 40;
@@ -165,11 +167,12 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
 
   return {
     /** Notes a voter key on any signed request; false when its address has brought too many new keys today. */
-    seen(voter: string, address: string): boolean {
+    seen(voter: string, address: string, network: string = address): boolean {
       const k = key(voter);
       if (state.voters[k] !== undefined) return true;
       const slot = `${address}|${Math.floor(now() / DAY)}`;
-      if ((state.newKeys[slot] ?? 0) >= NEW_KEYS_PER_ADDRESS) {
+      const wide = `${network}|${Math.floor(now() / DAY)}|net`;
+      if ((state.newKeys[slot] ?? 0) >= NEW_KEYS_PER_ADDRESS || (state.newKeys[wide] ?? 0) >= NEW_KEYS_PER_NETWORK) {
         state.capped ??= {};
         if (state.capped[k] === undefined) {
           state.capped[k] = now();
@@ -178,6 +181,7 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
         return false;
       }
       state.newKeys[slot] = (state.newKeys[slot] ?? 0) + 1;
+      if (network !== address) state.newKeys[wide] = (state.newKeys[wide] ?? 0) + 1;
       state.voters[k] = now();
       if (state.capped?.[k] !== undefined) delete state.capped[k];
       // old days' counts are let go
@@ -225,12 +229,13 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
       const w = weekOf(villageWeek(t).no);
       if (!w.proposals.some((p) => p.id === proposal)) return { ok: false, reason: "noProposal" };
       if (w.votes.some((v) => v.voter === k)) return { ok: false, reason: "voted" };
-      if (kept && w.votes.some((v) => v.verified && v.petId === kept.petId)) return { ok: false, reason: "petVoted" };
+      if (kept && w.votes.some((v) => v.verified && v.petId !== undefined && BigInt(v.petId) === BigInt(kept.petId)))
+        return { ok: false, reason: "petVoted" };
       w.votes.push({
         voter: k,
         proposal,
         verified: !!kept,
-        ...(kept ? { petId: kept.petId, keeper: key(kept.keeper) } : {}),
+        ...(kept ? { petId: BigInt(kept.petId).toString(), keeper: key(kept.keeper) } : {}),
         at: t,
         signature,
       });
