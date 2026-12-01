@@ -41,6 +41,8 @@ export const SPROUT = { en: "Sprout", zh: "小苗" } as const;
 
 /** How long the board waits before asking again while a week is being closed. */
 const CLOSING_ASK_MS = 15_000;
+/** How often an open board reads the counts again. */
+const OPEN_ASK_MS = 20_000;
 
 function until(ms: number, zh: boolean): string {
   const m = Math.max(0, Math.round(ms / 60_000));
@@ -141,8 +143,12 @@ export function VillageBoard({ pet }: { pet: Pet }) {
           void sayHello(v.week).then((r) => {
             if (live && r.ok) void load();
           });
-        // while the week is being closed, the board asks again until Sprout has learned
-        if (v.phase === "closed") timer = setTimeout(read, CLOSING_ASK_MS);
+        // while the week is being closed, the board asks again until Sprout has learned; otherwise it keeps the counts
+        // fresh while it is open and on screen
+        timer = setTimeout(
+          () => (document.visibilityState === "visible" ? read() : (timer = setTimeout(read, OPEN_ASK_MS))),
+          v.phase === "closed" ? CLOSING_ASK_MS : OPEN_ASK_MS,
+        );
       });
     read();
     return () => {

@@ -198,7 +198,8 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   const counted = await villageOf(run);
   expect(counted.proposals.find((x) => x.id === second!.id)).toMatchObject({ votes: 2, verified: 1 });
   expect(counted.proposals.find((x) => x.id === first!.id)).toMatchObject({ votes: 1, verified: 0 });
-  await expect(a.page.locator(".village-list li.is-mine")).toContainText("2 votes, 1 verified");
+  // the open board reads the counts again on its own
+  await expect(a.page.locator(".village-list li.is-mine")).toContainText("2 votes, 1 verified", { timeout: 45_000 });
   await snap(a, J, "counted", true);
 
   // hostile: the captured vote sent again, the same vote with its choice changed, and a second vote from A's key
