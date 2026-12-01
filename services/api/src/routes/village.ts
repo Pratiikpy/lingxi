@@ -65,7 +65,8 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
       return c.json({ ok: false, reason: "invalid" }, 400);
     }
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ ok: false, reason: "invalid" }, 400);
-    if (!store.seen(check.voter, clientIp(c))) return c.json({ ok: false, reason: "newKeysToday" });
+    // a key past its address's three new ones today may still care for Sprout; proposing and voting wait for a later day
+    if (!store.seen(check.voter, clientIp(c)) && kind !== "care") return c.json({ ok: false, reason: "newKeysToday" });
     return { s, voter: check.voter, keeper: check.keeper, body: body as Record<string, unknown> };
   }
 

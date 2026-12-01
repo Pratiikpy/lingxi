@@ -288,6 +288,7 @@ export async function startRun(): Promise<Run> {
         LINGXI_E2E: "1",
         LINGXI_VITE_CACHE: join(dir, `vite-cache-${i}`),
         VITE_CHAIN: "rehearsal",
+        VITE_VILLAGE_BOOK: villageBook,
         VITE_RPC: rpc,
         VITE_API_URL: api,
         VITE_LIVE_URL: `${api.replace("http", "ws")}/live`,

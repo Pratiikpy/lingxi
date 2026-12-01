@@ -22,7 +22,14 @@ const DEPLOYMENTS: Record<string, Deployment | undefined> = {
   // the condition is a build-time constant, so a production build drops the rehearsal file entirely
   rehearsal: import.meta.env.VITE_CHAIN === "rehearsal" ? (rehearsalDeployment as unknown as Deployment) : undefined,
 };
-export const deployment: Deployment | undefined = DEPLOYMENTS[NETWORK];
+// the play harness deploys its own VillageBook on its fork (row V) and names it here; a test build's constant, so a
+// production build has no such override
+const villageOnFork =
+  import.meta.env.VITE_CHAIN === "rehearsal" ? (import.meta.env.VITE_VILLAGE_BOOK as string | undefined) : undefined;
+export const deployment: Deployment | undefined =
+  villageOnFork && DEPLOYMENTS[NETWORK]
+    ? ({ ...DEPLOYMENTS[NETWORK], villageBook: villageOnFork } as Deployment)
+    : DEPLOYMENTS[NETWORK];
 export const explorerTx = (tx: string) => (NETWORK === "local" ? null : `https://www.oklink.com/xlayer/tx/${tx}`);
 
 // VITE_RPC points a test build at a local fork of X Layer; production builds leave it unset

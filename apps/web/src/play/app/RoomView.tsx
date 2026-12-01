@@ -291,9 +291,13 @@ function SproutCare({ lang }: { lang: Lang }) {
             ? lang === "zh"
               ? `今天你已经${what === "feed" ? "喂过" : "摸过"}${name}了，明天再来。`
               : `You have ${what === "feed" ? "fed" : "petted"} ${name} today. Come back tomorrow.`
-            : lang === "zh"
-              ? "连不上灵犀的服务器，稍后再试。"
-              : "Lingxi's server could not be reached. Try again in a moment.",
+            : r.reason === "offline"
+              ? lang === "zh"
+                ? "连不上灵犀的服务器，稍后再试。"
+                : "Lingxi's server could not be reached. Try again in a moment."
+              : lang === "zh"
+                ? `${name}这会儿没顾上，稍后再试。`
+                : `${name} could not be reached just now. Try again in a moment.`,
       });
       return;
     }

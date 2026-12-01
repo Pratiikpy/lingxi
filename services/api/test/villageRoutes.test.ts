@@ -83,13 +83,14 @@ describe("the village routes", () => {
     expect(me.votes).toBe(MON + 5 * DAY);
     expect(me.me).toEqual({
       cared: [],
+      capped: false,
       seen: MON - 3 * DAY,
       votesFrom: MON - DAY,
       proposed: [pr.id],
       voted: { proposal: pr.id, verified: false },
     });
     const stranger = (await (await app.request(`/api/village?voter=0x${"9".repeat(40)}`)).json()) as { me: unknown };
-    expect(stranger.me).toEqual({ cared: [], seen: null, votesFrom: null, proposed: [], voted: null });
+    expect(stranger.me).toEqual({ cared: [], capped: false, seen: null, votesFrom: null, proposed: [], voted: null });
     expect((await app.request("/api/village?voter=bob")).status).toBe(400);
   });
 
@@ -150,6 +151,31 @@ describe("the village routes", () => {
     }
     expect(r.slice(0, 3)).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
     expect(r[3]).toEqual({ ok: false, reason: "newKeysToday" });
+    // a fourth person on a shared network may still come by and feed Sprout, but not propose until a later day
+    const fourth = privateKeyToAccount(generatePrivateKey());
+    const care = await post(
+      "/api/village/care",
+      await signVillage(fourth, "care", week(), { care: "feed" }, now.t),
+      "7.7.7.7",
+    );
+    expect(await care.json()).toMatchObject({ ok: true, today: { fed: 1 } });
+    const proposal = await post(
+      "/api/village/propose",
+      await signVillage(fourth, "propose", week(), { rule: lesson(30) }, now.t),
+      "7.7.7.7",
+    );
+    expect(await proposal.json()).toEqual({ ok: false, reason: "newKeysToday" });
+    const mine = (await (await app.request(`/api/village?voter=${fourth.address}`)).json()) as {
+      me: { capped: boolean };
+    };
+    expect(mine.me.capped).toBe(true);
+    // the next day, with room on the address, the key is met as any key is
+    now.t += DAY;
+    await post("/api/village/hello", await signVillage(fourth, "propose", week(), { hello: true }, now.t), "7.7.7.7");
+    const met = (await (await app.request(`/api/village?voter=${fourth.address}`)).json()) as {
+      me: { capped: boolean; seen: number };
+    };
+    expect(met.me).toMatchObject({ capped: false, seen: now.t });
   });
 
   it("serves a week's tally file once it is frozen, and says when it is not", async () => {

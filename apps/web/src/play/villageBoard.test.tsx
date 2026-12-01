@@ -246,4 +246,11 @@ describe("the village board", () => {
     expect(village.sent).toEqual([]);
     expect(host.textContent).toContain("A verified vote is signed by your wallet, which opens in a browser.");
   });
+
+  it("a voter met past its network's three new voters today is told so, and offered no proposing", async () => {
+    village.view = { ...base, me: { cared: [], capped: true, seen: null, votesFrom: null, proposed: [], voted: null } };
+    await draw();
+    expect(host.textContent).toContain("Too many new voters joined from your network today. Try tomorrow.");
+    expect(button("Propose a lesson")).toBeUndefined();
+  });
 });

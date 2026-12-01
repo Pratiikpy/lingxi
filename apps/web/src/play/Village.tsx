@@ -236,6 +236,8 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   const mine = (id: string) => me?.proposed.includes(id) ?? false;
   const canVoteAt = me?.votesFrom ?? null;
   const tooNew = canVoteAt !== null && canVoteAt > view.now;
+  // a voter key met past its network's three new voters today may care for Sprout but not propose or vote yet
+  const capped = !!me?.capped;
   const left = 2 - (me?.proposed.length ?? 0);
   const name = zh ? SPROUT.zh : SPROUT.en;
   const ranked = view.proposals.slice().sort((a, b) => b.votes - a.votes || b.verified - a.verified || a.at - b.at);
@@ -276,7 +278,10 @@ export function VillageBoard({ pet }: { pet: Pet }) {
         </p>
       )}
 
-      {view.phase === "propose" && !serverless && (
+      {capped && !serverless && view.phase !== "closed" && (
+        <p className="village-msg">{REFUSAL.newKeysToday[zh ? "zh" : "en"]}</p>
+      )}
+      {view.phase === "propose" && !serverless && !capped && (
         <section className="village-propose" aria-label={L("Propose a lesson", "提议一条课")}>
           {left <= 0 ? (
             <p className="small">{REFUSAL.tooMany[zh ? "zh" : "en"]}</p>
@@ -330,7 +335,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                     {mine(p.id) && L(" · yours", " · 你提的")}
                     {votedThis && L(" · your vote", " · 你投的")}
                   </p>
-                  {view.phase === "vote" && !serverless && !me?.voted && !tooNew && (
+                  {view.phase === "vote" && !serverless && !capped && !me?.voted && !tooNew && (
                     <button type="button" className="btn" disabled={busy} onClick={() => void vote(p.id)}>
                       {L("Vote for this", "投这条")}
                     </button>
@@ -348,7 +353,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             )}
           </p>
         )}
-        {view.phase === "vote" && !serverless && !me?.voted && !tooNew && record && (
+        {view.phase === "vote" && !serverless && !capped && !me?.voted && !tooNew && record && (
           <label className="village-verify">
             <input type="checkbox" checked={verify} onChange={(e) => setVerify(e.target.checked)} />
             {L(

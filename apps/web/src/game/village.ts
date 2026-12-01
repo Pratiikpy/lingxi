@@ -27,6 +27,8 @@ export interface VillageProposal {
 export interface VillageMine {
   /** what this key has done for Sprout today */
   cared: VillageCare[];
+  /** met when its network had brought three new voters that day: it may care for Sprout, not propose or vote yet */
+  capped?: boolean;
   seen: number | null;
   votesFrom: number | null;
   proposed: string[];

@@ -84,6 +84,12 @@ interface State {
   weeks: Record<string, Week>;
   /** voter key (lower case) → when the server first saw it */
   voters: Record<string, number>;
+  /**
+   * keys that came when their address had already brought three new ones that day (a shared network: a school, a
+   * mobile carrier) → when first seen. They may come by, feed and pet Sprout and read the board, but not propose or vote
+   * until a later day with room on their address, when they are met as any key is
+   */
+  capped?: Record<string, number>;
   /** "address|day" → new keys that address brought that day */
   newKeys: Record<string, number>;
   /** the village brain's lessons now, newest first */
@@ -119,6 +125,8 @@ const CARE_DAYS = 8;
 export interface VillageMine {
   /** what this key has done for Sprout today */
   cared: VillageCare[];
+  /** met when its address had brought its three new keys that day: it may care for Sprout, not propose or vote yet */
+  capped: boolean;
   seen: number | null;
   votesFrom: number | null;
   proposed: string[];
@@ -157,9 +165,17 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
       const k = key(voter);
       if (state.voters[k] !== undefined) return true;
       const slot = `${address}|${Math.floor(now() / DAY)}`;
-      if ((state.newKeys[slot] ?? 0) >= NEW_KEYS_PER_ADDRESS) return false;
+      if ((state.newKeys[slot] ?? 0) >= NEW_KEYS_PER_ADDRESS) {
+        state.capped ??= {};
+        if (state.capped[k] === undefined) {
+          state.capped[k] = now();
+          save();
+        }
+        return false;
+      }
       state.newKeys[slot] = (state.newKeys[slot] ?? 0) + 1;
       state.voters[k] = now();
+      if (state.capped?.[k] !== undefined) delete state.capped[k];
       // old days' counts are let go
       const today = Math.floor(now() / DAY);
       for (const s of Object.keys(state.newKeys)) if (Number(s.split("|")[1]) < today - 1) delete state.newKeys[s];
@@ -251,7 +267,7 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
     care(voter: string, what: VillageCare): CareResult {
       const t = now();
       const k = key(voter);
-      if (state.voters[k] === undefined) return { ok: false, reason: "unknown" };
+      if (state.voters[k] === undefined && state.capped?.[k] === undefined) return { ok: false, reason: "unknown" };
       const d = villageDay(t);
       state.care ??= {};
       const day = (state.care[d] ??= { visit: [], feed: [], pet: [] });
@@ -271,6 +287,7 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
       const day = state.care?.[villageDay(at)];
       return {
         cared: VILLAGE_CARE.filter((c) => day?.[c].includes(k)),
+        capped: first === undefined && state.capped?.[k] !== undefined,
         seen: first ?? null,
         votesFrom: first === undefined ? null : first + KNOWN_BEFORE_VOTING,
         proposed: w.proposals.filter((p) => p.by === k).map((p) => p.id),
