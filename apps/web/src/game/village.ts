@@ -9,6 +9,7 @@ import type { Rule } from "@lingxi/brain";
 import type { TownToday, VillageCare } from "@lingxi/game";
 import { type SignedVillage, addKeeper, signVillage } from "@lingxi/chain";
 import type { Hex } from "viem";
+import { LINGXI_SITE } from "@lingxi/chain/site";
 import { API_BASE } from "./apiBase";
 import { viem } from "./chainClient";
 import { saveWrite } from "./saveRuntime";
@@ -96,6 +97,9 @@ export type VillageRefusal =
 /** The village is run by Lingxi's server; the on-chain (DeWEB) copy shows its board read-only and never writes. */
 export const villageAvailable = () => API_BASE !== "";
 
+/** Where the board is read from: the game's server, or for the on-chain copy the live site (open to any origin). */
+const READ_BASE = API_BASE || LINGXI_SITE;
+
 /** A key made on this visit, so it stays the same while the save cannot be written (another tab holds the game). */
 let made: Hex | null = null;
 
@@ -141,11 +145,11 @@ const serverNow = () => Date.now() + shift;
 
 /** This week on the green, with this device's place in it when it has a voter key; null when it cannot be read. */
 export async function readVillage(): Promise<VillageView | null> {
-  if (!API_BASE) return null;
   try {
-    const who = await voterAddress();
+    // the on-chain copy only reads, so it has no voter key to send
+    const who = API_BASE ? await voterAddress() : null;
     const sent = Date.now();
-    const r = await fetch(`${API_BASE}/api/village${who ? `?voter=${who}` : ""}`, { cache: "no-store" });
+    const r = await fetch(`${READ_BASE}/api/village${who ? `?voter=${who}` : ""}`, { cache: "no-store" });
     if (!r.ok) return null;
     const v = (await r.json()) as VillageView;
     // the server's clock at the middle of the round trip
@@ -158,9 +162,8 @@ export async function readVillage(): Promise<VillageView | null> {
 
 /** Every closed week, newest first. */
 export async function readVillageHistory(): Promise<VillageWeek[] | null> {
-  if (!API_BASE) return null;
   try {
-    const r = await fetch(`${API_BASE}/api/village/history`, { cache: "no-store" });
+    const r = await fetch(`${READ_BASE}/api/village/history`, { cache: "no-store" });
     if (!r.ok) return null;
     return ((await r.json()) as { weeks: VillageWeek[] }).weeks.slice().reverse();
   } catch {

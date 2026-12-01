@@ -127,14 +127,13 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   }, []);
 
   useEffect(() => {
-    if (serverless) return;
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const read = () =>
       void load().then((v) => {
         if (!live || !v) return;
         // the first look introduces this device's voter key, so it may vote two days later
-        if (!v.me?.seen && v.phase !== "closed")
+        if (!serverless && !v.me?.seen && v.phase !== "closed")
           void sayHello(v.week).then((r) => {
             if (live && r.ok) void load();
           });
@@ -203,15 +202,6 @@ export function VillageBoard({ pet }: { pet: Pet }) {
     setBusy(false);
   };
 
-  if (serverless)
-    return (
-      <p className="village-note">
-        {L(
-          `The village board lives on Lingxi's server. Open lingxi.knole.me to vote for what ${SPROUT.en} learns.`,
-          `村子的公告板在灵犀的服务器上。打开 lingxi.knole.me 来投票决定${SPROUT.zh}学什么。`,
-        )}
-      </p>
-    );
   if (state === "loading") return <p className="village-note">{L("Reading the board…", "正在读公告板…")}</p>;
   if (state === "error" || !view)
     return (
@@ -260,13 +250,21 @@ export function VillageBoard({ pet }: { pet: Pet }) {
         </p>
       </header>
 
+      {serverless && (
+        <p className="village-msg">
+          {L(
+            `This is the on-chain copy of the game, so the board is read only here. Open lingxi.knole.me to propose and vote for what ${SPROUT.en} learns.`,
+            `这是游戏的链上副本，公告板在这里只能看。打开 lingxi.knole.me 来提议和投票，决定${SPROUT.zh}学什么。`,
+          )}
+        </p>
+      )}
       {note && (
         <p className={`village-msg${note.good ? " is-good" : ""}`} role="status">
           {note.text}
         </p>
       )}
 
-      {view.phase === "propose" && (
+      {view.phase === "propose" && !serverless && (
         <section className="village-propose" aria-label={L("Propose a lesson", "提议一条课")}>
           {left <= 0 ? (
             <p className="small">{REFUSAL.tooMany[zh ? "zh" : "en"]}</p>
@@ -320,7 +318,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                     {mine(p.id) && L(" · yours", " · 你提的")}
                     {votedThis && L(" · your vote", " · 你投的")}
                   </p>
-                  {view.phase === "vote" && !me?.voted && !tooNew && (
+                  {view.phase === "vote" && !serverless && !me?.voted && !tooNew && (
                     <button type="button" className="btn" disabled={busy} onClick={() => void vote(p.id)}>
                       {L("Vote for this", "投这条")}
                     </button>
@@ -330,7 +328,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             })}
           </ol>
         )}
-        {view.phase === "vote" && tooNew && canVoteAt !== null && (
+        {view.phase === "vote" && !serverless && tooNew && canVoteAt !== null && (
           <p className="small">
             {L(
               `Your vote counts in ${until(canVoteAt - view.now, false)}: a new voter waits two days, so one person cannot make many voters.`,
@@ -338,7 +336,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             )}
           </p>
         )}
-        {view.phase === "vote" && !me?.voted && !tooNew && record && (
+        {view.phase === "vote" && !serverless && !me?.voted && !tooNew && record && (
           <label className="village-verify">
             <input type="checkbox" checked={verify} onChange={(e) => setVerify(e.target.checked)} />
             {L(

@@ -182,9 +182,13 @@ describe("the village board", () => {
     expect(host.textContent).toContain("Week 2026-W50");
     act(() => root.unmount());
     root = createRoot(host);
+    // the on-chain copy reads the board from the live site, read only: no proposing, no voting
     village.available = false;
+    village.view = { ...base, proposals: [{ id: "p1", rule: lesson as never, at: 0, votes: 2, verified: 0 }] };
     await draw("zh");
-    expect(host.textContent).toContain("村子的公告板在灵犀的服务器上");
+    expect(host.textContent).toContain("这是游戏的链上副本，公告板在这里只能看");
+    expect(host.textContent).toContain("2 票，其中 0 张认证");
+    expect(button("给小苗提一课")).toBeUndefined();
   });
 
   it("Sprout's lessons, its brain in the toy, and a closed week's proofs, in Chinese", async () => {
