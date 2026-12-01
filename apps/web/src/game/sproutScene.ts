@@ -76,7 +76,7 @@ export function sproutNow(
   return { want: out.want, mood: out.mood, line: WANT_LINES[out.want] ?? SITTING };
 }
 
-/** Sprout as the scene draws it: by the tree on the green, in mint. */
+/** Sprout as the scene draws it: on the right of the green (scene pixels, as the residents stand), in mint. */
 export function sproutInScene(s: Pick<SproutState, "lessons" | "today" | "cared">, lang: "en" | "zh", saidAt: number) {
   const now = sproutNow(s, new Date().getHours(), null);
   return {
@@ -86,6 +86,6 @@ export function sproutInScene(s: Pick<SproutState, "lessons" | "today" | "cared"
     stage: "baby",
     mood: now.mood,
     say: { text: now.line[lang], at: saidAt },
-    look: { palette: { key: "mint", colors: MINT }, outfitAt: () => ({}), x: 0.68 },
+    look: { palette: { key: "mint", colors: MINT }, outfitAt: () => ({}), x: 100 },
   };
 }

@@ -56,7 +56,7 @@ describe("Sprout on the green", () => {
   it("is drawn as a mint baby by the tree, saying its line", async () => {
     const { sproutInScene } = await import("./sproutScene");
     const s = sproutInScene({ lessons: [], today: { came: 3, fed: 9, petted: 9 }, cared: ["visit"] }, "zh", 5);
-    expect(s).toMatchObject({ id: "village", name: "小苗", line: "gentle", stage: "baby", look: { x: 0.68 } });
+    expect(s).toMatchObject({ id: "village", name: "小苗", line: "gentle", stage: "baby", look: { x: 100 } });
     expect(s.say.text.length).toBeGreaterThan(0);
   });
 });
