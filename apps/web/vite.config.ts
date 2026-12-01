@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join, relative, resolve } from "node:path";
-import { hasBannedName, scanNames } from "../../packages/world/src/names";
+import { hasBannedName, scanNames, withoutBuildHashes } from "../../packages/world/src/names";
 import { homeNeighbourArt, homeRoomArt, offlineFiles, starterBagArt } from "./src/boot/offlineList";
 
 /** build.json beside the pages: the commit a build came from, so anyone can check what a site is serving. */
@@ -47,9 +47,10 @@ function namesGuard(): Plugin {
       const found: string[] = [];
       for (const f of walk(outDir)) {
         const rel = relative(outDir, f).split("\\").join("/");
-        if (hasBannedName(rel)) found.push(`file name ${rel}`);
+        // the bundler's random content hashes are left out: only names someone chose are scanned
+        if (hasBannedName(withoutBuildHashes(rel))) found.push(`file name ${rel}`);
         else if (/\.(js|css|html|json|svg|webmanifest|txt|map)$/.test(f)) {
-          const hit = scanNames(readFileSync(f, "utf8"), 1)[0];
+          const hit = scanNames(withoutBuildHashes(readFileSync(f, "utf8")), 1)[0];
           if (hit) found.push(`${rel}:${hit.line} "${hit.context}"`);
         }
       }

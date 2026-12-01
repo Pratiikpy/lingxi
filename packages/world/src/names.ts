@@ -136,6 +136,19 @@ export function scanNames(text: string, limit = 20): Hit[] {
   return hits;
 }
 
+/**
+ * A build's output with the bundler's content hashes taken out of every file name in it (`index-87TZ56Bb.js` becomes
+ * `index.js`). The eight hash characters are random, so a two- or three-letter banned word turns up in them by chance
+ * (CI, 2026-12-01: one build in many failed on a hash, not a name); the names a person chose are still all scanned.
+ */
+export function withoutBuildHashes(text: string): string {
+  // a hash mixes in capitals, digits, "_" or "-"; eight plain lowercase letters are a word someone wrote ("everyday")
+  return text.replace(
+    /-(?=[a-z]*[A-Z0-9_-])[A-Za-z0-9_-]{8}(?=\.(?:m?js|css|woff2?|ttf|png|jpe?g|webp|avif|gif|svg|json|wasm|mp3|ogg|wav)\b)/g,
+    "",
+  );
+}
+
 /** Whether a single name (a file name, a path, a word) carries a banned name. */
 export function hasBannedName(name: string): boolean {
   return scanNames(name, 1).length > 0;
