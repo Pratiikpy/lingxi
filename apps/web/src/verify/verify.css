@@ -556,3 +556,20 @@
     font-family: var(--round);
   }
 }
+
+/* Row V: the village pet's weeks, checked in the browser */
+.v-village {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.v-village > li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.v-village p {
+  margin: 0 0 4px;
+}

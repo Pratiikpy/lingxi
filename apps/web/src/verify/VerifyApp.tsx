@@ -11,6 +11,7 @@
 import { OnChainNote } from "../OnChainNote";
 import { ProofTable } from "./ProofTable";
 import { RuleTable } from "./RuleTable";
+import { VillagePanel } from "./VillagePanel";
 import { ContractTable } from "./ContractTable";
 import { type Row, fullCheck, spotCheck } from "./checks";
 import { type LogFile, type Stretch, parseLog, replayLogOnChain } from "./logReplay";
@@ -286,6 +287,7 @@ export function VerifyApp() {
           />
         </section>
       )}
+      <VillagePanel lang={lang} />
       <EndpointPanel lang={lang} />
       <ProofTable lang={lang} />
       <RuleTable lang={lang} />
