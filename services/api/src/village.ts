@@ -301,6 +301,7 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
           at: v.at,
           signature: v.signature,
           ...(v.keeper ? { keeper: v.keeper } : {}),
+          ...(v.petId ? { petId: v.petId } : {}),
         })),
       };
       const tally = tallyFile(input);

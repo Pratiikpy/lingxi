@@ -155,6 +155,8 @@ export interface TallyInput {
     at: number;
     signature: string;
     keeper?: string;
+    /** a verified vote's pet */
+    petId?: string;
   }[];
 }
 
