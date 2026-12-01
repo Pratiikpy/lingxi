@@ -28,7 +28,7 @@ const answer = (from: string, vary?: string): Answer => ({ ok: true, from, vary,
 /** A request as the page makes one: its address, and the Origin header a script, a style or a face is sent with. */
 interface Asked {
   url: string;
-  headers?: { origin?: string };
+  headers?: Headers;
 }
 
 /** A request as the worker makes one: its address read against the worker's, and how it may use the browser's cache. */
@@ -55,12 +55,13 @@ function worker(network: (url: string) => Promise<Answer>, keep?: { version: str
   // as the Cache API matches: an answer that varies by Origin is found only for the same Origin, unless told to ignore it
   const find = (name: string, r: Asked | string, o?: { ignoreVary?: boolean }) => {
     const k = store(name).get(keyOf(r));
-    const origin = typeof r === "string" ? undefined : r.headers?.origin;
+    const origin = typeof r === "string" ? undefined : (r.headers?.get("origin") ?? undefined);
     return k && (k.a.vary !== "Origin" || o?.ignoreVary || k.origin === origin) ? k.a : undefined;
   };
   const open = (name: string) => ({
     match: async (r: Asked, o?: { ignoreVary?: boolean }) => find(name, r, o),
-    put: async (r: Asked, a: Answer) => void store(name).set(keyOf(r), { a, origin: r.headers?.origin }),
+    put: async (r: Asked, a: Answer) =>
+      void store(name).set(keyOf(r), { a, origin: r.headers?.get("origin") ?? undefined }),
     // as the Cache API's own: the network's answer is kept, and a failed or refused fetch fails the add
     add: async (r: Req) => {
       asked.push(r);
@@ -95,7 +96,7 @@ function worker(network: (url: string) => Promise<Answer>, keep?: { version: str
     const waits: Promise<unknown>[] = [];
     let given: Promise<Answer> | undefined;
     handlers.fetch!({
-      request: { method: "GET", url, mode, headers: { origin } },
+      request: { method: "GET", url, mode, headers: new Headers(origin ? { origin } : {}) },
       respondWith: (p: Promise<Answer>) => void (given = p),
       waitUntil: (p: Promise<unknown>) => void waits.push(p),
     });

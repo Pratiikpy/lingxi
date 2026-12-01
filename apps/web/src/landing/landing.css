@@ -959,10 +959,12 @@
   object-fit: contain;
 }
 .l-foot-link {
-  /* R9: each link its own 44 px row (they were 20 px tall, 27 apart) */
+  /* R9: each link its own 44 px row (they were 20 px tall, 27 apart), and 44 px wide at least: a two-character Chinese
+     label such as 掌机 is only 28 px across */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;

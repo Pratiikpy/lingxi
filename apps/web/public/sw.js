@@ -1,3 +1,11 @@
+/**
+ * An answer worth keeping: a whole, successful one. A partial answer (206, to a Range request) is never kept: the
+ * Cache API refuses it, and a slice must never stand in for the whole file (P10).
+ */
+function keepable(answer) {
+  return answer.ok && answer.status !== 206;
+}
+
 /*
  * Lingxi's service worker: the game opens offline, and reminders open the game when one is tapped (P6).
  *
@@ -70,7 +78,7 @@ const fromNetworkFirst = async (request, event) => {
   const cache = await caches.open(CACHE);
   // the one request to the network: its answer is kept whenever it comes, however late (R10)
   const fresh = fetch(request).then(async (answer) => {
-    if (answer.status === 200) await cache.put(request, answer.clone());
+    if (keepable(answer)) await cache.put(request, answer.clone());
     return answer;
   });
   const slow = new Promise((yes) => setTimeout(() => yes("slow"), PAGE_WAIT_MS));
@@ -93,7 +101,7 @@ const fromCacheFirst = async (request) => {
   const kept = await caches.match(request, SAME_FOR_ALL);
   if (kept) return kept;
   const answer = await fetch(request);
-  if (answer.status === 200) await (await caches.open(CACHE)).put(request, answer.clone());
+  if (keepable(answer)) await (await caches.open(CACHE)).put(request, answer.clone());
   return answer;
 };
 
@@ -129,7 +137,7 @@ const fromCacheThenRefresh = async (request, event) => {
   const fresh = fetch(whole)
     .then(async (answer) => {
       // only a whole answer is kept; a partial one (206) cannot be
-      if (answer.status === 200) await cache.put(whole, answer.clone());
+      if (keepable(answer)) await cache.put(whole, answer.clone());
       return answer;
     })
     .catch(() => undefined);
@@ -138,7 +146,7 @@ const fromCacheThenRefresh = async (request, event) => {
     return range ? sliced(kept, range) : kept;
   }
   const answer = await fresh;
-  if (answer) return range && answer.status === 200 ? sliced(answer, range) : answer;
+  if (answer) return range && keepable(answer) ? sliced(answer, range) : answer;
   throw new Error("offline, and this art is not kept");
 };
 

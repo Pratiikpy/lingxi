@@ -78,17 +78,29 @@ test("a name that needs three lines at its own size steps down to two, every wor
   expect((await nameLayout(p.page)).words).toEqual({ Ana: true, Bo: true, Cy: true, Di: true });
 });
 
-test("a Chinese name too long for two lines even at the floor ends in an ellipsis, its whole name on the heading (R104)", async ({
+test("the longest Chinese name a player can give is drawn whole on a phone, and on a 320 px phone it either fits or ends in an ellipsis with its whole name on the heading (R104, P7)", async ({
   player,
 }) => {
   const p = await player({ lang: "zh", scheme: "dark", size: "phone" });
+  // twelve characters, the longest name the game takes (NAME_MAX): on a phone the name has the header's whole first row
   const name = "小团子球球球球球球球球球";
   await hatch(p, name);
-  await expect.poll(async () => (await drawn(p.page)).shown.endsWith("…")).toBe(true);
-  const long = await drawn(p.page);
-  expect(name.startsWith(long.shown.slice(0, -1)), "a beginning of the name").toBe(true);
-  expect(long.heading, "the whole name for a screen reader").toBe(name);
-  expect(long.lines).toBeLessThanOrEqual(2);
-  expect(long.hidden, "no third line under the box").toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await drawn(p.page)).shown).toBe(name);
+  const whole = await drawn(p.page);
+  // a whole name is its own accessible name; the label is added only when the drawing is cut
+  expect(whole.heading ?? whole.shown).toBe(name);
+  expect(whole.lines).toBeLessThanOrEqual(2);
+  expect(whole.hidden, "no third line under the box").toBeLessThanOrEqual(1);
   await p.page.locator(".top").screenshot({ path: test.info().outputPath("name-long-zh.png") });
+
+  // the narrowest phone: whatever is drawn is a beginning of the name, never more than two lines, the heading whole
+  await p.page.setViewportSize({ width: 320, height: 640 });
+  await p.page.waitForTimeout(500);
+  const narrow = await drawn(p.page);
+  const shown = narrow.shown.endsWith("…") ? narrow.shown.slice(0, -1) : narrow.shown;
+  expect(name.startsWith(shown), "a beginning of the name").toBe(true);
+  expect(narrow.heading ?? narrow.shown, "the whole name for a screen reader").toBe(name);
+  expect(narrow.lines).toBeLessThanOrEqual(2);
+  expect(narrow.hidden, "no third line under the box").toBeLessThanOrEqual(1);
+  await p.page.locator(".top").screenshot({ path: test.info().outputPath("name-long-zh-320.png") });
 });
