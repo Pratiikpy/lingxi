@@ -2168,6 +2168,31 @@ html:has(.sheet) {
     /* P5: 6 px apart, so each round button's 44 px touch area stays clear of its neighbour's */
     gap: 6px;
   }
+  /* P7: the daily marks go under the name, so the name has the row the pill took (about 150 px at 390 rather than
+     56): a one-word name of twelve letters is drawn whole. The round buttons stay beside the name, 6 px apart */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    column-gap: 6px;
+    row-gap: 6px;
+    align-items: center;
+  }
+  .top-right {
+    display: contents;
+  }
+  .top > .who {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .top .round-btn {
+    grid-row: 1;
+  }
+  .top .top-right > .pill {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 34px;
+  }
 }
 @media (max-width: 360px) {
   .who-face {

@@ -69,14 +69,12 @@ export function fitName(el: HTMLElement, heading: HTMLElement | null, min = NAME
   const base = parseFloat(getComputedStyle(el).fontSize);
   if (!Number.isFinite(base) || el.clientWidth === 0) return;
   const fitsBox = () => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
-  // whole words need a pixel to spare: scrollWidth is rounded, and a word that only rounds into the box overflows it
-  const fitsWhole = () => el.scrollWidth < el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
   // words whole while the size steps down: to the heading's floor, and further, to WHOLE_MIN_PX, before any word
   // is broken (P7)
   el.style.overflowWrap = "normal";
   const fitsAt = (s: number) => {
     el.style.fontSize = `${s}px`;
-    return fitsWhole();
+    return fitsBox();
   };
   const whole = Math.min(min, WHOLE_MIN_PX);
   const wholeSize = fittedSize(base, whole, fitsAt);
