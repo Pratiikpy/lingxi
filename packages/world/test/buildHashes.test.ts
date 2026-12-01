@@ -13,8 +13,14 @@ const HASH_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567
  * writes one out, and finds the same one every run).
  */
 function unluckyHash(): string {
+  // mulberry32: a small 32-bit generator, exact in JavaScript's integer arithmetic
   let seed = 7;
-  const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648);
+  const next = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
   for (let tries = 0; tries < 2_000_000; tries++) {
     let h = "";
     for (let k = 0; k < 8; k++) h += HASH_CHARS[next() % HASH_CHARS.length];
