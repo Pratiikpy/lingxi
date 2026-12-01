@@ -8,7 +8,7 @@
 import { villageMessage } from "@lingxi/game";
 import { type Address, type Hex, isAddress, isHex, recoverMessageAddress } from "viem";
 
-export type VillageKind = "propose" | "vote";
+export type VillageKind = "propose" | "vote" | "care";
 
 export interface SignedVillage {
   kind: VillageKind;
@@ -59,7 +59,7 @@ function shaped(v: unknown): v is SignedVillage {
   const a = s.auth as Record<string, unknown> | undefined;
   const k = s.keeper as Record<string, unknown> | undefined;
   return (
-    (s.kind === "propose" || s.kind === "vote") &&
+    (s.kind === "propose" || s.kind === "vote" || s.kind === "care") &&
     Number.isSafeInteger(s.week) &&
     typeof s.payload === "string" &&
     s.payload.length <= 4_096 &&

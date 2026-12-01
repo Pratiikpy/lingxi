@@ -87,6 +87,7 @@ const REFUSAL: Record<VillageRefusal, { en: string; zh: string }> = {
   voted: { en: "You have voted this week.", zh: "本周你已经投过票了。" },
   petVoted: { en: "That pet's verified vote is already in this week.", zh: "这只宠物本周已经投过一张认证票。" },
   noProposal: { en: "That proposal is not on the board.", zh: "公告板上没有这条提议。" },
+  already: { en: "You have done that for Sprout today.", zh: "今天你已经为小苗做过了。" },
 };
 
 /** Sprout as the toy draws it: the gentle line, its brain this week's. */

@@ -6,6 +6,7 @@
  * (this device's own key when it keeps the pet, else the player's wallet), which the server checks on chain: verified.
  */
 import type { Rule } from "@lingxi/brain";
+import type { TownToday, VillageCare } from "@lingxi/game";
 import { type SignedVillage, addKeeper, signVillage } from "@lingxi/chain";
 import type { Hex } from "viem";
 import { API_BASE } from "./apiBase";
@@ -23,6 +24,8 @@ export interface VillageProposal {
 }
 
 export interface VillageMine {
+  /** what this key has done for Sprout today */
+  cared: VillageCare[];
   seen: number | null;
   votesFrom: number | null;
   proposed: string[];
@@ -40,6 +43,8 @@ export interface VillageView {
   proposals: VillageProposal[];
   lessons: Rule[];
   circuitId: string | null;
+  /** the town's care for Sprout today */
+  today: TownToday;
   me?: VillageMine;
 }
 
@@ -85,7 +90,8 @@ export type VillageRefusal =
   | "tooNew"
   | "voted"
   | "petVoted"
-  | "noProposal";
+  | "noProposal"
+  | "already";
 
 /** The village is run by Lingxi's server; the on-chain (DeWEB) copy shows its board read-only and never writes. */
 export const villageAvailable = () => API_BASE !== "";
@@ -207,4 +213,12 @@ export async function voteFor(
   const body = kept ? { proposal, petId: kept.petId } : { proposal };
   const signed = await signVillage(await voter(), "vote", week, body, serverNow());
   return post<{ verified: boolean }>("/api/village/vote", kept ? await addKeeper(kept.signer, signed) : signed);
+}
+
+/** Comes by, feeds or pets Sprout: once a day each. Gives the town's counts after it. */
+export async function careFor(week: number, what: VillageCare) {
+  return post<{ today: TownToday }>(
+    "/api/village/care",
+    await signVillage(await voter(), "care", week, { care: what }, serverNow()),
+  );
 }

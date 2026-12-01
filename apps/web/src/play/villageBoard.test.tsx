@@ -27,7 +27,8 @@ const base: VillageView = {
   proposals: [],
   lessons: [],
   circuitId: null,
-  me: { seen: NOW - 5 * DAY, votesFrom: NOW - 3 * DAY, proposed: [], voted: null },
+  today: { came: 0, fed: 0, petted: 0 },
+  me: { cared: [], seen: NOW - 5 * DAY, votesFrom: NOW - 3 * DAY, proposed: [], voted: null },
 };
 const village = {
   available: true,
@@ -165,7 +166,7 @@ describe("the village board", () => {
       ...base,
       phase: "vote",
       proposals: [{ id: "p1", rule: lesson as never, at: 0, votes: 0, verified: 0 }],
-      me: { seen: NOW - DAY, votesFrom: NOW + DAY, proposed: [], voted: null },
+      me: { cared: [], seen: NOW - DAY, votesFrom: NOW + DAY, proposed: [], voted: null },
     };
     await draw();
     expect(button("Vote for this")).toBeUndefined();

@@ -4,7 +4,7 @@
  * rules, the 24-lesson window, and the tally file with its SHA-256.
  */
 import { describe, expect, it } from "vitest";
-import { STARTERS } from "@lingxi/brain";
+import { STARTERS, encodeSenses } from "@lingxi/brain";
 import {
   VILLAGE_LESSONS,
   checkProposal,
@@ -13,6 +13,8 @@ import {
   nextLessons,
   tallyFile,
   tallySha256,
+  sproutSenses,
+  villageDay,
   villageMessage,
   villagePhase,
   villageProgram,
@@ -154,5 +156,47 @@ describe("what a voter signs", () => {
     expect(m).toContain("n1");
     expect(m).toMatch(/free|免费/);
     expect(m).toContain("投票");
+  });
+
+  it("Sprout senses the town's care today, the hour, and what is done to it now", () => {
+    const none = { came: 0, fed: 0, petted: 0 };
+    expect(sproutSenses(none, 2, false, null)).toEqual({
+      hunger: 3,
+      joy: 1,
+      energy: 2,
+      clean: 2,
+      time: 2,
+      action: 0,
+      event: 0,
+      owner: 0,
+    });
+    const busy = { came: 9, fed: 7, petted: 4 };
+    expect(sproutSenses(busy, 0, true, "feed")).toMatchObject({
+      hunger: 0,
+      joy: 2,
+      energy: 1,
+      action: 1,
+      event: 1,
+      owner: 1,
+    });
+    expect(sproutSenses({ came: 1, fed: 2, petted: 1 }, 1, false, "pet")).toMatchObject({
+      hunger: 2,
+      joy: 1,
+      action: 5,
+      event: 0,
+    });
+    // every sense fits its field
+    expect(() => encodeSenses(sproutSenses(busy, 3, true, "pet"))).not.toThrow();
+  });
+
+  it("a Beijing day turns at 16:00 UTC", () => {
+    expect(villageDay(Date.UTC(2026, 11, 7, 15, 59))).toBe(villageDay(Date.UTC(2026, 11, 7, 0)));
+    expect(villageDay(Date.UTC(2026, 11, 7, 16))).toBe(villageDay(Date.UTC(2026, 11, 7, 0)) + 1);
+  });
+
+  it("a care request's message says so in both languages", () => {
+    expect(villageMessage({ kind: "care", week: 1, payload: "{}", nonce: "a".repeat(32), time: 1 })).toContain(
+      "Care for the village pet today · 今天照顾村宠",
+    );
   });
 });

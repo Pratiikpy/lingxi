@@ -82,13 +82,14 @@ describe("the village routes", () => {
     expect(me.now).toBe(SAT);
     expect(me.votes).toBe(MON + 5 * DAY);
     expect(me.me).toEqual({
+      cared: [],
       seen: MON - 3 * DAY,
       votesFrom: MON - DAY,
       proposed: [pr.id],
       voted: { proposal: pr.id, verified: false },
     });
     const stranger = (await (await app.request(`/api/village?voter=0x${"9".repeat(40)}`)).json()) as { me: unknown };
-    expect(stranger.me).toEqual({ seen: null, votesFrom: null, proposed: [], voted: null });
+    expect(stranger.me).toEqual({ cared: [], seen: null, votesFrom: null, proposed: [], voted: null });
     expect((await app.request("/api/village?voter=bob")).status).toBe(400);
   });
 
@@ -198,5 +199,35 @@ describe("the village routes", () => {
         voters: 1,
       }),
     ]);
+  });
+
+  it("care: a known key comes by, feeds and pets Sprout once a day each; the town's counts follow", async () => {
+    const a = privateKeyToAccount(generatePrivateKey());
+    const b = privateKeyToAccount(generatePrivateKey());
+    const care = async (who: typeof a, what: string) =>
+      (await post("/api/village/care", await signVillage(who, "care", week(), { care: what }, now.t))).json();
+    // every signed request introduces its key, so only the store itself can be asked about a key never met
+    expect(store.care(`0x${"5".repeat(40)}`, "feed")).toEqual({ ok: false, reason: "unknown" });
+    for (const k of [a, b])
+      await post("/api/village/hello", await signVillage(k, "propose", week(), { hello: true }, now.t), "2.2.2.2");
+    expect(await care(a, "visit")).toEqual({ ok: true, today: { came: 1, fed: 0, petted: 0 } });
+    expect(await care(a, "feed")).toEqual({ ok: true, today: { came: 1, fed: 1, petted: 0 } });
+    expect(await care(a, "feed")).toEqual({ ok: false, reason: "already" });
+    expect(await care(b, "feed")).toEqual({ ok: true, today: { came: 1, fed: 2, petted: 0 } });
+    // a vote signature is not a care request, and an unknown care is refused
+    const vote = await signVillage(a, "vote", week(), { care: "pet" }, now.t);
+    expect(await (await post("/api/village/care", vote)).json()).toMatchObject({ reason: "wrongAct" });
+    expect(
+      (await post("/api/village/care", await signVillage(a, "care", week(), { care: "bite" }, now.t))).status,
+    ).toBe(400);
+    const v = (await (await app.request(`/api/village?voter=${a.address}`)).json()) as {
+      today: unknown;
+      me: { cared: string[] };
+    };
+    expect(v.today).toEqual({ came: 1, fed: 2, petted: 0 });
+    expect(v.me.cared).toEqual(["visit", "feed"]);
+    // the next Beijing day starts fresh
+    now.t += DAY;
+    expect(await care(a, "feed")).toMatchObject({ ok: true, today: { fed: 1 } });
   });
 });

@@ -4,7 +4,7 @@
  * or the friend's being visited), and everyone in it: other players' pets, relatives, the shy one, a builder's pet and
  * the room's character. RoomPill names the room and holds what can be done in it.
  */
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import type { Rule } from "@lingxi/brain";
 import { type Pet, strongestHabit, visibleMeters } from "@lingxi/game";
 import { type BuilderPet } from "@lingxi/game";
@@ -18,6 +18,9 @@ import { decidingPart, useGame } from "../../game/store";
 import type { Trial } from "../../game/tryIt";
 import { useWorld } from "../../game/world";
 import { useT } from "../../i18n";
+import { API_BASE } from "../../game/apiBase";
+import { SPROUT_NAME, sproutInScene, sproutNow, useSprout } from "../../game/sproutScene";
+import { useWorldMessage } from "./worldMessage";
 import type { DayPhase } from "../../scene/dayPhase";
 import type { PetStage } from "../../scene/palette";
 import { Familiar } from "../Familiar";
@@ -91,6 +94,19 @@ export function RoomView({
   // X2: a rig holder's own home wears the rig-bay skin (a friend's home keeps its own look)
   const rigSkin = useHoldings((s) => !!s.held?.rig && s.skinOn);
   const room = roomOrHome(worldRoom);
+  // row V: Sprout lives on the green; coming by is counted once a day, as is feeding and petting it
+  const onGreen = worldRoom === VILLAGE_GREEN && !visiting && API_BASE !== "";
+  const sprout = useSprout();
+  useEffect(() => {
+    if (!onGreen) return;
+    void useSprout
+      .getState()
+      .refresh()
+      .then(() => {
+        const s = useSprout.getState();
+        if (s.known && !s.cared.includes("visit")) void s.care("visit");
+      });
+  }, [onGreen]);
   return (
     <Suspense fallback={null}>
       <RoomScene
@@ -141,6 +157,7 @@ export function RoomView({
           ...Object.values(others),
           ...visitors,
           ...(resident ? [builderInScene(resident, lang, residentSaid)] : []),
+          ...(onGreen && sprout.known ? [sproutInScene(sprout, lang, residentSaid)] : []),
         ]}
         onOtherTap={(id) => (play("tap"), setPicked(id))}
         npc={who ? (talking && npcFace ? npcFace : who.stand) : null}
@@ -214,6 +231,7 @@ export function RoomPill({
           {lang === "zh" ? "村子的公告板" : "Village board"}
         </RoomAct>
       )}
+      {room.index === VILLAGE_GREEN && !visiting && <SproutCare lang={lang} />}
       {room.index === HOME && !visiting && decorating === null && (
         <RoomAct icon="sofa" onClick={() => (play("tap"), setDecorating(""))}>
           {t("decor.title")}
@@ -249,5 +267,50 @@ function RoomAct({
       <Icon name={icon} size={20} className="room-act-icon" />
       <span className="room-act-words">{children}</span>
     </button>
+  );
+}
+
+/** Feeding and petting Sprout, once a day each; what it does is its own brain's answer to being fed or petted. */
+function SproutCare({ lang }: { lang: Lang }) {
+  const known = useSprout((s) => s.known);
+  const cared = useSprout((s) => s.cared);
+  const show = useWorldMessage((s) => s.show);
+  if (!known || API_BASE === "") return null;
+  const name = SPROUT_NAME[lang === "zh" ? "zh" : "en"];
+  const act = async (what: "feed" | "pet") => {
+    play("tap");
+    const r = await useSprout.getState().care(what);
+    if (!r.ok) {
+      show({
+        id: "sprout",
+        ms: 3_500,
+        text:
+          r.reason === "already"
+            ? lang === "zh"
+              ? `今天你已经${what === "feed" ? "喂过" : "摸过"}${name}了，明天再来。`
+              : `You have ${what === "feed" ? "fed" : "petted"} ${name} today. Come back tomorrow.`
+            : lang === "zh"
+              ? "连不上灵犀的服务器，稍后再试。"
+              : "Lingxi's server could not be reached. Try again in a moment.",
+      });
+      return;
+    }
+    play("success");
+    const now = sproutNow(useSprout.getState(), new Date().getHours(), what);
+    show({ id: "sprout", ms: 4_000, text: `${name}: ${now.line[lang === "zh" ? "zh" : "en"]}` });
+  };
+  return (
+    <>
+      {!cared.includes("feed") && (
+        <RoomAct icon="bowl" onClick={() => void act("feed")}>
+          {lang === "zh" ? `喂${name}` : `Feed ${name}`}
+        </RoomAct>
+      )}
+      {!cared.includes("pet") && (
+        <RoomAct icon="paw" onClick={() => void act("pet")}>
+          {lang === "zh" ? `摸摸${name}` : `Pet ${name}`}
+        </RoomAct>
+      )}
+    </>
   );
 }

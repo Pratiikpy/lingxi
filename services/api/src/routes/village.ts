@@ -7,6 +7,7 @@
  *   POST /api/village/hello        a signed first look: the server notes the voter key (it may vote two days later)
  *   POST /api/village/propose      a signed proposal: one rule
  *   POST /api/village/vote         a signed vote; with a keeper's signature and PetRegistry.isKeeper, a verified vote
+ *   POST /api/village/care         a signed visit, feed or pet for Sprout: once a day each per voter key
  *
  * Every write is signed by the player's voter key (villageAuth.ts), fresh and never replayed, for this week and this
  * act, and limited per address. An expected refusal (a closed phase, a duplicate, a key too new) answers 200 with its
@@ -14,7 +15,7 @@
  */
 import { type Context, Hono } from "hono";
 import { type SignedVillage, checkVillage } from "@lingxi/chain";
-import { cleanVillageRule, villageWeek, weekStart } from "@lingxi/game";
+import { VILLAGE_CARE, type VillageCare, cleanVillageRule, villageWeek, weekStart } from "@lingxi/game";
 import { clientIp } from "../clientIp";
 import { RateLimiter } from "../limit";
 import { createNonceBook } from "../relayGate";
@@ -39,7 +40,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
   /** Reads and checks a signed request; answers the refusal itself, or gives back the request and its signers. */
   async function signed(
     c: Context,
-    kind: "propose" | "vote",
+    kind: "propose" | "vote" | "care",
   ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
     if (!writes.take(clientIp(c))) return busy(c);
     let raw: unknown;
@@ -123,6 +124,15 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
       return c.json({ ok: false, reason: "invalid", detail: (e as Error).message }, 400);
     }
     return c.json(store.propose(r.voter, rule, JSON.stringify(r.s)));
+  });
+
+  app.post("/api/village/care", async (c) => {
+    const r = await signed(c, "care");
+    if (r instanceof Response) return r;
+    const what = r.body.care;
+    if (typeof what !== "string" || !VILLAGE_CARE.includes(what as VillageCare))
+      return c.json({ ok: false, reason: "invalid" }, 400);
+    return c.json(store.care(r.voter, what as VillageCare));
   });
 
   app.post("/api/village/vote", async (c) => {

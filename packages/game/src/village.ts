@@ -13,7 +13,7 @@
  *   starter has 16); past 24 the oldest leaves.
  * - The tally file is canonical JSON (keys sorted at every depth), so the same week always hashes the same.
  */
-import { type Program, type Rule, compileProgram, gateCount, validateProgram } from "@lingxi/brain";
+import { type Program, type Rule, type Senses, compileProgram, gateCount, validateProgram } from "@lingxi/brain";
 import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
 import { composeProgram, sameRule } from "./lessons";
@@ -189,7 +189,7 @@ export const tallySha256 = (text: string): `0x${string}` => `0x${bytesToHex(sha2
 
 /** The text a voter's key signs for a proposal or a vote: what, which week, the payload's hash, once, when. */
 export function villageMessage(o: {
-  kind: "propose" | "vote";
+  kind: "propose" | "vote" | "care";
   week: number;
   payload: string;
   nonce: string;
@@ -198,7 +198,9 @@ export function villageMessage(o: {
   const what =
     o.kind === "vote"
       ? ["Vote in the village pet's week", "为村宠这一周投票"]
-      : ["Propose a lesson for the village pet", "为村宠提一课"];
+      : o.kind === "care"
+        ? ["Care for the village pet today", "今天照顾村宠"]
+        : ["Propose a lesson for the village pet", "为村宠提一课"];
   return [
     `Lingxi · ${what[0]} · ${what[1]}`,
     `week ${o.week}`,
@@ -207,4 +209,39 @@ export function villageMessage(o: {
     `time ${o.time}`,
     "Signing is free and sends no transaction. 签名免费，不会发送任何交易。",
   ].join("\n");
+}
+
+/** What a player may do for Sprout once a day: come by the green, feed it, pet it. */
+export const VILLAGE_CARE = ["visit", "feed", "pet"] as const;
+export type VillageCare = (typeof VILLAGE_CARE)[number];
+
+/** How many keys came by, fed and petted Sprout today (a Beijing day). */
+export interface TownToday {
+  came: number;
+  fed: number;
+  petted: number;
+}
+
+/** The Beijing day a moment falls in, as a number of days since the epoch. */
+export const villageDay = (ms: number): number => Math.floor((ms + BEIJING) / DAY);
+
+/** A count of the town's care as one of four levels: none, a few, some, many. */
+const level = (n: number): number => (n <= 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3);
+
+/**
+ * What Sprout senses: the town's care today and the hour, and what is being done to it now. The more the town fed it
+ * the fuller it is, the more it was petted the happier; at night it is tired; when two or more came by today a friend
+ * is near; `here` when this player has come by today.
+ */
+export function sproutSenses(t: TownToday, time: number, here: boolean, doing: VillageCare | null): Senses {
+  return {
+    hunger: 3 - level(t.fed),
+    joy: Math.max(1, level(t.petted)),
+    energy: time === 0 ? 1 : 2,
+    clean: 2,
+    time,
+    action: doing === "feed" ? 1 : doing === "pet" ? 5 : 0,
+    event: t.came >= 2 ? 1 : 0,
+    owner: here ? 1 : 0,
+  };
 }

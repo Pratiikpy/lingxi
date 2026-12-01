@@ -19,6 +19,10 @@ import {
   nextLessons,
   tallyFile,
   tallySha256,
+  VILLAGE_CARE,
+  type TownToday,
+  type VillageCare,
+  villageDay,
   villagePhase,
   voteOpens,
   villageWeek,
@@ -86,6 +90,8 @@ interface State {
   lessons: Rule[];
   /** the brain's circuit now, once one has been taped out */
   circuitId?: string;
+  /** Beijing day → which voter keys came by, fed and petted Sprout that day (the last week's days are kept) */
+  care?: Record<string, Record<VillageCare, string[]>>;
 }
 
 export interface VillageView {
@@ -100,10 +106,19 @@ export interface VillageView {
   proposals: { id: string; rule: Rule; at: number; votes: number; verified: number }[];
   lessons: Rule[];
   circuitId: string | null;
+  /** the town's care for Sprout today */
+  today: TownToday;
 }
+
+export type CareResult = { ok: true; today: TownToday } | { ok: false; reason: "unknown" | "already" };
+
+/** How many days of care the store keeps. */
+const CARE_DAYS = 8;
 
 /** One voter key's place in this week: from when it may vote, its proposals, its vote. */
 export interface VillageMine {
+  /** what this key has done for Sprout today */
+  cared: VillageCare[];
   seen: number | null;
   votesFrom: number | null;
   proposed: string[];
@@ -131,6 +146,10 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
   const save = () => saveJson(file, state);
   const weekOf = (no: number): Week => (state.weeks[no] ??= { proposals: [], votes: [] });
   const key = (a: string) => a.toLowerCase();
+  const todayAt = (at: number): TownToday => {
+    const day = state.care?.[villageDay(at)];
+    return { came: day?.visit.length ?? 0, fed: day?.feed.length ?? 0, petted: day?.pet.length ?? 0 };
+  };
 
   return {
     /** Notes a voter key on any signed request; false when its address has brought too many new keys today. */
@@ -219,7 +238,28 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
         })),
         lessons: state.lessons,
         circuitId: state.circuitId ?? null,
+        today: todayAt(at),
       };
+    },
+
+    /** The town's care for Sprout on the day `at` falls in. */
+    today(at = now()): TownToday {
+      return todayAt(at);
+    },
+
+    /** A key comes by, feeds or pets Sprout: once a day each. */
+    care(voter: string, what: VillageCare): CareResult {
+      const t = now();
+      const k = key(voter);
+      if (state.voters[k] === undefined) return { ok: false, reason: "unknown" };
+      const d = villageDay(t);
+      state.care ??= {};
+      const day = (state.care[d] ??= { visit: [], feed: [], pet: [] });
+      if (day[what].includes(k)) return { ok: false, reason: "already" };
+      day[what].push(k);
+      for (const old of Object.keys(state.care)) if (Number(old) <= d - CARE_DAYS) delete state.care[old];
+      save();
+      return { ok: true, today: todayAt(t) };
     },
 
     /** A voter key's place in this week. */
@@ -228,7 +268,9 @@ export function createVillageStore(file: string, now: () => number = Date.now) {
       const first = state.voters[k];
       const w = state.weeks[villageWeek(at).no] ?? { proposals: [], votes: [] };
       const v = w.votes.find((x) => x.voter === k);
+      const day = state.care?.[villageDay(at)];
       return {
+        cared: VILLAGE_CARE.filter((c) => day?.[c].includes(k)),
         seen: first ?? null,
         votesFrom: first === undefined ? null : first + KNOWN_BEFORE_VOTING,
         proposed: w.proposals.filter((p) => p.by === k).map((p) => p.id),
