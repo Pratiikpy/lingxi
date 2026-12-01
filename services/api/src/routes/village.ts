@@ -70,7 +70,10 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     return { s, voter: check.voter, keeper: check.keeper, body: body as Record<string, unknown> };
   }
 
+  // every read is public and readable from any origin: the on-chain copy, the landing and the proof page read it from
+  // other origins, as /api/numbers is
   app.get("/api/village", (c) => {
+    c.header("access-control-allow-origin", "*");
     c.header("Cache-Control", "no-store");
     const voter = c.req.query("voter");
     if (voter !== undefined && !/^0x[0-9a-fA-F]{40}$/.test(voter)) return c.json({ ok: false, reason: "invalid" }, 400);
@@ -78,6 +81,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
   });
 
   app.get("/api/village/history", (c) => {
+    c.header("access-control-allow-origin", "*");
     c.header("Cache-Control", "no-store");
     return c.json({
       weeks: store.history().map((h) => ({
@@ -100,6 +104,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
   });
 
   app.get("/api/village/tally/:week", (c) => {
+    c.header("access-control-allow-origin", "*");
     const week = Number(c.req.param("week"));
     if (!Number.isSafeInteger(week) || week < 0) return c.json({ ok: false, reason: "invalid" }, 400);
     const tally = store.closing(week)?.tally;

@@ -256,4 +256,14 @@ describe("the village routes", () => {
     now.t += DAY;
     expect(await care(a, "feed")).toMatchObject({ ok: true, today: { fed: 1 } });
   });
+
+  it("every read is open to any origin, as the on-chain copy and the landing read it from elsewhere", async () => {
+    for (const path of ["/api/village", "/api/village/history", `/api/village/tally/${week()}`])
+      expect(
+        (await app.request(path, { headers: { origin: "https://dweb.example" } })).headers.get(
+          "access-control-allow-origin",
+        ),
+        path,
+      ).toBe("*");
+  });
 });
