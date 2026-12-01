@@ -15,6 +15,7 @@ import { noteEvent } from "../game/tally";
 import { noteVillageDay } from "../game/villageDays";
 import { recordOf, relaySignerFor } from "../game/chain";
 import { inTelegram } from "../game/telegram";
+import { errorText } from "../game/errorText";
 import { API_BASE } from "../game/apiBase";
 import { explorerTx } from "../game/network";
 import { askLive } from "../game/toyLive";
@@ -201,7 +202,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
       play("error");
       setNote({
         text:
-          (e as Error).message === "noWallet"
+          errorText(e) === "noWallet"
             ? L(
                 "A verified vote is signed by your wallet, which opens in a browser. Untick the mark to vote here, or carry your pets to the browser.",
                 "认证票要用你的钱包签名，钱包只能在浏览器里打开。取消勾选就能在这里投票，或者把宠物带到浏览器。",
