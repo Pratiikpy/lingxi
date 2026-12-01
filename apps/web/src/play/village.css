@@ -1,0 +1,105 @@
+/* Row V, the village pet's board on the green: the week, the proposals, Sprout's lessons and the weeks before. */
+
+.village {
+  display: grid;
+  gap: var(--s4);
+}
+.village > section {
+  display: grid;
+  gap: var(--s2);
+}
+.village-week {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--note-paper);
+}
+.village-week .eyebrow,
+.village-phase,
+.village-h,
+.village-note p {
+  margin: 0;
+}
+.village-phase {
+  font: 700 1rem/1.35 var(--round);
+  color: var(--ink);
+}
+.village-h {
+  font: 700 0.95rem var(--round);
+  color: var(--ink);
+}
+.village-note {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  color: var(--ink-soft);
+}
+.village-msg {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  color: var(--ink);
+}
+.village-msg.is-good {
+  background: color-mix(in srgb, var(--mint) 22%, var(--card));
+}
+.village-propose,
+.village-draft {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+.village-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.village-list {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.village-list > li {
+  display: grid;
+  gap: var(--s1);
+  justify-items: start;
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.village-list > li.is-mine {
+  border-color: var(--sunny);
+  background: var(--band);
+}
+.village-list.is-lessons > li {
+  border-width: 1px;
+}
+.village-list p {
+  margin: 0;
+}
+.village-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.village-proofs a {
+  color: var(--ink);
+}
+.village-verify {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.village-verify input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}

@@ -28,6 +28,7 @@ import {
 export { tierWeight } from "./rules";
 export {
   HOME,
+  VILLAGE_GREEN,
   MOVE_ENERGY,
   FORAGE_ENERGY,
   FIRST_VISIT_COINS,

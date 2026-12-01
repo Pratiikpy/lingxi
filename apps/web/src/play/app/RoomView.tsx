@@ -8,7 +8,7 @@ import { lazy, Suspense } from "react";
 import type { Rule } from "@lingxi/brain";
 import { type Pet, strongestHabit, visibleMeters } from "@lingxi/game";
 import { type BuilderPet } from "@lingxi/game";
-import { HOME, INDOOR_ROOMS, decorOf, neighbours, outfitOf, roomOrHome } from "@lingxi/world";
+import { HOME, INDOOR_ROOMS, VILLAGE_GREEN, decorOf, neighbours, outfitOf, roomOrHome } from "@lingxi/world";
 import { builderInScene } from "../../game/builderScene";
 import { RIG_HOME_BGS, useHoldings } from "../../game/holders";
 import { useLive } from "../../game/live";
@@ -207,6 +207,11 @@ export function RoomPill({
       {room.shop.length > 0 && (
         <RoomAct icon="bag" onClick={() => pick("bag")}>
           {t("room.shop")}
+        </RoomAct>
+      )}
+      {room.index === VILLAGE_GREEN && (
+        <RoomAct icon="note" onClick={() => (play("tap"), setPicked("village"))}>
+          {lang === "zh" ? "村子的公告板" : "Village board"}
         </RoomAct>
       )}
       {room.index === HOME && !visiting && decorating === null && (

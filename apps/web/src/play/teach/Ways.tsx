@@ -153,7 +153,17 @@ export function Words({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule, re
 
 export const BUILD_FIELDS = ["hunger", "joy", "energy", "clean", "time", "action", "event", "owner"] as const;
 
-export function Builder({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule) => void }) {
+/** The rule builder: a pet's lesson in the Teach panel, the village pet's proposal on the green (row V). */
+export function Builder({
+  name,
+  onPropose,
+  submit,
+}: {
+  name: string;
+  onPropose: (rule: Rule) => void;
+  /** the button's words; the Teach panel's "preview" when not given */
+  submit?: string;
+}) {
   const t = useT();
   const { lang } = useLang();
   const [conds, setConds] = useState<Record<string, number[]>>({ event: [2] });
@@ -207,7 +217,7 @@ export function Builder({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule) 
           </option>
         ))}
       </select>
-      <p className="label">{t("teach.then", { name: pet.name })}</p>
+      <p className="label">{t("teach.then", { name })}</p>
       <div className="vals">
         {WANT_NAMES[lang].map((w, i) => (
           <button
@@ -235,7 +245,7 @@ export function Builder({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule) 
         ))}
       </div>
       <button type="button" className="btn primary" disabled={!valid} onClick={() => onPropose(rule)}>
-        {t("teach.preview")}
+        {submit ?? t("teach.preview")}
       </button>
     </div>
   );

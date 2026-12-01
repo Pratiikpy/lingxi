@@ -15,6 +15,8 @@ import { ROOM_TEXT, type RoomText } from "./rooms";
 import { ITEM, SHOPS } from "./catalogue";
 
 export const HOME = 65;
+/** The village green (row V): the clearing, where the board for the village pet stands. */
+export const VILLAGE_GREEN = 49;
 
 export const MOVE_ENERGY = 15;
 

@@ -17,6 +17,8 @@ import { mindKey } from "./chainRecords";
 
 export type ToyTarget =
   | { kind: "starter"; line: Pet["line"]; circuitId: bigint }
+  /** any taped-out brain read through the processor's step, named for the reader (the village pet's week, row V) */
+  | { kind: "circuit"; circuitId: bigint; name: { en: string; zh: string } }
   | { kind: "pet"; petId: bigint }
   | { kind: "stale"; petId: bigint }
   | { kind: "browser-only" };
@@ -65,10 +67,10 @@ export async function askChain(
   s: Situation,
   io: { read: ChainRead; block: () => Promise<bigint> },
 ): Promise<Beat & { block: bigint }> {
-  if (target.kind !== "starter" && target.kind !== "pet") throw new Error("this brain is not on X Layer");
+  if (target.kind === "stale" || target.kind === "browser-only") throw new Error("this brain is not on X Layer");
   const state = s.stateBits.reduce((v, b, i) => v + (b ? 2 ** i : 0), 0);
   const block = await io.block();
-  if (target.kind === "starter") {
+  if (target.kind === "starter" || target.kind === "circuit") {
     const [next, out] = (await io.read({
       functionName: "step",
       args: [target.circuitId, packBits(state, s.stateBits.length), packBits(s.word, 16)],

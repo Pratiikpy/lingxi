@@ -90,7 +90,7 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask }: Circ
     [pet, local, word],
   );
 
-  const onChain = target.kind === "starter" || target.kind === "pet";
+  const onChain = target.kind === "starter" || target.kind === "pet" || target.kind === "circuit";
   const online = useOnline();
   const [asked, setAsked] = useState<Ask>({ phase: "idle" });
   const [retry, setRetry] = useState(0);
@@ -224,7 +224,9 @@ function ChainLine({
   const who =
     target.kind === "pet"
       ? L(`pet #${target.petId}'s brain`, `#${target.petId} 号宠物的大脑`)
-      : L("its egg's brain", "它的蛋的大脑");
+      : target.kind === "circuit"
+        ? L(`${target.name.en} (circuit #${target.circuitId})`, `${target.name.zh}（#${target.circuitId} 号电路）`)
+        : L("its egg's brain", "它的蛋的大脑");
   if (asked.phase === "offline")
     return (
       <p className="toy-chain is-note">

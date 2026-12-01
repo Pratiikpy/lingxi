@@ -88,7 +88,7 @@ export function TeachPanel({ pet }: { pet: Pet }) {
             <Words pet={pet} onPropose={propose} />
             <details className="build">
               <summary>{t("teach.build")}</summary>
-              <Builder pet={pet} onPropose={(r) => propose(r)} />
+              <Builder name={pet.name} onPropose={(r) => propose(r)} />
             </details>
           </motion.div>
         )}

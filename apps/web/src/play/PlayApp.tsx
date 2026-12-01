@@ -1,6 +1,6 @@
 /** The game: hatch on first visit, then the pet's room with care, mind, spar and profile. */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { boundingBox, drawPet } from "@lingxi/art";
 import { STARTERS } from "@lingxi/brain";
@@ -39,6 +39,9 @@ import { useHatchDraft } from "./hatchDraft";
 import { TabBar, ThinkStrip, ToastView, TopBar, VoiceBubble, type Tab } from "./parts";
 import { useVoice } from "../game/voice";
 import { Sheet } from "./Sheets";
+
+/** The village board (row V), loaded when it is first opened. */
+const VillageBoard = lazy(() => import("./Village").then((m) => ({ default: m.VillageBoard })));
 // WorldPanels is loaded on first use (P3); its styles still load with the game, in their place (P3a)
 import "./cute.css";
 import "./world.css";
@@ -421,6 +424,17 @@ export function PlayApp() {
         onClose={() => setPicked(null)}
         onSpar={() => setTab("spar")}
       />
+      <Sheet
+        open={picked === "village"}
+        title={lang === "zh" ? "村子的公告板" : "The village board"}
+        onClose={() => setPicked(null)}
+      >
+        {picked === "village" && (
+          <Suspense fallback={<p className="small">{lang === "zh" ? "正在打开…" : "Opening…"}</p>}>
+            <VillageBoard pet={pet} />
+          </Suspense>
+        )}
+      </Sheet>
       <MoveSheet />
       <MoveNotes />
       <SaveBanner onSaveFile={() => useSaveFileUi.getState().show()} />

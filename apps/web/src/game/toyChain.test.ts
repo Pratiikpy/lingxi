@@ -67,6 +67,18 @@ describe("asking X Layer", () => {
     expect(calls).toEqual([{ functionName: "step", args: [1n, "0x05", "0x3412"], blockNumber: block }]);
   });
 
+  it("any named circuit (the village pet's week): the processor's step on that circuit", async () => {
+    const calls: unknown[] = [];
+    const read = async (q: { functionName: string; args: readonly unknown[]; blockNumber: bigint }) => {
+      calls.push(q);
+      return ["0x00", "0x07"] as const;
+    };
+    const t: ToyTarget = { kind: "circuit", circuitId: 512n, name: { en: "the village pet", zh: "村宠" } };
+    const a = await askChain(t, { stateBits: [0, 0], word: 0x0001 }, { read, block: async () => block });
+    expect(a).toEqual({ out: 7, state: 0, block });
+    expect(calls).toEqual([{ functionName: "step", args: [512n, "0x00", "0x0100"], blockNumber: block }]);
+  });
+
   it("a kept pet: the registry's replayStep with the memory as one number", async () => {
     const calls: unknown[] = [];
     const read = async (q: { functionName: string; args: readonly unknown[]; blockNumber: bigint }) => {
