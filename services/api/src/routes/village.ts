@@ -74,7 +74,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
   /** Reads and checks a signed request; answers the refusal itself, or gives back the request and its signers. */
   async function signed(
     c: Context,
-    kind: "propose" | "vote" | "care",
+    kind: "hello" | "propose" | "vote" | "care",
   ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
     const caller = clientIp(c);
     if (!writes.take(caller) || !networks.take(networkOf(caller))) return busy(c);
@@ -151,7 +151,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
   });
 
   app.post("/api/village/hello", async (c) => {
-    const r = await signed(c, "propose");
+    const r = await signed(c, "hello");
     if (r instanceof Response) return r;
     return c.json({ ok: true });
   });

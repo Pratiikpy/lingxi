@@ -55,7 +55,7 @@ describe("the village routes", () => {
   it("a key is met, proposes, waits two days, and votes; the week reads back with the count", async () => {
     const voter = privateKeyToAccount(generatePrivateKey());
     // a first signed look registers the key (the game sends one on opening the board)
-    const hello = await signVillage(voter, "propose", week(), { hello: true }, now.t);
+    const hello = await signVillage(voter, "hello", week(), { hello: true }, now.t);
     expect(await (await post("/api/village/hello", hello)).json()).toEqual({ ok: true });
     now.t = MON + DAY;
     const p = await post(
@@ -97,7 +97,7 @@ describe("the village routes", () => {
   it("a verified vote: its keeper signs too, and the chain says they keep that pet", async () => {
     const voter = privateKeyToAccount(generatePrivateKey());
     const keeper = privateKeyToAccount(generatePrivateKey());
-    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    await post("/api/village/hello", await signVillage(voter, "hello", week(), { hello: true }, now.t));
     now.t = MON + DAY;
     const id = (
       (await (
@@ -145,7 +145,7 @@ describe("the village routes", () => {
       const k = privateKeyToAccount(generatePrivateKey());
       r.push(
         await (
-          await post("/api/village/hello", await signVillage(k, "propose", week(), { hello: true }, now.t), "7.7.7.7")
+          await post("/api/village/hello", await signVillage(k, "hello", week(), { hello: true }, now.t), "7.7.7.7")
         ).json(),
       );
     }
@@ -171,7 +171,7 @@ describe("the village routes", () => {
     expect(mine.me.capped).toBe(true);
     // the next day, with room on the address, the key is met as any key is
     now.t += DAY;
-    await post("/api/village/hello", await signVillage(fourth, "propose", week(), { hello: true }, now.t), "7.7.7.7");
+    await post("/api/village/hello", await signVillage(fourth, "hello", week(), { hello: true }, now.t), "7.7.7.7");
     const met = (await (await app.request(`/api/village?voter=${fourth.address}`)).json()) as {
       me: { capped: boolean; seen: number };
     };
@@ -180,7 +180,7 @@ describe("the village routes", () => {
 
   it("serves a week's tally file once it is frozen, and says when it is not", async () => {
     const voter = privateKeyToAccount(generatePrivateKey());
-    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    await post("/api/village/hello", await signVillage(voter, "hello", week(), { hello: true }, now.t));
     now.t = MON + DAY;
     await post("/api/village/propose", await signVillage(voter, "propose", week(), { rule: lesson(6) }, now.t));
     const no = week();
@@ -195,7 +195,7 @@ describe("the village routes", () => {
 
   it("history: every closed week with its circuit, hash, records and counts", async () => {
     const voter = privateKeyToAccount(generatePrivateKey());
-    await post("/api/village/hello", await signVillage(voter, "propose", week(), { hello: true }, now.t));
+    await post("/api/village/hello", await signVillage(voter, "hello", week(), { hello: true }, now.t));
     now.t = MON + DAY;
     const id = (
       (await (
@@ -235,7 +235,7 @@ describe("the village routes", () => {
     // every signed request introduces its key, so only the store itself can be asked about a key never met
     expect(store.care(`0x${"5".repeat(40)}`, "feed")).toEqual({ ok: false, reason: "unknown" });
     for (const k of [a, b])
-      await post("/api/village/hello", await signVillage(k, "propose", week(), { hello: true }, now.t), "2.2.2.2");
+      await post("/api/village/hello", await signVillage(k, "hello", week(), { hello: true }, now.t), "2.2.2.2");
     expect(await care(a, "visit")).toEqual({ ok: true, today: { came: 1, fed: 0, petted: 0 } });
     expect(await care(a, "feed")).toEqual({ ok: true, today: { came: 1, fed: 1, petted: 0 } });
     expect(await care(a, "feed")).toEqual({ ok: false, reason: "already" });

@@ -14,7 +14,7 @@
  * moment of the vote (the server read PetRegistry.isKeeper then); the file says which votes rest on that.
  */
 import type { Rule } from "@lingxi/brain";
-import { cleanVillageRule, countVotes, nextLessons, tallySha256 } from "@lingxi/game";
+import { cleanVillageRule, countVotes, nextLessons, tallySha256, voteOpens, weekClose, weekStart } from "@lingxi/game";
 import { type SignedVillage, checkVillage } from "./villageAuth";
 
 export interface TallyProposal {
@@ -51,7 +51,11 @@ export type WeekProblem =
   | { kind: "vote"; voter: string; why: string }
   | { kind: "doubleVote"; voter: string }
   | { kind: "doublePet"; petId: string }
-  | { kind: "count"; file: string; recount: string };
+  | { kind: "count"; file: string; recount: string }
+  | { kind: "notCanonical" }
+  | { kind: "time"; who: string; why: string }
+  | { kind: "duplicate"; what: "proposal" | "nonce"; id: string }
+  | { kind: "tooMany"; who: string };
 
 export interface WeekCheck {
   ok: boolean;
@@ -65,6 +69,12 @@ export interface WeekCheck {
 }
 
 const lower = (a: string) => a.toLowerCase();
+
+/** How far the moment the server noted may be from the moment signed: a signature lives ten minutes (villageAuth). */
+const SIGNED_WITHIN_MS = 11 * 60_000;
+/** The board's own caps (services/api village.ts): two proposals a key, forty open. */
+const PROPOSALS_PER_KEY = 2;
+const OPEN_PROPOSALS = 40;
 
 /** JSON with keys sorted at every depth: the tally file is written so, a signed payload is not. */
 const sorted = (v: unknown): string =>
@@ -88,24 +98,31 @@ function sameSigned(signed: unknown, listed: Rule): boolean {
 }
 
 async function signedAt(raw: string, kind: "propose" | "vote", week: number, signer: string) {
+  const bare = { body: null, keeper: null, time: 0, nonce: "" };
   let s: SignedVillage;
   try {
     s = JSON.parse(raw) as SignedVillage;
   } catch {
-    return { why: "its signature is not readable", body: null, keeper: null };
+    return { why: "its signature is not readable", ...bare };
   }
   const c = await checkVillage(s, (s.auth?.time ?? 0) * 1000);
-  if (!c.ok) return { why: `its signature does not check (${c.reason})`, body: null, keeper: null };
-  if (s.kind !== kind) return { why: `it was signed as a ${s.kind}`, body: null, keeper: null };
-  if (s.week !== week) return { why: `it was signed for week ${s.week}`, body: null, keeper: null };
-  if (lower(c.voter) !== lower(signer)) return { why: "another key signed it", body: null, keeper: null };
+  if (!c.ok) return { why: `its signature does not check (${c.reason})`, ...bare };
+  if (s.kind !== kind) return { why: `it was signed as a ${s.kind}`, ...bare };
+  if (s.week !== week) return { why: `it was signed for week ${s.week}`, ...bare };
+  if (lower(c.voter) !== lower(signer)) return { why: "another key signed it", ...bare };
   let body: Record<string, unknown> | null = null;
   try {
     body = JSON.parse(s.payload) as Record<string, unknown>;
   } catch {
-    return { why: "its signed payload is not readable", body: null, keeper: null };
+    return { why: "its signed payload is not readable", ...bare };
   }
-  return { why: null, body, keeper: c.keeper };
+  return {
+    why: null,
+    body,
+    keeper: c.keeper,
+    time: s.auth.time * 1000,
+    nonce: `${lower(s.auth.signer)}:${s.auth.nonce}`,
+  };
 }
 
 /** Checks one week; `before` is Sprout's lessons before it (newest first), from the weeks already checked. */
@@ -142,9 +159,33 @@ export async function checkVillageWeek(
       keeperReads: 0,
     };
   if (t.week !== recorded.week) problems.push({ kind: "week", file: t.week });
+  // the file is exactly its canonical form, so no reader can take it two ways (duplicate keys, other spacing)
+  if (sorted(JSON.parse(file)) !== file) problems.push({ kind: "notCanonical" });
+  /** a moment the server noted must sit in its window and within a signature's lifetime of when it was signed */
+  const within = (who: string, at: number, signed: number, from: number, to: number, what: string) => {
+    if (!(at >= from && at < to)) problems.push({ kind: "time", who, why: `${what} noted outside its window` });
+    else if (Math.abs(at - signed) > SIGNED_WITHIN_MS)
+      problems.push({ kind: "time", who, why: `${what} noted far from when it was signed` });
+  };
+  const nonces = new Set<string>();
+  const nonceOnce = (n: string) => {
+    if (!n) return;
+    if (nonces.has(n)) problems.push({ kind: "duplicate", what: "nonce", id: n });
+    nonces.add(n);
+  };
+  const ids = new Set<string>();
+  const perKey = new Map<string, number>();
+  if (t.proposals.length > OPEN_PROPOSALS) problems.push({ kind: "tooMany", who: "the board" });
 
   for (const p of t.proposals) {
     const s = await signedAt(p.signature, "propose", t.week, p.by);
+    if (ids.has(p.id)) problems.push({ kind: "duplicate", what: "proposal", id: p.id });
+    ids.add(p.id);
+    const mine = (perKey.get(lower(p.by)) ?? 0) + 1;
+    perKey.set(lower(p.by), mine);
+    if (mine > PROPOSALS_PER_KEY) problems.push({ kind: "tooMany", who: p.by });
+    nonceOnce(s.nonce);
+    if (!s.why) within(p.id, p.at, s.time, weekStart(t.week), voteOpens(t.week), "a proposal");
     if (s.why) problems.push({ kind: "proposal", id: p.id, why: s.why });
     else if (!s.body || !sameSigned(s.body.rule, p.rule))
       problems.push({ kind: "proposal", id: p.id, why: "the rule listed is not the rule signed" });
@@ -154,13 +195,19 @@ export async function checkVillageWeek(
   let keeperReads = 0;
   for (const v of t.votes) {
     const s = await signedAt(v.signature, "vote", t.week, v.voter);
+    nonceOnce(s.nonce);
+    if (!s.why) within(v.voter, v.at, s.time, voteOpens(t.week), weekClose(t.week), "a vote");
     if (s.why) problems.push({ kind: "vote", voter: v.voter, why: s.why });
     else if (s.body?.proposal !== v.proposal)
       problems.push({ kind: "vote", voter: v.voter, why: "the choice listed is not the choice signed" });
     else if (v.verified) {
       if (!s.keeper || !v.keeper || lower(s.keeper) !== lower(v.keeper))
         problems.push({ kind: "vote", voter: v.voter, why: "marked verified without its keeper's signature" });
-      else if (s.body.petId === undefined || String(s.body.petId) !== String(v.petId ?? s.body.petId))
+      else if (
+        typeof s.body.petId !== "string" ||
+        !/^(0|[1-9]\d{0,19})$/.test(s.body.petId) ||
+        (v.petId !== undefined && v.petId !== s.body.petId)
+      )
         problems.push({ kind: "vote", voter: v.voter, why: "the pet listed is not the pet signed" });
       else keeperReads++;
     }

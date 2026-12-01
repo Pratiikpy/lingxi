@@ -196,7 +196,7 @@ async function post<T extends object>(
 export async function sayHello(week: number) {
   return post<object>(
     "/api/village/hello",
-    await signVillage(await voter(), "propose", week, { hello: true }, serverNow()),
+    await signVillage(await voter(), "hello", week, { hello: true }, serverNow()),
   );
 }
 

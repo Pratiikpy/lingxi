@@ -414,6 +414,12 @@ export function VillageBoard({ pet }: { pet: Pet }) {
         )}
       </section>
 
+      <p className="small village-public">
+        {L(
+          "Everything on the board is public: each week's tally file lists every proposal and vote with its voter key, and a verified vote names its pet.",
+          "公告板上的一切都是公开的：每周的计票文件列出每条提议和每张票及其投票密钥，认证票会写明是哪只宠物。",
+        )}
+      </p>
       {history && history.length > 0 && (
         <section aria-label={L("Past weeks", "往周")}>
           <h3 className="village-h">{L("Past weeks", "往周")}</h3>

@@ -58,7 +58,15 @@ beforeEach(async () => {
     week: WEEK,
     label: "2026-W50",
     proposals: [{ id: "p1", rule, by: voter.address.toLowerCase(), at, signature: JSON.stringify(p) }],
-    votes: [{ voter: voter.address.toLowerCase(), proposal: "p1", verified: false, at, signature: JSON.stringify(v) }],
+    votes: [
+      {
+        voter: voter.address.toLowerCase(),
+        proposal: "p1",
+        verified: false,
+        at: at + 5 * 86_400_000,
+        signature: JSON.stringify(v),
+      },
+    ],
   });
   chain.netlist = bytesToHex(netlistBytes(compileProgram(villageProgram([rule]))));
   chain.book = "0x00000000000000000000000000000000000000b0";

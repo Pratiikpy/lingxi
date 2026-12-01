@@ -49,7 +49,7 @@ describe("the village's limits", () => {
     const [a, b] = [0, 1].map(() => privateKeyToAccount(generatePrivateKey()));
     const keeper = privateKeyToAccount(generatePrivateKey());
     for (const k of [a!, b!])
-      await post("/api/village/hello", await signVillage(k, "propose", week(), { hello: true }, now.t));
+      await post("/api/village/hello", await signVillage(k, "hello", week(), { hello: true }, now.t));
     now.t = MON + DAY;
     const id = (
       (await (
@@ -91,7 +91,7 @@ describe("the village's limits", () => {
         await (
           await post(
             "/api/village/hello",
-            await signVillage(k, "propose", week(), { hello: true }, now.t),
+            await signVillage(k, "hello", week(), { hello: true }, now.t),
             `2001:db8:1:${i.toString(16)}::1`,
           )
         ).json(),

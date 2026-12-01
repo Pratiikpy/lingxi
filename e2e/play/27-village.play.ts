@@ -293,4 +293,10 @@ test("journey 27: the board and Sprout when the server is down, slow, or the dev
   await snap(p, J, "state-offline");
   await page.context().setOffline(false);
   await expect(page.getByRole("button", { name: "Feed Sprout" }), "not fed while offline").toBeVisible();
+  // the browser reports each request this test refused or cut off; those, and only those, are expected
+  const made = /ERR_CONNECTION_REFUSED|ERR_INTERNET_DISCONNECTED|WebSocket connection .* failed/;
+  expect(p.errors.filter((e) => made.test(e)).length, "the refused and offline requests were reported").toBeGreaterThan(
+    0,
+  );
+  p.errors.splice(0, p.errors.length, ...p.errors.filter((e) => !made.test(e)));
 });

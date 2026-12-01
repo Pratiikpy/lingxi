@@ -123,7 +123,7 @@ export function countVotes(
   proposals: readonly { id: string; at: number }[],
   votes: readonly { proposal: string; verified: boolean }[],
 ): Counted {
-  const counts: Counted["counts"] = {};
+  const counts: Counted["counts"] = Object.create(null) as Counted["counts"];
   for (const p of proposals) counts[p.id] = { votes: 0, verified: 0 };
   for (const v of votes) {
     const c = counts[v.proposal];
@@ -191,7 +191,7 @@ export const tallySha256 = (text: string): `0x${string}` => `0x${bytesToHex(sha2
 
 /** The text a voter's key signs for a proposal or a vote: what, which week, the payload's hash, once, when. */
 export function villageMessage(o: {
-  kind: "propose" | "vote" | "care";
+  kind: "hello" | "propose" | "vote" | "care";
   week: number;
   payload: string;
   nonce: string;
@@ -202,7 +202,9 @@ export function villageMessage(o: {
       ? ["Vote in the village pet's week", "为村宠这一周投票"]
       : o.kind === "care"
         ? ["Care for the village pet today", "今天照顾村宠"]
-        : ["Propose a lesson for the village pet", "为村宠提一课"];
+        : o.kind === "hello"
+          ? ["Meet the village board", "认识村子公告板"]
+          : ["Propose a lesson for the village pet", "为村宠提一课"];
   return [
     `Lingxi · ${what[0]} · ${what[1]}`,
     `week ${o.week}`,

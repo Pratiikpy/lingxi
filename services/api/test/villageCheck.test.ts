@@ -116,4 +116,25 @@ describe("checking a village week as a stranger", () => {
     expect(r.ok).toBe(false);
     expect(r.problems).toContainEqual({ kind: "format" });
   });
+
+  it("a backdated proposal, a vote noted outside the voting days, a file not in canonical form, and a duplicate id are caught", async () => {
+    const w = await frozenWeek();
+    type T = { proposals: { id: string; at: number }[]; votes: { at: number }[] };
+    const edit = (f: (x: T) => void) => {
+      const x = JSON.parse(w.file) as T;
+      f(x);
+      return JSON.stringify(x);
+    };
+    const check = (file: string) => checkVillageWeek(file, { ...w.recorded, tally: tallySha256(file) }, []);
+    const backdated = await check(edit((x) => (x.proposals[0]!.at -= 3 * DAY)));
+    expect(backdated.problems).toContainEqual(expect.objectContaining({ kind: "time" }));
+    const early = await check(edit((x) => (x.votes[0]!.at = MON + DAY)));
+    expect(early.problems).toContainEqual(
+      expect.objectContaining({ kind: "time", why: "a vote noted outside its window" }),
+    );
+    const spaced = w.file.replace('"format":', '"format" :');
+    expect((await check(spaced)).problems).toContainEqual({ kind: "notCanonical" });
+    const twice = await check(edit((x) => x.proposals.push({ ...x.proposals[0]! })));
+    expect(twice.problems).toContainEqual(expect.objectContaining({ kind: "duplicate", what: "proposal" }));
+  });
 });
