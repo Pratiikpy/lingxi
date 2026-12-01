@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, settle, visit } from "../game/testGame";
+import { canvasStandIn } from "./canvasStandIn";
 
 afterEach(() => {
   leave();
@@ -20,13 +21,8 @@ async function teach(lang: "en" | "zh") {
   await visit({ at: Date.UTC(2026, 10, 28, 9) });
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   MotionGlobalConfig.skipAnimations = true;
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
-    putImageData: () => {},
-    clearRect: () => {},
-    fillRect: () => {},
-    drawImage: () => {},
-  } as never);
+  // the teach panel holds the circuit toy, whose brain drawing makes calls a short list would miss
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => canvasStandIn()) as never);
   const { useGame } = await import("../game/store");
   const { useLang } = await import("../i18n");
   const { TeachPanel } = await import("./Teach");

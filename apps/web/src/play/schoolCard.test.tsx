@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
+import { canvasStandIn } from "./canvasStandIn";
 
 afterEach(() => {
   leave();
@@ -32,13 +33,8 @@ async function school(reduce: boolean) {
     addListener: () => {},
     removeListener: () => {},
   }));
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
-    putImageData: () => {},
-    clearRect: () => {},
-    fillRect: () => {},
-    drawImage: () => {},
-  } as never);
+  // the teach panel holds the circuit toy, whose brain drawing makes calls a short list would miss
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => canvasStandIn()) as never);
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const at = this.classList.contains("sbody") ? BOX : this.classList.contains("proposal") ? CARD : null;
     const r = at ?? { top: 0, bottom: 0, height: 0 };

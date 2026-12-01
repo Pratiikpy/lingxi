@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type Abi, type Address, type Hex, encodeFunctionData, erc20Abi, parseAbi } from "viem";
+import { type Abi, type Address, type Hex, encodeFunctionData, erc20Abi, parseAbi, zeroAddress } from "viem";
 import { FACTORY, breederV2Abi, petRegistryAbi, processorAbi, sponsorSigner, transistorsAbi } from "@lingxi/chain";
 import { type Pet, createPet, familyOf, mindBrain, packState, unpackState } from "@lingxi/game";
 import xlayer from "../../../../packages/chain/deployments/xlayer.json";
@@ -207,7 +207,11 @@ function contractsOnXLayer() {
     },
   };
   const processor: FakeContract = {
-    abi: processorAbi as Abi,
+    // the real processor mints each taped-out circuit as an ERC-721, so its tape-out logs a Transfer from nobody
+    abi: [
+      ...(processorAbi as Abi),
+      ...(parseAbi(["event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"]) as Abi),
+    ],
     calls: {
       transistors: () => TRANSISTORS,
       TAPEOUT_FEE: () => 10n ** 15n,
@@ -216,6 +220,7 @@ function contractsOnXLayer() {
         if (!c.dry) {
           netlists.set(id, nl as Hex);
           nextCircuit++;
+          c.emit("Transfer", { from: zeroAddress, to: c.from, tokenId: id });
         }
         return id;
       },

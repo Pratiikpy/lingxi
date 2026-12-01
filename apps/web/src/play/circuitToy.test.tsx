@@ -12,6 +12,7 @@ import { useLang } from "../i18n";
 import type { ToyTarget } from "../game/toyChain";
 import type { LiveAnswer } from "../game/toyLive";
 import { CircuitToy } from "./CircuitToy";
+import { canvasStandIn } from "./canvasStandIn";
 
 const AT = Date.UTC(2026, 11, 1, 9);
 const brain = mindBrain({ line: "gentle", lessons: [] });
@@ -32,20 +33,7 @@ const asked: number[] = [];
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   // the page has no canvas: the pet and the gates draw into a stand-in
-  // any drawing call is accepted; the few that return something return a shape the drawing code reads
-  const ctx = new Proxy(
-    {
-      measureText: () => ({ width: 10 }),
-      createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-      getImageData: (_x: number, _y: number, w: number, h: number) => ({
-        width: w,
-        height: h,
-        data: new Uint8ClampedArray(w * h * 4),
-      }),
-    } as Record<string, unknown>,
-    { get: (t, k: string) => (k in t ? t[k] : () => undefined), set: () => true },
-  );
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => ctx) as never);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => canvasStandIn()) as never);
   vi.useFakeTimers();
   asked.length = 0;
   host = document.createElement("div");
