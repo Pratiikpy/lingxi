@@ -22,3 +22,7 @@ test-results-play/
 playwright-report/
 # agents' working copies of the repo, made beside it
 .claude/worktrees/
+
+# the Rabby wallet extension and its profile, downloaded and made by the Rabby play-test (21-rabby.play.ts)
+e2e/fixtures/rabby/
+.rabby-profile/
