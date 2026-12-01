@@ -258,3 +258,39 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   await snap(a, J, "proof", true);
   expect(petId).toMatch(/^\d+$/);
 });
+
+test("journey 27: the board and Sprout when the server is down, slow, or the device is offline", async ({ player }) => {
+  const look = { size: "desktop", scheme: "dark", lang: "en" } as const;
+  const p = await player(look);
+  const { page } = p;
+  await hatch(p, "Momo");
+  await onTheGreen(page, dismiss);
+  await expect(page.getByRole("button", { name: "Feed Sprout" })).toBeVisible({ timeout: 30_000 });
+  // the server down: the board says it could not be read, and Try again reads it once the server is back
+  await page.route("**/api/village**", (r) => r.abort("connectionrefused"));
+  await page.getByRole("button", { name: "Village board" }).click();
+  await expect(page.locator(".village-note[role=alert]")).toContainText("The board could not be read.");
+  await snap(p, J, "state-down");
+  await page.unroute("**/api/village**");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".village-week")).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  // slow: the board says it is reading meanwhile, then shows the week
+  await page.route("**/api/village**", async (r) => {
+    await new Promise((x) => setTimeout(x, 4_000));
+    await r.continue();
+  });
+  await page.getByRole("button", { name: "Village board" }).click();
+  await expect(page.locator(".village-note")).toContainText("Reading the board");
+  await snap(p, J, "state-slow");
+  await expect(page.locator(".village-week")).toBeVisible({ timeout: 30_000 });
+  await page.unroute("**/api/village**");
+  await page.keyboard.press("Escape");
+  // offline: feeding Sprout says the server could not be reached, and nothing is counted
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Feed Sprout" }).click();
+  await expect(page.locator(".world-toast").filter({ hasText: "could not be reached" }).first()).toBeVisible();
+  await snap(p, J, "state-offline");
+  await page.context().setOffline(false);
+  await expect(page.getByRole("button", { name: "Feed Sprout" }), "not fed while offline").toBeVisible();
+});
