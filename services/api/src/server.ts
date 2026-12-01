@@ -58,6 +58,7 @@ import { healthDetail } from "./boot/health";
 import { relayChecks, mountSponsor } from "./boot/relay";
 import { createSeasons, startKeepsakes } from "./boot/seasons";
 import { mountVillage } from "./boot/village";
+import { mountLamp } from "./boot/lamp";
 import { mountOpenApis } from "./boot/openApis";
 import { startRegistryJobs } from "./boot/registryJobs";
 
@@ -360,6 +361,8 @@ if (isMain) {
   // plan 41 row V: the village pet's week, and its close when the village signer is set up
   const village = mountVillage({ app, jobs, chainCtx, dataDir, isKeeper, rpc: rpcMain });
   mountOpenApis({ jobs, rpcMain, chainCtx, visitorPub, dataDir, app, seasons, village: village.store });
+  // plan 41 row M: FabX's PoD claims, for the miner's lamp
+  mountLamp({ app, jobs, dataDir, rpc: rpcMain });
   startKeepsakes({ jobs, chainCtx, relayer, seasons });
 
   startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn });

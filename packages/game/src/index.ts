@@ -50,3 +50,4 @@ export * from "./letters";
 export * from "./worldSeason";
 export * from "./personality";
 export * from "./village";
+export * from "./lamp";
