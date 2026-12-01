@@ -80,9 +80,12 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   test.setTimeout(1_800_000);
   const look = { size: "desktop", scheme: "light", lang: "en" } as const;
   // next week, so this run's earlier looks never share its day or its keys' limits
-  const no = villageWeek(Date.now()).no + 1;
+  // the week after next: journey 21 plays next week, and two journeys in one run never share a week
+  const no = villageWeek(Date.now()).no + 2;
   serverTime(run, weekStart(no) + 10 * HOUR);
 
+  // what the town had done that day before these three came (another journey of the run may have come by)
+  const before = (await villageOf(run)).today;
   // ── Monday: three players reach the green and come by ──
   const players = [];
   for (const [i, name] of ["Momo", "Bean", "Kiki"].entries()) {
@@ -101,7 +104,7 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   await a.page.getByRole("button", { name: "Pet Sprout" }).click();
   await expect
     .poll(async () => (await villageOf(run)).today, { timeout: 30_000 })
-    .toEqual({ came: 3, fed: 3, petted: 1 });
+    .toEqual({ came: before.came + 3, fed: before.fed + 3, petted: before.petted + 1 });
   await snap(a, J, "fed");
 
   // the board: each voter key is met on its first look
@@ -209,12 +212,14 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   const history = (await weekOf())!;
   // VillageBook on the fork has the week, with the tally's hash; the tape-out came from the village signer
   const fork = await forkOf(run);
-  expect(await fork.pub.readContract({ address: run.village.book, abi: BOOK, functionName: "count" })).toBe(1n);
+  // the book holds every week closed in this run (journey 21's too): this week is its latest
+  const count = await fork.pub.readContract({ address: run.village.book, abi: BOOK, functionName: "count" });
+  expect(count).toBeGreaterThanOrEqual(1n);
   const rec = await fork.pub.readContract({
     address: run.village.book,
     abi: BOOK,
     functionName: "weekAt",
-    args: [0n],
+    args: [count - 1n],
   });
   expect(rec).toMatchObject({ week: BigInt(no), circuitId: BigInt(history.circuitId!), tally: history.sha });
   const tapeReceipt = await fork.pub.getTransactionReceipt({ hash: history.tapeTx as `0x${string}` });
@@ -242,7 +247,10 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   await a.page.locator(".stage").waitFor({ timeout: 60_000 });
   await dismiss(a.page);
   await openBoard(a.page);
-  await expect(a.page.locator(".village")).toContainText("Sprout knows 1 of 24 lessons");
+  // Sprout knows this week's winner (and any week closed before it in this run, as journey 21's)
+  const known = (await villageOf(run)).lessons.length;
+  expect(known).toBeGreaterThanOrEqual(1);
+  await expect(a.page.locator(".village")).toContainText(`Sprout knows ${known} of 24 lessons`);
   await expect(a.page.locator(".village-proofs").first()).toContainText(`circuit #${history.circuitId}`);
   await expect(a.page.locator(".village .toy-chain").first()).toContainText("X Layer agrees", { timeout: 60_000 });
   await snap(a, J, "learned", true);
@@ -251,7 +259,7 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
   // the proof page checks the week in the browser
   await a.page.goto(`${a.web}/verify.html#village`);
   await a.page.getByRole("button", { name: "Check every week" }).click();
-  await expect(a.page.locator("#village .v-ok")).toContainText(
+  await expect(a.page.locator("#village .v-ok").filter({ hasText: `circuit #${history.circuitId}` })).toContainText(
     `tally checks · circuit #${history.circuitId} is this brain`,
     { timeout: 120_000 },
   );
