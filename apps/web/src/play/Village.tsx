@@ -14,6 +14,7 @@ import { play } from "../game/sound";
 import { noteEvent } from "../game/tally";
 import { noteVillageDay } from "../game/villageDays";
 import { recordOf, relaySignerFor } from "../game/chain";
+import { inTelegram } from "../game/telegram";
 import { API_BASE } from "../game/apiBase";
 import { explorerTx } from "../game/network";
 import { askLive } from "../game/toyLive";
@@ -115,7 +116,9 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   const [draft, setDraft] = useState<Rule | null>(null);
   const [building, setBuilding] = useState(false);
   const record = recordOf(pet);
-  const [verify, setVerify] = useState(!!record);
+  // inside Telegram there is no wallet, so a vote is unmarked unless the player asks for the mark (which hands over to
+  // a browser when this device's own key does not keep the pet)
+  const [verify, setVerify] = useState(!!record && !inTelegram());
   const serverless = !villageAvailable();
 
   const load = useCallback(async () => {
@@ -193,10 +196,18 @@ export function VillageBoard({ pet }: { pet: Pet }) {
           ? L(`Voted, marked verified as ${pet.name}'s keeper.`, `已投票，并以${pet.name}照顾者的身份认证。`)
           : L("Voted. Thank you.", "已投票，谢谢。"),
       );
-    } catch {
-      // the wallet was closed or declined: nothing was sent
+    } catch (e) {
+      // the wallet was closed or declined, or there is none here (Telegram): nothing was sent
       play("error");
-      setNote({ text: L("The wallet did not sign, so no vote was sent.", "钱包没有签名，所以没有投出票。") });
+      setNote({
+        text:
+          (e as Error).message === "noWallet"
+            ? L(
+                "A verified vote is signed by your wallet, which opens in a browser. Untick the mark to vote here, or carry your pets to the browser.",
+                "认证票要用你的钱包签名，钱包只能在浏览器里打开。取消勾选就能在这里投票，或者把宠物带到浏览器。",
+              )
+            : L("The wallet did not sign, so no vote was sent.", "钱包没有签名，所以没有投出票。"),
+      });
     }
     await load();
     setBusy(false);

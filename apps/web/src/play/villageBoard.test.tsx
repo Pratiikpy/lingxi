@@ -56,7 +56,15 @@ vi.mock("../game/village", () => ({
 vi.mock("../game/chain", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../game/chain")>()),
   recordOf: () => (record.petId ? { petId: record.petId } : null),
-  relaySignerFor: async () => ({ address: `0x${"1".repeat(40)}`, signMessage: async () => "0x" }),
+  relaySignerFor: async () => {
+    if (tg.signer === "noWallet") throw new Error("noWallet");
+    return { address: `0x${"1".repeat(40)}`, signMessage: async () => "0x" };
+  },
+}));
+const tg = { on: false, signer: "ok" as "ok" | "noWallet" };
+vi.mock("../game/telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../game/telegram")>()),
+  inTelegram: () => tg.on,
 }));
 vi.mock("../game/toyLive", () => ({ askLive: async () => ({ kind: "down" }) }));
 vi.mock("../game/sound", () => ({ play: () => undefined }));
@@ -80,6 +88,8 @@ beforeEach(() => {
   village.sent = [];
   village.answer = { ok: true };
   record.petId = "7";
+  tg.on = false;
+  tg.signer = "ok";
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -218,5 +228,22 @@ describe("the village board", () => {
     expect(host.querySelector(".toy")).not.toBeNull();
     const links = Array.from(host.querySelectorAll(".village-proofs a")).map((a) => a.getAttribute("href"));
     expect(links.at(-1)).toMatch(/\/api\/village\/tally\/2969$/);
+  });
+
+  it("in Telegram a vote is unmarked by default; asking for the mark with no wallet says how, and sends nothing", async () => {
+    tg.on = true;
+    tg.signer = "noWallet";
+    village.view = {
+      ...base,
+      phase: "vote",
+      proposals: [{ id: "p1", rule: lesson as never, at: 0, votes: 0, verified: 0 }],
+    };
+    await draw();
+    const box = host.querySelector<HTMLInputElement>(".village-verify input")!;
+    expect(box.checked).toBe(false);
+    await act(async () => box.click());
+    await click("Vote for this");
+    expect(village.sent).toEqual([]);
+    expect(host.textContent).toContain("A verified vote is signed by your wallet, which opens in a browser.");
   });
 });
