@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanVillageRule, villageWeek } from "@lingxi/game";
 import { createVillageStore } from "../src/village";
-import { type CloseIo, runClose } from "../src/villageClose";
+import { type CloseIo, TapeReverted, runClose } from "../src/villageClose";
 
 const DAY = 86_400_000;
 const BJ = 8 * 3_600_000;
@@ -46,6 +46,9 @@ function io(over: Partial<CloseIo> = {}) {
   const calls: string[] = [];
   const base: CloseIo = {
     processor: "0x00000000000000000000000000000000000000c1",
+    block: async () => 100n,
+    pending: async () => false,
+    minted: async () => (calls.push("minted?"), null),
     tapeOut: async () => (calls.push("tapeOut"), "0xtape"),
     circuitFromTx: async (tx) => (calls.push(`circuit ${tx}`), 41n),
     recorded: async () => (calls.push("recorded?"), false),
@@ -113,6 +116,41 @@ describe("the week's close", () => {
     const { io: x } = io({ store: undefined });
     await runClose(s, no, x);
     expect(s.closing(no)?.manifest).toBeUndefined();
+    expect(s.closing(no)?.done).toBe(true);
+  });
+
+  it("a crash after the tape-out was sent and before its hash was kept: the minted circuit is found, never paid twice", async () => {
+    const { s, file, no, now } = week(true);
+    // the crash: the block was kept, then the process died inside the send
+    const first = io({ tapeOut: async () => Promise.reject(new Error("the PC went down mid-send")) });
+    await expect(runClose(s, no, first.io)).rejects.toThrow("the PC went down mid-send");
+    expect(s.closing(no)).toMatchObject({ tapeFrom: "100" });
+    expect(s.closing(no)?.tapeTx).toBeUndefined();
+    const again = createVillageStore(file, () => now.t);
+    const second = io({ minted: async (_b, from) => (second.calls.push(`minted since ${from}`), 77n) });
+    await runClose(again, no, second.io);
+    expect(second.calls).toContain("minted since 100");
+    expect(second.calls).not.toContain("tapeOut");
+    expect(again.closing(no)).toMatchObject({ circuitId: "77", tapeTx: "found", done: true });
+  });
+
+  it("after such a crash with the transaction still in flight, it waits rather than sending again", async () => {
+    const { s, no } = week(true);
+    s.freeze(no);
+    s.step(no, { tapeFrom: "100" });
+    const { io: x, calls } = io({ pending: async () => true });
+    await expect(runClose(s, no, x)).rejects.toThrow("in flight");
+    expect(calls).not.toContain("tapeOut");
+  });
+
+  it("a tape-out that reverted on chain is sent again on the next pass", async () => {
+    const { s, no } = week(true);
+    const reverted = io({ circuitFromTx: async () => Promise.reject(new TapeReverted("reverted")) });
+    await expect(runClose(s, no, reverted.io)).rejects.toThrow("reverted");
+    expect(s.closing(no)?.tapeTx).toBeUndefined();
+    const next = io();
+    await runClose(s, no, next.io);
+    expect(next.calls.filter((c) => c === "tapeOut")).toHaveLength(1);
     expect(s.closing(no)?.done).toBe(true);
   });
 });

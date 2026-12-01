@@ -12,8 +12,10 @@ import { type Hex, type PublicClient, createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   type Deployment,
+  RevertedOnChain,
   circuitFromReceipt,
   circuitMatches,
+  circuitMintedTo,
   quoteTapeout,
   sendTapeout,
   villageBookAbi,
@@ -23,23 +25,44 @@ import { readEnvFile } from "../envFile";
 import type { Jobs } from "../jobs";
 import { withVillage } from "../routes/village";
 import { createVillageStore } from "../village";
-import { type CloseIo, runClose } from "../villageClose";
+import { type CloseIo, TapeReverted, runClose } from "../villageClose";
 import type { KeeperCheck } from "../server";
 
 /** How often the close job looks for a week whose voting has closed. */
 const CLOSE_EVERY_MS = 60_000;
 
+/** The node's own name for itself (web3_clientVersion), as anvil answers "anvil/v…". */
+async function clientVersion(rpc: string): Promise<string> {
+  const r = await fetch(rpc, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "web3_clientVersion", params: [] }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return String(((await r.json()) as { result?: unknown }).result ?? "");
+}
+
 /**
- * The village's clock. On a local node only (a fork the play harness runs), LINGXI_VILLAGE_CLOCK_FILE may hold a
- * number of milliseconds to add to the real time, so a journey can walk one week from proposals to its close in
- * minutes; on any other node the variable is refused at boot, so production always keeps the real clock.
+ * The village's clock. On a local anvil fork only (the play harness), LINGXI_VILLAGE_CLOCK_FILE may hold a number of
+ * milliseconds to add to the real time, so a journey can walk one week from proposals to its close in minutes. The RPC
+ * must be exactly a local address and port, and the node must name itself anvil: a production server that reaches
+ * X Layer through a local node or proxy keeps the real clock, and says so.
  */
-export function villageClock(rpc: string): () => number {
+export function villageClock(rpc: string, ask: (rpc: string) => Promise<string> = clientVersion): () => number {
   const file = process.env.LINGXI_VILLAGE_CLOCK_FILE;
   if (!file) return Date.now;
-  if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(rpc))
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}\/?$/.test(rpc))
     throw new Error("LINGXI_VILLAGE_CLOCK_FILE is only for a local node");
+  let anvil = false;
+  void ask(rpc).then(
+    (v) => {
+      anvil = /^anvil\b/i.test(v);
+      if (!anvil) process.stderr.write(`the village clock file is refused: the node is ${v || "unnamed"}, not anvil\n`);
+    },
+    () => process.stderr.write("the village clock file is refused: the node did not say what it is\n"),
+  );
   return () => {
+    if (!anvil) return Date.now();
     let shift = 0;
     try {
       shift = Number(readFileSync(file, "utf8").trim()) || 0;
@@ -75,7 +98,11 @@ export function mountVillage({
   }
   const every = Number(process.env.LINGXI_VILLAGE_CLOSE_EVERY_MS) || CLOSE_EVERY_MS;
   jobs.every("village-close", Math.max(every, 1_000), async () => {
-    for (const no of store.toClose()) await runClose(store, no, io);
+    // weeks close oldest first, each on its own: one that cannot finish yet never holds up the next
+    for (const no of store.toClose())
+      await runClose(store, no, io).catch((e: unknown) =>
+        process.stderr.write(`village close of week ${no}: ${e instanceof Error ? e.message : String(e)}\n`),
+      );
   });
   return { store, closing: true };
 }
@@ -98,15 +125,32 @@ function closeIo(chainCtx: { pub: PublicClient; deployment: Deployment } | undef
     const r = await pub.waitForTransactionReceipt({ hash });
     if (r.status !== "success") throw new Error(`transaction failed: ${hash}`);
   };
+  // the key must be the writer VillageBook holds on chain, read once before anything is spent
+  let writerChecked = false;
+  const mustBeWriter = async () => {
+    if (writerChecked) return;
+    const writer = await pub.readContract({ address: book, abi: villageBookAbi, functionName: "writer" });
+    if (writer.toLowerCase() !== account.address.toLowerCase())
+      throw new Error("the village key is not the writer VillageBook holds on chain; nothing is spent");
+    writerChecked = true;
+  };
   return {
     processor: d.processor,
+    block: () => pub.getBlockNumber(),
+    pending: async () =>
+      (await pub.getTransactionCount({ address: account.address, blockTag: "pending" })) >
+      (await pub.getTransactionCount({ address: account.address, blockTag: "latest" })),
+    minted: (bytes, from) => circuitMintedTo(pub, d.processor, account.address, from, bytes),
     tapeOut: async (bytes, nands, latches) => {
+      await mustBeWriter();
       const q = await quoteTapeout(pub, d.processor, account.address, nands, latches);
       if (!q.enough) throw new Error("the village signer cannot pay for this week's tape-out");
       return (await sendTapeout(pub, wallet, d.processor, bytes, q)).hash;
     },
     circuitFromTx: async (tx, bytes) => {
-      const id = await circuitFromReceipt(pub, d.processor, tx as Hex);
+      const id = await circuitFromReceipt(pub, d.processor, tx as Hex).catch((e: unknown) => {
+        throw e instanceof RevertedOnChain ? new TapeReverted(`tape-out ${tx} reverted`) : e;
+      });
       if (!(await circuitMatches(pub, d.processor, id, bytes)))
         throw new Error(`circuit ${id} on chain is not the brain compiled here`);
       return id;
@@ -118,6 +162,7 @@ function closeIo(chainCtx: { pub: PublicClient; deployment: Deployment } | undef
       return Number(last.week) >= week;
     },
     record: async (week, processor, circuitId, sha) => {
+      await mustBeWriter();
       const hash = await wallet.writeContract({
         address: book,
         abi: villageBookAbi,

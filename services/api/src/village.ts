@@ -68,6 +68,8 @@ export interface Closing {
   /** the circuit taped out for this week's brain, and the transaction */
   circuitId?: string;
   tapeTx?: string;
+  /** the block at which this week's tape-out began: where to look for a circuit already minted after a crash */
+  tapeFrom?: string;
   /** VillageBook's record of the week */
   recordTx?: string;
   /** the tally file on TapeRelay */

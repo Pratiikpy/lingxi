@@ -264,6 +264,39 @@ export async function circuitFromReceipt(pub: PublicClient, processor: Address, 
   return BigInt(minted.topics[3]);
 }
 
+/**
+ * A circuit this processor minted to `owner` since block `from` whose netlist is exactly `bytes`, or null: how a job that
+ * crashed after sending a tape-out, before keeping its hash, finds what it already paid for instead of paying again.
+ */
+export async function circuitMintedTo(
+  pub: PublicClient,
+  processor: Address,
+  owner: Address,
+  from: bigint,
+  bytes: Uint8Array,
+): Promise<bigint | null> {
+  const logs = await pub.getLogs({
+    address: processor,
+    event: {
+      type: "event",
+      name: "Transfer",
+      inputs: [
+        { type: "address", name: "from", indexed: true },
+        { type: "address", name: "to", indexed: true },
+        { type: "uint256", name: "tokenId", indexed: true },
+      ],
+    },
+    args: { from: "0x0000000000000000000000000000000000000000", to: owner },
+    fromBlock: from,
+    toBlock: "latest",
+  });
+  for (const l of logs) {
+    const id = l.args.tokenId;
+    if (id !== undefined && (await circuitMatches(pub, processor, id, bytes))) return id;
+  }
+  return null;
+}
+
 /** Runs the steps of a quote; `onStep` reports progress for the screen. */
 export async function tapeOutYourself(
   pub: PublicClient,
