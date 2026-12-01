@@ -5,6 +5,7 @@
  * TapeRelay too when a storage key is set up (LINGXI_TAPERELAY_KEY_FILE, TAPERELAY_KEY: store only, made once by
  * 1.2.419's wallet). Keys are read from their files and never logged.
  */
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Hono } from "hono";
 import { type Hex, type PublicClient, createWalletClient, http } from "viem";
@@ -28,6 +29,27 @@ import type { KeeperCheck } from "../server";
 /** How often the close job looks for a week whose voting has closed. */
 const CLOSE_EVERY_MS = 60_000;
 
+/**
+ * The village's clock. On a local node only (a fork the play harness runs), LINGXI_VILLAGE_CLOCK_FILE may hold a
+ * number of milliseconds to add to the real time, so a journey can walk one week from proposals to its close in
+ * minutes; on any other node the variable is refused at boot, so production always keeps the real clock.
+ */
+export function villageClock(rpc: string): () => number {
+  const file = process.env.LINGXI_VILLAGE_CLOCK_FILE;
+  if (!file) return Date.now;
+  if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(rpc))
+    throw new Error("LINGXI_VILLAGE_CLOCK_FILE is only for a local node");
+  return () => {
+    let shift = 0;
+    try {
+      shift = Number(readFileSync(file, "utf8").trim()) || 0;
+    } catch {
+      // no file yet: the real time
+    }
+    return Date.now() + shift;
+  };
+}
+
 export function mountVillage({
   app,
   jobs,
@@ -43,14 +65,16 @@ export function mountVillage({
   isKeeper: KeeperCheck | undefined;
   rpc: string;
 }) {
-  const store = createVillageStore(process.env.LINGXI_VILLAGE_STORE ?? join(dataDir, "village.json"));
-  withVillage(app, store, isKeeper ? { isKeeper } : {});
+  const now = villageClock(rpc);
+  const store = createVillageStore(process.env.LINGXI_VILLAGE_STORE ?? join(dataDir, "village.json"), now);
+  withVillage(app, store, { now, ...(isKeeper ? { isKeeper } : {}) });
   const io = closeIo(chainCtx, rpc);
   if (typeof io === "string") {
     process.stderr.write(`the village's weekly close is off: ${io}\n`);
     return { store, closing: false };
   }
-  jobs.every("village-close", CLOSE_EVERY_MS, async () => {
+  const every = Number(process.env.LINGXI_VILLAGE_CLOSE_EVERY_MS) || CLOSE_EVERY_MS;
+  jobs.every("village-close", Math.max(every, 1_000), async () => {
     for (const no of store.toClose()) await runClose(store, no, io);
   });
   return { store, closing: true };

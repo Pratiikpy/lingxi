@@ -8,6 +8,7 @@
  */
 
 import { anvilStatesDir, removeAnvilStates } from "./anvilState";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createPublicClient, http, toHex, type Address, type PublicClient } from "viem";
@@ -22,6 +23,8 @@ const TEST_MNEMONIC = "test test test test test test test test test test test ju
 const PLAYERS = 4;
 /** The test wallet the server relays with (the last one). */
 export const RELAYER = PLAYERS - 1;
+/** The village pet's signer on the fork (row V): a test wallet of its own, past the players'. */
+export const VILLAGE_SIGNER = PLAYERS;
 const OKB_EACH = 100n * 10n ** 18n;
 const BEM_EACH = 10_000n * 10n ** 18n;
 
@@ -37,6 +40,8 @@ export interface Run {
   fork: { rpc: string; block: number };
   api: string;
   players: Player[];
+  /** the village pet (row V): its book on the fork, its signer, and the file that shifts the village's clock */
+  village: { book: Address; signer: Address; clockFile: string };
   /** every process this run started, to stop after */
   procs: Array<Pick<Started, "name" | "pid" | "log">>;
 }
@@ -112,6 +117,32 @@ export async function startRun(): Promise<Run> {
       await giveToken(pub, bem, a, BEM_EACH);
     }
 
+    // the village pet (row V): its signer is funded like a player, and VillageBook is deployed by the same script that
+    // deploys it on X Layer, so the journey closes a week through the real contract and the real tape-out
+    const signer = testAccount(VILLAGE_SIGNER).address;
+    if (((await pub.getCode({ address: signer })) ?? "0x") !== "0x")
+      await pub.request({ method: "anvil_setCode" as never, params: [signer, "0x"] as never });
+    await giveOkb(pub, signer, OKB_EACH);
+    await giveToken(pub, bem, signer, BEM_EACH);
+    const villageKey = join(dir, "stores", "village.env");
+    writeFileSync(
+      villageKey,
+      `VILLAGE_PRIVATE_KEY=${keyOf(VILLAGE_SIGNER)}
+`,
+    );
+    const deployed = spawnSync(
+      node,
+      [tsx, "scripts/deploy-village.ts", "--deployment", deploymentFile, "--key-file", villageKey],
+      {
+        cwd: join(ROOT, "packages/chain"),
+        encoding: "utf8",
+      },
+    );
+    if (deployed.status !== 0)
+      throw new Error(`VillageBook did not deploy on the fork: ${deployed.stderr.slice(-400)}`);
+    const villageBook = (JSON.parse(readFileSync(deploymentFile, "utf8")) as { villageBook: Address }).villageBook;
+    const clockFile = join(dir, "village-clock");
+
     // the server, with every store in the scratch folder and its indexes starting at the fork
     const apiPort = await freePort();
     const api = `http://127.0.0.1:${apiPort}`;
@@ -185,6 +216,12 @@ export async function startRun(): Promise<Run> {
 `,
     );
     serverEnv.LINGXI_RELAYER_KEY_FILE = s("relayer.env");
+    // the village: its store, its signer, and a clock a journey may move forward (a local node's only), checked often
+    serverEnv.LINGXI_VILLAGE_STORE = s("village.json");
+    serverEnv.LINGXI_VILLAGE_KEY_FILE = villageKey;
+    serverEnv.LINGXI_VILLAGE_CLOCK_FILE = clockFile;
+    serverEnv.LINGXI_VILLAGE_CLOSE_EVERY_MS = "2000";
+    delete serverEnv.LINGXI_TAPERELAY_KEY_FILE;
     // keeping a pet with no wallet (H4) is switched on here, on the fork, so its screens are played before it is on for
     // real players (B9); its own limits stay as they are: one free pet per network a day, every spec on 127.0.0.1
     serverEnv.LINGXI_SPONSOR = "on";
@@ -269,7 +306,14 @@ export async function startRun(): Promise<Run> {
     }
     for (const a of addresses.slice(3)) players.push({ index: players.length, address: a, web: "" });
 
-    const run: Run = { dir, fork: { rpc, block: FORK.block }, api, players, procs };
+    const run: Run = {
+      dir,
+      fork: { rpc, block: FORK.block },
+      api,
+      players,
+      village: { book: villageBook, signer, clockFile },
+      procs,
+    };
     // each run keeps its own record, so two runs on one machine never read each other's; the specs find it by the
     // environment the global setup hands its workers
     writeFileSync(join(dir, "run.json"), JSON.stringify(run, null, 2));
