@@ -23,6 +23,8 @@ const TEST_MNEMONIC = "test test test test test test test test test test test ju
 const PLAYERS = 4;
 /** The test wallet the server relays with (the last one). */
 export const RELAYER = PLAYERS - 1;
+/** The port journey 21 serves its own game on (a wallet extension's page, with no built-in key): one of the suite's pages. */
+export const RABBY_GAME_PORT = 5260;
 /** The village pet's signer on the fork (row V): a test wallet of its own, past the players'. */
 export const VILLAGE_SIGNER = PLAYERS;
 const OKB_EACH = 100n * 10n ** 18n;
@@ -149,7 +151,7 @@ export async function startRun(): Promise<Run> {
     // a game for each of the first three wallets (P9: adoption needs a third player, with a wallet of its own); the
     // fourth is the relayer's
     const webPorts = await Promise.all(addresses.slice(0, 3).map(() => freePort()));
-    const origins = webPorts.map((p) => `http://localhost:${p}`);
+    const origins = [...webPorts, RABBY_GAME_PORT].map((p) => `http://localhost:${p}`);
     const s = (f: string) => join(dir, "stores", f);
     mkdirSync(s("diaries"), { recursive: true });
     // a stand-in for Sourcify, so no spec depends on Sourcify being up (A71)

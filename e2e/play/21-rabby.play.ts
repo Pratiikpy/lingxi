@@ -18,7 +18,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
 import { parseAbi, toHex } from "viem";
-import { testAccount } from "../harness/run";
+import { RABBY_GAME_PORT, testAccount } from "../harness/run";
 import { expect } from "../fixtures";
 import { forkOf } from "../helpers/chain";
 import { test } from "./play";
@@ -125,7 +125,7 @@ test("journey 21: keep a pet on X Layer with a real wallet extension (Rabby), re
   test.setTimeout(900_000);
   mkdirSync(OUT, { recursive: true });
   const fork = await forkOf(run);
-  const port = 5260;
+  const port = RABBY_GAME_PORT;
   const game = serveGame(run.fork.rpc, run.api, port);
   const profile = join(run.dir, "rabby-profile");
   const ctx = await chromium.launchPersistentContext(profile, {
