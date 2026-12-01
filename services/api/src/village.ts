@@ -94,7 +94,7 @@ interface State {
    * until a later day with room on their address, when they are met as any key is
    */
   capped?: Record<string, number>;
-  /** "address|day" → new keys that address brought that day */
+  /** "code|day" → new keys that network brought that day (the code of its address or /48, never the address) */
   newKeys: Record<string, number>;
   /** the village brain's lessons now, newest first */
   lessons: Rule[];

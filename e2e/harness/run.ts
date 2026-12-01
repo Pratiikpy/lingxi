@@ -9,7 +9,7 @@
 
 import { anvilStatesDir, removeAnvilStates } from "./anvilState";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createPublicClient, http, toHex, type Address, type PublicClient } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
@@ -132,6 +132,17 @@ export async function startRun(): Promise<Run> {
       `VILLAGE_PRIVATE_KEY=${keyOf(VILLAGE_SIGNER)}
 `,
     );
+    // VillageBook is compiled here when this machine has not built the contracts yet (CI's e2e jobs do not), with the
+    // same forge the fork runs on
+    if (!existsSync(join(ROOT, "contracts/out/VillageBook.sol/VillageBook.json"))) {
+      const built = spawnSync("forge", ["build", "--skip", "test", "--skip", "script"], {
+        cwd: join(ROOT, "contracts"),
+        encoding: "utf8",
+        shell: process.platform === "win32",
+      });
+      if (built.status !== 0)
+        throw new Error(`the contracts did not build: ${(built.stderr || built.stdout).slice(-400)}`);
+    }
     const deployed = spawnSync(
       node,
       [tsx, "scripts/deploy-village.ts", "--deployment", deploymentFile, "--key-file", villageKey],

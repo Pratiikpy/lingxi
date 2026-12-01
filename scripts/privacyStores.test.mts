@@ -29,6 +29,7 @@ const NAMED: Record<string, [string, string]> = {
   "push-subscriptions": ["If you turn reminders on", "如果你打开提醒"],
   "model-budget": ["how much of the day's language model it may use", "能用掉当天多少语言模型额度"],
   "ip-key": ["a key only our server holds and never copies off it", "只有我们服务器才有、也从不拷贝出去的密钥"],
+  village: ["On the village board", "在村子公告板上"],
   // copies of what anyone can read on X Layer, and the team's own wallets
   ...Object.fromEntries(
     [
@@ -79,6 +80,7 @@ const ENV_STORES: Record<string, string> = {
   LINGXI_MARKET_V1_STORE: "market-v1",
   LINGXI_STANDINGS_FILE: "standings",
   LINGXI_PUSH_STORE: "push-subscriptions",
+  LINGXI_VILLAGE_STORE: "village",
 };
 
 /** Settings that are not data about players, each with why: the server's own signing keys, kept under .secrets. */
@@ -87,6 +89,9 @@ const NOT_PLAYER_DATA: Record<string, string> = {
   LINGXI_VOUCHER_KEY_FILE: "the key the server signs keepsake vouchers with",
   LINGXI_PUSH_KEY_FILE: "the key the server signs reminders with",
   LINGXI_RELAYER_KEY_FILE: "the relayer's wallet key",
+  LINGXI_VILLAGE_KEY_FILE: "the village signer's wallet key",
+  LINGXI_TAPERELAY_KEY_FILE: "the key the server stores tally files on TapeRelay with",
+  LINGXI_VILLAGE_CLOCK_FILE: "a test clock, honoured only on a local anvil fork",
   LINGXI_MAIL_FILE: "the game's letters, shipped with the server",
   LINGXI_DATA_DIR: "the folder the stores sit in",
   LINGXI_BACKUP_DIR: "where backups go",

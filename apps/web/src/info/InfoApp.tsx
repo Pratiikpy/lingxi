@@ -94,6 +94,10 @@ const PRIVACY: Section[] = [
         "任何人都能在 X Layer 上读到的内容的副本，好让页面打开得快：宠物、它们的存档和家族、交易、电路、繁育同意、红包领取记录、目标和每日挑战的区块；还有团队自己的钱包，好让数字页把团队的活动和玩家的分开。",
       ],
       [
+        "On the village board: the voter key your browser made (it holds nothing), the lessons you propose and your votes, for a verified vote the pet and its keeper's address, and the days you came by, fed or petted Sprout. Each week's tally file is public, and lists every proposal and vote with its voter key. To limit new voters per network, only the code described below is kept.",
+        "在村子公告板上：你的浏览器生成的投票密钥（里面没有任何资产）、你提议的课和你的投票、认证票对应的宠物和它照顾者的地址，以及你来看过、喂过或摸过小苗的日子。每周的计票文件是公开的，列出每条提议和每张票及其投票密钥。为了限制每个网络的新投票人数，我们只保存下文说的那种代码。",
+      ],
+      [
         "If you turn reminders on: the address your browser gives for notifications and the times you chose, until you turn them off.",
         "如果你打开提醒：浏览器提供的通知地址和你选的时间，直到你关闭提醒。",
       ],

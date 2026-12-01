@@ -657,6 +657,7 @@ export function NumbersApp() {
         readJson<{ weeks: VillageNumbers["weeks"] }>(`${base}/api/village/history`),
       ])
         .then(([now, h]) => now?.label && Array.isArray(h?.weeks) && setVillage({ now, weeks: h.weeks }))
+        // unread, the village's rows are simply not shown; the rest of the page stands
         .catch(() => undefined);
       readJson<GoalsBody & { ok: boolean }>(`${base}/api/goals`)
         .then((j) => j.ok && setGoals(j))

@@ -26,15 +26,9 @@ import { petView, runSpar } from "./agentApi";
 import { RateLimiter } from "./limit";
 import type { McpToolName } from "./mcpToolDefs";
 import { villageBoardTool, villageWeekTool } from "./mcpVillage";
+import { ToolArgsError, type ToolResult, only, text } from "./mcpResult";
+export { ToolArgsError, type ToolResult, only, text } from "./mcpResult";
 import type { VillageStore } from "./village";
-
-export class ToolArgsError extends Error {}
-
-export interface ToolResult {
-  content: Array<{ type: "text"; text: string }>;
-  structuredContent?: Record<string, unknown>;
-  isError?: boolean;
-}
 
 export interface ToolDeps {
   chain?: { pub: PublicClient; deployment: Deployment };
@@ -53,16 +47,7 @@ type Line = (typeof LINES)[number];
 /** How many changed situations a proposal shows as examples. */
 const EXAMPLES = 3;
 
-export const text = (t: string, data?: Record<string, unknown>, isError = false): ToolResult => ({
-  content: [{ type: "text", text: t }],
-  ...(data ? { structuredContent: data } : {}),
-  ...(isError ? { isError: true } : {}),
-});
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-export const only = (args: Record<string, unknown>, allowed: readonly string[]) => {
-  const extra = Object.keys(args).filter((k) => !allowed.includes(k));
-  if (extra.length) throw new ToolArgsError(`unknown argument ${extra[0]}; this tool takes ${allowed.join(", ")}`);
-};
 
 async function readPetTool(args: Record<string, unknown>, deps: ToolDeps): Promise<ToolResult> {
   only(args, ["id"]);

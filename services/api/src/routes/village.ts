@@ -17,6 +17,7 @@ import { type Context, Hono } from "hono";
 import { type SignedVillage, checkVillage } from "@lingxi/chain";
 import { VILLAGE_CARE, type VillageCare, cleanVillageRule, villageWeek, weekStart } from "@lingxi/game";
 import { clientIp } from "../clientIp";
+import { codeOf } from "../pseudonym";
 import { RateLimiter } from "../limit";
 import type { VillageStore } from "../village";
 import { busy } from "./play";
@@ -27,12 +28,6 @@ const NONCE_KEEP_MS = 11 * 60_000;
 const PER_KEY = 30;
 /** A pet's number as the chain writes it: no leading zeros, so one pet is one string. */
 const PET_ID = /^(0|[1-9]\d{0,19})$/;
-
-/** The wider network a caller belongs to: an IPv6 /64 widened to its /48; an IPv4 address as it is. */
-export function networkOf(caller: string): string {
-  const m = /^([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4}):[0-9a-f]{1,4}::\/64$/i.exec(caller);
-  return m ? `${m[1]}:${m[2]}:${m[3]}::/48` : caller;
-}
 
 /**
  * The village's nonces: kept per voter key (so one key's flood never crowds out another's), each key held to
@@ -77,7 +72,9 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     kind: "hello" | "propose" | "vote" | "care",
   ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
     const caller = clientIp(c);
-    if (!writes.take(caller) || !networks.take(networkOf(caller))) return busy(c);
+    // the store keeps only codes made with the server's own key (pseudonym.ts, P6a), never a network address
+    const coded = codeOf(caller);
+    if (!writes.take(caller) || !networks.take(coded.net ?? coded.by)) return busy(c);
     let raw: unknown;
     try {
       raw = await c.req.json();
@@ -101,7 +98,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     }
     if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ ok: false, reason: "invalid" }, 400);
     // a key past its address's three new ones today may still care for Sprout; proposing and voting wait for a later day
-    if (!store.seen(check.voter, caller, networkOf(caller)) && kind !== "care")
+    if (!store.seen(check.voter, coded.by, coded.net ?? coded.by) && kind !== "care")
       return c.json({ ok: false, reason: "newKeysToday" });
     return { s, voter: check.voter, keeper: check.keeper, body: body as Record<string, unknown> };
   }

@@ -12,7 +12,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { addKeeper, signVillage } from "@lingxi/chain";
 import { cleanVillageRule, villageWeek } from "@lingxi/game";
 import { RateLimiter } from "../src/limit";
-import { createVillageNonces, networkOf, withVillage } from "../src/routes/village";
+import { createVillageNonces, withVillage } from "../src/routes/village";
 import { createVillageStore } from "../src/village";
 
 const DAY = 86_400_000;
@@ -81,8 +81,6 @@ describe("the village's limits", () => {
   });
 
   it("an IPv6 customer's /48 brings at most twelve new keys a day, across all its /64s", async () => {
-    expect(networkOf("2001:db8:1:2::/64")).toBe("2001:db8:1::/48");
-    expect(networkOf("9.9.9.9")).toBe("9.9.9.9");
     const answers: unknown[] = [];
     for (let i = 0; i < 14; i++) {
       const k = privateKeyToAccount(generatePrivateKey());
@@ -111,5 +109,19 @@ describe("the village's limits", () => {
     expect(n.use("0xA", "n4", 100, 0), "the key's share is used").toBe("full");
     expect(n.use("0xC", "n4", 100, 0), "another key is not held up").toBe(true);
     expect(n.use("0xA", "n5", 200, 150), "once its nonces lapse the key may send again").toBe(true);
+  });
+
+  it("the store keeps codes, never a network address", async () => {
+    const { readFileSync } = await import("node:fs");
+    const k = privateKeyToAccount(generatePrivateKey());
+    await post("/api/village/hello", await signVillage(k, "hello", week(), { hello: true }, now.t), "203.0.113.9");
+    await post(
+      "/api/village/hello",
+      await signVillage(privateKeyToAccount(generatePrivateKey()), "hello", week(), { hello: true }, now.t),
+      "2001:db8:5:6::1",
+    );
+    const saved = readFileSync(join(dir, "v.json"), "utf8");
+    expect(saved).not.toContain("203.0.113");
+    expect(saved).not.toContain("2001:db8");
   });
 });

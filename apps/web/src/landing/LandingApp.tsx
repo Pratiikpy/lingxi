@@ -341,6 +341,7 @@ function VillageLine({ lang }: { lang: "en" | "zh" }) {
             phase: v.phase,
           });
       })
+      // a board that cannot be read leaves the line empty, as said above
       .catch(() => undefined);
     return () => {
       live = false;

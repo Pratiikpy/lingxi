@@ -6,7 +6,7 @@
  */
 import { VILLAGE_LESSONS } from "@lingxi/game";
 import { LINGXI_SITE } from "@lingxi/chain/site";
-import { ToolArgsError, type ToolResult, only, text } from "./mcpTools";
+import { ToolArgsError, type ToolResult, only, text } from "./mcpResult";
 import type { VillageStore } from "./village";
 
 const WANT = ["idle", "eat", "play", "sleep", "explore", "sulk", "cuddle", "share"];
