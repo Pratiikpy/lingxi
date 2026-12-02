@@ -240,6 +240,8 @@ button.btn:disabled {
   flex-direction: column;
   gap: var(--s2);
   padding-top: var(--s2);
+  /* P31: the builder may be narrower than its select's longest option, so it never pushes a sheet past the screen */
+  min-width: 0;
 }
 .vals {
   display: flex;
@@ -273,6 +275,8 @@ button.btn:disabled {
   font-weight: 700;
   padding: 0 10px;
   max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 .sr {
   position: absolute;
