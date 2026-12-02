@@ -16,6 +16,8 @@ const KEY = "lingxi.lamp.v1";
 /** A reading this old is read again. */
 export const LAMP_REREAD_MS = 24 * 3_600_000;
 const READ_BASE = API_BASE || LINGXI_SITE;
+/** FabX's PoD mining contract on X Layer: a reading naming another is not drawn. */
+const POD = "0x4F6A2312D80753BdAFd35DDB1Bf4BB14C43F8265";
 
 export interface LampReading {
   wallet: string;
@@ -32,10 +34,51 @@ export interface LampReading {
   at: number;
 }
 
+const ADDRESS = /^0x[0-9a-f]{40}$/i;
+const TX = /^0x[0-9a-f]{64}$/i;
+
+/**
+ * A reading of the right shape, whatever brought it (the server, or a save): a level 0 to 4, whole numbers, the PoD
+ * contract, the latest claims as transactions. Anything else is dropped rather than drawn, so a stale or damaged
+ * reading can never break the Pet tab.
+ */
+export function soundReading(v: unknown): Omit<LampReading, "at"> | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Partial<LampReading>;
+  if (typeof r.wallet !== "string" || !ADDRESS.test(r.wallet)) return null;
+  if (typeof r.level !== "number" || !Number.isInteger(r.level) || r.level < 0 || r.level > 4) return null;
+  if (typeof r.claimed !== "string" || !/^\d+$/.test(r.claimed)) return null;
+  if (typeof r.fab !== "string" || typeof r.contract !== "string" || r.contract.toLowerCase() !== POD.toLowerCase())
+    return null;
+  if (!Number.isSafeInteger(r.claims) || !Number.isSafeInteger(r.readTo) || typeof r.caughtUp !== "boolean")
+    return null;
+  if (!Array.isArray(r.last)) return null;
+  const last = r.last.filter(
+    (c): c is LampReading["last"][number] =>
+      !!c &&
+      typeof c.tx === "string" &&
+      TX.test(c.tx) &&
+      Number.isSafeInteger(c.block) &&
+      /^\d+$/.test(String(c.amount)),
+  );
+  return {
+    wallet: r.wallet.toLowerCase(),
+    level: r.level as LampLevel,
+    claimed: r.claimed,
+    fab: r.fab,
+    claims: r.claims as number,
+    last,
+    contract: r.contract,
+    readTo: r.readTo as number,
+    caughtUp: r.caughtUp,
+  };
+}
+
 function load(): LampReading | null {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as LampReading | null;
-    return v && typeof v.wallet === "string" && typeof v.level === "number" ? v : null;
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<LampReading> | null;
+    const r = soundReading(v);
+    return r && v && typeof v.at === "number" ? { ...r, at: v.at } : null;
   } catch {
     return null;
   }
@@ -44,13 +87,14 @@ function load(): LampReading | null {
 /** Reads a wallet's mining from the server; null when it cannot be read. */
 export async function readLamp(wallet: string): Promise<Omit<LampReading, "at"> | null> {
   try {
-    const r = await fetch(`${READ_BASE}/api/lamp/${wallet}`, {
+    if (!ADDRESS.test(wallet)) return null;
+    const r = await fetch(`${READ_BASE}/api/lamp/${encodeURIComponent(wallet)}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) return null;
-    const v = (await r.json()) as { ok: boolean } & Omit<LampReading, "at">;
-    return v.ok ? v : null;
+    const v = (await r.json()) as { ok?: boolean };
+    return v.ok ? soundReading(v) : null;
   } catch {
     return null;
   }

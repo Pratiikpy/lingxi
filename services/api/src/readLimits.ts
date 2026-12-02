@@ -20,6 +20,8 @@ export const READ_LIMITS: ReadonlyArray<readonly [RegExp, number]> = [
   // a sitting pack with its homecoming, up to 1.2 MB, and a pet's papers, up to 600 KB (A119)
   [/^\/api\/sit\/[a-f0-9]{24}$/, 30],
   [/^\/api\/papers\/\d+$/, 60],
+  // a wallet's FabX mining for the miner's lamp: the Pet tab reads it once a day
+  [/^\/api\/lamp\/[^/]+$/, 60],
 ];
 
 /** Applies each heavy read's limit; registered before the routes, as the body limits are. */

@@ -112,4 +112,16 @@ describe("the miner's lamp in the Pet tab", () => {
     expect(host.textContent).toContain("12 FAB mined: a steady glow");
     expect(host.textContent).toContain("this is the last reading");
   });
+
+  it("a reading of the wrong shape, from the server or a damaged save, is never drawn and never breaks the tab", async () => {
+    localStorage.setItem("lingxi.lamp.v1", JSON.stringify({ wallet: MINER, level: 7, claimed: "lots", at: AT }));
+    server.answer = { ...answer(250n * FAB_UNIT, 3), claimed: "250 FAB", contract: "0x" + "c".repeat(40) };
+    await draw();
+    expect(host.textContent).toContain("The mining could not be read just now.");
+    expect(host.textContent).not.toContain("FAB mined");
+    const { soundReading } = await import("../game/lamp");
+    expect(soundReading(answer(10n * FAB_UNIT, 2))).not.toBeNull();
+    expect(soundReading({ ...answer(1n, 1), last: [{ tx: "../x", block: 1, amount: "1" }] })?.last).toEqual([]);
+    expect(soundReading({ ...answer(1n, 9) })).toBeNull();
+  });
 });
