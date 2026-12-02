@@ -60,3 +60,13 @@ describe("Sprout on the green", () => {
     expect(s.say.text.length).toBeGreaterThan(0);
   });
 });
+
+describe("Sprout's words while it is cared for (P34)", () => {
+  it("eats when fed rather than asking for a snack, and still asks when no one feeds it", async () => {
+    const { sproutNow } = await import("./sproutScene");
+    const town = { lessons: [], today: { came: 3, fed: 1, petted: 1 }, cared: ["visit" as const] };
+    expect(sproutNow(town, 15, "feed").line.en).toBe("Yum! Thank you.");
+    expect(sproutNow(town, 15, "feed").line.zh).toBe("好吃！谢谢你。");
+    expect(sproutNow({ ...town, today: { came: 3, fed: 0, petted: 1 } }, 15, null).line.en).toBe("Is there a snack?");
+  });
+});

@@ -23,6 +23,16 @@ const WANT_LINES: Record<number, { en: string; zh: string }> = {
   7: { en: "I found something for you!", zh: "我找到个东西给你！" },
 };
 
+/**
+ * P34: what a want sounds like while Sprout is being cared for. Fed, its brain wants to eat, which is it eating, not
+ * asking for food; petted and wanting a cuddle, it is leaning in. Any other want keeps its everyday line.
+ */
+const CARE_LINES: Record<VillageCare, Partial<Record<number, { en: string; zh: string }>>> = {
+  visit: {},
+  feed: { 1: { en: "Yum! Thank you.", zh: "好吃！谢谢你。" } },
+  pet: { 6: { en: "Hehe. More, please.", zh: "嘿嘿，再摸摸。" } },
+};
+
 export interface SproutState {
   lessons: Rule[];
   today: TownToday;
@@ -73,7 +83,8 @@ export function sproutNow(
   const senses = sproutSenses(s.today, timeOfDay(hour), s.cared.includes("visit"), doing);
   const beat = runBeat(program, new Array<number>(stateBits(program)).fill(0), encodeSenses(senses));
   const out = decodeOutput(beat.out);
-  return { want: out.want, mood: out.mood, line: WANT_LINES[out.want] ?? SITTING };
+  const line = (doing ? CARE_LINES[doing][out.want] : undefined) ?? WANT_LINES[out.want] ?? SITTING;
+  return { want: out.want, mood: out.mood, line };
 }
 
 /** Sprout as the scene draws it: on the right of the green (scene pixels, as the residents stand), in mint. */
