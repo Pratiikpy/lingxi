@@ -159,5 +159,8 @@
   "adoptionCentreTx": "0x03698a4fd7b2ac8cdfda709416f92ea9e86dd0ef857f1752e5260eeae1903717",
   "extras": "0x560c7dc63a45e5afe53ad156152555a5c067598d",
   "extrasBlock": 76162815,
-  "extrasTx": "0x874b824b7ebcc09342b3d47bcbffefb4cf0cb6197509454cc801e3fe02ebb864"
+  "extrasTx": "0x874b824b7ebcc09342b3d47bcbffefb4cf0cb6197509454cc801e3fe02ebb864",
+  "villageBook": "0x60519fe9293cd94a55b8c8cad6bbb8557bfffe1c",
+  "villageBookBlock": 77423677,
+  "villageSigner": "0xE9988877B74ABc98De454792a7a624bC55A707dA"
 }

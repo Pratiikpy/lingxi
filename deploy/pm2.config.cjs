@@ -74,6 +74,8 @@ module.exports = {
         LINGXI_VOUCHER_KEY_FILE: path.join(secrets, "voucher.env"),
         // signs every TAP-13 answer of the agent API; holds no funds (scripts/tap-manifest.mts)
         LINGXI_TAP_KEY_FILE: path.join(secrets, "tap-signer.env"),
+        // the village pet's signer, VillageBook's one writer: tapes out and records each week (plan 41 row V)
+        LINGXI_VILLAGE_KEY_FILE: path.join(secrets, "village.env"),
         LINGXI_ADOPTION: "0x58212451fcd46ff6130cff428f2f4273f4cc7596",
         LINGXI_EXTRAS: "0x560c7dc63a45e5afe53ad156152555a5c067598d",
         LINGXI_PAPERS_STORE: path.join(root, "services", "api", "data", "adoption-papers.json"),
