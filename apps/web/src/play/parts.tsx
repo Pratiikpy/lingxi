@@ -555,7 +555,10 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
  * own face beside the words says who is speaking instead.
  */
 export function VoiceBubble({ face }: { face?: ReactNode }) {
-  const { line, id, hush } = useVoice();
+  const { line: said, lineLang, id, hush } = useVoice();
+  const { lang } = useLang();
+  // a line said before the player switched language is not shown in the other one (P29)
+  const line = said && lineLang === lang ? said : null;
   useEffect(() => {
     if (!line) return;
     const t = setTimeout(hush, 6500);

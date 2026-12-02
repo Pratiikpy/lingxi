@@ -32,6 +32,8 @@ function voiceAvailable(): Promise<boolean> {
 
 interface VoiceState {
   line: string | null;
+  /** the language the line was said in: a line in the other one is not shown once the player switches */
+  lineLang: "en" | "zh";
   id: number;
   lastAt: number;
   lastSig: string;
@@ -41,6 +43,7 @@ interface VoiceState {
 
 export const useVoice = create<VoiceState>((set, get) => ({
   line: null,
+  lineLang: "en",
   id: 0,
   lastAt: 0,
   lastSig: "",
@@ -67,7 +70,7 @@ export const useVoice = create<VoiceState>((set, get) => ({
         lang,
         strongestHabit(pet.traits),
       );
-      set((x) => ({ lastAt: now, lastSig: sig, line, id: x.id + 1 }));
+      set((x) => ({ lastAt: now, lastSig: sig, line, lineLang: lang, id: x.id + 1 }));
       return;
     }
     const chips = decidingChips(part.program, pet.last.rule, "en");
@@ -85,7 +88,7 @@ export const useVoice = create<VoiceState>((set, get) => ({
         signal: AbortSignal.timeout(10_000),
       });
       const j = (await r.json()) as { ok: boolean; line?: string };
-      if (j.ok && j.line) set((x) => ({ line: j.line!, id: x.id + 1 }));
+      if (j.ok && j.line) set((x) => ({ line: j.line!, lineLang: lang, id: x.id + 1 }));
     } catch {
       // quiet: the pet simply doesn't speak this time
     }
