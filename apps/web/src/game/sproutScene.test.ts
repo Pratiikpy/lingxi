@@ -68,5 +68,6 @@ describe("Sprout's words while it is cared for (P34)", () => {
     expect(sproutNow(town, 15, "feed").line.en).toBe("Yum! Thank you.");
     expect(sproutNow(town, 15, "feed").line.zh).toBe("好吃！谢谢你。");
     expect(sproutNow({ ...town, today: { came: 3, fed: 0, petted: 1 } }, 15, null).line.en).toBe("Is there a snack?");
+    expect(sproutNow(town, 15, "pet").line.en, "petted and resting, it enjoys it").toBe("Mm, that's nice.");
   });
 });

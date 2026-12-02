@@ -25,12 +25,15 @@ const WANT_LINES: Record<number, { en: string; zh: string }> = {
 
 /**
  * P34: what a want sounds like while Sprout is being cared for. Fed, its brain wants to eat, which is it eating, not
- * asking for food; petted and wanting a cuddle, it is leaning in. Any other want keeps its everyday line.
+ * asking for food; petted, resting is enjoying it and wanting a cuddle is leaning in. Any other want keeps its everyday line.
  */
 const CARE_LINES: Record<VillageCare, Partial<Record<number, { en: string; zh: string }>>> = {
   visit: {},
   feed: { 1: { en: "Yum! Thank you.", zh: "好吃！谢谢你。" } },
-  pet: { 6: { en: "Hehe. More, please.", zh: "嘿嘿，再摸摸。" } },
+  pet: {
+    0: { en: "Mm, that's nice.", zh: "嗯，好舒服。" },
+    6: { en: "Hehe. More, please.", zh: "嘿嘿，再摸摸。" },
+  },
 };
 
 export interface SproutState {
