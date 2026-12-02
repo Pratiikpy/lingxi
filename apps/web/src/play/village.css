@@ -1,11 +1,15 @@
 /* Row V, the village pet's board on the green: the week, the proposals, Sprout's lessons and the weeks before. */
 
+/* P31: one column, as wide as the sheet and never wider: a grid column sized by its content took the builder's
+   select at the width of its longest option, and pushed the whole board past a phone's edge */
 .village {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s4);
 }
 .village > section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
 }
 .village-week {
