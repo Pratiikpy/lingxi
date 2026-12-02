@@ -119,6 +119,8 @@ export interface RuleChips {
   then: string;
   /** the behaviour chosen, which picks its colour (see WANT_COLORS) */
   want: number;
+  /** the mood the rule sets, which is as much a part of it as the behaviour (P30); none for a spar move */
+  mood?: string;
 }
 
 /**
@@ -180,7 +182,13 @@ export function chipsFor(
     }
     return memoryChip(p, k, values, lang);
   });
-  return { when, then: (fight ? MOVE_NAMES : WANT_NAMES)[lang][r.then.want] ?? "", want: r.then.want };
+  const mood = fight || r.then.mood === undefined ? undefined : MOOD_NAMES[lang][r.then.mood];
+  return {
+    when,
+    then: (fight ? MOVE_NAMES : WANT_NAMES)[lang][r.then.want] ?? "",
+    want: r.then.want,
+    ...(mood ? { mood } : {}),
+  };
 }
 
 /** The rule that decided the last beat, or the program's default. */

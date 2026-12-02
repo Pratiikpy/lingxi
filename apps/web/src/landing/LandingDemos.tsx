@@ -80,7 +80,7 @@ export function TeachDemo({ reduce }: { reduce: boolean }) {
         animate={{ opacity: done ? 1 : 0.25, y: done ? 0 : 4 }}
         transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
       >
-        <Chips when={chips.when} then={chips.then} want={chips.want} />
+        <Chips when={chips.when} then={chips.then} want={chips.want} mood={chips.mood} />
       </motion.div>
       {/* these are Pet School lessons, words and rule written together; words a player types are turned into a rule
           when they teach (A110) */}

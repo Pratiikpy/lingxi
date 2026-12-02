@@ -301,6 +301,13 @@
 .chip.out {
   background: var(--sunny);
 }
+/* P30: the mood a rule sets sits beside its behaviour, quieter than it: dashed, no fill */
+.chip.mood {
+  border-style: dashed;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+}
 .op {
   font-family: var(--label);
   font-weight: 700;

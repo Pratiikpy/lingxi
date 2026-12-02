@@ -44,7 +44,7 @@ export function RulePreview({ pet, rule }: { pet: Pet; rule: Rule }) {
   const c = chipsFor(mindParts(pet)[0].program, rule, lang);
   return (
     <div className="rule-preview">
-      <Chips when={c.when} then={c.then} want={c.want} />
+      <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
     </div>
   );
 }
@@ -138,7 +138,7 @@ export function TrapNote({ pet, traps }: { pet: Pet; traps: Trap[] }) {
           return (
             <li key={i}>
               <span className="rule-preview">
-                <Chips when={c.when} then={c.then} want={c.want} />
+                <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
               </span>
               <span>{t("teach.trapWhy", { goal: tr.goal.say[lang], lesson: school.say[lang] })}</span>
             </li>

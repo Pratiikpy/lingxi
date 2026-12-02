@@ -287,7 +287,7 @@ export function Library({ pet, onPropose }: { pet: Pet; onPropose: (l: LibraryLe
               <li key={l.key}>
                 <button type="button" className="lib-rule" onClick={() => (play("tap"), onPropose(l))}>
                   <span className="lib-chips">
-                    <Chips when={c.when} then={c.then} want={c.want} />
+                    <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
                   </span>
                   <span className="lib-meta">{t("library.meta", { n: l.uses, by: l.by })}</span>
                 </button>
@@ -395,7 +395,7 @@ export function Mentor({ pet }: { pet: Pet }) {
           );
           return (
             <li key={i}>
-              <Chips when={c.when} then={c.then} want={c.want} />
+              <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
               <button
                 type="button"
                 className="btn"

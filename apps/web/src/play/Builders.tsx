@@ -411,7 +411,7 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
             const c = chipsFor(program!, r, lang);
             return (
               <div key={r.label} className="rule-preview">
-                <Chips when={c.when} then={c.then} want={c.want} />
+                <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
               </div>
             );
           })}

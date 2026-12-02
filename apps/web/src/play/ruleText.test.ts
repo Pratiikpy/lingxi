@@ -59,3 +59,12 @@ describe("one set of move words (B7)", () => {
     expect(MOVE_WORDS.charm[1]).toBe("卖萌");
   });
 });
+
+describe("a rule shows the mood it sets beside what it does (P30)", () => {
+  it("names the mood in both languages, and none for a spar move", () => {
+    const rule = { when: { event: [1] }, then: { want: 7, mood: 2 } };
+    expect(chipsFor(STARTERS.gentle, rule, "en")).toMatchObject({ then: "share", mood: "happy" });
+    expect(chipsFor(STARTERS.gentle, rule, "zh")).toMatchObject({ then: "分享", mood: "开心" });
+    expect(chipsFor(STARTERS.gentle, rule, "en", true).mood).toBeUndefined();
+  });
+});

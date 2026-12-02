@@ -127,6 +127,9 @@ describe("the village board", () => {
     await click("Propose a lesson for Sprout (2 left this week)");
     await click("Look at it");
     expect(host.textContent).toContain("Teach Sprout:");
+    // P30: the lesson shows the mood it sets too, seen and read aloud, so a voter sees the whole lesson
+    expect(host.querySelector(".chip.mood")?.textContent).toBeTruthy();
+    expect(host.querySelector(".sr-only")?.textContent).toMatch(/then [a-z ]+, (grumpy|calm|happy|excited)\./);
     await click("Propose to the village");
     expect(village.sent).toHaveLength(1);
     expect(village.sent[0]).toMatchObject({ propose: 2970 });

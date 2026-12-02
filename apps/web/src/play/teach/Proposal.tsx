@@ -132,7 +132,7 @@ export function Proposal({
                   disabled={!makes}
                   onChange={() => setDrop(i)}
                 />
-                <Chips when={c.when} then={c.then} want={c.want} />
+                <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
                 {tooBig && makes && <small className="makes-room">{t("teach.makesRoom")}</small>}
               </label>
             );

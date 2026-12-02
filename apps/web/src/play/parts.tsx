@@ -61,13 +61,27 @@ import { now as gameNow } from "../game/gameClock";
  * The sentence is what is read ("Instinct: something scary, then explore."); the chips are drawn and not read.
  * `lead`: what kind of rule it is, said first ("Instinct").
  */
-export function Chips({ when, then, want, lead }: { when: string[]; then: string; want?: number; lead?: string }) {
+export function Chips({
+  when,
+  then,
+  want,
+  mood,
+  lead,
+}: {
+  when: string[];
+  then: string;
+  want?: number;
+  /** the mood the rule sets, shown beside the behaviour (P30) */
+  mood?: string;
+  lead?: string;
+}) {
   const { lang } = useLang();
   const and = lang === "zh" ? "且" : "and";
   const so = lang === "zh" ? "就" : "then";
+  const spokenThen = mood ? (lang === "zh" ? `${then}，${mood}` : `${then}, ${mood}`) : then;
   return (
     <>
-      <span className="sr-only">{ruleSpoken(when, then, lang, lead)}</span>
+      <span className="sr-only">{ruleSpoken(when, spokenThen, lang, lead)}</span>
       <span aria-hidden="true" style={{ display: "contents" }}>
         {when.map((w, i) => (
           <span key={`${w}-${i}`} style={{ display: "contents" }}>
@@ -79,6 +93,7 @@ export function Chips({ when, then, want, lead }: { when: string[]; then: string
         <span className="chip out" style={want !== undefined ? { background: WANT_COLORS[want] } : undefined}>
           {then}
         </span>
+        {mood && <span className="chip mood">{mood}</span>}
       </span>
     </>
   );

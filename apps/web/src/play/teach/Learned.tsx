@@ -80,7 +80,7 @@ export function Learned({ pet }: { pet: Pet }) {
           return (
             <li key={`${r.label}-${i}`}>
               <div className="rule-preview">
-                <Chips when={c.when} then={c.then} want={c.want} />
+                <Chips when={c.when} then={c.then} want={c.want} mood={c.mood} />
                 <span className="fires small">
                   {fire?.count
                     ? t("teach.fired", { n: fire.count })
