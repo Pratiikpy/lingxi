@@ -53,8 +53,13 @@
 .village-propose,
 .village-draft {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
   justify-items: start;
+}
+/* P31: the builder spans the column (the buttons beside it keep their own width), so its select never sets the width */
+.village-propose > .builder {
+  justify-self: stretch;
 }
 .village-row {
   display: flex;
