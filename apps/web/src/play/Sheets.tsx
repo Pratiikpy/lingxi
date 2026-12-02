@@ -213,6 +213,7 @@ function MindPartView({ pet, part, firing, listId }: { pet: Pet; part: MindPart;
                 when={c.when}
                 then={c.then}
                 want={c.want}
+                mood={c.mood}
                 {...(r.label?.startsWith("instinct: ") ? { lead: t("mind.instinct") } : {})}
               />
             </li>
