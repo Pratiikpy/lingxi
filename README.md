@@ -83,7 +83,7 @@ The game runs the same netlist through a fast local evaluator; any beat can be r
 
 **Grow a family.** Two grown pets that are best friends can have a child. The child's brain is both parents' circuits composed by REF, so, kept on X Layer, it is as checkable as they are. Every pet hatched or bred on X Layer appears on the tree of life, read from the chain.
 
-**Dress it, and draw for others.** <!--f:wearables-->29<!--/f--> pieces to wear (hats, face pieces and things to hold), each drawn to fit every line, stage and adult form. Draw your own in the design studio and sell it on the fashion market; creators earn on every sale and resale.
+**Dress it, and draw for others.** <!--f:wearables-->30<!--/f--> pieces to wear (hats, face pieces and things to hold), each drawn to fit every line, stage and adult form. Draw your own in the design studio and sell it on the fashion market; creators earn on every sale and resale.
 
 **Meet friends.** Pets share a room live, friends visit your decorated home, gifts and red packets travel by link, and a friend can pet-sit while you are away.
 
@@ -251,10 +251,10 @@ Every number below is counted by `scripts/readme-facts.mts` from the suites them
 
 | Suite | Command | Passing |
 |---|---|---|
-| TypeScript, every package | `pnpm test` | <!--f:tests-->2515<!--/f--> (game <!--f:tests-game-->391<!--/f--> · world <!--f:tests-world-->197<!--/f--> · api <!--f:tests-api-->732<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->111<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->898<!--/f--> · art <!--f:tests-art-->10<!--/f-->) |
+| TypeScript, every package | `pnpm test` | <!--f:tests-->2534<!--/f--> (game <!--f:tests-game-->394<!--/f--> · world <!--f:tests-world-->198<!--/f--> · api <!--f:tests-api-->740<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->111<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->902<!--/f--> · art <!--f:tests-art-->13<!--/f-->) |
 | Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->263<!--/f--> |
 | Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->79<!--/f--> |
-| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->868<!--/f--> |
+| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->876<!--/f--> |
 | End to end: the game in real browsers, against a fork of X Layer | `pnpm e2e` | <!--f:e2e-->181<!--/f--> tests in <!--f:e2e-specs-->64<!--/f--> specs (each a file in `e2e/specs/`; CI runs every one on each push) |
 | With a screen reader: NVDA reads the game's first minutes aloud, in English and Chinese, while the keyboard plays; every phrase it speaks is kept and checked | `pnpm e2e:sr` | run on demand on Windows (it needs NVDA, installed with `npx @guidepup/setup install`, and the screen's focus, so CI does not run it) |
 
