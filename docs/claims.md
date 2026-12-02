@@ -109,3 +109,4 @@ Kinds of check:
 | village-limits | game (village board) | One vote a voter key a week, after the key is two days old; one verified vote a pet; a vote is verified only by its keeper's signature, checked on chain. | test:services/api/test/villageLimits.test.ts |
 | lamp-sum | README, game (Pet tab) | A miner's lamp glows with the wallet's lifetime FAB mined, summed from the PoD contract's claims on X Layer; the sum over every wallet equals the contract's own totalMined. | test:services/api/test/podClaims.test.ts |
 | lamp-levels | game (Pet tab) | The lamp brightens at 10, 200 and 2,000 FAB. | test:packages/game/test/lamp.test.ts |
+| mcp-tools | README (first screen) | Lingxi's MCP server at /mcp, with no key, offers read_pet, run_spar, propose_lesson, village_board and village_week. | test:services/api/test/mcp.test.ts |

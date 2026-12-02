@@ -31,6 +31,7 @@
 3. **Check it.** The [proof page](https://lingxi.knole.me/verify.html#1) replays pet #1's saved days on X Layer from your browser, through public RPCs; `pnpm judge:check` does the same from a terminal.
 4. **See what is real.** The [live-numbers page](https://lingxi.knole.me/numbers.html) reads every figure from the chain and says whose activity it is: so far, the team's own testing.
 5. **What is on X Layer:** TapeOut processor #419 with every kept pet's brain and <!--f:rules-->17<!--/f--> rule circuits, <!--f:contracts-->11<!--/f--> contracts verified on Sourcify, and the site itself on DeWEB.
+6. **Ask it from an agent.** Lingxi's MCP server is at `https://lingxi.knole.me/mcp` (Streamable HTTP, no key): `read_pet`, `run_spar`, `propose_lesson`, `village_board` and `village_week`. Add it to your MCP client and ask, for example, "call village_board and tell me what the village is teaching Sprout this week".
 
 ## Who it is for, and why they stay and pay
 
