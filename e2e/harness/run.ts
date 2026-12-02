@@ -145,7 +145,8 @@ export async function startRun(): Promise<Run> {
     }
     const deployed = spawnSync(
       node,
-      [tsx, "scripts/deploy-village.ts", "--deployment", deploymentFile, "--key-file", villageKey],
+      // the fork is pinned before the live VillageBook was deployed, so the fork gets its own in its place (--again)
+      [tsx, "scripts/deploy-village.ts", "--deployment", deploymentFile, "--key-file", villageKey, "--again"],
       {
         cwd: join(ROOT, "packages/chain"),
         encoding: "utf8",
