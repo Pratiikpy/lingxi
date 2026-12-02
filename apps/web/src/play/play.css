@@ -2958,7 +2958,8 @@ html:has(.sheet) {
   color: #ffc83d;
   font-weight: 800;
 }
-.holder-gift {
+.holder-gift,
+.miner-lamp {
   display: grid;
   gap: 8px;
   padding: 10px;

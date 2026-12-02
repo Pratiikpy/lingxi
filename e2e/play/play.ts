@@ -25,7 +25,14 @@ export async function snap(p: Opened, journey: string, step: string, full = fals
   const n = (counters.get(`${journey}:${lookName(p.look)}`) ?? 0) + 1;
   counters.set(`${journey}:${lookName(p.look)}`, n);
   const path = join(dir, `${lookName(p.look)}-${String(n).padStart(2, "0")}-${step}.png`);
+  // a whole-page picture is taken with the window where it is, so a section laid out only as it nears the view
+  // (content-visibility: auto) would be pictured blank though a reader scrolling to it sees it (H12): for the picture
+  // alone every section is laid out, and the page is put back as it was
+  const lay = full
+    ? await p.page.addStyleTag({ content: "*{content-visibility:visible !important}" })
+    : null;
   await p.page.screenshot({ path, fullPage: full });
+  if (lay) await lay.evaluate((el) => el.remove());
   return path;
 }
 const counters = new Map<string, number>();

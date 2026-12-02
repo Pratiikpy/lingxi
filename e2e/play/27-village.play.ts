@@ -269,6 +269,11 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
     { timeout: 120_000 },
   );
   await snap(a, J, "proof", true);
+  // a reader who scrolls on reaches every section below drawn, the contracts' source last (H12)
+  await a.page.locator("#contracts").scrollIntoViewIfNeeded();
+  await expect(a.page.locator("#contracts")).toContainText("Contracts and their source");
+  await expect(a.page.locator("#contracts tbody tr").first()).toBeVisible();
+  await snap(a, J, "proof-contracts");
   expect(petId).toMatch(/^\d+$/);
 });
 

@@ -11,7 +11,8 @@ import { reach } from "../helpers/browser";
 import { inEveryLook, snap, test } from "./play";
 
 const J = "28-lamp";
-/** Two real FabX miners on X Layer (2026-12-02): the top one (level 4) and one at 59 FAB (level 2). */
+/** Two real FabX miners on X Layer (2026-12-02): the top one (level 4) and one at level 2, who had claimed 44.21 FAB in
+ * 24 claims by the fork's block (76,250,000, less the 20 confirmations the index leaves), read from X Layer's logs. */
 const TOP = "0x19dcb67c93be44c822fb1c317a6aa069966186f6";
 const SOME = "0x49d9153744ce0b781494d17c99cb98db9f90ceeb";
 
@@ -67,7 +68,7 @@ test("journey 28: a real miner takes the lamp and wears it; a wallet that never 
     .poll(async () => (await lampOf(run.api, SOME)).caughtUp, { timeout: 300_000, intervals: [5_000] })
     .toBe(true);
   const truth = await lampOf(run.api, SOME);
-  expect(truth).toMatchObject({ level: 2, fab: "59" });
+  expect(truth).toMatchObject({ level: 2, fab: "44.21", claims: 24 });
 
   const p = await player(look);
   const { page } = p;
@@ -75,7 +76,7 @@ test("journey 28: a real miner takes the lamp and wears it; a wallet that never 
   await heldWallet(page, SOME);
   await sheet(page, "me");
   const card = await reach(page, ".miner-lamp");
-  await expect(card).toContainText("59 FAB mined: a steady glow");
+  await expect(card).toContainText("44.21 FAB mined: a steady glow");
   await expect(card).toContainText(`${truth.claims} claim`);
   await expect(card.locator(".miner-lamp-source a").first()).toHaveAttribute(
     "href",

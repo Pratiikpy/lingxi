@@ -49,7 +49,7 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
   };
 
   return (
-    <div className="holder-gift miner-lamp">
+    <div className="miner-lamp">
       <p className="label">{L("Miner's lamp", "矿工灯")}</p>
       <p className="small">
         {L(
