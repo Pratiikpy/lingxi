@@ -21,7 +21,7 @@ import { play } from "../../game/sound";
 import { mindParts, programFor, useGame } from "../../game/store";
 import { Icon } from "../icons";
 import { Chips } from "../parts";
-import { MOOD_NAMES, WANT_NAMES, chipsFor, namesOf } from "../ruleText";
+import { FIELD_NAMES, MOOD_NAMES, WANT_NAMES, chipsFor, namesOf } from "../ruleText";
 import "../teach.css";
 import { now } from "../../game/gameClock";
 import { NOT_ON_OFFER, REASON_KEY, useSpec } from "./shared";
@@ -169,24 +169,24 @@ export function Builder({
   const [conds, setConds] = useState<Record<string, number[]>>({ event: [2] });
   const [want, setWant] = useState(2);
   const [mood, setMood] = useState(3);
+  // P32: a row keeps its place when its last value is turned off, so the player can pick another in it; a row with no
+  // value is simply not part of the rule
   const toggle = (f: string, v: number) =>
     setConds((c) => {
       const cur = c[f] ?? [];
       const next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v].sort((a, b) => a - b);
-      const out = { ...c };
-      if (next.length) out[f] = next;
-      else delete out[f];
-      return out;
+      return { ...c, [f]: next };
     });
   const [adding, setAdding] = useState<string>("");
-  const rule: Rule = { when: conds, then: { want, mood }, label: "my rule" };
-  const valid = Object.keys(conds).length > 0;
+  const when = Object.fromEntries(Object.entries(conds).filter(([, on]) => on.length > 0));
+  const rule: Rule = { when, then: { want, mood }, label: "my rule" };
+  const valid = Object.keys(when).length > 0;
   return (
     <div className="builder">
       <p className="label">{t("teach.when")}</p>
       {Object.entries(conds).map(([f, on]) => (
         <div key={f} className="cond">
-          <div className="vals" role="group" aria-label={f}>
+          <div className="vals" role="group" aria-label={FIELD_NAMES[lang][f] ?? f}>
             {namesOf(f)[lang].map((name, v) => (
               <button
                 key={v}

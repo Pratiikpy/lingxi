@@ -114,6 +114,30 @@ export const WANT_NAMES: Names = {
 };
 export const MOOD_NAMES: Names = { en: ["grumpy", "calm", "happy", "excited"], zh: ["不高兴", "平静", "开心", "兴奋"] };
 
+/** What each input a rule can read is called, for a field's own label (the circuit view, the builder's rows). */
+export const FIELD_NAMES: { en: Record<string, string>; zh: Record<string, string> } = {
+  en: {
+    hunger: "hunger",
+    joy: "joy",
+    energy: "energy",
+    clean: "clean",
+    time: "time",
+    action: "action",
+    event: "event",
+    owner: "owner",
+  },
+  zh: {
+    hunger: "饥饿",
+    joy: "心情",
+    energy: "精神",
+    clean: "清洁",
+    time: "时间",
+    action: "动作",
+    event: "事件",
+    owner: "主人",
+  },
+};
+
 export interface RuleChips {
   when: string[];
   then: string;

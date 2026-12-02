@@ -23,18 +23,9 @@ import { useLang } from "../i18n";
 import { decidingPart } from "../game/store";
 import { noteEvent } from "../game/tally";
 import { useRulesCheck } from "../game/rulesCheck";
-import { MOOD_NAMES, WANT_COLORS, WANT_NAMES } from "./ruleText";
+import { FIELD_NAMES, MOOD_NAMES, WANT_COLORS, WANT_NAMES } from "./ruleText";
 
-const FIELD_ZH: Record<string, string> = {
-  hunger: "饥饿",
-  joy: "心情",
-  energy: "精神",
-  clean: "清洁",
-  time: "时间",
-  action: "动作",
-  event: "事件",
-  owner: "主人",
-};
+const FIELD_ZH = FIELD_NAMES.zh;
 
 export function BrainView({ pet, reduceMotion }: { pet: Pet; reduceMotion: boolean }) {
   const { lang } = useLang();

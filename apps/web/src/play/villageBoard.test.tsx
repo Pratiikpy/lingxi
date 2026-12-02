@@ -136,6 +136,26 @@ describe("the village board", () => {
     expect(host.textContent).toContain("Proposed. Voting opens on Saturday.");
   });
 
+  it("turning a condition's last choice off keeps its row, so another can be picked in it (P32)", async () => {
+    await draw();
+    await click("Propose a lesson for Sprout (2 left this week)");
+    const row = () => host.querySelector('.builder [role="group"]');
+    expect(row()?.getAttribute("aria-label"), "the row is named for a person, not by its key (P33)").toBe("event");
+    await click("toy near");
+    expect(row(), "the row stays when its last choice is off").not.toBeNull();
+    await click("something scary");
+    await click("Look at it");
+    expect(host.querySelector(".rule-preview")?.textContent).toContain("something scary");
+    await click("Propose to the village");
+    expect(village.sent[0]).toMatchObject({ rule: { when: { event: [3] } } });
+  });
+
+  it("in Chinese a condition row is named in Chinese (P33)", async () => {
+    await draw("zh");
+    await click("给小苗提一条课");
+    expect(host.querySelector('.builder [role="group"]')?.getAttribute("aria-label")).toBe("事件");
+  });
+
   it("a refusal is said in the player's words, never as a code", async () => {
     village.answer = { ok: false, reason: "duplicate" };
     await draw();
