@@ -6,7 +6,7 @@
  * that stays green has stopped guarding its fix; a patch that no longer applies means the fixed code moved and the
  * patch must follow it; a revert that no longer builds proves nothing.
  *
- *   pnpm revert:check [--only <id>[,<id>]] [--changed <commit>] [--list] [--keep]
+ *   pnpm revert:check [--only <id>[,<id>]] [--changed <commit>] [--shard <k>/<n>] [--list] [--keep]
  *
  * `--list` names the entries that would run and stops; `--keep` leaves the worktree for a look.
  *
@@ -146,6 +146,9 @@ function check(wt: string, reg: Regression): { outcome: Outcome; detail: string 
   const patch = join(root, "scripts/regressions", `${reg.id}.patch`);
   execFileSync("git", ["checkout", "--", "."], { cwd: wt });
   execFileSync("git", ["clean", "-fdq", "-e", "node_modules"], { cwd: wt });
+  // a patch that no longer applies is said at once, before its test runs (an end-to-end test takes minutes)
+  const fits = sh("git", ["apply", "--check", "--whitespace=nowarn", patch], wt);
+  if (fits.status !== 0) return { outcome: "patch-does-not-apply", detail: fits.stderr.trim() };
   const clean = runTest(wt, reg.test);
   if (clean.result === "missing") return { outcome: "test-not-found", detail: clean.detail };
   if (clean.result !== "pass") return { outcome: "test-fails-on-clean-code", detail: clean.detail };
@@ -188,6 +191,15 @@ function main(): void {
         : `${changed || "no commit"} is not known here: every entry`,
     );
     if (!list.length) return;
+  }
+  // `--shard k/n`: this run takes every n-th entry from the k-th, so a nightly run of all of them is split across jobs
+  const shard = valueOf("--shard");
+  if (shard) {
+    const m = /^(\d+)\/(\d+)$/.exec(shard);
+    const k = Number(m?.[1]);
+    const n = Number(m?.[2]);
+    if (!m || n < 1 || k < 1 || k > n) throw new Error(`--shard takes k/n, as 2/4; not ${shard}`);
+    list = list.filter((_, i) => i % n === k - 1);
   }
   // `--list`: say which entries would run, and stop
   if (process.argv.includes("--list")) return void console.log(list.map((r) => r.id).join(" "));

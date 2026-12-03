@@ -202,7 +202,13 @@ jobs:
     # is why this runs here rather than on a PC short of memory (A35).
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    # all of them in one job ran past GitHub's four hours: each job takes every fourth entry
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
+      SHARD: ${{ matrix.shard }}/4
       EVENT: ${{ github.event_name }}
       BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
       NAMED: ${{ inputs.revert }}
@@ -223,11 +229,11 @@ jobs:
         id: pick
         run: |
           if [ "$EVENT" = "push" ] || [ "$EVENT" = "pull_request" ]; then
-            ids=$(pnpm exec tsx scripts/revert-check.mts --changed "$BEFORE" --list)
+            ids=$(pnpm exec tsx scripts/revert-check.mts --changed "$BEFORE" --shard "$SHARD" --list)
           elif [ -n "$NAMED" ]; then
-            ids=$(pnpm exec tsx scripts/revert-check.mts --only "$NAMED" --list)
+            ids=$(pnpm exec tsx scripts/revert-check.mts --only "$NAMED" --shard "$SHARD" --list)
           else
-            ids=$(pnpm exec tsx scripts/revert-check.mts --list)
+            ids=$(pnpm exec tsx scripts/revert-check.mts --shard "$SHARD" --list)
           fi
           echo "ids=${ids// /,}" >> "$GITHUB_OUTPUT"
           echo "checking: ${ids:-nothing}"
@@ -249,7 +255,7 @@ jobs:
         if: failure() && steps.pick.outputs.ids != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: revert-logs
+          name: revert-logs-${{ matrix.shard }}
           include-hidden-files: true
           path: |
             ${{ runner.temp }}/revert/*/test-results/
