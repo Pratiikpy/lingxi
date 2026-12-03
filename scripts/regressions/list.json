@@ -939,7 +939,7 @@
     "id": "A39-diary-shelf-full",
     "row": "A39",
     "bug": "the diary shelf grew without bound",
-    "test": { "kind": "vitest", "dir": "services/api", "file": "test/diaries.test.ts", "name": "refuses a new diary when the shelf is full, and keeps every diary it had" }
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/diaries.test.ts", "name": "a full shelf takes a new diary by letting the least recently published or read go" }
   },
   {
     "id": "A39-diary-age-on-chain-clock",
@@ -1017,7 +1017,7 @@
     "id": "A41-idle-pets-go-home",
     "row": "A41",
     "bug": "agent pets never left, so the store could be filled for good",
-    "test": { "kind": "vitest", "dir": "services/api", "file": "test/agentApi.test.ts", "name": "an agent pet nobody has looked at for 30 days goes home, and its place counts again" }
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/agentApi.test.ts", "name": "an agent pet nobody has cared for in 30 days goes home" }
   },
   {
     "id": "A42-key-kept-before-sending",
@@ -1634,7 +1634,7 @@
   {"id": "G4-visitor-needs", "row": "G4", "bug": "every visitor came to every pet, so what a pet was taught brought no one new", "test": {"kind": "vitest", "dir": "packages/game", "file": "test/longLife.test.ts", "name": "a visitor with a need comes only when it is met, and every one can be met"}},
   {"id": "G4-keepsakes", "row": "G4", "bug": "a visitor never left anything, however often it came", "test": {"kind": "vitest", "dir": "packages/game", "file": "test/longLife.test.ts", "name": "keepsakes come on the 3rd and 10th visit, once each, and every home piece among them exists"}},
   {"id": "G4-seasons-turn", "row": "G4", "bug": "the world stayed in one season, so its visitors and keepsakes never changed", "test": {"kind": "vitest", "dir": "packages/game", "file": "test/longLife.test.ts", "name": "turn every four weeks through all four and come round again"}},
-  {"id": "G4-requests-offered", "row": "G4", "bug": "the residents never asked for anything once their stories ended: the daily loop held only taps", "test": {"kind": "vitest", "dir": "packages/world", "file": "test/questline.test.ts", "name": "on about half the days the social daily is a resident's request, and every request comes round within four months"}},
+  {"id": "G4-requests-offered", "row": "G4", "bug": "the residents never asked for anything once their stories ended: the daily loop held only taps", "test": {"kind": "vitest", "dir": "packages/world", "file": "test/questline.test.ts", "name": "on about half the days the social daily is a resident's request"}},
   {"id": "G4-mentor-own", "row": "G4", "bug": "an elder could pass a lesson to any pet, not only its own child", "test": {"kind": "vitest", "dir": "packages/game", "file": "test/longLife.test.ts", "name": "an elder passes one of its lessons to its own child; not a younger pet, not a stranger's child"}},
   {"id": "G4-goal-rounds", "row": "G4", "bug": "the community goals ended on 1 December and nothing came after them", "test": {"kind": "vitest", "dir": "packages/world", "file": "test/goals.test.ts", "name": "names the round running now and when the next begins, every month for a year"}},
   {"id": "G9-habit-lines", "row": "G9", "bug": "every pet said the same line for the same choice, whatever it had become", "test": {"kind": "vitest", "dir": "packages/game", "file": "test/personality.test.ts", "name": "the same choice is told in each pet's own way, and a pet with no habit yet keeps the plain line"}},
