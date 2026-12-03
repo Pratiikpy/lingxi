@@ -1,9 +1,10 @@
 --- a/deploy/watchdog-rules.mjs
 +++ b/deploy/watchdog-rules.mjs
-@@ -28,6 +28,5 @@
-   if (now < w.quietUntil) return { watch: next, action: null };
-   const acted = { localFails: 0, publicFails: 0, quietUntil: now + QUIET_MS };
-   if (localFails >= FAILS_TO_ACT) return { watch: acted, action: "restart-server" };
--  if (beat.local && publicFails >= FAILS_TO_ACT) return { watch: acted, action: "restart-tunnel" };
+@@ -40,7 +40,6 @@ export function decide(w, beat, now) {
+   const acted = { localFails: 0, localSlowOnly: true, publicFails: 0, quietUntil: now + QUIET_MS };
+   if (localFails >= (localSlowOnly ? SLOW_FAILS_TO_ACT : FAILS_TO_ACT))
+     return { watch: acted, action: "restart-server" };
+-  if (localOk && publicFails >= FAILS_TO_ACT) return { watch: acted, action: "restart-tunnel" };
    return { watch: next, action: null };
  }
+ 

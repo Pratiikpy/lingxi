@@ -2,11 +2,11 @@
 +++ b/docs/readme/shots.json
 @@ -18,9 +18,5 @@
    "tree.png": {
-     "commit": "c95e397af177e4fc59c16371f2a60021fae2733f",
-     "at": "2026-11-21"
+     "commit": "0e3ee29dcbce377caf8c927cc330dfe670eeeb92",
+     "at": "2026-11-29"
 -  },
 -  "world.png": {
--    "commit": "c95e397af177e4fc59c16371f2a60021fae2733f",
--    "at": "2026-11-21"
+-    "commit": "0e3ee29dcbce377caf8c927cc330dfe670eeeb92",
+-    "at": "2026-11-29"
    }
  }

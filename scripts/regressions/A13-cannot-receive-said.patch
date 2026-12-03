@@ -1,11 +1,19 @@
---- a/apps/web/src/game/chain.ts
-+++ b/apps/web/src/game/chain.ts
-@@ -379,7 +379,7 @@ export const useChain = create<ChainState>((set, get) => ({
-       set({ record: activeRecord(), busy: "idle" });
-     } catch (e) {
-       // an address whose code refuses tokens is told so (A13); any other failure by its first line
--      set({ busy: "idle", error: refusesTokens(e) ? "cannotReceive" : firstLine(e) });
-+      set({ busy: "idle", error: firstLine(e) });
-     }
-   },
-   saveToday: async (pet, onSaved, quiet = false) => {
+--- a/apps/web/src/game/chainRefusals.ts
++++ b/apps/web/src/game/chainRefusals.ts
+@@ -2,7 +2,7 @@
+  * X Layer's refusals said in words a player can act on (P7: out of chain.ts): the registry's custom errors and the
+  * Breeder's, read from the revert wherever viem put it.
+  */
+-import { petRegistryAbi, refusesTokens, LineMismatchError, RevertedOnChain, revertName } from "@lingxi/chain";
++import { petRegistryAbi, LineMismatchError, RevertedOnChain, revertName } from "@lingxi/chain";
+ import { firstLine } from "./errorText";
+ 
+ /** The registry's refusals the chain panel explains, by the contract's own error name (A19). */
+@@ -18,7 +18,6 @@ export const REGISTRY_REFUSALS: Record<string, string> = {
+  * first line.
+  */
+ export function chainReason(e: unknown): string {
+-  if (refusesTokens(e)) return "cannotReceive";
+   if (e instanceof LineMismatchError) return "notThisPet";
+   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
+   if (e instanceof RevertedOnChain) return "revertedOnChain";

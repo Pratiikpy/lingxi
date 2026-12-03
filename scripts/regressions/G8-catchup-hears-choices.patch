@@ -1,9 +1,9 @@
 --- a/packages/game/src/sim.ts
 +++ b/packages/game/src/sim.ts
-@@ -271,7 +271,6 @@ export function catchUp(p0: Pet, now: number, brain: Brain, eventAt: (beat: numb
-     if (p.hibernating) continue;
-     const awake = !p.asleep;
+@@ -408,7 +408,6 @@ export function catchUp(
      think(p, brain, b, ACTION.none, eventAt(b), false);
+     // the floor holds against what the pet does on its own too, a sulk or a romp, while its owner is away (G5)
+     holdFloor(p, before);
 -    if (chose && awake) chose(p.last.want, b);
    }
    p.beat = target;

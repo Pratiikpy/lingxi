@@ -1,9 +1,9 @@
---- a/apps/web/src/game/chain.ts
-+++ b/apps/web/src/game/chain.ts
-@@ -144,8 +144,7 @@ const REGISTRY_REFUSALS: Record<string, string> = {
- function chainReason(e: unknown): string {
-   if (refusesTokens(e)) return "cannotReceive";
+--- a/apps/web/src/game/chainRefusals.ts
++++ b/apps/web/src/game/chainRefusals.ts
+@@ -22,8 +22,7 @@ export function chainReason(e: unknown): string {
    if (e instanceof LineMismatchError) return "notThisPet";
+   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
+   if (e instanceof RevertedOnChain) return "revertedOnChain";
 -  const refused = revertName(e, petRegistryAbi);
 -  return (refused && REGISTRY_REFUSALS[refused]) || firstLine(e);
 +  return firstLine(e);

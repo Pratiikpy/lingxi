@@ -1,6 +1,6 @@
---- a/apps/web/src/i18n/strings.ts
-+++ b/apps/web/src/i18n/strings.ts
-@@ -37,7 +37,7 @@ export const en = {
+--- a/apps/web/src/i18n/strings.en.ts
++++ b/apps/web/src/i18n/strings.en.ts
+@@ -40,7 +40,7 @@ export const en = {
    "note.ate": "{name} ate it all up.",
    "note.overfed": "{name} was already full. A little grumpy now.",
    "note.woke": "{name} woke up for food.",

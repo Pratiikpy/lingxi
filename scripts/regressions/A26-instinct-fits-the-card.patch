@@ -1,10 +1,10 @@
 --- a/apps/web/src/game/store.ts
 +++ b/apps/web/src/game/store.ts
-@@ -384,7 +384,6 @@ export const useGame = create<GameState>((set, get) => ({
+@@ -623,7 +623,6 @@ export const useGame = create<GameState>((set, get) => ({
      if (!pet) return { ok: false, reason: "badCircuit" };
      if (pet.away || pet.sitting) return { ok: false, reason: "notYours" };
      // a circuit its card could not carry would leave friends, seasons and duels reading an old card (A26)
 -    if (!instinctFits(o.parts)) return { ok: false, reason: "tooLong" };
-     const inst = instinctBrain(o);
-     if (!inst) return { ok: false, reason: "badCircuit" };
-     const caught = catchUp(pet, gameNow(), brainOf(pet));
+     // a circuit too big to run each beat, counted before it is compiled (A38): every friend who meets the pet runs it too
+     const gates = instinctGates(o);
+     if (gates !== null && gates > INSTINCT_MAX_GATES) return { ok: false, reason: "tooManyGates", gates };

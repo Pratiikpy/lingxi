@@ -1,6 +1,6 @@
 --- a/apps/web/src/play/play.css
 +++ b/apps/web/src/play/play.css
-@@ -1034,10 +1034,9 @@
+@@ -1348,10 +1348,9 @@ html:has(.sheet) {
  /* the level, its bar and the skills button wrap on a narrow phone rather than push the sheet sideways (A125) */
  .lv {
    display: inline-flex;
@@ -9,6 +9,6 @@
    align-items: center;
    gap: 6px 8px;
 -  max-width: 100%;
-   font-family: var(--display);
+   font-family: var(--label);
+   font-weight: 700;
  }
- .lv-skills {

@@ -1,11 +1,11 @@
 --- a/apps/web/src/play/parts.tsx
 +++ b/apps/web/src/play/parts.tsx
-@@ -170,7 +170,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
-   const ledger = useBadges((s) => s.ledger);
-   const offered = today?.offered ?? [];
-   const done = today ? today.done.length : 0;
--  const next = offered.map((id) => QUESTLINE.find((q) => q.id === id)).find((q) => q && !today!.done.includes(q.id));
-+  const next = undefined as (typeof QUESTLINE)[number] | undefined;
+@@ -343,7 +343,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
+   // D4: one whose count is reached waits to be handed in; it is named first, and said to be ready
+   const open = offered.map((id) => QUESTLINE.find((q) => q.id === id)).filter((q) => q && !today!.done.includes(q.id));
+   const ready = open.find((q) => statuses[q!.id] === "ready");
+-  const next = ready ?? open[0];
++  const next = undefined as (typeof open)[number];
    const met = VISITORS.filter((v) => album[v.id]).length;
    const badges = BADGES.filter((b) => tierOf(b, ledger) > 0).length;
    const pieces = DECOR.length;

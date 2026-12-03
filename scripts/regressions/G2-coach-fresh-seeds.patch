@@ -1,6 +1,6 @@
 --- a/packages/game/src/coach.ts
 +++ b/packages/game/src/coach.ts
-@@ -42,7 +42,7 @@ export const FIGHT_LESSONS: readonly FightLesson[] = [
+@@ -56,7 +56,7 @@ export const FIGHT_LESSONS: readonly FightLesson[] = [
   * Practice spars the coach fights for each lesson. G2: 24 picked the luckiest of ten lessons often enough that a
   * suggestion could lose more fights on fresh seeds than the pet did before; 96, with a clear margin, does not.
   */
@@ -9,12 +9,12 @@
  /** A lesson is suggested only when it wins at least this many more practice spars than the pet does now. */
  export const COACH_MARGIN = 5;
  
-@@ -146,7 +146,7 @@ export function coach(input: {
-     const check = checkMindLesson(spec, stage, l.rule);
-     if (!check.ok) continue;
-     const wins = winsAgainst(fighterOfMind("me", { ...spec, lessons: [l.rule, ...lessons] }, level), opponent, seed, result.version);
+@@ -223,7 +223,7 @@ export function coach(input: {
+       seed,
+       result.version,
+     );
 -    if (wins >= before + COACH_MARGIN && (!best || wins > best.wins)) best = { lesson: l, wins };
 +    if (wins > before && (!best || wins > best.wins)) best = { lesson: l, wins };
    }
-   if (best) return { key: FIXES[best.lesson.id] ?? diagnose(result, side), lesson: best.lesson, before, after: best.wins };
-   // nothing it has room for helps (or it has no room): try each lesson it holds swapped for each fight lesson, the new one
+   if (best)
+     return { key: FIXES[best.lesson.id] ?? diagnose(result, side), lesson: best.lesson, before, after: best.wins };

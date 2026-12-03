@@ -6,6 +6,6 @@
      title: "Where these proofs come from",
 -    lede: "Every read of X Layer on this page comes from your browser: your own RPC first if you add one, then X Layer's public RPCs, and Lingxi's server only if all of those fail. Three things come from Lingxi's server instead: Sourcify's verdicts on the contracts (each row links to Sourcify itself), a pet's history (each row links to its transaction on X Layer) and its published diary (checked against X Layer before it is shown).",
 +    lede: "Every read of X Layer on this page comes from your browser: your own RPC first if you add one, then X Layer's public RPCs, and Lingxi's server only if all of those fail. Every check on this page reads X Layer from your browser. Also: Sourcify's verdicts on the contracts (each row links to Sourcify itself), a pet's history (each row links to its transaction on X Layer) and its published diary (checked against X Layer before it is shown).",
-     asked: "Asked, in order",
-     answered: "Answered so far",
-     none: "nothing yet",
+     // the on-chain copy has no server: its own wording (A127)
+     ledeOnChain:
+       "Every read of X Layer on this page comes from your browser: your own RPC first if you add one, then X Layer's public RPCs. This copy of the page is served from X Layer itself and has no server to fall back on. Sourcify's verdicts on the contracts are asked of Sourcify directly; a pet's history and its published diary come from Lingxi's indexer (each history row links to its transaction on X Layer, and the diary is checked against X Layer before it is shown).",

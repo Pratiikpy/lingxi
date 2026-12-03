@@ -1,6 +1,6 @@
---- a/apps/web/public/circuits.html
-+++ b/apps/web/public/circuits.html
-@@ -99,7 +99,7 @@ let rpc = 0;
+--- a/apps/web/circuits.html
++++ b/apps/web/circuits.html
+@@ -114,7 +114,7 @@ let rpc = 0;
  let line = Promise.resolve();
  const inTurn = (fn) => { const p = line.then(fn, fn); line = p.catch(() => undefined); return p; };
  const pause = (ms) => new Promise((r) => setTimeout(r, ms));

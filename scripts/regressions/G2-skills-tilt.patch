@@ -1,11 +1,20 @@
 --- a/packages/game/src/spar2.ts
 +++ b/packages/game/src/spar2.ts
-@@ -69,7 +69,7 @@ const FEINT = 8;
-  * five points changes the result (spar2.test.ts).
-  */
- const SKILL_POWER_TENTHS = 2;
--const SKILL_HP_SHARE = 0.1;
-+const SKILL_HP_SHARE = 1;
- const SKILL_STAMINA_SHARE = 0.5;
- /** a quarter of the guard skills' percent, carried from guard to guard; half a dodge point is half a percent on a 200 roll */
- const SKILL_GUARD_SHARE = 0.25;
+@@ -146,7 +146,7 @@ export const V2_RULES: SparRules = {
+   feint: 8,
+   levelDivisor: 2,
+   skillPowerTenths: 2,
+-  skillHpShare: 0.1,
++  skillHpShare: 1,
+   skillStaminaShare: 0.5,
+   skillGuardShare: 0.25,
+   skillDodgeShare: 0.5,
+@@ -211,7 +211,7 @@ const costAt = (r: SparRules, m: Move, mood: number) => r.moveCost[m] + (r.moveC
+ export const V4_RULES: SparRules = {
+   ...V3_RULES,
+   version: "LX-SPAR/4",
+-  skillHpShare: 0.05,
++  skillHpShare: 1,
+   skillHealShare: 0.2,
+   boostAtFaceValue: true,
+ };

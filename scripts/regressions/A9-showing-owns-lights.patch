@@ -1,21 +1,14 @@
 --- a/apps/web/src/play/Games.tsx
 +++ b/apps/web/src/play/Games.tsx
-@@ -10,7 +10,6 @@ import { drawPet } from "@lingxi/art";
- import { type GameId, type Pet, SEASONAL, afterSwaps, nextPattern, seasonOf, shuffles, stageOf, starsFor, toVisible } from "@lingxi/game";
- import { HOME, ITEM, ROOMS } from "@lingxi/world";
+@@ -22,7 +22,6 @@ import {
+ } from "@lingxi/game";
+ import { ITEM, roomOrHome } from "@lingxi/world";
  import { useWorld } from "../game/world";
 -import { PRESS_MS, showSteps } from "../game/patternShow";
  import { LifePanel } from "./Jobs";
  import { useLang } from "../i18n";
  import { useGame } from "../game/store";
-@@ -219,51 +218,37 @@ const PADS: Array<[IconName, string]> = [
- function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
-   const lang = useLang((s) => s.lang) as Lang;
-   const reduce = useReducedMotion() ?? false;
--  const [seed] = useState(() => (Math.random() * 2 ** 31) | 0);
--  const [seq, setSeq] = useState<number[]>(() => nextPattern([], seed));
-+  const seed = useRef((Math.random() * 2 ** 31) | 0);
-+  const [seq, setSeq] = useState<number[]>(() => nextPattern([], seed.current));
+@@ -281,46 +280,32 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
    const [lit, setLit] = useState<number | null>(null);
    const [phase, setPhase] = useState<"show" | "input">("show");
    const [pos, setPos] = useState(0);
@@ -78,21 +71,12 @@
      if (seq[pos] !== k) {
        play("error");
        onEnd(seq.length - 1);
-@@ -272,7 +257,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
-     play("pop");
-     if (pos + 1 === seq.length) {
-       if (seq.length >= 8) return onEnd(seq.length);
--      setSeq(nextPattern(seq, seed));
-+      setSeq(nextPattern(seq, seed.current));
-       setPhase("show");
-     } else setPos(pos + 1);
-   };
-@@ -284,7 +269,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
-       </div>
-       <div className="pads">
-         {PADS.map(([icon, color], k) => (
--          <button key={k} type="button" className={`pad${litPad === k ? " lit" : ""}`} style={{ ["--pad" as string]: color }} onClick={() => press(k)} disabled={phase !== "input"} aria-label={icon}>
-+          <button key={k} type="button" className={`pad${lit === k ? " lit" : ""}`} style={{ ["--pad" as string]: color }} onClick={() => press(k)} disabled={phase !== "input"} aria-label={icon}>
-             <Icon name={icon} size={30} />
-           </button>
-         ))}
+@@ -346,7 +331,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
+           <button
+             key={k}
+             type="button"
+-            className={`pad${litPad === k ? " lit" : ""}`}
++            className={`pad${lit === k ? " lit" : ""}`}
+             style={{ ["--pad" as string]: color }}
+             onClick={() => press(k)}
+             disabled={phase !== "input"}

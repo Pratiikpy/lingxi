@@ -1,11 +1,10 @@
 --- a/packages/game/src/sim.ts
 +++ b/packages/game/src/sim.ts
-@@ -386,8 +386,6 @@ export interface CareResult {
-  */
- export function care(p0: Pet, c: Care, now: number, brain: Brain, event = EVENT.none): CareResult {
-   const p = cloneForEdit(catchUp(p0, now, brain));
--  // any care starts the floor's four days again (G5)
--  p.uncaredBeats = 0;
-   let action: number = ACTION.none;
-   let note: CareResult["note"] = "listened";
-   const wakes = c.kind === "use" && c.item.wake === true;
+@@ -356,7 +356,6 @@ function holdFloor(p: Pet, before: Pet["meters"]): void {
+ function answered(p: Pet, needs: ReadonlyArray<0 | 1 | 2 | 3>): void {
+   if (!needs.length) return;
+   const since = sinceCaredOf(p);
+-  for (const i of needs) since[i] = 0;
+   p.sinceCared = since;
+   delete p.uncaredBeats;
+ }

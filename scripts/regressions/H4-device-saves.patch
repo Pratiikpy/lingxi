@@ -1,6 +1,6 @@
---- a/apps/web/src/game/chain.ts
-+++ b/apps/web/src/game/chain.ts
-@@ -128,8 +128,6 @@ export interface ChainRecord {
+--- a/apps/web/src/game/chainRecords.ts
++++ b/apps/web/src/game/chainRecords.ts
+@@ -39,8 +39,6 @@ export interface ChainRecord {
  
  /** Whether auto-save is on now, ending soon, or off. */
  export function autoStatus(r: ChainRecord | null, nowMs: number): "on" | "ending" | "off" {

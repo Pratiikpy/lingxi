@@ -1,11 +1,15 @@
 --- a/apps/web/src/game/writer.ts
 +++ b/apps/web/src/game/writer.ts
-@@ -151,8 +151,6 @@ export function createWriter(o: WriterOptions) {
+@@ -180,11 +180,8 @@ export function createWriter(o: WriterOptions) {
+     // another page wrote the stamp: read what it wrote, not this page's storage, which may still lag (A70, A97)
+     stopWatching?.();
      stopWatching =
-       o.watch?.((key) => {
+-      o.watch?.((key, value) => {
++      o.watch?.((key) => {
          if (key !== stampKey) return;
--        const s = readStamp();
--        if (s && s.id !== id) set(false);
+-        const s = value === undefined ? readStamp() : parseStamp(value);
+-        if (newer(s)) set(false);
+-        else if (s && s.id !== id) writeStamp();
        }) ?? null;
      return true;
    };

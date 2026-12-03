@@ -15,6 +15,6 @@
  export const NEED_FLOOR = 240;
 -export const FLOOR_HOLDS = 4 * 24 * 60;
 +export const FLOOR_HOLDS = 12 * 60;
- export const LOW_DECAY_DIVISOR = 8;
- /** The longest absence whose decay is counted beat by beat (the brain thinks only through the last MAX_CATCH_UP of it). */
- export const DECAY_SPAN = 30 * 24 * 60;
+ /** The order of the four needs in sinceCared (and in the handheld's copy of it). */
+ export const NEED_ORDER = ["food", "joy", "clean", "energy"] as const;
+ /** Each need's beats since it was answered; a save from before D1 gives every need its one count. */

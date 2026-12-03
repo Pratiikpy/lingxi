@@ -1,11 +1,11 @@
---- a/apps/web/src/verify/VerifyApp.tsx
-+++ b/apps/web/src/verify/VerifyApp.tsx
-@@ -411,7 +411,7 @@ export function VerifyApp() {
-       if (end.join("") !== saved.join("")) {
-         // a pet kept after living in the browser, before its log started at the kept state: said as what it is (A66)
-         const fromBirth = replayed((n) => new Array(n).fill(0));
--        if (fromBirth && fromBirth.join("") === saved.join("")) {
-+        if (fromBirth && fromBirth.join("") === "never") {
-           fail(t.logFromBirth.replace("{n}", beats));
-           setLogBirth(true);
-           return "birth";
+--- a/apps/web/src/verify/logReplay.ts
++++ b/apps/web/src/verify/logReplay.ts
+@@ -116,7 +116,7 @@ export async function replayLogOnChain(
+     if (end.join("") !== saved.join("")) {
+       // a pet kept after living in the browser, before its log started at the kept state: said as what it is (A66)
+       const fromBirth = replayed((m) => new Array(m).fill(0));
+-      if (fromBirth && fromBirth.join("") === saved.join("")) return { kind: "birth", beats: words.length };
++      if (fromBirth && fromBirth.join("") === "never") return { kind: "birth", beats: words.length };
+       return { kind: "badState" };
+     }
+     return {

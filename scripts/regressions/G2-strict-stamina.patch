@@ -1,11 +1,11 @@
 --- a/packages/game/src/spar2.ts
 +++ b/packages/game/src/spar2.ts
-@@ -103,7 +103,7 @@ const costAt = (m: Move, mood: number) => MOVE_COST[m] + (mood === 3 && MOVE_COS
-  */
+@@ -244,7 +244,7 @@ export const rulesOf = (version: SparVersion): SparRules | undefined => RULES_OF
  export function allowedMove(version: SparVersion, out: number, stamina: number): Move {
    const want = MOVES[out & 7]!;
--  if (version === SPAR_V2) return costAt(want, (out >> 3) & 3) > stamina ? "rest" : want;
-+  if (version === SPAR_V2) return stamina <= 0 && want !== "rest" && want !== "tap" ? "rest" : want;
+   const r = rulesOf(version);
+-  if (r) return costAt(r, want, (out >> 3) & 3) > stamina ? "rest" : want;
++  if (r) return stamina <= 0 && want !== "rest" && want !== "tap" ? "rest" : want;
    return stamina <= 0 && want !== "rest" && want !== "tap" ? "rest" : want;
  }
  

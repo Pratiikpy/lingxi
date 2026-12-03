@@ -1,9 +1,9 @@
 --- a/apps/web/src/game/writer.ts
 +++ b/apps/web/src/game/writer.ts
-@@ -182,18 +182,5 @@
-  * once and never renews, so its stamp is read only when the browser cannot say.
-  */
- export async function heldElsewhere(o: { lockName?: string; stampKey?: string; locks?: LockQuery; storage: { getItem(k: string): string | null }; now: () => number }): Promise<boolean> {
+@@ -250,14 +250,6 @@ export async function heldElsewhere(o: {
+   storage: { getItem(k: string): string | null };
+   now: () => number;
+ }): Promise<boolean> {
 -  const lockName = o.lockName ?? LOCK_NAME;
 -  if (o.locks) {
 -    try {
@@ -12,11 +12,6 @@
 -      // the browser would not say: the stamp is all there is
 -    }
 -  }
--  try {
--    const s = JSON.parse(o.storage.getItem(o.stampKey ?? STAMP_KEY) ?? "null") as Stamp | null;
--    return !!s && typeof s.until === "number" && s.until > o.now();
--  } catch {
--    return false;
--  }
-+  return false;
- }
+   try {
+     const s = JSON.parse(o.storage.getItem(o.stampKey ?? STAMP_KEY) ?? "null") as Stamp | null;
+     return !!s && typeof s.until === "number" && s.until > o.now();

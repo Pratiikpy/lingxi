@@ -1,10 +1,10 @@
 --- a/apps/web/src/play/notice-lane.css
 +++ b/apps/web/src/play/notice-lane.css
-@@ -13,12 +13,3 @@
-   gap: 8px;
-   pointer-events: none;
+@@ -30,15 +30,6 @@
+ .notice-lane[data-under-dialog] > :not(.sr-only) {
+   visibility: hidden;
  }
--.notice-lane > :is(.toast, .quest-toast, .badge-toast, .rules-mark) {
+-.notice-lane > :is(.toast, .quest-toast, .badge-toast, .rules-mark, .voice) {
 -  position: relative;
 -  inset: auto;
 -  translate: none;
@@ -13,3 +13,6 @@
 -  max-width: 100%;
 -  pointer-events: auto;
 -}
+ /* B4: in the lane the pet's words sit far above the pet, so they carry its face instead of a tail pointing down */
+ .notice-lane > .voice {
+   display: flex;
