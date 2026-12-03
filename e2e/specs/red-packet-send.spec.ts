@@ -146,7 +146,10 @@ for (const look of [
     // and no take-back; judged by the device's own clock, it would look ended (A42). The game's clock corrects a wrong
     // device by the server's time and keeps that correction, so the case where only A42's fix stands is the hard one: no
     // correction kept from before, and the server's time out of reach
-    await page.route("**/api/time", (route) => route.abort());
+    // (answered with no usable time rather than refused, so the browser logs no network error)
+    await page.route("**/api/time", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ now: null }) }),
+    );
     await page.addInitScript(() => localStorage.removeItem("lingxi.clock.v1"));
     await page.clock.install({ time: Date.now() + 2 * 86_400_000 });
     await page.reload();
