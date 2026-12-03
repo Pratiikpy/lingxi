@@ -6,8 +6,8 @@
 import { randomBytes } from "node:crypto";
 import { expect, hatch, test } from "../fixtures";
 import { RoomSocket, keyedId, stored } from "../helpers/browser";
-import { spotFor, tapVisitor, visitorPoint } from "../helpers/room";
-import { viewOf } from "../../apps/web/src/scene/floor";
+import { spotFor, tapScene, visitorPoint } from "../helpers/room";
+import { HALF, floorSpot, viewOf } from "../../apps/web/src/scene/floor";
 
 /** A visitor's key whose lane is `lane`. */
 function keyFor(lane: number): string {
@@ -50,9 +50,13 @@ test("on a phone, visitors at the room's outermost lanes stand where it shows an
     const at = await visitorPoint(page, lane);
     expect(at, "the point tapped is inside what shows").toBeGreaterThan(shown.left);
     expect(at).toBeLessThan(shown.right);
+    // tapped on the inner side of where a visitor shown whole stands: a visitor left at its lane, half outside what shows,
+    // still shows its other half there, but never reaches this point (pets grew, so an edge tap alone no longer tells)
+    const whole = floorSpot(lane, shown, HALF.adult);
+    const inner = whole + Math.sign(64 - lane) * 0.45 * HALF.adult;
     let last = "";
     for (let tries = 0; tries < 12 && !(await card.isVisible()); tries++) {
-      last = await tapVisitor(page, lane, { nth: tries });
+      last = await tapScene(page, inner, 96);
       await page.waitForTimeout(250);
     }
     await expect(card, `the visitor at lane ${lane} is seen and picked (last tap ${last})`).toBeVisible();
