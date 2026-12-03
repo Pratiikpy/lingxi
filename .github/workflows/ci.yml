@@ -202,13 +202,14 @@ jobs:
     # is why this runs here rather than on a PC short of memory (A35).
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    # all of them in one job ran past GitHub's four hours: each job takes every fourth entry
+    # all of them in one job ran past GitHub's four hours, and four jobs ran 3 to 4 hours each with the browser entries
+    # (10 to 20 minutes apiece): each of twelve takes every twelfth entry
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
-      SHARD: ${{ matrix.shard }}/4
+      SHARD: ${{ matrix.shard }}/12
       EVENT: ${{ github.event_name }}
       BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
       NAMED: ${{ inputs.revert }}
