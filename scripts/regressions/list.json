@@ -1323,7 +1323,7 @@
     "id": "A98-sitting-writes-queued",
     "row": "A98",
     "bug": "two writes of one sitting file at once collided, a server error to the player",
-    "test": { "kind": "vitest", "dir": "services/api", "file": "test/sitting.test.ts", "name": "twenty pets sent home to one code at once never collide on a file, and stray temporary files are cleared (A98)" }
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/sittingQueue.test.ts", "name": "twenty homecomings at once to one code are all kept, where renames onto one file collide" }
   },
   {
     "id": "A77-answer-once",

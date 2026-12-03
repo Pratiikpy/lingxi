@@ -168,6 +168,11 @@
   :root:not([data-theme="light"]) .v-ok {
     color: #7fdca6;
   }
+  /* a check that failed, as readable on the dark card as one that passed (the light red was 3.5:1 there) */
+  :root:not([data-theme="light"]) .v-bad,
+  :root:not([data-theme="light"]) .v-err {
+    color: #ff9a82;
+  }
 }
 
 .v-all {
