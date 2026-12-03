@@ -90,15 +90,15 @@ describe("the lesson library", () => {
     expect(list.lessons).toEqual([expect.objectContaining({ by: "Bao", uses: 1 })]);
   });
 
-  it("a well-learned lesson needs reports from a third of the players who learned it, not three spoofed ones", () => {
+  it("a well-learned lesson needs reports from a third of the players who learned it, not a handful of spoofed ones", () => {
     const lib = createLibrary();
     lib.share(share, "Bao", "ip-0", 1);
     const key = lessonKey(share);
     for (let i = 1; i < 30; i++) lib.use(key, `ip-${i}`);
-    // three addresses, as an attacker with three proxies would have
-    for (const who of ["evil-1", "evil-2", "evil-3"]) lib.report(key, who);
+    // five addresses, as many as hide a little-learned lesson, as an attacker with five proxies would have
+    for (let i = 1; i <= 5; i++) lib.report(key, `evil-${i}`);
     expect(lib.list()).toHaveLength(1);
-    for (let i = 4; i <= 10; i++) lib.report(key, `evil-${i}`);
+    for (let i = 6; i <= 10; i++) lib.report(key, `evil-${i}`);
     expect(lib.list()).toHaveLength(0);
   });
 

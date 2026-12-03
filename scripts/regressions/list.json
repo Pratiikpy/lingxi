@@ -309,7 +309,7 @@
     "id": "H3-library-reports",
     "row": "H3",
     "bug": "three spoofed reports hid a lesson thirty players had learned",
-    "test": { "kind": "vitest", "dir": "services/api", "file": "test/library.test.ts", "name": "a well-learned lesson needs reports from a third of the players who learned it, not three spoofed ones" }
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/library.test.ts", "name": "a well-learned lesson needs reports from a third of the players who learned it, not a handful of spoofed ones" }
   },
   {
     "id": "H3-library-labels",
