@@ -1,11 +1,11 @@
 --- a/services/api/src/live.ts
 +++ b/services/api/src/live.ts
-@@ -454,7 +454,7 @@ export class LiveRooms {
-  */
+@@ -626,7 +626,7 @@ export class LiveRooms {
  export function addressOf(req: IncomingMessage): string {
    const cf = req.headers["cf-connecting-ip"];
--  if (typeof cf === "string" && isIP(cf.trim())) return callerOf(cf.trim());
-+  if (typeof cf === "string" && isIP(cf.trim())) return cf.trim();
-   const remote = req.socket.remoteAddress;
-   return remote && isIP(remote) ? callerOf(remote) : "local";
+   // a header sent twice is not one address
+-  return callerFrom(Array.isArray(cf) ? "" : cf, req.socket.remoteAddress);
++  return Array.isArray(cf) ? "" : (cf ?? req.socket.remoteAddress ?? "local");
  }
+ 
+ /** Attaches live rooms to an HTTP server at /live, accepting only allowed origins and a few connections per address. */

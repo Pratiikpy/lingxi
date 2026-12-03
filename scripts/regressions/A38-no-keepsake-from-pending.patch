@@ -1,9 +1,9 @@
 --- a/services/api/src/season.ts
 +++ b/services/api/src/season.ts
-@@ -190,7 +190,6 @@ export function createSeasonStore(file?: string, now: () => number = Date.now, s
-         if (w.award && (w.award.brainId || w.award.none === "noWallet" || w.award.tries >= MAX_TRIES)) continue;
+@@ -373,7 +373,6 @@
+         if (awardFinal(w.award)) continue;
          // the keepsake goes to the best-placed pet proven to be on X Layer, from standings fought for these entries
-         const s = source.get(week, w.entries);
+         const s = standingsOf(week, w);
 -        if (s.pending) continue;
          const standings = s.standings;
          const best = standings.find((row) => w.pets?.[row.key]) ?? standings[0]!;

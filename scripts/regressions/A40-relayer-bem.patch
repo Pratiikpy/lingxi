@@ -1,10 +1,12 @@
 --- a/services/api/src/relayer.ts
 +++ b/services/api/src/relayer.ts
-@@ -377,7 +377,6 @@ export class BrainRelayer {
-     const calls = await this.mintCalls(nands, latches).catch(() => 0);
+@@ -716,8 +716,7 @@ export class BrainRelayer {
      if (calls > 0) {
+       // an early refusal only: fees that cannot be read leave the mint itself to refuse a tape-out BEM cannot pay
        const f = await this.fees().catch(() => null);
--      if (f && f.feeIn === "bem" && f.bem < f.protocolFee * BigInt(calls)) return { ok: false, reason: "budget", detail: "the relayer's BEM is too low for the transistor fee" };
+-      if (f && f.feeIn === "bem" && f.bem < f.protocolFee * BigInt(calls))
+-        return { ok: false, reason: "relayLow", detail: "the relayer's BEM is too low for the transistor fee" };
++      void f;
      }
      // counted before anything is sent: a tape-out that reverts still spent gas
      this.store.used += 1;

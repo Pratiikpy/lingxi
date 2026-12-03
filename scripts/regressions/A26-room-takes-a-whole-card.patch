@@ -1,11 +1,11 @@
 --- a/services/api/src/live.ts
 +++ b/services/api/src/live.ts
-@@ -33,7 +33,7 @@ const MAX_FRAME = 12_288;
- /** A pet's card is the one message allowed to be longer: the game's whole card budget, with room for its envelope (A26). */
- const MAX_CARD_FRAME = 2 * CARD_MAX + 1_024;
- /** A card may hold as many lessons as a pet can learn (it was 8, which dropped a well-taught pet's card, A26). */
--const CARD_RULES = MAX_LESSONS;
-+const CARD_RULES = 8;
- const PROPOSAL_MS = 120_000;
- const SAY_MAX = 60;
- const NAME_MAX = 12;
+@@ -518,7 +518,7 @@ export class LiveRooms {
+         return;
+       }
+       case "card": {
+-        if (typeof m.lessons !== "string" || m.lessons.length > CARD_MAX) return;
++        if (typeof m.lessons !== "string" || m.lessons.length > 10_000) return;
+         // a pet card: its lessons, and for a child its family (parents' lessons), kept only in its own shape, so nothing
+         // a sender adds travels with it (A77); whoever uses it still validates it in full
+         // a card that does not read as one is kept as a short mark the game reads as damaged, so a friend is told the

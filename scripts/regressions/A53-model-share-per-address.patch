@@ -1,11 +1,10 @@
 --- a/services/api/src/tokenBudget.ts
 +++ b/services/api/src/tokenBudget.ts
-@@ -104,7 +104,7 @@ export function budgetedClient(client: Anthropic, budget: TokenBudget): Anthropi
-     (async (...args: Parameters<F>) => {
-       if (!budget.allow()) throw new BudgetSpent();
-       const caller = modelCaller.getStore();
--      if (!budget.allowFor(caller)) throw new ShareSpent();
-+
-       const res = (await create(...args)) as Usage;
-       budget.spend((res.usage?.input_tokens ?? 0) + (res.usage?.output_tokens ?? 0), caller);
-       return res;
+@@ -130,7 +130,6 @@
+       if (!opts.perAddress || address === undefined) return true;
+       const who = codeOf(address);
+       const mine = spentBy(who.by);
+-      if (mine >= opts.perAddress) return false;
+       if (who.net !== undefined && spentBy(who.net) >= opts.perAddress * PREFIX_SHARE) return false;
+       return state.used + held.used < opts.perDay * (1 - KEPT_FOR_LIGHT) || mine < opts.perAddress * LIGHT;
+     },

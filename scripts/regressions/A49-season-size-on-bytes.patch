@@ -1,6 +1,6 @@
---- a/services/api/src/server.ts
-+++ b/services/api/src/server.ts
-@@ -442,6 +442,7 @@ export function withSeason(app: Hono, store: SeasonStore, writes = new RateLimit
+--- a/services/api/src/routes/season.ts
++++ b/services/api/src/routes/season.ts
+@@ -38,6 +38,7 @@
    const who = (c: Context) => clientIp(c);
    app.post("/api/season/enter", async (c) => {
      if (!writes.take(who(c))) return busy(c);

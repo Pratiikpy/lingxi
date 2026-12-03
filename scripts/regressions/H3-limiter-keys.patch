@@ -1,10 +1,13 @@
 --- a/services/api/src/limit.ts
 +++ b/services/api/src/limit.ts
-@@ -18,7 +18,6 @@
-     const recent = held ? held.filter((t) => now - t < this.windowMs) : [];
-     // moved to the most-recent end on every request
-     if (held) this.hits.delete(key);
--    else while (this.hits.size >= this.maxKeys) this.hits.delete(this.hits.keys().next().value!);
-     if (recent.length >= this.max) {
-       this.hits.set(key, recent);
-       return false;
+@@ -232,8 +232,8 @@ export class RateLimiter {
+    * row, and an IPv4 caller's row, go only once their window has passed.
+    */
+   private room(adding: number, slot: number, spare: (i: number) => boolean): boolean {
+-    while (this.used + adding > this.rows * LOAD && this.rows < this.maxRows) this.resize(this.rows * 2);
+-    if (this.used + adding <= this.maxKeys) return true;
++    while (this.used + adding > this.rows * LOAD) this.resize(this.rows * 2);
++    return true;
+     if (slot !== this.noneIn) {
+       for (let seen = 0; seen < this.rows && this.used + adding > this.maxKeys; ) {
+         const i = this.cursor;

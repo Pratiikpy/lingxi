@@ -1155,7 +1155,7 @@
     "id": "A64-papers-atomic",
     "row": "A64",
     "bug": "a papers write cut short emptied every adoption paper",
-    "test": { "kind": "vitest", "dir": "services/api", "file": "test/papers.test.ts", "name": "a write that fails part way leaves the papers already kept whole" }
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/papersAtomic.test.ts", "name": "leaves the pet's papers as they were kept" }
   },
   {
     "id": "A64-library-makes-room",

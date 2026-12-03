@@ -1,11 +1,11 @@
 --- a/services/api/src/numbers.ts
 +++ b/services/api/src/numbers.ts
-@@ -246,7 +246,7 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
-     week: d.activity ? { since, ...d.activity(since), circuits: walked && Number(head) - walked.indexedTo <= CAUGHT_UP_BLOCKS ? walked.since : null } : null,
-     kept: d.keepers ? { ...d.keepers(), sponsors: d.sponsors ?? [] } : null,
-     // circuit ids start at 1, so the processor has taped nextId - 1 of them
--    circuits: d.circuits && walked ? { total: nextId - 1, minted: walked.minted, last7d: Number(head) - walked.indexedTo <= CAUGHT_UP_BLOCKS ? walked.since : null, indexedTo: walked.indexedTo, fromBlock: d.circuits.fromBlock ?? null, processor: d.circuits.processor } : null,
-+    circuits: d.circuits && walked ? { total: nextId - 1, minted: walked.minted, last7d: walked.since, indexedTo: walked.indexedTo, fromBlock: d.circuits.fromBlock ?? null, processor: d.circuits.processor } : null,
-     earned: ((e) => (e && d.contracts.marketOkb ? { ...e, indexedTo: d.sales.head(d.contracts.marketOkb) } : null))(d.contracts.marketOkb ? d.sales.earned(d.contracts.marketOkb) : null),
-     extras: extrasSold ? { room: Number(extrasSold[0]), looks: Number(extrasSold[1]), colours: Number(extrasSold[2]) } : null,
-     pins: pins === null ? null : Number(pins),
+@@ -421,7 +421,7 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
+   const walked = d.circuits ? d.circuits.counter.totals(since) : null;
+   const split = d.team ? d.team.byTeam(since) : null;
+   // the week's circuits from the processor's own count (C7); if that read fails, the walk's count once it is caught up
+-  const walkWeek = walked && Number(head) - walked.indexedTo <= CAUGHT_UP_BLOCKS ? walked.since : null;
++  const walkWeek = walked ? walked.since : null;
+   const chainWeek = d.circuits?.counter.week ? await d.circuits.counter.week(since).catch(() => null) : null;
+   const circuitsWeek = chainWeek ?? walkWeek;
+   const split24 = d.team ? d.team.byTeam(Math.floor(nowMs / 1000) - 86_400) : null;

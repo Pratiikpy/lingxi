@@ -1,10 +1,10 @@
---- a/services/api/src/server.ts
-+++ b/services/api/src/server.ts
-@@ -270,7 +270,6 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
+--- a/services/api/src/routes/site.ts
++++ b/services/api/src/routes/site.ts
+@@ -94,7 +94,6 @@
      c.header("Referrer-Policy", "strict-origin-when-cross-origin");
      c.header("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
-     const csp = policyFor(rootOf.get(c.req.raw) ?? null, c.req.path);
+     const csp = policyFor(rootOf.get(c.req.raw) ?? null, sent);
 -    if (csp) c.header("Content-Security-Policy", csp);
      // a page is always asked for again (a cheap 304 while unchanged), so no browser keeps one past a deploy (A4)
-     if (c.req.path === "/" || c.req.path.endsWith(".html")) c.header("Cache-Control", "no-cache");
-     if (c.req.path !== "/play.html") c.header("X-Frame-Options", "SAMEORIGIN");
+     if (sent === "/" || sent.endsWith(".html")) c.header("Cache-Control", "no-cache");
+     // a file that keeps its name across releases, the service worker above all: with no policy of ours, Cloudflare

@@ -1,11 +1,10 @@
 --- a/services/api/src/live.ts
 +++ b/services/api/src/live.ts
-@@ -381,7 +381,7 @@
-       return;
-     }
+@@ -660,7 +660,6 @@ export function attachLive(
      const address = addressOf(req);
--    if ((held.get(address) ?? 0) >= MAX_PER_ADDRESS || total >= MAX_CONNECTIONS) {
-+    if (total >= MAX_CONNECTIONS) {
-       socket.end("HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-       return;
-     }
+     const prefix = prefixOf(address);
+     if (
+-      (held.get(address) ?? 0) >= MAX_PER_ADDRESS ||
+       (prefix !== null && (network.get(prefix) ?? 0) >= MAX_PER_ADDRESS * PREFIX_SHARE) ||
+       total >= MAX_CONNECTIONS
+     ) {

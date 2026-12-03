@@ -1,10 +1,19 @@
 --- a/services/api/src/diaries.ts
 +++ b/services/api/src/diaries.ts
-@@ -118,7 +118,6 @@ export function createDiaryStore(dir?: string, opts: { now?: () => number; total
-       const mine = spent.get(from);
-       const today = mine?.day === day ? mine.bytes : 0;
-       if (today + grows > perAddress) return { ok: false, reason: "busy" };
--      if (total + grows > totalBytes) return { ok: false, reason: "full" };
-       if (dir) {
-         writeFileSync(`${file(log.petId)}.tmp`, body);
-         renameSync(`${file(log.petId)}.tmp`, file(log.petId));
+@@ -191,7 +191,6 @@ export function createDiaryStore(
+     if (keysOf(from).some(({ key, day: most }) => spentToday(key, day) + grows > most))
+       return { ok: false, reason: "busy" };
+     // a full shelf can let go of every other diary; one too big even for that is refused before it is hashed
+-    if (body.length > totalBytes) return { ok: false, reason: "full" };
+     return { ok: true, body, held, t, day, grows };
+   };
+ 
+@@ -199,7 +198,7 @@ export function createDiaryStore(
+   const commit = (log: PublishedLog, plan: Plan, from: string): PublishResult => {
+     const { body, held, t, day, grows } = plan;
+     // a full shelf lets go the diaries quiet longest (published or read longest ago), never this pet's (A80)
+-    if (body.length - (held?.bytes ?? 0) + total > totalBytes) {
++    if (false && body.length - (held?.bytes ?? 0) + total > totalBytes) {
+       const others = [...index].filter(([id]) => id !== log.petId).sort((x, y) => x[1].at - y[1].at);
+       let free = totalBytes - total + (held?.bytes ?? 0);
+       const go: string[] = [];

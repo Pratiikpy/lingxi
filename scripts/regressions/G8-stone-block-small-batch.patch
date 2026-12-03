@@ -1,10 +1,10 @@
---- a/packages/world/src/world.ts
-+++ b/packages/world/src/world.ts
-@@ -152,7 +152,6 @@ export const craftXp = (sourceXp: number) => Math.round(Math.sqrt(Math.max(0, so
-  * who needs one now. Quest 37's "three pebbles make a stone block" is this recipe.
-  */
- export const SMALL_BATCH_RECIPES: readonly Recipe[] = [
--  { index: 30001, name: { en: "Shape a Stone Block", zh: "拼一块石砖" }, out: 1301, outAmount: 1, ins: [{ item: 1002, amount: 3 }], energy: craftEnergy(10), xp: craftXp(9) },
- ];
+--- a/packages/world/src/catalogue.ts
++++ b/packages/world/src/catalogue.ts
+@@ -108,7 +108,6 @@ export const small = (index: number, en: string, zh: string, out: number, item:
+ });
  
- const SOURCE_RECIPES: Recipe[] = (data.recipes as Array<{ index: number; out: number; outAmount: number; ins: Array<{ item: number; amount: number }>; stamina: number; xp: number; tool: number | null; room: number | null }>)
+ export const SMALL_BATCH_RECIPES: readonly Recipe[] = [
+-  small(30001, "Shape a Stone Block", "拼一个石块", 1301, 1002),
+   small(30002, "Chip a Stone Block from Fossil", "用化石凿一个石块", 1301, 1020),
+   small(30003, "Lash a Plank", "绑一块木板", 1302, 1001),
+   small(30004, "Weave a Plank from Stems", "用干茎编一块木板", 1302, 1016),

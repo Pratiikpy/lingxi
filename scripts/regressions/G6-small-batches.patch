@@ -1,7 +1,7 @@
---- a/packages/world/src/world.ts
-+++ b/packages/world/src/world.ts
-@@ -155,11 +155,6 @@ export const craftXp = (sourceXp: number) => Math.round(Math.sqrt(Math.max(0, so
- const small = (index: number, en: string, zh: string, out: number, item: number): Recipe => ({ index, name: { en, zh }, out, outAmount: 1, ins: [{ item, amount: 3 }], energy: craftEnergy(10), xp: craftXp(9) });
+--- a/packages/world/src/catalogue.ts
++++ b/packages/world/src/catalogue.ts
+@@ -109,11 +109,6 @@ export const small = (index: number, en: string, zh: string, out: number, item:
+ 
  export const SMALL_BATCH_RECIPES: readonly Recipe[] = [
    small(30001, "Shape a Stone Block", "拼一个石块", 1301, 1002),
 -  small(30002, "Chip a Stone Block from Fossil", "用化石凿一个石块", 1301, 1020),

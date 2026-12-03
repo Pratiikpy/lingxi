@@ -1,12 +1,17 @@
 --- a/services/api/src/papers.ts
 +++ b/services/api/src/papers.ts
-@@ -42,8 +42,7 @@ export function createPapersStore(file?: string) {
-     if (!file) return;
-     try {
-       mkdirSync(dirname(file), { recursive: true });
--      writeFileSync(`${file}.tmp`, JSON.stringify(data));
--      renameSync(`${file}.tmp`, file);
-+      writeFileSync(file, JSON.stringify(data));
-     } catch (e) {
-       process.stderr.write(`papers not saved: ${(e as Error).message}\n`);
-     }
+@@ -65,13 +65,11 @@ export function createPapersStore(
+   const write = (id: string, s: Stored): boolean => {
+     const body = JSON.stringify(s);
+     if (dir) {
+-      const tmp = join(dir, `${id}.${process.pid}.${++writes}.tmp`);
++      const tmp = path(id);
+       try {
+         writeFlushed(tmp, body);
+         utimesSync(tmp, s.at / 1000, s.at / 1000);
+-        renameSync(tmp, path(id));
+       } catch (e) {
+-        rmSync(tmp, { force: true });
+         process.stderr.write(`papers not saved: ${(e as Error).message}\n`);
+         return false;
+       }

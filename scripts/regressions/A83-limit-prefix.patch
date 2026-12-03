@@ -1,11 +1,11 @@
 --- a/services/api/src/limit.ts
 +++ b/services/api/src/limit.ts
-@@ -18,7 +18,7 @@ export class RateLimiter {
-     const prefix = prefixOf(key);
-     const own = this.recent(key, now);
-     const shared = prefix === null ? null : this.recent(prefix, now);
--    const ok = own.length < this.max && (shared === null || shared.length < this.max * PREFIX_SHARE);
-+    const ok = own.length < this.max;
-     if (ok) {
-       own.push(now);
-       shared?.push(now);
+@@ -96,7 +96,7 @@ export class RateLimiter {
+     const crowded = six !== null && own < 0 && (this.subs.get(net)?.length ?? 0) >= KEYS_PER_PREFIX;
+     const mine = own < 0 ? 0 : this.inWindow(own, slot);
+     const theirs = shared < 0 ? 0 : this.inWindow(shared, slot);
+-    if (!((crowded || mine < this.max) && (six === null || theirs < this.max * PREFIX_SHARE))) return false;
++    if (!(crowded || mine < this.max)) return false;
+     // a key that would be new needs a free place: one whose window has passed, or one from the most crowded /48
+     const adding = (!crowded && own < 0 ? 1 : 0) + (six && shared < 0 ? 1 : 0);
+     if (adding) {

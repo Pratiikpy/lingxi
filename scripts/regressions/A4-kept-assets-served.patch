@@ -1,7 +1,7 @@
---- a/services/api/src/server.ts
-+++ b/services/api/src/server.ts
-@@ -315,7 +315,7 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
-         const res: unknown = await serverFor(earlier[i]!)(c, from(i + 1));
+--- a/services/api/src/routes/site.ts
++++ b/services/api/src/routes/site.ts
+@@ -150,7 +150,7 @@
+         const res: unknown = await serverFor(folder)(c, from(i + 1));
          if (res instanceof Response) c.res = res;
        };
 -      return await serverFor(root)(c, from(0));

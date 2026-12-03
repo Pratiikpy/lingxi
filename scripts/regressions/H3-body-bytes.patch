@@ -1,9 +1,17 @@
 --- a/services/api/src/bodyLimits.ts
 +++ b/services/api/src/bodyLimits.ts
-@@ -40,6 +40,5 @@
+@@ -45,10 +45,10 @@ export function withBodyLimits(app: Hono): Hono {
+     let mw = cache.get(max);
+     if (!mw) {
+       // the rest of an oversized body is never read, so the connection cannot carry another request: say so
+-      mw = bodyLimit({
+-        maxSize: max,
+-        onError: (c: Context) => c.json({ ok: false, reason: "tooBig" }, 413, { connection: "close" }),
+-      });
++      mw = async (c, next) =>
++        Number(c.req.header("content-length") ?? 0) > max
++          ? c.json({ ok: false, reason: "tooBig" }, 413, { connection: "close" })
++          : next();
+       cache.set(max, mw);
      }
      return mw;
-   };
--  app.use("/api/*", async (c, next) => (c.req.method === "GET" || c.req.method === "HEAD" || c.req.method === "OPTIONS" ? next() : of(limitFor(c.req.path))(c, next)));
-   return app;
- }

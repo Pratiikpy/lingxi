@@ -1,11 +1,11 @@
 --- a/packages/world/src/village.ts
 +++ b/packages/world/src/village.ts
-@@ -116,7 +116,7 @@ export function takeVillageGift(w: WorldState, who: string, now: number): WorldR
- /** Whether a look around here and now gets the lucky room's extra find (and so uses the day's happening). */
+@@ -172,7 +172,7 @@ export function takeVillageGift(w: WorldState, who: string, now: number): WorldR
  export const luckyHere = (w: WorldState, now: number): boolean => {
    const h = happeningAt(w, now);
--  return h.kind === "lucky" && h.room === w.room && !happeningUsed(w, now);
-+  return h.kind === "lucky" && h.room === w.room;
+   return (
+-    h.kind === "lucky" && !happeningUsed(w, now) && (h.room === w.room || (w.room === HOME && villageEvening(w, now)))
++    h.kind === "lucky" && (h.room === w.room || (w.room === HOME && villageEvening(w, now)))
+   );
  };
  
- /** A small, stable hash (FNV-1a) of the seed, room and day, for the lucky room's extra find. */
