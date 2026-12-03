@@ -95,7 +95,7 @@ const CORE: Record<number, Hex> = {
   4: "0x9dfb688b75b94a700690c28f34e978a0ef8bc2f2d5be621317f4d1f8fd8fc7d0",
   5: "0x0d031b05b1928278eab4b2b82ecf15354990dc45311eedeaa1ea915a93687cb1",
 };
-/** The eleven contracts the README lists, by deployment key. */
+/** The twelve contracts the README lists, by deployment key. */
 const CONTRACTS = [
   "registry",
   "breeder",
@@ -108,6 +108,7 @@ const CONTRACTS = [
   "redPacket",
   "outfitMarket",
   "breederFree",
+  "villageBook",
 ];
 
 /** An automatic check whose evidence is not due yet: it is reported PENDING, never PASS. */

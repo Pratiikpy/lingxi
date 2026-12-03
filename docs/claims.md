@@ -70,7 +70,7 @@ Kinds of check:
 | pet1-replay | README, proof page | Pet #1's log replays to the memory saved on chain. | judge: replaying the log gives exactly the memory saved on chain |
 | anchored | README, proof page | Before replaying a log, the proof page anchors every brain it names to the pet's own Hatched and BrainChanged events. | test:packages/chain/test/anchor.test.ts |
 | public-rpcs | README, proof page | The proof page reads X Layer through the public RPCs, or the judge's own; Lingxi's server only when every public one fails, and it says so. | test:apps/web/src/game/rpcAsk.test.ts |
-| sourcify | README, proof page | All eleven contracts are verified on Sourcify as an exact match of creation and runtime bytecode. | auto:sourcify |
+| sourcify | README, proof page | All twelve contracts are verified on Sourcify as an exact match of creation and runtime bytecode. | auto:sourcify |
 | growth | landing, README | In a week a pet grows from baby to adult (adult on day 8). | auto:growth |
 | rooms | landing, README | Seventy places to wander. | auto:rooms |
 | quests | README | 81 story quests, three dailies a day and a fourth at the weekend (the village vote). | facts:quests |

@@ -20,28 +20,41 @@ The form's limits, read from its own code: app name up to 100 characters, introd
 Lingxi 灵犀: a pet whose mind is a circuit on X Layer
 ```
 
-**Introduction** (English then Chinese, 1,991 characters in all)
+**Introduction** (Chinese then English, 2,956 characters; posted 2026-12-01 as post #469, this version adds the village pet and the miner's lamp)
 
 ```text
-Lingxi is a virtual pet whose brain is a circuit you can read. Every pet's mind is a circuit of NAND gates and memory latches. Once you keep your pet on X Layer, that circuit is taped out on Lingxi's processor and anyone can read it gate by gate; each reaction comes from its own gates, and its memory is saved on chain on the days you keep it there, so anyone with its log or its published diary can replay it and check it matches.
+养一只大脑是真电路的宠物：教它、看它思考，每一步都能在 X Layer 上核对。免费玩，所有 BEM 费用直接销毁。
 
-Raise it from one of three eggs and wire in instincts for life. Teach it in plain English or Chinese, or through Pet School's eight levels: every lesson becomes part of its circuit and shows its cost in gates. Rewind any day to see which rule fired. Spar where nobody presses buttons (each move comes from your pet's own circuit), enter weekly seasons, raise a family whose children's circuits build on their parents', and live in 70 rooms with quests, residents, a garden and walks.
+【怎么玩】
+• 孵化：选温柔、勇敢或好奇的蛋，给它接上一辈子的本能（勇敢、贪吃、好奇、冷静）。不用钱包，不用注册。
+• 照顾：喂食、玩耍、洗澡、睡觉。你不在时饱、乐、睡、洁会下降；一周从幼年长成成年，成年模样取决于你怎么养。每天来一次就够，没有连签压力。
+• 教它：用中文或英文写规则，或闯宠物学堂八关。每一课都编译成它脑中的门电路并显示成本；回放任何一天或一场切磋，看它感知到什么、哪条规则起了作用。
+• 村宠小苗：林间空地上住着全村一起养的小苗。周一到周五大家给它提一条课，周末每个人投一票，养在 X Layer 上的宠物还能投认证票。每周日北京时间 20:00，获胜的课会写进小苗的大脑，在 X Layer 上流片，并连同当周计票文件的哈希记进 VillageBook；每一票和每一周都能在证明页上重新核对。
+• 矿工灯：用 FabX 设计证明挖过 FAB 的钱包，可以给宠物领一盏免费矿工灯；灯的亮度就是这个钱包在 X Layer 上挖到的 FAB 总数，到 10、200、2,000 FAB 各亮一档。只是外观。
+• 探索：70 个跟随你本地时间的房间、9 位居民、12 条故事线共 81 个剧情任务加每日任务、采集、花园、散步与旅行带回新配方，用背包里的东西缝制和建造。
+• 切磋：没人按按钮，每一招都来自宠物自己的电路；每周赛季排名。
+• 家族与好友：好朋友可以生孩子，孩子的大脑由父母电路组合而成；串门、写信、礼物和红包用链接送达、朋友代养、社区目标人人有礼。
+• 打扮：30 件服饰、设计工坊和时装市场，创作者每次售出和转售都有收入。
 
-This copy runs entirely on chain. Teaching in your own words, live rooms and seasons need the web version at lingxi.knole.me; Pet School, the rule builder, spars, mail and the world all work here.
+【技术】
+• 每分钟读取 16 个输入（需求、时间、你的动作、身边有谁），由与非门电路给出 8 个输出，并有记忆锁存器。
+• 留在 X Layer 上的宠物，大脑在灵犀的 TapeOut 处理器 #419 上流片；每天保存 256 位状态和感知哈希，证明页通过公共 RPC 在处理器上重放核对。
+• 游戏自己的规则（掉落、信任、技能、居民台词、建设者小巷的宠物）是 17 块链上电路，页面每次启动都逐字节核对；公开的电路目录让其他项目也能调用。
+• 12 个合约在 Sourcify 验证。本副本由 X Layer 上的 DeWEB 提供；用自己的话教宠物、实时房间和赛季请用 lingxi.knole.me。
 
-Free to play, no token of its own. Every fee paid in BEM is burned. Holders of a TapeCode-Test1 or a Rig, and wallets that held BEM or FAB at the snapshot (block 76,052,000), get a free pin; a Test1 also gilds your eggs.
+【费用】无自有代币。繁殖、装饰、限定服饰、房间空间、名字颜色等用 BEM 支付，同笔交易全部销毁。TapeCode-Test1、矿机持有人，以及快照区块 76,052,000 时持有 BEM 或 FAB 的钱包可领免费服饰。
 
-Proof page, live numbers and source: lingxi.knole.me · github.com/Pratiikpy/lingxi
+—
 
-灵犀是一只心智是真电路的宠物。每只宠物的大脑都是一块由与非门和记忆锁存器组成的电路。把宠物留在 X Layer 上之后，这块电路就在灵犀的处理器上流片，任何人都能逐门读到；它的每个反应都来自自己的门电路，主人保存的每一天，记忆都存在链上，拿到它的日志或公开的日记，任何人都能重放核对。
+Raise a pet whose brain is a real circuit: teach it, watch it think, and check every step on X Layer. Free to play; every BEM fee is burned.
 
-从三种蛋里选一颗孵化，给它接上一辈子的本能。用中文或英文直接教它，或者跟着宠物学堂的八个关卡学：每一课都会变成它电路的一部分，并标出要花多少个门。回放任何一天，看是哪条规则在起作用。切磋时没人按按钮，每一招都来自宠物自己的电路；还有每周赛季、孩子的电路建立在父母之上的家族，以及 70 个房间里的任务、居民、花园和散步。
+PLAY: hatch a Gentle, Bold or Curious egg with lifelong instincts; feed, play, wash and sleep it as four needs fall; in a week it grows up, shaped by how you raised it. Teach it rules in English or Chinese or through Pet School's 8 levels, each compiled into gates, and rewind any day to see which rule fired. Explore 70 rooms, 9 residents, 81 story quests and dailies, a garden, walks and trips; spar where every move comes from each pet's own circuit; weekly seasons; children whose brains combine their parents'; letters, red packets, pet-sitting, community goals; 30 wearables and a creators' fashion market.
 
-这个副本完全运行在链上。用自己的话教宠物、实时房间和赛季要用网页版 lingxi.knole.me；宠物学堂、规则拼装、切磋、邮件和整个世界在这里都能用。
+THE VILLAGE PET: Sprout, on the green, is raised by everyone. Monday to Friday players propose a lesson; at the weekend everyone votes once, and a pet kept on X Layer can cast a verified vote. Each Sunday at 20:00 Beijing time the winning lesson joins Sprout's brain, taped out on X Layer and recorded in VillageBook with the hash of the week's tally file; every vote and every week can be rechecked on the proof page.
 
-免费游玩，没有自己的代币。所有用 BEM 支付的费用全部销毁。TapeCode-Test1 和矿机的持有人，以及在快照时（第 76,052,000 个区块）持有 BEM 或 FAB 的钱包，可以领一枚免费徽章；持有 Test1 还会让你的蛋镀金。
+THE MINER'S LAMP: a wallet that mines FAB with FabX's Proof-of-Design can take a free lamp for its pet. It glows with the wallet's lifetime FAB mined on X Layer, brighter at 10, 200 and 2,000 FAB. Cosmetic only.
 
-证明页、实时数字和源代码：lingxi.knole.me · github.com/Pratiikpy/lingxi
+TECH: 16 input pins, 8 output pins, NAND gates and memory latches. Kept pets are taped out on TapeOut processor #419; each saved day stores a 256-bit state and an input hash, replayed on the proof page through public RPCs. The game's own rules are 17 circuits on chain, checked byte for byte; 12 contracts verified on Sourcify; this copy is served from DeWEB. lingxi.knole.me · github.com/Pratiikpy/lingxi
 ```
 
 **Icon**: `apps/web/public/icons/icon-512.png` (512 × 512).

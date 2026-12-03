@@ -132,7 +132,7 @@ const deployment = JSON.parse(readFileSync(join(root, "packages/chain/deployment
   string,
   unknown
 >;
-/** The eleven contracts the README's table lists, by their deployment keys. */
+/** The twelve contracts the README's table lists, by their deployment keys. */
 const CONTRACT_KEYS = [
   "registry",
   "breeder",
@@ -145,6 +145,7 @@ const CONTRACT_KEYS = [
   "redPacket",
   "outfitMarket",
   "breederFree",
+  "villageBook",
 ];
 
 const facts: Record<string, string> = {

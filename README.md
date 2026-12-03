@@ -30,7 +30,7 @@
 2. **Teach it.** In the Mind tab, type a rule in English or Chinese, or take a Pet School lesson. The rule becomes gates in the pet's own circuit, and the thinking strip lights it up when it fires.
 3. **Check it.** The [proof page](https://lingxi.knole.me/verify.html#1) replays pet #1's saved days on X Layer from your browser, through public RPCs; `pnpm judge:check` does the same from a terminal.
 4. **See what is real.** The [live-numbers page](https://lingxi.knole.me/numbers.html) reads every figure from the chain and says whose activity it is: so far, the team's own testing.
-5. **What is on X Layer:** TapeOut processor #419 with every kept pet's brain and <!--f:rules-->17<!--/f--> rule circuits, <!--f:contracts-->11<!--/f--> contracts verified on Sourcify, and the site itself on DeWEB.
+5. **What is on X Layer:** TapeOut processor #419 with every kept pet's brain and <!--f:rules-->17<!--/f--> rule circuits, <!--f:contracts-->12<!--/f--> contracts verified on Sourcify, and the site itself on DeWEB.
 6. **Ask it from an agent.** Lingxi's MCP server is at `https://lingxi.knole.me/mcp` (Streamable HTTP, no key): `read_pet`, `run_spar`, `propose_lesson`, `village_board` and `village_week`. Add it to your MCP client and ask, for example, "call village_board and tell me what the village is teaching Sprout this week".
 
 ## Who it is for, and why they stay and pay
@@ -184,10 +184,11 @@ pnpm judge:check          # about four minutes, read-only against mainnet
 | RedPacket | [`0x7acceb7ab1cff102fe2660f511e88d42010e806b`](https://www.oklink.com/xlayer/address/0x7acceb7ab1cff102fe2660f511e88d42010e806b) | [verified ✓](https://repo.sourcify.dev/196/0x7acceb7ab1cff102fe2660f511e88d42010e806b) | gift packets sealed by a circuit |
 | OutfitMarket (first market, OKB) | [`0xb9f6b18edd21933582ec69fb1e718d9629e684cd`](https://www.oklink.com/xlayer/address/0xb9f6b18edd21933582ec69fb1e718d9629e684cd) | [verified ✓](https://repo.sourcify.dev/196/0xb9f6b18edd21933582ec69fb1e718d9629e684cd) | the market before BEM pricing; still readable |
 | Breeder (first breeder, free) | [`0x5e5bbb798c5a2afc89f431debabaa0b889f77dd1`](https://www.oklink.com/xlayer/address/0x5e5bbb798c5a2afc89f431debabaa0b889f77dd1) | [verified ✓](https://repo.sourcify.dev/196/0x5e5bbb798c5a2afc89f431debabaa0b889f77dd1) | the breeder before the BEM fee |
+| VillageBook | [`0x60519fe9293cd94a55b8c8cad6bbb8557bfffe1c`](https://www.oklink.com/xlayer/address/0x60519fe9293cd94a55b8c8cad6bbb8557bfffe1c) | [verified ✓](https://repo.sourcify.dev/196/0x60519fe9293cd94a55b8c8cad6bbb8557bfffe1c) | the village pet's weeks: each week's winning brain and the SHA-256 of its tally file |
 
 Lingxi's TapeOut processor: [`0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e`](https://www.oklink.com/xlayer/address/0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e). BEM: `0x60e62Efa9405d6873C5deaBD4E6CC91c25363952`. All contract addresses, circuit ids, item ids and deployment blocks are in [`packages/chain/deployments/xlayer.json`](packages/chain/deployments/xlayer.json).
 
-All <!--f:contracts-->11<!--/f--> are verified on Sourcify as an **exact match** of both creation and runtime bytecode, so anyone can read the source of what runs on X Layer. The [proof page](https://lingxi.knole.me/verify.html#contracts) asks Sourcify for each contract through Lingxi's server, which keeps each answer for up to ten minutes, and links every row to Sourcify's own page; the on-chain copy, which has no server, asks Sourcify directly each time it opens.
+All <!--f:contracts-->12<!--/f--> are verified on Sourcify as an **exact match** of both creation and runtime bytecode, so anyone can read the source of what runs on X Layer. The [proof page](https://lingxi.knole.me/verify.html#contracts) asks Sourcify for each contract through Lingxi's server, which keeps each answer for up to ten minutes, and links every row to Sourcify's own page; the on-chain copy, which has no server, asks Sourcify directly each time it opens.
 
 Every power a contract gives its owner is below; the owner of each is the project's deployer, `0xA551…aaD8`. No owner can move a player's BEM or pets, change a pet's record or brain, or send a fee anywhere but the burn address; a fee's size moves only within the bounds listed. Ownership is handed over in two steps (proposed, then accepted) on every owned contract except the first outfit market, whose ownership moves in one.
 
@@ -217,7 +218,7 @@ packages/send     TapeKit's TapeSend module (letters between homes; closed: its 
 packages/art      hand-placed pixel art: bodies, expressions, stages, outfits
 packages/api      one zod schema for each request the game sends the server: the server validates with them, the
                   game builds its requests as their types
-contracts         Solidity (Foundry): the eleven contracts above, with unit tests and fork tests against X Layer
+contracts         Solidity (Foundry): the twelve contracts above, with unit tests and fork tests against X Layer
 services/api      Hono server: site hosting, live rooms, teach-by-words, the relayer that tapes out brains, the
                   history indexer, vouchers, adoption papers, the agents' API, and the same-origin door to X Layer
 ```

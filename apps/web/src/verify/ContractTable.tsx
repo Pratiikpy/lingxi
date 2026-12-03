@@ -23,7 +23,8 @@ type Key =
   | "look"
   | "redPacket"
   | "outfitMarket"
-  | "breederFree";
+  | "breederFree"
+  | "villageBook";
 
 const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string } }> = [
   {
@@ -88,6 +89,14 @@ const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string
     key: "breederFree",
     name: "Breeder",
     about: { en: "the first breeder, before the BEM fee", zh: "最早的繁育合约，收 BEM 费之前" },
+  },
+  {
+    key: "villageBook",
+    name: "VillageBook",
+    about: {
+      en: "the village pet's weeks: each winning brain and the hash of its tally",
+      zh: "村宠的每一周：获胜的大脑和计票文件的哈希",
+    },
   },
 ];
 
