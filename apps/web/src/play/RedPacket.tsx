@@ -300,7 +300,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
   );
 }
 
-function SentList() {
+export function SentList() {
   const lang = useLang((s) => s.lang) as Lang;
   const { sent, refund } = usePackets();
   const [views, setViews] = useState<Record<string, PacketView>>({});

@@ -1035,7 +1035,7 @@
     "id": "A42-expiry-on-chain-clock",
     "row": "A42",
     "bug": "a packet's expiry was judged by the device's clock, so a wrong clock offered the wrong button",
-    "test": { "kind": "e2e", "spec": "e2e/specs/red-packet-send.spec.ts", "title": "a packet whose page closed before its receipt is found on the next visit, with its link (zh, dark, desktop)" }
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/redPacketExpiry.test.tsx", "name": "under a device clock two days ahead, a packet that has not ended on chain offers its link and no take-back" }
   },
   {
     "id": "A48-birth-asked-before-sending",

@@ -2,8 +2,7 @@
  * A42: a red packet's link key is kept before its money is sent. A player fills a packet, and the page closes after
  * the wallet sent it but before the node told of its receipt (the receipt is held for the first visit only). On the
  * next visit the game finds the packet on X Layer by what it kept, lists it under the packets sent, and offers its
- * link again; the link carries the key the packet on chain was made with. And a packet's end is X Layer's: a device
- * whose clock runs ahead still sees a packet that has not ended as open (A42).
+ * link again; the link carries the key the packet on chain was made with.
  */
 import { type Address, type Hex, parseTransaction, parseUnits } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -26,17 +25,8 @@ for (const look of [
     fill: /^Fill the packet/,
     sentList: "Packets you sent",
     copy: "Copy link",
-    takeBack: "Take back the rest",
   },
-  {
-    lang: "zh",
-    scheme: "dark",
-    size: "desktop",
-    fill: /^塞进红包/,
-    sentList: "你发出的红包",
-    copy: "复制链接",
-    takeBack: "退回剩余",
-  },
+  { lang: "zh", scheme: "dark", size: "desktop", fill: /^塞进红包/, sentList: "你发出的红包", copy: "复制链接" },
 ] as const) {
   test(`a packet whose page closed before its receipt is found on the next visit, with its link (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
@@ -141,25 +131,5 @@ for (const look of [
     expect(JSON.parse((await stored(page, "lingxi.packets.pending.v1")) ?? "[]"), "and the kept key is let go").toEqual(
       [],
     );
-
-    // a device whose clock runs two days ahead: the one-day packet has not ended on X Layer, so it still offers its link
-    // and no take-back; judged by the device's own clock, it would look ended (A42). The game's clock corrects a wrong
-    // device by the server's time and keeps that correction, so the case where only A42's fix stands is the hard one: no
-    // correction kept from before, and the server's time out of reach
-    // (answered with no usable time rather than refused, so the browser logs no network error)
-    await page.route("**/api/time", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ now: null }) }),
-    );
-    await page.addInitScript(() => localStorage.removeItem("lingxi.clock.v1"));
-    await page.clock.install({ time: Date.now() + 2 * 86_400_000 });
-    await page.reload();
-    await page.locator(".stage").waitFor();
-    await sheet(page, "me");
-    await reach(page, ".rp-send");
-    await expect(list, "listed under a clock two days ahead").toContainText("3 USDT", { timeout: 60_000 });
-    await expect(copy, "its link is still offered: X Layer's clock says it has not ended").toBeVisible({
-      timeout: 30_000,
-    });
-    await expect(list.getByRole("button", { name: look.takeBack }), "and it offers no take-back").toHaveCount(0);
   });
 }
