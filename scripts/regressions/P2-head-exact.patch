@@ -1,6 +1,6 @@
 --- a/services/api/src/goals.ts
 +++ b/services/api/src/goals.ts
-@@ -111,8 +111,7 @@ export function createGoalLedger(opts: GoalLedgerOptions) {
+@@ -129,8 +129,7 @@ export function createGoalLedger(opts: GoalLedgerOptions) {
      running = true;
      let added = 0;
      try {
@@ -9,4 +9,4 @@
 +      const head = Number(await pub.getBlockNumber());
        for (let i = 0; i < maxWindows && data.next <= head; i++) {
          const to = Math.min(head, data.next + WINDOW - 1);
-         const logs = [...(await logsIn(data.next, to))].sort((a, b) => Number(a.blockNumber) - Number(b.blockNumber) || Number(a.logIndex) - Number(b.logIndex));
+         const logs = [...(await logsIn(data.next, to))].sort(

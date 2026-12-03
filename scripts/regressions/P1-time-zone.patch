@@ -1,6 +1,6 @@
 --- a/apps/web/src/game/store.ts
 +++ b/apps/web/src/game/store.ts
-@@ -221,8 +221,7 @@
+@@ -348,8 +348,7 @@ const AWAY_STORY_BEATS = 60;
   */
  /** A pet lives by the time zone of the device it is on, as it is now: travel, and its mornings travel with it (P1 S6). */
  function zoned(p: Pet): Pet {
@@ -9,4 +9,4 @@
 +  return p;
  }
  
- function returnTo(p: Pet): { pet: Pet; away: Away | null } {
+ /** What a pet chose of its own accord, awake, while the player was away: want → beats (G8). */

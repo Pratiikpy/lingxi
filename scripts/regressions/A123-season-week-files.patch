@@ -1,11 +1,15 @@
 --- a/services/api/src/season.ts
 +++ b/services/api/src/season.ts
-@@ -125,7 +125,7 @@ export function createSeasonStore(file?: string, now: () => number = Date.now, s
-   }
+@@ -261,7 +261,11 @@ export function createSeasonStore(
+   settle();
    const save = (week: string) => {
      const w = weeks.get(week);
 -    if (shards && w) shards.write(week, w);
-+    if (shards && w) for (const k of weeks.keys()) shards.write(k, weeks.get(k));
++    if (shards && w)
++      for (const k of [...new Set([...weeks.keys(), ...closed.keys()])]) {
++        const v = weeks.get(k) ?? (shards.read(k) as Week | null);
++        if (v) shards.write(k, v);
++      }
    };
+   const all = () => [...new Set([...weeks.keys(), ...closed.keys()])].sort();
    const prune = () => {
-     const keep = [...weeks.keys()].sort().slice(-KEEP_WEEKS);

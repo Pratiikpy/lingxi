@@ -1,11 +1,11 @@
 --- a/services/api/src/duels.ts
 +++ b/services/api/src/duels.ts
-@@ -97,7 +97,7 @@ export function withDuels(app: Hono, store: DuelStore, limiter = new RateLimiter
+@@ -195,7 +195,7 @@ export function withDuels(
      } catch {
        return c.json({ ok: false, reason: "code" }, 400);
      }
 -    if (typeof code !== "string" || !readable(code)) return c.json({ ok: false, reason: "code" }, 400);
 +    if (typeof code !== "string") return c.json({ ok: false, reason: "code" }, 400);
      const id = await duelLinkId(code);
-     store.put(id, code, now());
-     return c.json({ ok: true, id });
+     // a code already kept costs nothing again; a new one counts against its address's day
+     if (!store.has(id)) {

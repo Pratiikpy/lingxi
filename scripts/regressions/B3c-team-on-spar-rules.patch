@@ -7,5 +7,5 @@
 -export const CURRENT_TEAM: TeamVersion = TEAM_V2;
 +export const CURRENT_TEAM: TeamVersion = TEAM_VERSION;
  /** The spar rules each team version's moves follow (for a checker re-applying the stamina rule). */
- export const TEAM_SPAR: Record<TeamVersion, "LX-SPAR/1" | "LX-SPAR/3"> = { "LX-TEAM/1": "LX-SPAR/1", "LX-TEAM/2": "LX-SPAR/3" };
- export const TEAM_ROUNDS = 24;
+ export const TEAM_SPAR: Record<TeamVersion, "LX-SPAR/1" | "LX-SPAR/3"> = {
+   "LX-TEAM/1": "LX-SPAR/1",

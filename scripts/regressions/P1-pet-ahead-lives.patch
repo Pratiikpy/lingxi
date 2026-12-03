@@ -1,8 +1,8 @@
 --- a/packages/game/src/sim.ts
 +++ b/packages/game/src/sim.ts
-@@ -255,8 +255,7 @@
- 
- export function catchUp(p0: Pet, now: number, brain: Brain, eventAt: (beat: number) => number = () => EVENT.none): Pet {
+@@ -390,8 +390,7 @@ export function catchUp(
+   chose?: (want: number, beat: number) => void,
+ ): Pet {
    const target = beatOf(now);
 -  if (target < p0.beat) return rebased(p0, target);
 -  if (target === p0.beat) return p0;
@@ -10,9 +10,9 @@
    const p = cloneForEdit(p0);
    const gap = target - p.beat;
    const skipped = Math.max(0, gap - MAX_CATCH_UP);
-@@ -418,8 +417,7 @@
+@@ -624,8 +623,7 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
  /** One live beat with the owner watching and nothing done (the app is open). */
- export function liveBeat(p0: Pet, now: number, brain: Brain, event = EVENT.none): Pet {
+ export function liveBeat(p0: Pet, now: number, brain: Brain, event: number = EVENT.none): Pet {
    const target = beatOf(now);
 -  if (target < p0.beat) return rebased(p0, target);
 -  if (target === p0.beat) return p0;

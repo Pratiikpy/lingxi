@@ -1,8 +1,8 @@
 --- a/apps/web/src/game/world.ts
 +++ b/apps/web/src/game/world.ts
-@@ -535,8 +535,6 @@ const countAway = (c: Chose | null) => {
-     w.tally("CHOOSE", `${want}-${room}`, n, { total: false });
-   }
+@@ -177,8 +177,6 @@ const countAway = (c: Chose | null) => {
+   choseSeen = c.id;
+   noteTallies(awayTally(useWorld.getState().world.room, c.wants));
  };
 -countAway(useGame.getState().chose);
 -useGame.subscribe((s) => countAway(s.chose));

@@ -7,5 +7,5 @@
 -    "typecheck": "pnpm -r typecheck && tsc -p scripts && tsc -p e2e",
 +    "typecheck": "pnpm -r typecheck",
      "judge:check": "tsx scripts/judge-check.mts",
-     "lint": "eslint .",
-     "status:check": "tsx scripts/status-check.mts",
+     "lint": "eslint . && prettier --check .",
+     "format": "prettier --write .",

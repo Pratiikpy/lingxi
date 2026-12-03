@@ -1,7 +1,7 @@
 --- a/packages/chain/src/receipts.ts
 +++ b/packages/chain/src/receipts.ts
-@@ -15,10 +15,9 @@
-   if (receipt.status !== "success") throw new Error("the tape-out reverted");
+@@ -29,10 +29,9 @@ export function circuitIdFrom(receipt: TransactionReceipt, processor: Address, t
+   if (receipt.status !== "success") throw new RevertedOnChain("tape-out", receipt.transactionHash);
    const ids: bigint[] = [];
    for (const log of receipt.logs) {
 -    if (!same(log.address, processor)) continue;

@@ -1,6 +1,6 @@
 --- a/apps/web/src/game/writer.ts
 +++ b/apps/web/src/game/writer.ts
-@@ -157,9 +157,8 @@
+@@ -217,9 +217,8 @@ export function createWriter(o: WriterOptions) {
        if (o.locks) return held;
        if (!gaveUp) return false;
        gaveUp = false;
@@ -10,5 +10,5 @@
 +      set(false);
 +      return false;
      },
-     /** True only while this tab holds the game and the stamp in storage is its own (checked on every write). */
-     isWriter(): boolean {
+     /**
+      * True only while this tab holds the game and no newer claim is in storage (checked on every write). An older
