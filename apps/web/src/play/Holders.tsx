@@ -82,8 +82,8 @@ export function HoldersPanel({ pet }: { pet: Pet }) {
       <p className="label">{L("Holder cosmetics", "持有人外观")}</p>
       <p className="small">
         {L(
-          "Holders of TapeOut and Fab X tokens on X Layer get a few looks. Cosmetic only: nothing here changes how a pet thinks, fights or earns.",
-          "在 X Layer 上持有 TapeOut 和 Fab X 代币的玩家，会得到几样外观。只是外观：不会改变宠物怎么想、怎么切磋、赚多少。",
+          "Holders of TapeOut and FabX tokens on X Layer get a few looks. Cosmetic only: nothing here changes how a pet thinks, fights or earns.",
+          "在 X Layer 上持有 TapeOut 和 FabX 代币的玩家，会得到几样外观。只是外观：不会改变宠物怎么想、怎么切磋、赚多少。",
         )}
       </p>
       <ul className="holder-marks">
