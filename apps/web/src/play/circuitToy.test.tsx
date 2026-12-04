@@ -139,10 +139,23 @@ describe("the circuit toy", () => {
     expect(mark()).toContain("You are offline");
   });
 
+  it("Starving and Exhausted change what a hatched pet does: it eats, then it sleeps (N4)", async () => {
+    await draw(STARTER, agree);
+    await advance(450);
+    expect(host.textContent).not.toMatch(/would eat|would sleep/);
+    flip(0);
+    await advance(450);
+    expect(host.textContent, "starving: it eats").toMatch(/would eat/);
+    flip(0);
+    flip(1);
+    await advance(450);
+    expect(host.textContent, "exhausted: it sleeps").toMatch(/would sleep/);
+  });
+
   it("speaks Chinese", async () => {
     await draw(STARTER, agree, "zh");
     await advance(450);
     expect(mark()).toContain("X Layer 的回答一样");
-    expect(host.textContent).toContain("饿了");
+    expect(host.textContent).toContain("饿坏了");
   });
 });

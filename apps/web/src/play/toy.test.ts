@@ -16,8 +16,8 @@ describe("the toy's switches become the pet's senses", () => {
   it("each switch sets its own sense, and only that one", () => {
     const base = toySenses(new Set(), 14);
     const expected: Record<string, Partial<typeof base>> = {
-      hungry: { hunger: 2 },
-      tired: { energy: 1 },
+      hungry: { hunger: 3 },
+      tired: { energy: 0 },
       dirty: { clean: 0 },
       friend: { event: 1 },
       scary: { event: 3 },

@@ -94,6 +94,19 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   useEffect(() => {
     if (isCracking) stage.current?.focus({ preventScroll: true });
   }, [isCracking]);
+  // Z2: while the player picks an egg, the room it hatches into is fetched (the scene's code and the home's picture),
+  // so the first home screen is drawn at once rather than as an empty box
+  useEffect(() => {
+    void import("../scene/RoomScene").catch(() => undefined);
+    void import("@lingxi/world")
+      .then(({ HOME, roomOrHome }) => {
+        for (const src of Object.values(roomOrHome(HOME).bgs)) {
+          const img = new Image();
+          img.src = src;
+        }
+      })
+      .catch(() => undefined);
+  }, []);
   // R58: drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back
   const screen = useRef<HTMLElement>(null);
   // R77: in the same task the screen is drawn in (a layout effect), not after the paint: a key pressed in between went

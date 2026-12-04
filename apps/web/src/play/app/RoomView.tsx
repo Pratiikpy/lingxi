@@ -109,8 +109,13 @@ export function RoomView({
         if (s.known && !s.cared.includes("visit")) void s.care("visit");
       });
   }, [onGreen]);
+  // Z2: while the scene's code arrives, the room's own picture stands in, so a just-hatched pet's room is never an
+  // empty green box
+  const waitBg = worldRoom === HOME && rigSkin && !visiting ? RIG_HOME_BGS[phase] : room.bgs[phase];
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={<div className="room-wait pixel" style={{ backgroundImage: `url(${waitBg})` }} aria-hidden="true" />}
+    >
       <RoomScene
         line={pet.line}
         stage={stage}

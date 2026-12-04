@@ -24,8 +24,10 @@ export interface ToySwitch {
 const CALM = { hunger: 0, joy: 2, energy: 2, clean: 2, action: 0, event: 0, owner: 0 } as const;
 
 export const SWITCHES: readonly ToySwitch[] = [
-  { id: "hungry", field: "hunger", on: 2, en: "Hungry", zh: "饿了" },
-  { id: "tired", field: "energy", on: 1, en: "Tired", zh: "累了" },
+  // N4: the levels a hatched pet's own rules answer ("starving then eat", "exhausted then sleep"), named as its rule
+  // chips name them; merely hungry or tired, a new pet carries on, which read as the switch doing nothing
+  { id: "hungry", field: "hunger", on: 3, en: "Starving", zh: "饿坏了" },
+  { id: "tired", field: "energy", on: 0, en: "Exhausted", zh: "累瘫了" },
   { id: "dirty", field: "clean", on: 0, en: "Dirty", zh: "脏了" },
   { id: "friend", field: "event", on: 1, en: "A friend near", zh: "朋友在旁边" },
   { id: "scary", field: "event", on: 3, en: "Something scary", zh: "有可怕的东西" },

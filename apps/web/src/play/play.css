@@ -194,6 +194,13 @@
   inset: 0;
   touch-action: manipulation;
 }
+.room-wait {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+}
 /* P5: the pet's own button, over where the pet is drawn: no pointer events (a tap reaches the canvas as before), and
    seen only as a ring when the keyboard is on it */
 .pet-button-box {
