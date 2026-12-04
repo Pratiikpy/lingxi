@@ -18,6 +18,8 @@ import {
   readPet,
 } from "@lingxi/chain";
 import { deployment } from "../game/network";
+import { type FounderDeployment, LOOK_LINES } from "@lingxi/chain";
+import { type FounderProof, coloursSame, readFounderProof } from "./founderProof";
 import { proofClient } from "../game/proofRpc";
 
 /** the page's reads of the pet; the checks each take their own client, to say who answered them */
@@ -43,6 +45,8 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
   // with no deployment to read from, the page says so from the start
   const [err, setErr] = useState<string | null>(() => (deployment ? null : t.notDeployed));
   const [colour, setColour] = useState(0);
+  // its founder number and the transactions behind it (plan 47 A3); undefined while read, null with no founder eggs
+  const [founder, setFounder] = useState<FounderProof | null | undefined>(undefined);
   // the picture and name the registry serves for this pet, drawn by PetLook; undefined while it is being read (P3: its
   // place is kept so the card does not jump when it arrives), null when there is none
   const [meta, setMeta] = useState<{ name: string; image?: string; same?: boolean } | null | undefined>(undefined);
@@ -54,6 +58,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       setPet(p);
       setMeta(undefined);
       setColour(0);
+      setFounder(undefined);
     });
     // its name colour (plan 4.9), from the extras contract
     if (!deployment) return;
@@ -61,12 +66,23 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       void nameColours(pc, deployment, [BigInt(forId)])
         .then((c) => setColour(c[forId] ?? 0))
         .catch(() => setColour(0));
-    void readMetadata(pc, deployment, BigInt(forId))
-      .then((m) => {
+    // the founder number first (a read that fails leaves it out), so the picture's colours are checked against the
+    // palette the game would draw this pet in: its line's dawn colours for a founder
+    const founderRead = readFounderProof(pc, deployment as FounderDeployment, BigInt(forId)).catch(() => null);
+    void founderRead.then((f) => startTransition(() => setFounder(f)));
+    void Promise.all([readMetadata(pc, deployment, BigInt(forId)), founderRead])
+      .then(([m, f]) => {
         const svg = m.image?.startsWith("data:image/svg+xml;base64,") ? atob(m.image.slice(26)) : null;
-        const same = svg
-          ? JSON.stringify(canvasOfSvg(svg).px) === JSON.stringify(gameSprite(lookOf(p.state)).px)
-          : undefined;
+        const look = lookOf(p.state);
+        const game = gameSprite(look);
+        const drawn = svg ? canvasOfSvg(svg) : null;
+        const pixels = drawn ? JSON.stringify(drawn.px) === JSON.stringify(game.px) : undefined;
+        // done check 3 for founders: the same pixels, and in the same colours
+        const colours =
+          svg && drawn
+            ? coloursSame(svg, LOOK_LINES[look.line] ?? "gentle", f?.number ?? 0, look.stage, new Set(drawn.px))
+            : undefined;
+        const same = pixels === undefined ? undefined : pixels && colours !== false;
         startTransition(() => setMeta({ name: m.name, image: m.image, same }));
       })
       .catch(() => setMeta(null));
@@ -132,5 +148,5 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
     return () => removeEventListener("hashchange", on);
   }, []);
 
-  return { id, setId, pet, circuit, gates, circuitError, err, colour, meta, read };
+  return { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, read };
 }

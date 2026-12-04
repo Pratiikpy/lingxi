@@ -4,7 +4,7 @@
  * is missing or does not account for every token the wallet holds (see `test1TokensOf`).
  */
 import type { Test1Lookup } from "@lingxi/chain";
-import { API_RPC } from "./chain";
+import { API_RPC } from "./network";
 import { API_BASE } from "./apiBase";
 
 const BASE = API_BASE;

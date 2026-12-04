@@ -29,7 +29,8 @@ import { useLang } from "../i18n";
 import { mindParts, useGame } from "../game/store";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { VisitorArt } from "./Album";
 import { Icon } from "./icons";
 import { WANT_NAMES } from "./ruleText";
@@ -195,6 +196,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
 
 /** One shift: answer as many rounds right as you can before the time runs out. */
 function Shift({ pet, job, onEnd }: { pet: Pet; job: Job; onEnd: (right: number, wrong: number) => void }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const answers = useMemo(() => shiftRounds(job, (now() ^ pet.bornAt) >>> 0, 80), [job, pet.bornAt]);
@@ -265,7 +267,7 @@ function Shift({ pet, job, onEnd }: { pet: Pet; job: Job; onEnd: (right: number,
       </span>
       <div className="shift-stage">
         <span className="shift-pet">
-          <Sprite canvas={art} palette={PALETTE_OF[pet.line]} scale={2} />
+          <Sprite canvas={art} palette={paletteOf(pet.line, founder)} scale={2} />
         </span>
         {job.id === "cafe" && (
           <div className="shift-ask">

@@ -7,7 +7,7 @@
 import { useEffect } from "react";
 import { decorOf } from "@lingxi/world";
 import { useLang } from "../../i18n";
-import { recordOf, useChain } from "../../game/chain";
+import { deployment, recordOf, useChain } from "../../game/chain";
 import { syncChainPieces } from "../../game/chainDecor";
 import { loadColours, syncPacks } from "../../game/extras";
 import { watchLetters } from "../../game/letters";
@@ -55,6 +55,10 @@ export function useGameServices(): void {
         .pets.map((p) => recordOf(p)?.petId ?? "")
         .filter(Boolean),
     );
+    // each kept pet's founder number, read from FounderEggs on every load (plan 47 A3); the code comes only where the
+    // deployment has the eggs
+    if ((deployment as { founderEggs?: string } | undefined)?.founderEggs)
+      void import("../../game/founders").then((m) => m.refreshOwnNumbers()).catch(() => undefined);
   }, []);
 
   // the pet says something when its circuit makes a new decision

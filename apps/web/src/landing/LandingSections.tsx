@@ -7,6 +7,7 @@ import { type ReactNode, Suspense, lazy, useEffect, useRef, useState } from "rea
 import { Icon, type IconName } from "../play/icons";
 import { SiteFoot } from "../SiteFoot";
 import { COPY } from "./copy";
+import { foundersOnSite } from "../game/foundersHere";
 
 type Lang = "en" | "zh";
 
@@ -150,6 +151,22 @@ export function FairSection({ lang }: { lang: Lang }) {
           </li>
         ))}
       </ul>
+      {foundersOnSite() && (
+        <a className="l-founder" href="founders.html">
+          <span className="l-founder-egg" aria-hidden="true" />
+          <span>
+            <b>{lang === "zh" ? "创始蛋 · 创始者名录" : "Founder eggs · the founders' wall"}</b>
+            <span>
+              {lang === "zh"
+                ? "给最早支持者的一批编号蛋：用它的宠物一辈子穿着晨曦配色，只是样子，不加能力。看看每一只创始宠物。"
+                : "A numbered run of eggs for the first supporters: the pet one makes wears dawn colours for life, a look and never power. See every founder."}
+            </span>
+          </span>
+          <span className="door-go" aria-hidden="true">
+            →
+          </span>
+        </a>
+      )}
     </section>
   );
 }

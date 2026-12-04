@@ -1,0 +1,290 @@
+/* founder eggs (plan 47 A3): the sale card, the founder row, the confirm screen. The dawn shell's own sky (FOUNDER_SHELL)
+   gives the card its ground, so it reads as the egg it sells and never as the gilded holder shell */
+.founder-card {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  --dawn-a: #fff1d6;
+  --dawn-b: #ffe0e6;
+  --dawn-ink: #8a2c5c;
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(160deg, var(--dawn-a), var(--dawn-b));
+  color: var(--ink);
+  box-shadow: var(--lift-lo);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .founder-card {
+    --dawn-a: #3a2546;
+    --dawn-b: #46263f;
+    --dawn-ink: #ffb8cf;
+  }
+}
+:root[data-theme="dark"] .founder-card {
+  --dawn-a: #3a2546;
+  --dawn-b: #46263f;
+  --dawn-ink: #ffb8cf;
+}
+.founder-card p {
+  margin: 0;
+}
+.founder-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.founder-egg {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: #fff7e8;
+  overflow: hidden;
+}
+.founder-egg canvas,
+.founder-egg img {
+  display: block;
+}
+.founder-title {
+  font-family: var(--display-cjk, var(--display));
+  font-size: 20px;
+  line-height: 1.2;
+}
+.founder-left {
+  font-family: var(--round);
+  font-size: 15px;
+  color: var(--dawn-ink);
+  white-space: nowrap;
+}
+.founder-what {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.founder-terms {
+  font-family: var(--round);
+  font-size: 15px;
+}
+.founder-terms span {
+  color: var(--ink-soft);
+}
+.founder-phase.phase-holders {
+  color: var(--dawn-ink);
+  font-weight: 600;
+}
+.founder-buy,
+.founder-tg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.founder-tg p {
+  flex: 1 1 100%;
+}
+.founder-qty {
+  display: inline-flex;
+  border: 2px solid var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.founder-qty button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--round);
+  font-size: 16px;
+  cursor: pointer;
+}
+.founder-qty button + button {
+  border-left: 2px solid var(--line);
+}
+.founder-qty button.on {
+  background: var(--sunny);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.founder-card .link,
+.founder-row .link,
+.founder-check .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dawn-ink, var(--coral-ink));
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.founder-card .link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.founder-card a {
+  color: var(--dawn-ink);
+}
+.founder-note.ok {
+  color: var(--ink);
+}
+.founder-note.bad {
+  color: var(--dawn-ink);
+  font-weight: 600;
+}
+.founder-fine {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* the founder row on the Pet page: its number, a link to its proof */
+.founder-row {
+  --dawn-ink: #8a2c5c;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: linear-gradient(160deg, #fff1d6, #ffe0e6);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .founder-row {
+    --dawn-ink: #ffb8cf;
+    background: linear-gradient(160deg, #3a2546, #46263f);
+  }
+}
+:root[data-theme="dark"] .founder-row {
+  --dawn-ink: #ffb8cf;
+  background: linear-gradient(160deg, #3a2546, #46263f);
+}
+.founder-row b {
+  font-family: var(--label);
+  font-size: 16px;
+  font-weight: 800;
+}
+.founder-row a {
+  color: var(--dawn-ink);
+}
+.founder-row p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+/* the confirm screen before an egg is used: the pet in its dawn colours, and that it cannot be undone */
+.founder-confirm .founder-preview {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  align-items: flex-end;
+  padding: 8px 0;
+  border-radius: var(--r-sm);
+  background: linear-gradient(160deg, #fff1d6, #ffe0e6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .founder-confirm .founder-preview {
+    background: linear-gradient(160deg, #3a2546, #46263f);
+  }
+}
+:root[data-theme="dark"] .founder-confirm .founder-preview {
+  background: linear-gradient(160deg, #3a2546, #46263f);
+}
+.founder-confirm .founder-final {
+  font-weight: 700;
+}
+.founder-confirm .row {
+  justify-content: flex-end;
+}
+
+/* the home screen's note while an egg-screen founder hatch is kept on X Layer */
+.founder-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: linear-gradient(160deg, #fff1d6, #ffe0e6);
+  color: #2b2140;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: var(--lift-lo);
+}
+.founder-task-x {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* the founder screens' buttons, drawn as the game draws its own (teach.css), so the egg screen (which loads before the
+   game's stylesheets) shows them the same */
+.founder-card .btn,
+.founder-row .btn,
+.founder-confirm .btn {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--round);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+  transition:
+    transform var(--t-micro) var(--ease),
+    box-shadow var(--t-micro) var(--ease);
+}
+.founder-card .btn.primary,
+.founder-row .btn.primary,
+.founder-confirm .btn.primary {
+  background: var(--coral);
+  color: #2b2140;
+  border-color: #2b2140;
+  box-shadow: 0 3px 0 #2b2140;
+}
+.founder-card .btn:active,
+.founder-row .btn:active,
+.founder-confirm .btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 var(--line);
+}
+.founder-card button.btn:disabled,
+.founder-row button.btn:disabled,
+.founder-confirm button.btn:disabled {
+  background: var(--track);
+  color: var(--ink-soft);
+  border: 2px dashed var(--ink-soft);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+.founder-buy .btn.primary {
+  flex: 1 1 auto;
+  max-width: 320px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .founder-card .btn,
+  .founder-row .btn,
+  .founder-confirm .btn {
+    transition: none;
+  }
+}

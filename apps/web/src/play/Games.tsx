@@ -27,7 +27,8 @@ import { LifePanel } from "./Jobs";
 import { useLang } from "../i18n";
 import { useGame } from "../game/store";
 import { play } from "../game/sound";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { Icon, type IconName } from "./icons";
 import "./games.css";
@@ -151,6 +152,7 @@ interface Drop {
 }
 
 export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as Lang;
   const area = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(50);
@@ -272,7 +274,7 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => 
           />
         ))}
         <div className="catcher" style={{ left: `${x}%` }}>
-          <Sprite canvas={art} palette={PALETTE_OF[pet.line]} scale={3} />
+          <Sprite canvas={art} palette={paletteOf(pet.line, founder)} scale={3} />
         </div>
       </div>
     </div>
@@ -407,6 +409,7 @@ function SeekCover({ season, lifted }: { season: keyof typeof SEASONAL; lifted: 
 }
 
 function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASONAL; onEnd: (score: number) => void }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as Lang;
   const reduce = useReducedMotion() ?? false;
   const [seed] = useState(() => (Math.random() * 2 ** 31) | 0);
@@ -515,7 +518,7 @@ function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASO
               transition={{ duration: reduce ? 0 : 0.22, ease: "easeInOut" }}
             >
               <span className="spot-pet" style={{ opacity: showPet ? 1 : 0 }}>
-                <Sprite canvas={art} palette={PALETTE_OF[pet.line]} scale={1.5} />
+                <Sprite canvas={art} palette={paletteOf(pet.line, founder)} scale={1.5} />
               </span>
               <SeekCover season={season} lifted={showPet} />
             </motion.button>

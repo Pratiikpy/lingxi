@@ -26,7 +26,7 @@ import {
   withdrawFromCentre,
 } from "../game/adoption";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import "./adoption.css";
 import { now } from "../game/gameClock";
@@ -42,7 +42,7 @@ function Little({ line, ageDays }: { line: Pet["line"]; ageDays: number }) {
     const b = boundingBox(canvas);
     return { canvas, crop: { x: Math.max(0, b.x - 1), y: Math.max(0, b.y - 1), w: b.w + 2, h: b.h + 2 } };
   }, [line, ageDays]);
-  return <Sprite canvas={art.canvas} palette={PALETTE_OF[line]} scale={3} crop={art.crop} />;
+  return <Sprite canvas={art.canvas} palette={paletteOf(line)} scale={3} crop={art.crop} />;
 }
 
 /** Why the centre would not take an offer, in words (P9: the reasons were shown as bare words such as "moved"). */

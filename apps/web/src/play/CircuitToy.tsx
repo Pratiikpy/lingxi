@@ -8,7 +8,8 @@ import { type Palette, boundingBox, drawPet } from "@lingxi/art";
 import { encodeSenses, runBeat, stateBits } from "@lingxi/brain";
 import type { Brain, Pet } from "@lingxi/game";
 import { useLang } from "../i18n";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { BrainView } from "./BrainView";
 import { Icon, type IconName } from "./icons";
 import { Chips } from "./parts";
@@ -68,6 +69,7 @@ export interface CircuitToyProps {
 }
 
 export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palette }: CircuitToyProps) {
+  const founder = useOwnFounder(pet);
   const zh = useLang((s) => s.lang) === "zh";
   const lang = zh ? "zh" : "en";
   const L = (en: string, cn: string) => (zh ? cn : en);
@@ -167,7 +169,7 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palett
         <Sprite
           canvas={art.canvas}
           crop={art.crop}
-          palette={palette ?? PALETTE_OF[pet.line]}
+          palette={palette ?? paletteOf(pet.line, founder)}
           scale={4}
           label={pet.name}
         />

@@ -25,7 +25,7 @@ import {
   takeIn,
 } from "../game/sitting";
 import { TooBig, sizeNote } from "../game/sendSize";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
 import { watchLinks } from "../game/linkWatch";
@@ -312,7 +312,14 @@ export function SitArrival() {
         initial={reduce ? false : { y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
-        {art && <Sprite canvas={art} palette={PALETTE_OF[pack.pet.line]} scale={4} label={pack.pet.name} />}
+        {art && (
+          <Sprite
+            canvas={art}
+            palette={paletteOf(pack.pet.line) /* a friend's pack is its owner's word: a claim, so never dawn colours */}
+            scale={4}
+            label={pack.pet.name}
+          />
+        )}
         <h3>
           {lang === "zh"
             ? `${pack.pet.name}来你家住到 ${day(pack.until, lang)}`

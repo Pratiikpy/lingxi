@@ -110,6 +110,7 @@ export function createVisitors(ctx: {
           breath: p.reduceMotion ? 0 : Math.sin(now / 640 + v.x) > 0.35 ? 1 : 0,
           squash: 0,
           lit: !!o.look?.lit,
+          ...(o.founder ? { founder: o.founder } : {}),
           ...(o.look ? { palette: o.look.palette, outfit: o.look.outfitAt(Date.now()) } : {}),
         },
       );

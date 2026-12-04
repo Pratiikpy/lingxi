@@ -11,7 +11,11 @@ import {
   setBrainOnChain,
   StillPending,
   hatchOutcome,
+  founderNumbers,
+  type FounderDeployment,
 } from "@lingxi/chain";
+import { hatchFromEgg } from "./founderHatch";
+import { useLive } from "./live";
 import { AUTO_LOW, sessionAccount, sessionWallet } from "./session";
 import { type Pet, packState, restartLog, stageOf, ruleSkillIds } from "@lingxi/game";
 import type { BrainRelayPayload } from "@lingxi/api-schema";
@@ -115,6 +119,9 @@ export function keepActions(
             const now = useGame.getState().pets.find((x) => petKey(x) === k) ?? pet;
             if (records[k]) return;
             await recordFrom(now, out.petId, sent.tx, sent.owner, sent);
+            // a hatch from a founder egg that landed late: its number is read now, not at the next load (plan 47 A3)
+            if ((deployment as FounderDeployment).founderEggs)
+              void import("./founders").then((m) => m.refreshNumber(now)).catch(() => undefined);
             const shown = get().error;
             if (shown === "hatchPending" || shown === "hatchUnchecked") set({ error: null });
           })
@@ -233,7 +240,7 @@ export function keepActions(
         return false;
       }
     },
-    keep: async (pet) => {
+    keep: async (pet, egg) => {
       if (!deployment) return set({ error: "notDeployed" });
       // a second press while a keep is under way does nothing: one pet, one hatch (A20)
       if (get().busy !== "idle") return;
@@ -266,15 +273,25 @@ export function keepActions(
           const owner = accountOf(wallet).address;
           // the state the hatch records and the log's length at that moment, taken together from the same pet
           const start = { n: pet.pendingLog.length, memory: pet.brain.slice() };
-          const { petId, tx } = await hatchOnChain(
-            publicClient,
-            wallet,
-            deployment,
-            pet.line,
-            packState(pet, stageOf(pet, gameNow())),
-            (tx) => setPending(pet, { tx, owner, at: Date.now(), ...start }),
-          );
+          const state = packState(pet, stageOf(pet, gameNow()));
+          const sent = (tx: Hex) => setPending(pet, { tx, owner, at: Date.now(), ...start });
+          // a founder egg (plan 47 A3) hatches the same pet with the same starter brain and state, through FounderEggs,
+          // which burns the egg and records its number; everything after is an ordinary keep
+          const { petId, tx } =
+            egg === undefined
+              ? await hatchOnChain(publicClient, wallet, deployment, pet.line, state, sent)
+              : await hatchFromEgg(publicClient, wallet, deployment, egg, pet.line, state, sent);
           record = await recordFrom(pet, petId, tx, owner, start);
+          if (egg !== undefined) {
+            // the number as FounderEggs holds it, read back rather than assumed; a read that fails is made on next load
+            const n = await founderNumbers(publicClient, deployment as FounderDeployment, [petId]).catch(() => null);
+            if (n?.[petId.toString()]) {
+              store(pet, { ...record, founder: n[petId.toString()] });
+              record = records[petKey(pet)] ?? record;
+              // friends in the same room see the dawn colours without waiting for the server's next reading
+              useLive.getState().recrown();
+            }
+          }
         }
         // the registry hatches every pet on its line's starter brain; a pet with
         // instincts moves straight onto its own circuit before anything is saved

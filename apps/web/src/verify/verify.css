@@ -578,3 +578,18 @@
 .v-village p {
   margin: 0 0 4px;
 }
+
+/* a founder's number on the proof page (plan 47 A3), in the dawn shell's rose */
+.v-founder {
+  color: #a62e5a;
+  font-family: var(--label);
+  font-weight: 800;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .v-founder {
+    color: #ffb8cf;
+  }
+}
+:root[data-theme="dark"] .v-founder {
+  color: #ffb8cf;
+}

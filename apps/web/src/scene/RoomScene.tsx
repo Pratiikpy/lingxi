@@ -35,6 +35,8 @@ import { weatherFor } from "./weather";
 
 export interface SceneProps {
   line: StarterLine;
+  /** this pet's founder number from its chain record (plan 47 A3): drawn in its line's dawn colours */
+  founder?: number;
   stage: PetStage;
   /** the adult form care and diet chose */
   form?: import("@lingxi/art").Form;
@@ -84,6 +86,8 @@ export interface SceneProps {
     mood: number;
     /** the pet's name colour (plan 4.9), when the server checked a linked wallet owns it */
     colour?: number;
+    /** the pet's founder number, only as the server vouched for it (plan 47 A3) */
+    founder?: number;
     emote?: { kind: string; at: number };
     say?: { text: string; at: number };
     /** a resident: its own colours and props, a fixed place to stand, and whether its trace glows */

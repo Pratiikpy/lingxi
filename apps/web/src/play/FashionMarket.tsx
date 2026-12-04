@@ -32,7 +32,8 @@ import { accountOf, connectWallet, deployment, publicClient } from "../game/chai
 import { marketAt, marketAvailable, marketOf, safeDecode, useDesigns } from "../game/designs";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
@@ -53,6 +54,7 @@ const parsePrice = (v: MarketVersion, text: string): bigint | null => {
 };
 
 export function OnPet({ pet, id }: { pet: Pet; id: string }) {
+  const founder = useOwnFounder(pet);
   const pieces = useDesigns((s) => s.pieces);
   const slot = useDesigns((s) => {
     const m = s.market.find((x) => wearKey(x.market, x.id) === id);
@@ -79,7 +81,15 @@ export function OnPet({ pet, id }: { pet: Pet; id: string }) {
       },
     };
   }, [id, slot, pieces, pet.line, st, pet.form]);
-  return <Sprite canvas={art.canvas} palette={PALETTE_OF[pet.line]} scale={3} overlay={art.overlay} crop={art.crop} />;
+  return (
+    <Sprite
+      canvas={art.canvas}
+      palette={paletteOf(pet.line, founder)}
+      scale={3}
+      overlay={art.overlay}
+      crop={art.crop}
+    />
+  );
 }
 
 export function FashionMarketPanel({ pet }: { pet: Pet }) {

@@ -22,9 +22,18 @@ import { LIVE_URL } from "./apiBase";
 /** The server's longest pet name; every name that arrives is shown as shownName shows it (A16), whatever a server sent. */
 const NAME_MAX = 12;
 const nameIn = (m: Record<string, unknown>): string => shownName(m.name, NAME_MAX) || "Pet";
+/** A founder number as the server vouches for it (plan 47 A3): a whole number from 1; anything else is no number. */
+export const vouchedFounder = (v: unknown): number | undefined =>
+  typeof v === "number" && Number.isInteger(v) && v > 0 && v < 1_000_000 ? v : undefined;
 const named = (x: LiveMember): LiveMember => {
-  const { relay, ...rest } = x;
-  return { ...rest, name: shownName(x.name, NAME_MAX) || "Pet", ...(isRelayAddress(relay) ? { relay } : {}) };
+  const { relay, founder, ...rest } = x;
+  const n = vouchedFounder(founder);
+  return {
+    ...rest,
+    name: shownName(x.name, NAME_MAX) || "Pet",
+    ...(isRelayAddress(relay) ? { relay } : {}),
+    ...(n ? { founder: n } : {}),
+  };
 };
 const PLAYER_KEY = "lingxi.player.v1";
 
@@ -90,6 +99,11 @@ export interface LiveMember {
   x: number;
   /** the pet's name colour (plan 4.9), sent only when the server checked a linked wallet owns the pet */
   colour?: number;
+  /**
+   * the pet's founder number (plan 47 A3), sent only by the server, which reads it from FounderEggs on X Layer for the
+   * pet id it checked a linked wallet owns; never what another client says
+   */
+  founder?: number;
   /** the owner's TapeRelay address for pet letters (H13), as the server passed it on (checked again here) */
   relay?: string;
   emote?: { kind: string; at: number };
@@ -120,6 +134,8 @@ interface LiveState {
   unlink: (wallet: string) => void;
   /** after the player changed the pet's name colour on chain: ask the server to look again */
   recolour: () => void;
+  /** after a pet here was made a founder on chain (plan 47 A3): ask the server to read its number again */
+  recrown: () => void;
   /** last emote others sent to us, for the scene */
   incoming: { from: string; kind: string; at: number } | null;
   /** a friend's pet card we asked for, to spar against; one the room could not keep is unavailable (P10) */
@@ -332,6 +348,15 @@ export const useLive = create<LiveState>((set, get) => {
           members[x.id] = (m.colour as number) > 0 ? { ...rest, colour: m.colour as number } : rest;
           return set({ members });
         }
+        case "founder": {
+          // the server's word on a pet's founder number, like its name colour: 0 (or nothing) when it no longer vouches
+          const x = members[m.id as string];
+          if (!x) return;
+          const n = vouchedFounder(m.founder);
+          const { founder: _was, ...rest } = x;
+          members[x.id] = n ? { ...rest, founder: n } : rest;
+          return set({ members });
+        }
         case "decorRefused":
           // forget what was sent, so the next change or the next visit tries again
           decorShared = null;
@@ -437,6 +462,7 @@ export const useLive = create<LiveState>((set, get) => {
     link: (wallet, signature) => send({ t: "link", key: decorKey(), wallet, signature }),
     unlink: (wallet) => send({ t: "unlink", key: decorKey(), wallet }),
     recolour: () => send({ t: "recolour" }),
+    recrown: () => send({ t: "recrown" }),
     shareDecor: (placed) => {
       const next = JSON.stringify(placed);
       if (next === decorShared) return;

@@ -27,6 +27,7 @@ describe("every page's header (R94)", () => {
   it("finds the pages' brand links (the React pages; circuits and the 404 page are plain HTML)", () => {
     expect(brands.map(({ file }) => file).sort()).toEqual([
       "agents/AgentsApp.tsx",
+      "founders/FoundersApp.tsx",
       "handheld/HandheldApp.tsx",
       "info/InfoApp.tsx",
       "numbers/NumbersApp.tsx",

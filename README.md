@@ -203,6 +203,10 @@ Every power a contract gives its owner is below; the owner of each is the projec
 | AdoptionCentre | `setFee`: set the fee up to 5% | change where the fee goes |
 | BreederV2 | `setFee`: set the breeding fee between 0.01 and 1 BEM | keep it: it is always burned |
 | RedPacket | `setToken`: choose which tokens new red packets may use | touch a packet already funded, or its claims |
+| FounderEggs | `gift`: give the reserved eggs (at most the reserve, 19 of 419); `setPrice`: set the egg price between 0.001 and 10 OKB until the sale closes; `setTreasury`: choose the wallet the income is sent to; `setLook`: choose the contract that draws the eggs | mint past the supply or the reserve; renumber an egg or a pet; take an egg back; move a pet |
+| FounderLook | `setPalette`: change the four dawn palettes while the art is open; `freezeArt`: close it for good | change how a pet with no founder number is drawn (it is always PetLook's picture, byte for byte) |
+| SeasonPass | `addEdition`: add a season's pass once, with its five game items, for good; `setPrice`: set a pass between 0.001 and 10 OKB; `setTreasury`: choose the wallet the income is sent to | sell a pass out of its season; give one away or take one back; change an edition's items |
+| Keepsakes | `setPrice`: set each day's keepsake between 0.001 and 10 OKB; `setTreasury`: choose the wallet the income is sent to | make, move or remove a keepsake |
 | HolderGift | nothing | |
 | Breeder | nothing (the first breeder, no longer allowed to record births) | |
 

@@ -11,7 +11,7 @@ import { revealHidden } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { SiteFoot } from "../SiteFoot";
 import { usePageMeta } from "../i18n/pageMeta";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 import { Sprite } from "../play/Sprite";
 import { Named } from "../play/Named";
 import "../agents/agents.css";
@@ -36,6 +36,8 @@ interface Node {
   at: number;
   name?: string;
   colour?: number;
+  /** its founder number (plan 47 A3), as the server read it from FounderEggs */
+  founder?: number;
   generation: number;
   ancestors: string[];
   designers: string[];
@@ -48,7 +50,8 @@ interface TreeData {
   generations: number;
 }
 
-function PetArt({ line, generation }: { line: number; generation: number }) {
+/** A pet on the tree; `founder` is the server's vouched founder number (plan 47 A3). */
+function PetArt({ line, generation, founder }: { line: number; generation: number; founder?: number }) {
   const l = LINES[line] ?? "gentle";
   const { canvas, crop } = useMemo(() => {
     const c = drawPet(l, generation ? "child" : "adult", { expression: "happy" });
@@ -58,7 +61,7 @@ function PetArt({ line, generation }: { line: number; generation: number }) {
       crop: { x: Math.max(0, b.x - 1), y: Math.max(0, b.y - 1), w: Math.min(c.w, b.w + 2), h: Math.min(c.h, b.h + 2) },
     };
   }, [l, generation]);
-  return <Sprite canvas={canvas} palette={PALETTE_OF[l]} scale={2} crop={crop} />;
+  return <Sprite canvas={canvas} palette={paletteOf(l, founder)} scale={2} crop={crop} />;
 }
 
 function Chip({ n, onPick, picked }: { n: Node; onPick: (id: string) => void; picked: boolean }) {
@@ -69,8 +72,9 @@ function Chip({ n, onPick, picked }: { n: Node; onPick: (id: string) => void; pi
       onClick={() => onPick(n.id)}
       aria-pressed={picked}
     >
-      <PetArt line={n.line} generation={n.generation} />
+      <PetArt line={n.line} generation={n.generation} {...(n.founder ? { founder: n.founder } : {})} />
       <Named name={n.name || `#${n.id}`} colour={n.colour} />
+      {n.founder ? <FounderTag n={n.founder} /> : null}
       <span>
         #{n.id}
         {n.owner ? ` · ${short(n.owner)}` : ""}
@@ -178,7 +182,7 @@ export function TreeApp() {
               <dd>{data.pets.length}</dd>
             </div>
             <div>
-              <dt>{L("Founders", "始祖")}</dt>
+              <dt>{L("First generation", "始祖")}</dt>
               <dd>{data.founders}</dd>
             </div>
             <div>
@@ -223,12 +227,30 @@ export function TreeApp() {
             )}
             {chosen && (
               <div className="tl-chosen">
-                <PetArt line={chosen.line} generation={chosen.generation} />
+                <PetArt
+                  line={chosen.line}
+                  generation={chosen.generation}
+                  {...(chosen.founder ? { founder: chosen.founder } : {})}
+                />
                 <div>
                   <h2>
                     <Named as="strong" name={chosen.name || `#${chosen.id}`} colour={chosen.colour} />{" "}
                     <span>#{chosen.id}</span>
                   </h2>
+                  {chosen.founder ? (
+                    <p className="small">
+                      <FounderTag n={chosen.founder} />{" "}
+                      {L("Wears its line's dawn colours for life. ", "一辈子穿着本系的晨曦配色。")}
+                      <a href="founders.html">{L("The founders' wall", "创始者名录")}</a>
+                    </p>
+                  ) : chosen.parents?.some((p) => byId.get(p)?.founder) ? (
+                    <p className="small">
+                      {L(
+                        "A founder's little one: born an ordinary pet, in its line's everyday colours.",
+                        "创始宠物的孩子：生来是普通宠物，穿着本系平常的配色。",
+                      )}
+                    </p>
+                  ) : null}
                   <p>
                     {chosen.parents
                       ? L(
@@ -236,7 +258,7 @@ export function TreeApp() {
                           `第 ${chosen.generation + 1} 代，是${nameOf(chosen.parents[0])}和${nameOf(chosen.parents[1])}的小宝宝。`,
                         )
                       : L(
-                          `A founder: generation 1, hatched from a ${LINES[chosen.line] ?? "gentle"} egg.`,
+                          `Generation 1, hatched from a ${LINES[chosen.line] ?? "gentle"} egg.`,
                           `始祖：第 1 代，从${["温柔", "勇敢", "好奇"][chosen.line] ?? "温柔"}的蛋里孵出来。`,
                         )}
                     {chosen.ancestors.length > 2
@@ -275,7 +297,7 @@ export function TreeApp() {
           </form>
 
           <section className="ag-card">
-            <h2>{L("Founders", "始祖")}</h2>
+            <h2>{L("First generation", "始祖")}</h2>
             <p className="small">
               {L(
                 "Pets hatched from an egg. Every family starts with two of them.",
@@ -345,4 +367,10 @@ export function TreeApp() {
       <SiteFoot lang={lang} />
     </main>
   );
+}
+
+/** A founder's mark beside its name (plan 47 A3): its number, in the dawn shell's rose. */
+function FounderTag({ n }: { n: number }) {
+  const lang = useLang((s) => s.lang);
+  return <span className="tl-founder">{lang === "zh" ? `创始 #${n}` : `Founder #${n}`}</span>;
 }

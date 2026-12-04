@@ -6,7 +6,17 @@
 import { useEffect } from "react";
 import { type Lang, useLang } from "./index";
 
-export type Page = "index" | "play" | "verify" | "handheld" | "numbers" | "tree" | "agents" | "privacy" | "terms";
+export type Page =
+  | "index"
+  | "play"
+  | "verify"
+  | "handheld"
+  | "numbers"
+  | "tree"
+  | "founders"
+  | "agents"
+  | "privacy"
+  | "terms";
 
 type Both = Record<Lang, string>;
 
@@ -58,6 +68,13 @@ export const PAGE_META: Record<Page, { title: Both; description: Both }> = {
     description: {
       en: "Every Lingxi pet ever hatched or bred on X Layer, as one family tree read from the chain.",
       zh: "在 X Layer 上孵化或出生的每一只灵犀宠物，汇成一棵从链上读取的家族树。",
+    },
+  },
+  founders: {
+    title: { en: "Lingxi · the founders' wall", zh: "灵犀 · 创始者名录" },
+    description: {
+      en: "Every Lingxi pet made a founder with a founder egg, in its dawn colours, with its number, read from X Layer.",
+      zh: "每一只用创始蛋成为创始宠物的灵犀宠物，穿着晨曦配色，带着编号，从 X Layer 读取。",
     },
   },
   agents: {

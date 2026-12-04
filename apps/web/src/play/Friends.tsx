@@ -5,12 +5,13 @@ import { boundingBox, drawPet } from "@lingxi/art";
 import { BOND_LEVELS, FAMILY_BOND_LEVEL, type Pet, bondLevel, bondProgress, friendsByCloseness } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { bondName, bondsOf, useFriends } from "../game/friends";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 import { Sprite } from "./Sprite";
 
 const LINES = ["gentle", "bold", "curious"] as const;
 const lineOf = (l: string) => ((LINES as readonly string[]).includes(l) ? (l as (typeof LINES)[number]) : "gentle");
 
+/** A friend's pet as this device remembers it from a meeting: a memory, not the chain's word, so in its everyday colours (plan 47 A3). */
 function FriendFace({ line }: { line: string }) {
   const { canvas, crop } = useMemo(() => {
     const c = drawPet(lineOf(line), "child", { expression: "happy" });
@@ -20,7 +21,7 @@ function FriendFace({ line }: { line: string }) {
       crop: { x: Math.max(0, b.x - 1), y: Math.max(0, b.y - 1), w: Math.min(c.w, b.w + 2), h: Math.min(c.h, b.h + 2) },
     };
   }, [line]);
-  return <Sprite canvas={canvas} palette={PALETTE_OF[lineOf(line)]} scale={2} crop={crop} />;
+  return <Sprite canvas={canvas} palette={paletteOf(lineOf(line))} scale={2} crop={crop} />;
 }
 
 export function FriendsPanel({ pet }: { pet: Pet }) {

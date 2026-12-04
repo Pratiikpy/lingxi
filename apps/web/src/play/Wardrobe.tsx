@@ -10,7 +10,8 @@ import { type Pet, stageOf } from "@lingxi/game";
 import { lookLimit, outfitOf, ownedPieces, savedLooks, setOf } from "@lingxi/world";
 import { useLang } from "../i18n";
 import { useWorld } from "../game/world";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
 
@@ -34,6 +35,7 @@ export function useWornArt(pet: Pet, expression: "happy" | "neutral" | "sparkly"
 }
 
 export function WardrobePanel({ pet }: { pet: Pet }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as "en" | "zh";
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const { world, wear } = useWorld();
@@ -70,7 +72,7 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
         <div className="wd-preview">
           <Sprite
             canvas={canvas}
-            palette={PALETTE_OF[pet.line]}
+            palette={paletteOf(pet.line, founder)}
             scale={3}
             overlay={overlay}
             crop={crop}

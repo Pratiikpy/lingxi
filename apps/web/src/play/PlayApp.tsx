@@ -17,7 +17,10 @@ import "./badges.css";
 import { useTrial, type Trial } from "../game/tryIt";
 import type { Rule } from "@lingxi/brain";
 import { BadgeToast } from "./Badges";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
+import { FounderTaskNote } from "./founders/FounderTaskNote";
+import "./founders/founders.css";
 import { Hatch } from "./Hatch";
 import { useGameServices } from "./app/useGameServices";
 import { useWorldNotices } from "./app/useWorldNotices";
@@ -233,6 +236,7 @@ export function PlayApp() {
     () => (petLine ? drawPet(petLine, stage, { expression: "happy", ...(petForm ? { form: petForm } : {}) }) : null),
     [petLine, stage, petForm],
   );
+  const founder = useOwnFounder(pet);
 
   // relatives dropping by and the shy one in the night forest (play/app/useRoomVisitors.ts)
   const { kinVisitors, shyOne } = useRoomVisitors({
@@ -272,7 +276,7 @@ export function PlayApp() {
       <TopBar
         pet={pet}
         daily={daily}
-        face={face && <FaceSprite canvas={face} line={pet.line} />}
+        face={face && <FaceSprite canvas={face} line={pet.line} founder={founder} />}
         onQuests={() => pick("quests")}
         onPets={() => pick("pets")}
         petCount={petCount}
@@ -449,7 +453,15 @@ export function PlayApp() {
   );
 }
 
-function FaceSprite({ canvas, line }: { canvas: ReturnType<typeof drawPet>; line: keyof typeof PALETTE_OF }) {
+function FaceSprite({
+  canvas,
+  line,
+  founder,
+}: {
+  canvas: ReturnType<typeof drawPet>;
+  line: Pet["line"];
+  founder?: number;
+}) {
   const b = boundingBox(canvas);
   const side = Math.max(b.w, b.h);
   const crop = {
@@ -458,7 +470,7 @@ function FaceSprite({ canvas, line }: { canvas: ReturnType<typeof drawPet>; line
     w: side,
     h: side,
   };
-  return <Sprite canvas={canvas} palette={PALETTE_OF[line]} scale={36 / side} crop={crop} />;
+  return <Sprite canvas={canvas} palette={paletteOf(line, founder)} scale={36 / side} crop={crop} />;
 }
 
 export const STARTER_COUNT = Object.keys(STARTERS).length;
@@ -509,6 +521,7 @@ function PetNotices({
   pick: (t: Tab) => void;
 }) {
   const toast = useGame((s) => s.toast);
+  const founder = useOwnFounder(pet);
   return (
     <>
       <NoticeLane>
@@ -519,14 +532,19 @@ function PetNotices({
         {/* what the player just asked about, before any passing notice (P4) */}
         {!circuit && <FamiliarWhy />}
         {/* a lesson being tried out: the pet's words about it are the one thing shown (H5) */}
-        {trial && !quiet && <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} />} />}
+        {trial && !quiet && (
+          <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} founder={founder} />} />
+        )}
+        <FounderTaskNote />
         <QuestToast onOpenBook={() => pick("quests")} />
         <BadgeToast />
         <ToastView toast={toast} name={pet.name} />
         <RulesMark />
         {/* the pet's own words, last: a quest, a badge, a care note or the rules mark is shown first (H5) */}
         {/* the pet speaks in the room: with a sheet open over it, its passing words wait */}
-        {!trial && !quiet && !circuit && <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} />} />}
+        {!trial && !quiet && !circuit && (
+          <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} founder={founder} />} />
+        )}
       </NoticeLane>
       {/* R8: the care note and the pet's words, said aloud for a screen reader, whenever they are on screen */}
       <Announcer name={pet.name} voice={!quiet && (trial || !circuit)} />

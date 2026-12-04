@@ -15,8 +15,9 @@ import { LILAC, MINT, PEACH } from "@lingxi/art";
 
 import { deployment } from "../../game/chain";
 import type { ReadResult } from "../../game/adopt";
+import type { StarterLine } from "@lingxi/brain";
 import { MOVE_WORDS } from "../ruleText";
-import { PALETTE_OF } from "../../scene/palette";
+import { paletteOf } from "../../scene/palette";
 import { Sprite } from "../Sprite";
 import "../arena.css";
 import "../rewind.css";
@@ -37,13 +38,16 @@ export const coloursOf = (p: Partner): Palette | undefined => (p.colours ? COLOU
 export function PetArt({
   canvas,
   line,
+  founder,
   palette,
   scale,
   label,
   overlay,
 }: {
   canvas: PixelCanvas;
-  line: keyof typeof PALETTE_OF;
+  line: StarterLine;
+  /** the pet's founder number: its chain record's for this device's pet, else absent (partners are never founders) */
+  founder?: number;
   palette?: Palette;
   scale: number;
   label?: string;
@@ -59,7 +63,7 @@ export function PetArt({
   return (
     <Sprite
       canvas={canvas}
-      palette={palette ?? PALETTE_OF[line]}
+      palette={palette ?? paletteOf(line, founder)}
       scale={scale}
       crop={crop}
       label={label}

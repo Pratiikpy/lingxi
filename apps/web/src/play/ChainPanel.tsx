@@ -17,6 +17,12 @@ import { allStatuses } from "../game/quests";
 import { useWorld } from "../game/world";
 import { DeviceKept } from "./DeviceKept";
 import { API_BASE } from "../game/apiBase";
+import { deferredPanel } from "./Lazy";
+
+// founder eggs (plan 47 A3): their code arrives only for a deployment that has them
+const FounderKeep = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderKeep), { warm: false });
+const FounderMark = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderMark), { warm: false });
+const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
 
 const ERR: Record<string, Key> = {
   noWallet: "chain.noWallet",
@@ -126,7 +132,8 @@ export function ChainPanel({ pet }: { pet: Pet }) {
   // kept, but the move onto its own instinct circuit did not finish (A20): it has not learned anything, so say what is left
   const instinctsBehind =
     mindBehind && !!pet.instincts && pet.lessons.length === 0 && (record.brainKey ?? mindKey([])) === mindKey([]);
-  const err = error ? t(ERR[error] ?? "chain.failed") : null;
+  // a founder egg's refusal is said by the founder part of this panel, in its own words (plan 47 A3)
+  const err = error && !error.startsWith("founder.") ? t(ERR[error] ?? "chain.failed") : null;
   // a friend's pet: the sitter may save its day (PetRegistry lets the named sitter), and nothing else here
   if (pet.sitting || pet.away)
     return (
@@ -170,6 +177,7 @@ export function ChainPanel({ pet }: { pet: Pet }) {
               {t("chain.download")}
             </a>
           </div>
+          {foundersHere() && <FounderMark pet={pet} record={record} />}
           <PublishDiary pet={pet} petId={record.petId} log={exportLog(pet)} />
           <NameClaim pet={pet} record={record} />
           {record.device ? (
@@ -316,6 +324,7 @@ export function ChainPanel({ pet }: { pet: Pet }) {
       ) : (
         <>
           <p className="small">{t("chain.pitch", { name: pet.name })}</p>
+          {foundersHere() && <FounderKeep pet={pet} />}
           {freeOn && firstLessonDone ? (
             <>
               <p className="small">{t("free.pitch", { name: pet.name })}</p>

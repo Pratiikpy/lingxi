@@ -66,7 +66,7 @@ export function VerifyApp() {
   } | null>(null);
   const stopAll = useRef(false);
   // the pet in the address, read from X Layer with everything about it: its circuit, name colour and picture
-  const { id, setId, pet, circuit, gates, circuitError, err, colour, meta, read } = usePetRead(t, () => {
+  const { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, read } = usePetRead(t, () => {
     setRows([]);
     setLogResult(null);
   });
@@ -245,6 +245,7 @@ export function VerifyApp() {
             pet={pet}
             state={u}
             meta={meta}
+            founder={founder}
             colour={colour}
             gates={gates}
             unsaved={unsaved}

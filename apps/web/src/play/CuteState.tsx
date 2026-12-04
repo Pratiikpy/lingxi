@@ -7,7 +7,8 @@
 import { useMemo } from "react";
 import { CAT, type CatPose, boundingBox, drawCat, drawPet } from "@lingxi/art";
 import type { Pet } from "@lingxi/game";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import "./cute.css";
 
@@ -18,7 +19,8 @@ export function CuteState({ who, text, busy = false }: { who: Who; text: string;
     () => ("cat" in who ? drawCat(who.cat) : drawPet(who.pet.line, "baby", { expression: who.expression })),
     [who],
   );
-  const palette = "cat" in who ? CAT : PALETTE_OF[who.pet.line];
+  const founder = useOwnFounder("cat" in who ? null : who.pet);
+  const palette = "cat" in who ? CAT : paletteOf(who.pet.line, founder);
   // each sprite cropped to its own outline (plus a pixel), so a napping cat isn't lost in empty space
   const box = useMemo(() => {
     const b = boundingBox(art);

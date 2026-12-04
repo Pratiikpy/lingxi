@@ -511,3 +511,19 @@ html:has(.hatch-bar) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* the fourth choice (plan 47 A3): hatch from a founder egg the wallet holds, in the dawn shell's colours */
+.egg.founder-choice {
+  width: 100%;
+  margin-top: var(--s3);
+  background: linear-gradient(160deg, #fff1d6, #ffe0e6);
+  color: #2b2140;
+}
+.egg.founder-choice span {
+  color: #5b4e73;
+}
+.egg.founder-choice.on {
+  outline: 3px solid var(--sunny);
+  outline-offset: 2px;
+  box-shadow: var(--lift);
+}

@@ -18,6 +18,9 @@ import { MoreBehind } from "../MoreBehind";
 import { MoreParts } from "../MoreParts";
 import { TelegramCard } from "../Move";
 import type { Tab } from "../parts";
+import { deployment } from "../../game/network";
+
+const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
 import { SaveFileCard } from "../SaveFile";
 import { EvolutionChart, MeSheetBody, MindPanel, Sheet } from "../Sheets";
 
@@ -28,6 +31,10 @@ const ChainPanel = deferredPanel(() => import("../ChainPanel").then((x) => x.Cha
 const CollectionPanel = deferredPanel(() => import("../Collection").then((x) => x.CollectionPanel), { warm: false });
 const DiaryPanel = deferredPanel(() => import("../Diary").then((x) => x.DiaryPanel), { warm: false });
 const ExtrasPanel = deferredPanel(() => import("../Extras").then((x) => x.ExtrasPanel), { warm: false });
+// founder eggs (plan 47 A3): first in the shops, for a deployment that has them
+const FounderEggCard = deferredPanel(() => import("../founders/FounderEggCard").then((x) => x.FounderEggCard), {
+  warm: false,
+});
 const FamilyTree = deferredPanel(() => import("../Family").then((x) => x.FamilyTree), { warm: false });
 const FashionMarketPanel = deferredPanel(() => import("../FashionMarket").then((x) => x.FashionMarketPanel), {
   warm: false,
@@ -159,6 +166,7 @@ export function TabSheets({
               {
                 id: "shops",
                 children: [
+                  ...(foundersHere() ? [<FounderEggCard key="founders" where="shop" />] : []),
                   <Lazy key="items">
                     <ItemShopPanel />
                   </Lazy>,

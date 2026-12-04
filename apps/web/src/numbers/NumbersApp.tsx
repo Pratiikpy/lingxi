@@ -85,6 +85,8 @@ interface Numbers {
     fromTeam?: string;
   } | null;
   extras?: { room: number; looks: number; colours: number } | null;
+  /** the founder eggs (plan 47 A3), from FounderEggs' own counts: OKB in wei; null before the contract exists */
+  founders?: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
   pins: number | null;
   usedByOthers?: {
     circuits: number;
@@ -165,6 +167,44 @@ function rows(n: Numbers, lang: Lang): Section[] {
     ...circuitsOthersSection(n),
     ...bemSection(n),
     ...earnedSection(n),
+    ...foundersSection(n),
+  ];
+}
+
+/** The founder eggs (plan 47 A3): eggs sold and given, founders made, and the OKB the sale took in, from FounderEggs. */
+function foundersSection(n: Numbers): Section[] {
+  const f = n.founders;
+  if (!f) return [];
+  return [
+    {
+      title: ["Founder eggs", "创始蛋"] as [string, string],
+      items: [
+        {
+          label: ["Eggs sold · given", "卖出的蛋 · 赠送的蛋"] as [string, string],
+          value: `${fmt(f.sold)} · ${fmt(f.gifted)}`,
+          counts: [
+            "Eggs bought in OKB, and eggs the owner gave from the 19 kept back, as FounderEggs counts them.",
+            "用 OKB 买下的蛋，以及从留出的 19 颗里送出的蛋，按 FounderEggs 自己的计数。",
+          ],
+        },
+        {
+          label: ["Founders made", "创始宠物"] as [string, string],
+          value: fmt(f.made),
+          counts: [
+            "Eggs used, each burned to make one pet a founder, by hatching it or crowning it. The founders' wall lists them.",
+            "用掉的蛋：每颗都被销毁，让一只宠物成为创始宠物（孵化或加冕）。创始者名录列出了它们。",
+          ],
+        },
+        {
+          label: ["OKB taken in · sent to the project", "收到的 OKB · 转给项目的 OKB"] as [string, string],
+          value: `${formatEther(BigInt(f.okbReceived))} · ${formatEther(BigInt(f.okbWithdrawn))} OKB`,
+          counts: [
+            "What buyers paid FounderEggs, and what has been sent on to the project wallet; the rest waits in the contract until anyone sends it.",
+            "买家付给 FounderEggs 的 OKB，以及已经转到项目钱包的部分；其余的留在合约里，任何人都可以把它转过去。",
+          ],
+        },
+      ],
+    },
   ];
 }
 

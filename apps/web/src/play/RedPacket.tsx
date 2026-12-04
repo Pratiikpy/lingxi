@@ -25,7 +25,7 @@ import {
 import { deployment, explorerTx, publicClient, useChain } from "../game/chain";
 import { useGame } from "../game/store";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import "./redpacket.css";
 import { now } from "../game/gameClock";
@@ -468,7 +468,12 @@ export function PacketArrival() {
                 animate={{ x: 0 }}
                 transition={{ duration: 1.1, ease: [0.23, 1, 0.32, 1] }}
               >
-                <Sprite canvas={carrier} palette={PALETTE_OF[link.from.line]} scale={2.5} label={link.from.name} />
+                <Sprite
+                  canvas={carrier}
+                  palette={paletteOf(link.from.line) /* the sender as a link says: a claim, so never dawn colours */}
+                  scale={2.5}
+                  label={link.from.name}
+                />
                 <motion.span
                   className="rp-envelope"
                   aria-hidden="true"

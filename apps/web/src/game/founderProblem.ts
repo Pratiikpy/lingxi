@@ -1,0 +1,34 @@
+/**
+ * What a founder screen says went wrong (plan 47 A3): the contract's own refusal first (decoded by packages/chain's
+ * `founderRefusal`), then the wallet's (none, the wrong network, a refused signature, too little OKB). Kept apart from
+ * founders.ts so the words can be checked without the game.
+ */
+import { type FounderRefusal, founderRefusal } from "@lingxi/chain";
+import { errorText } from "./errorText";
+
+/** Every reason a founder screen gives for something that did not happen, chain refusals and wallet ones alike. */
+export type FounderProblem =
+  | FounderRefusal
+  | "noWallet"
+  | "wrongNetwork"
+  | "rejected"
+  | "notEnoughOkb"
+  | "unread"
+  | "noHolderWay"
+  | "deviceKept"
+  | "otherWallet"
+  | "failed";
+
+/** What went wrong, from whatever was thrown: the contract's own refusal first, then the wallet's. */
+export function founderProblem(e: unknown): FounderProblem {
+  const refused = founderRefusal(e);
+  if (refused) return refused;
+  const m = errorText(e);
+  if (m === "noWallet" || m === "noAccount") return "noWallet";
+  if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";
+  if (/User rejected|User denied|rejected the request|denied transaction|cancel/i.test(m)) return "rejected";
+  if (/chain mismatch|does not match the target chain|wrong network|switch.*chain|Unrecognized chain/i.test(m))
+    return "wrongNetwork";
+  if (m === "noHolderWay" || m === "deviceKept" || m === "otherWallet" || m === "unread") return m;
+  return "failed";
+}

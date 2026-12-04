@@ -22,7 +22,7 @@ import type { StarterLine } from "@lingxi/brain";
 
 const cache = new Map<string, Texture>();
 
-export { PALETTE_OF, type PetStage } from "./palette";
+export { paletteOf, type PetStage } from "./palette";
 
 function canvasTexture(key: string, c: PixelCanvas, pal: Palette, paint?: (rgba: Uint8ClampedArray) => void): Texture {
   const hit = cache.get(key);
@@ -42,7 +42,7 @@ function canvasTexture(key: string, c: PixelCanvas, pal: Palette, paint?: (rgba:
   return t;
 }
 
-import { PALETTE_OF, type PetStage } from "./palette";
+import { paletteOf, type PetStage } from "./palette";
 
 export interface PetFrame {
   stage: PetStage;
@@ -54,13 +54,15 @@ export interface PetFrame {
   form?: Form;
   /** what it wears (cosmetic) */
   outfit?: Outfit;
+  /** a founder (plan 47 A3): drawn in its line's dawn colours; this device's pet from its chain record, another's as the server vouched */
+  founder?: number;
   /** drawn in other colours than its line's own (a resident or visitor) */
   palette?: { key: string; colors: Palette };
 }
 
 export function petTexture(line: StarterLine, f: PetFrame): Texture {
   const o = f.outfit ?? {};
-  const key = `pet:${line}:${f.stage}:${f.expression}:${f.breath}:${f.squash}:${f.lit ? 1 : 0}:${f.form ?? ""}:${o.head ?? ""}:${o.face ?? ""}:${o.held ?? ""}:${f.palette?.key ?? ""}`;
+  const key = `pet:${line}:${f.stage}:${f.expression}:${f.breath}:${f.squash}:${f.lit ? 1 : 0}:${f.form ?? ""}:${o.head ?? ""}:${o.face ?? ""}:${o.held ?? ""}:${f.palette?.key ?? ""}:${f.founder ? 1 : 0}`;
   // P3: a frame already drawn is not drawn again (the scene asks for one every frame; drawing the polygons first and
   // looking in the cache after cost about 190 ms in every few seconds of a 4x-slowed phone)
   const hit = cache.get(key);
@@ -70,7 +72,7 @@ export function petTexture(line: StarterLine, f: PetFrame): Texture {
   return canvasTexture(
     key,
     c,
-    f.palette?.colors ?? PALETTE_OF[line],
+    f.palette?.colors ?? paletteOf(line, f.founder),
     worn ? (rgba) => paintOverlay(rgba, c.w, wearOverlay(c, line, f.stage, o, f.squash, f.form)) : undefined,
   );
 }

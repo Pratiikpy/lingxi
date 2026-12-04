@@ -1313,3 +1313,52 @@
   color: var(--ink);
   font-weight: 700;
 }
+
+/* the founder eggs' card (plan 47 A3): the dawn shell's sky, a link to the founders' wall */
+.l-founder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(160deg, #fff1d6, #ffe0e6);
+  color: #2b2140;
+  text-decoration: none;
+  box-shadow: var(--lift-lo);
+  transition:
+    transform var(--t-micro) var(--ease),
+    box-shadow var(--t-micro) var(--ease);
+}
+.l-founder:hover,
+.l-founder:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--lift);
+}
+.l-founder b {
+  display: block;
+  font-family: var(--round);
+  font-size: 17px;
+}
+.l-founder span span {
+  color: #5b4e73;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.l-founder-egg {
+  width: 34px;
+  height: 44px;
+  border: 2px solid #4a1f4e;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background:
+    radial-gradient(circle at 36% 30%, #ffe6b8 0 18%, transparent 19%),
+    radial-gradient(circle at 64% 62%, #ffe27a 0 9%, transparent 10%),
+    linear-gradient(180deg, #ffb496, #ff8a88 45%, #d46a9c 80%, #8c4e9c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-founder {
+    transition: none;
+  }
+}

@@ -170,6 +170,7 @@ export function createPetLife(ctx: {
       breath,
       squash,
       lit,
+      ...(p.founder ? { founder: p.founder } : {}),
       ...(p.form ? { form: p.form } : {}),
       ...(p.outfit ? { outfit: p.outfit } : {}),
     });

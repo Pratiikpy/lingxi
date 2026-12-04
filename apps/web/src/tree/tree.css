@@ -155,3 +155,25 @@
 .tl-retry {
   justify-self: start;
 }
+
+/* a founder's mark (plan 47 A3), in the dawn shell's rose */
+.tl-founder {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffe0e6;
+  color: #8a2c5c;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tl-founder {
+    background: #46263f;
+    color: #ffb8cf;
+  }
+}
+:root[data-theme="dark"] .tl-founder {
+  background: #46263f;
+  color: #ffb8cf;
+}

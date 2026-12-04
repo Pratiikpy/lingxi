@@ -26,10 +26,29 @@ const DEPLOYMENTS: Record<string, Deployment | undefined> = {
 // production build has no such override
 const villageOnFork =
   import.meta.env.VITE_CHAIN === "rehearsal" ? (import.meta.env.VITE_VILLAGE_BOOK as string | undefined) : undefined;
-export const deployment: Deployment | undefined =
+// the founder eggs (plan 47 A3) deployed by a fork spec or a local rehearsal and named here: a test build's constants,
+// so a production build reads them only from the deployment record
+const foundersOnFork =
+  import.meta.env.VITE_CHAIN === "rehearsal" || import.meta.env.VITE_CHAIN === "local"
+    ? {
+        eggs: import.meta.env.VITE_FOUNDER_EGGS as string | undefined,
+        look: import.meta.env.VITE_FOUNDER_LOOK as string | undefined,
+        block: import.meta.env.VITE_FOUNDER_EGGS_BLOCK as string | undefined,
+      }
+    : null;
+const withVillage: Deployment | undefined =
   villageOnFork && DEPLOYMENTS[NETWORK]
     ? ({ ...DEPLOYMENTS[NETWORK], villageBook: villageOnFork } as Deployment)
     : DEPLOYMENTS[NETWORK];
+export const deployment: Deployment | undefined =
+  foundersOnFork?.eggs && withVillage
+    ? ({
+        ...withVillage,
+        founderEggs: foundersOnFork.eggs,
+        ...(foundersOnFork.look ? { founderLook: foundersOnFork.look } : {}),
+        ...(foundersOnFork.block ? { founderEggsBlock: Number(foundersOnFork.block) } : {}),
+      } as Deployment)
+    : withVillage;
 export const explorerTx = (tx: string) => (NETWORK === "local" ? null : `https://www.oklink.com/xlayer/tx/${tx}`);
 
 // VITE_RPC points a test build at a local fork of X Layer; production builds leave it unset

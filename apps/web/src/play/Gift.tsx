@@ -29,7 +29,7 @@ import { useLang } from "../i18n";
 import { useGame } from "../game/store";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import { Icon } from "./icons";
 import "./gift.css";
@@ -335,7 +335,12 @@ export function GiftArrival() {
             transition={{ duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
           >
             {carrier && (
-              <Sprite canvas={carrier} palette={PALETTE_OF[gift.from.line]} scale={2.5} label={gift.from.name} />
+              <Sprite
+                canvas={carrier}
+                palette={paletteOf(gift.from.line) /* the sender as a link says: a claim, so never dawn colours */}
+                scale={2.5}
+                label={gift.from.name}
+              />
             )}
             <motion.span
               className="gift-parcel"
@@ -407,7 +412,7 @@ export function GiftArrival() {
                 transition={{ repeat: Infinity, duration: 1.4 }}
                 aria-label={lang === "zh" ? "点一下孵蛋" : "Tap to hatch"}
               >
-                <Sprite canvas={drawEgg(EGG_SPOTS[gift.egg!.line])} palette={PALETTE_OF[gift.egg!.line]} scale={3} />
+                <Sprite canvas={drawEgg(EGG_SPOTS[gift.egg!.line])} palette={paletteOf(gift.egg!.line)} scale={3} />
               </motion.button>
               <p className="small">
                 {lang === "zh" ? "蛋在晃！点一下孵出来。" : "The egg is wobbling! Tap it to hatch."}
@@ -424,7 +429,7 @@ export function GiftArrival() {
             >
               <Sprite
                 canvas={drawPet(gift.egg!.line, "baby", { expression: "sparkly" })}
-                palette={PALETTE_OF[gift.egg!.line]}
+                palette={paletteOf(gift.egg!.line)}
                 scale={3}
               />
               <p className="small">

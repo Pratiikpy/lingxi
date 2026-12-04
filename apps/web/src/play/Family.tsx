@@ -33,7 +33,8 @@ import { useLive } from "../game/live";
 import { noFamilyText } from "../game/liveCardWords";
 import { bondsOf, friendKey, useFriends } from "../game/friends";
 import { play } from "../game/sound";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
+import { useFounderMarks } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import "./family.css";
 import { now } from "../game/gameClock";
@@ -327,7 +328,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
           >
             <Sprite
               canvas={baby}
-              palette={PALETTE_OF[a.line]}
+              palette={paletteOf(a.line) /* a newborn is an ordinary pet, whoever its parents are */}
               scale={3}
               label={lang === "zh" ? "小宝宝" : "the newborn"}
             />
@@ -444,7 +445,7 @@ function ParentChip({ parent, when, lang }: { parent: ParentInfo; when: "day" | 
   const art = useMemo(() => drawPet(parent.line as Line, "adult", { expression: "happy" }), [parent.line]);
   return (
     <div className="fam-parent">
-      <Sprite canvas={art} palette={PALETTE_OF[parent.line as Line]} scale={1.5} />
+      <Sprite canvas={art} palette={paletteOf(parent.line as Line)} scale={1.5} />
       <b>{parent.name}</b>
       <small>
         {when === "day"
@@ -464,6 +465,7 @@ export function PetsPanel({ onPicked }: { onPicked: () => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const { pets, active, switchTo } = useGame();
   const kept = keptPetNames();
+  const marks = useFounderMarks((s) => s.byPet);
   return (
     <>
       <ul className="fam-pets">
@@ -486,7 +488,7 @@ export function PetsPanel({ onPicked }: { onPicked: () => void }) {
                     expression: p.asleep ? "asleep" : "happy",
                     ...(p.form ? { form: p.form } : {}),
                   })}
-                  palette={PALETTE_OF[p.line]}
+                  palette={paletteOf(p.line, marks[String(p.bornAt)])}
                   scale={1.5}
                 />
                 <span>

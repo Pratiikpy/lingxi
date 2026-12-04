@@ -1,13 +1,26 @@
 /** First run: pick one of three eggs, name it, watch it hatch. */
 
 import { OnChainNote } from "../OnChainNote";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SHELL, drawEgg, drawPet } from "@lingxi/art";
+import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
 import { useHoldings } from "../game/holders";
 import { markHatched } from "./afterHatch";
 import { restoreFocus } from "./handoverFocus";
 import { HolderPerkNote } from "./HolderPerk";
+import { deployment } from "../game/network";
+import { useFounderMarks } from "../game/founderMarks";
+import { deferredPanel } from "./Lazy";
+
+// founder eggs (plan 47 A3): the sale card and the confirm screen arrive only for a deployment that has the eggs, and
+// only when the egg screen is drawn (P3); the first screen's prerender, against a deployment without them, has neither
+const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
+const FounderEggCard = deferredPanel(() => import("./founders/FounderEggCard").then((x) => x.FounderEggCard), {
+  warm: false,
+});
+const FounderConfirm = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderConfirm), {
+  warm: false,
+});
 
 /** The gilded shell a TapeCode Test1 holder's eggs wear. */
 const GILDED = { O: "#7A4E1A", o: "#B07A2A", D: "#E0A93A", d: "#F5C85A", m: "#FFE39A" };
@@ -16,7 +29,7 @@ import { compileProgram, netlistBytes } from "@lingxi/brain";
 import { INSTINCTS, type Instinct, composeProgram, instinctBits, nameFromBrain } from "@lingxi/game";
 import { useLang, useT, type Key } from "../i18n";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import { useSaveFileUi } from "./saveFileUi";
 import { useHatchDraft } from "./hatchDraft";
@@ -46,6 +59,13 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     update({ instincts: on.includes(k) ? on.filter((x) => x !== k) : [...on, k] });
   };
   const test1 = useHoldings((h) => h.held?.test1 === true);
+  // the fourth choice: an unused founder egg the wallet checked here holds, as X Layer last said (founders.ts)
+  const walletEgg = useFounderMarks((s) => (foundersHere() ? s.walletEgg : null));
+  const [fromEgg, setFromEgg] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const founderEgg = fromEgg && walletEgg ? walletEgg : null;
+  // the pet that cracks out wears its line's dawn colours when it hatches from a founder egg
+  const founderHatch = founderEgg ?? 0;
   // the egg's shape and crack frames are the same for every line (only the palette differs), so they are drawn once (P3)
   const shape = useMemo(
     () => ({ idle: drawEgg("coral", 0), cracks: [0, 1, 2, 3].map((k) => drawEgg("coral", 0, k)) }),
@@ -57,8 +77,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
         l,
         // X2: a TapeCode Test1 holder's eggs come in a gilded shell (cosmetic only)
         pal: test1
-          ? { ...SHELL, ...GILDED, x: PALETTE_OF[l].m, X: PALETTE_OF[l].d }
-          : { ...SHELL, x: PALETTE_OF[l].m, X: PALETTE_OF[l].d },
+          ? { ...SHELL, ...GILDED, x: paletteOf(l).m, X: paletteOf(l).d }
+          : { ...SHELL, x: paletteOf(l).m, X: paletteOf(l).d },
         ...shape,
       })),
     [test1, shape],
@@ -68,10 +88,31 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     play("tap");
   };
   const hatch = () => {
+    // a founder egg is used only after the confirm screen says it cannot be undone
+    if (founderEgg && !asking) {
+      play("tap");
+      setAsking(true);
+      return;
+    }
+    setAsking(false);
     play("hatch");
     const bits = instinctBits(instincts);
-    // whoever receives the pet clears the draft once the pet exists, so the last crack frame stays until then
-    const done = () => (markHatched(), onHatch(line, name, bits));
+    const egg = founderEgg;
+    const since = Date.now();
+    // whoever receives the pet clears the draft once the pet exists, so the last crack frame stays until then; a pet
+    // from a founder egg is then kept on X Layer from it (afterHatch.ts)
+    const done = () => {
+      markHatched();
+      onHatch(line, name, bits);
+      if (egg)
+        void import("./founders/afterHatch")
+          .then((m) => m.keepNewbornAsFounder(egg, name.trim(), line, since))
+          // its code could not be fetched: the pet is hatched and unkept, the egg is still the wallet's, and the note says
+          // to keep it as a founder from the Pet page
+          .catch(() =>
+            useFounderMarks.setState({ task: { egg, name: name.trim(), state: "failed", problem: "failed" } }),
+          );
+    };
     if (reduce) {
       done();
       return;
@@ -125,7 +166,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           <span className="sr-only">{t("hatch.cracking", { name })}</span>
           {cracking < 4 ? (
             <motion.div animate={{ rotate: [0, -6, 6, -3, 0] }} transition={{ duration: 0.4 }}>
-              <Sprite canvas={chosen.cracks[cracking]!} palette={chosen.pal} scale={5} />
+              <Sprite canvas={chosen.cracks[cracking]!} palette={founderEgg ? FOUNDER_SHELL : chosen.pal} scale={5} />
             </motion.div>
           ) : (
             <motion.div
@@ -135,7 +176,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
             >
               <Sprite
                 canvas={drawPet(line, "baby", { expression: "sparkly" })}
-                palette={PALETTE_OF[line]}
+                palette={paletteOf(line, founderHatch)}
                 scale={5}
                 label={name}
               />
@@ -165,6 +206,24 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               </button>
             ))}
           </div>
+          {walletEgg !== null && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={fromEgg}
+              className={`egg founder-choice${fromEgg ? " on" : ""}`}
+              onClick={() => (play("tap"), setFromEgg(!fromEgg))}
+            >
+              <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={3} />
+              <b>{lang === "zh" ? `从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
+              <span>
+                {lang === "zh"
+                  ? "它会穿着本系的晨曦配色出生，并存上 X Layer。"
+                  : "It is born in its line's dawn colours and kept on X Layer."}
+              </span>
+            </button>
+          )}
+          {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
           <HolderPerkNote />
           <fieldset className="instincts">
             <legend>{t("hatch.instincts")}</legend>
@@ -224,7 +283,13 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               scroll, and comes to rest in its own place after the name; it names the pet it will hatch */}
           <div className="hatch-bar">
             <button type="button" className="hatch-go" onClick={hatch} disabled={!name.trim()}>
-              {name.trim() ? t("hatch.goNamed", { name: name.trim() }) : t("hatch.go")}
+              {!name.trim()
+                ? t("hatch.go")
+                : founderEgg
+                  ? lang === "zh"
+                    ? `从创始蛋 #${founderEgg} 孵化${name.trim()}`
+                    : `Hatch ${name.trim()} from egg #${founderEgg}`
+                  : t("hatch.goNamed", { name: name.trim() })}
             </button>
           </div>
           <button type="button" className="hatch-restore" onClick={() => useSaveFileUi.getState().show()}>
@@ -233,6 +298,16 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
         </>
       )}
       {cracking < 0 && <OnChainNote lang={lang as "en" | "zh"} />}
+      {asking && founderEgg && (
+        <FounderConfirm
+          who={{ name: name.trim(), line, stage: "baby" }}
+          egg={founderEgg}
+          how="hatch"
+          busy={false}
+          onYes={hatch}
+          onNo={() => setAsking(false)}
+        />
+      )}
     </main>
   );
 }

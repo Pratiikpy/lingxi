@@ -4,6 +4,19 @@
  * or the friend's being visited), and everyone in it: other players' pets, relatives, the shy one, a builder's pet and
  * the room's character. RoomPill names the room and holds what can be done in it.
  */
+import { useOwnFounder } from "../../game/founderMarks";
+import { foundersOnSite } from "../../game/foundersHere";
+import { inTelegram, openInBrowser } from "../../game/telegram";
+
+/**
+ * The Clearing's plaque (plan 47 A3) opens the founders' wall, the same page the landing links to, beside the game (in a
+ * new tab, or the browser from Telegram), so the game stays where the player left it.
+ */
+function openFoundersWall(): void {
+  const url = new URL("founders.html", document.baseURI).href;
+  if (inTelegram()) openInBrowser(url);
+  else window.open(url, "_blank", "noopener");
+}
 import { lazy, Suspense, useEffect } from "react";
 import type { Rule } from "@lingxi/brain";
 import { type Pet, strongestHabit, visibleMeters } from "@lingxi/game";
@@ -88,6 +101,7 @@ export function RoomView({
   startTalk: () => void;
 }) {
   const worldFull = useWorld((s) => s.world);
+  const founder = useOwnFounder(pet);
   const worldRoom = worldFull.room;
   const travelling = !!worldFull.trip;
   const homeDecor = useLive((s) => s.homeDecor);
@@ -118,6 +132,7 @@ export function RoomView({
     >
       <RoomScene
         line={pet.line}
+        {...(founder ? { founder } : {})}
         stage={stage}
         {...(pet.form ? { form: pet.form } : {})}
         asleep={pet.asleep}
@@ -236,6 +251,11 @@ export function RoomPill({
       {room.index === VILLAGE_GREEN && (
         <RoomAct icon="note" onClick={() => (play("tap"), setPicked("village"))}>
           {lang === "zh" ? "村子的公告板" : "Village board"}
+        </RoomAct>
+      )}
+      {room.index === VILLAGE_GREEN && foundersOnSite() && (
+        <RoomAct icon="star" onClick={() => (play("tap"), openFoundersWall())}>
+          {lang === "zh" ? "创始者名录" : "Founders' wall"}
         </RoomAct>
       )}
       {room.index === VILLAGE_GREEN && !visiting && <SproutCare lang={lang} />}

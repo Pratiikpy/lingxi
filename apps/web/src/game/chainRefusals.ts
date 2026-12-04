@@ -2,7 +2,14 @@
  * X Layer's refusals said in words a player can act on (P7: out of chain.ts): the registry's custom errors and the
  * Breeder's, read from the revert wherever viem put it.
  */
-import { petRegistryAbi, refusesTokens, LineMismatchError, RevertedOnChain, revertName } from "@lingxi/chain";
+import {
+  petRegistryAbi,
+  refusesTokens,
+  LineMismatchError,
+  RevertedOnChain,
+  revertName,
+  founderRefusal,
+} from "@lingxi/chain";
 import { firstLine } from "./errorText";
 
 /** The registry's refusals the chain panel explains, by the contract's own error name (A19). */
@@ -22,6 +29,9 @@ export function chainReason(e: unknown): string {
   if (e instanceof LineMismatchError) return "notThisPet";
   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
   if (e instanceof RevertedOnChain) return "revertedOnChain";
+  // a founder egg's own refusal (plan 47 A3): the founder screens say it in their words (founderWords.ts)
+  const founder = founderRefusal(e);
+  if (founder) return `founder.${founder}`;
   const refused = revertName(e, petRegistryAbi);
   return (refused && REGISTRY_REFUSALS[refused]) || firstLine(e);
 }

@@ -10,7 +10,7 @@ import { drawPet } from "@lingxi/art";
 import { type Challenge, type DuelResult, decodeChallenge, decodeResult, duel } from "@lingxi/game";
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
 import { FightView } from "./Arena";
 import { partnerOfDuel } from "../game/arenaFight";
 import { Sprite } from "./Sprite";
@@ -220,7 +220,14 @@ export function DuelArrival({
         transition={{ type: "spring", stiffness: 320, damping: 26 }}
       >
         <motion.div animate={reduce ? {} : { y: [0, -6, 0] }} transition={{ duration: 0.6, repeat: 2 }}>
-          {art && <Sprite canvas={art} palette={PALETTE_OF[c.from.line]} scale={5} label={c.from.name} />}
+          {art && (
+            <Sprite
+              canvas={art}
+              palette={paletteOf(c.from.line) /* a card another player sent: a claim, so never dawn colours */}
+              scale={5}
+              label={c.from.name}
+            />
+          )}
         </motion.div>
         <h3>{lang === "zh" ? `${c.from.name}想和你的宠物切磋！` : `${c.from.name} wants a spar with your pet!`}</h3>
         <p className="duel-facts">{facts.join(" · ")}</p>

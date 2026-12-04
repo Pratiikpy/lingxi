@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { type Palette, ROLES, drawPet } from "@lingxi/art";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type MindPart, mindParts } from "../game/store";
@@ -371,12 +372,22 @@ const SILHOUETTE = Object.fromEntries(
 ) as Palette;
 
 /** A form's adult body, or its silhouette while it is still a secret. */
-function FormSprite({ line, form, shown }: { line: Pet["line"]; form: (typeof FORMS)[number]; shown: boolean }) {
+function FormSprite({
+  line,
+  form,
+  shown,
+  founder,
+}: {
+  line: Pet["line"];
+  form: (typeof FORMS)[number];
+  shown: boolean;
+  founder?: number;
+}) {
   const art = useMemo(
     () => drawPet(line, "adult", { form, expression: shown ? "happy" : "neutral" }),
     [line, form, shown],
   );
-  const palette = useMemo(() => (shown ? PALETTE_OF[line] : SILHOUETTE), [line, shown]);
+  const palette = useMemo(() => (shown ? paletteOf(line, founder) : SILHOUETTE), [line, shown, founder]);
   return (
     <span className="evo-art" aria-hidden="true">
       <Sprite canvas={art} palette={palette} scale={1.5} />
@@ -386,6 +397,7 @@ function FormSprite({ line, form, shown }: { line: Pet["line"]; form: (typeof FO
 
 export function EvolutionChart({ pet }: { pet: Pet }) {
   const { lang } = useLang();
+  const founder = useOwnFounder(pet);
   const now = gameNow();
   const grown = ["adult", "elder"].includes(stageOf(pet, now));
   // once grown the form is fixed; before that, the chart shows where today's care is heading
@@ -415,7 +427,7 @@ export function EvolutionChart({ pet }: { pet: Pet }) {
       <ul className="evo-list">
         {FORMS.map((f) => (
           <li key={f} className={f === e.form ? "on" : ""}>
-            <FormSprite line={pet.line} form={f} shown={grown || f === e.form} />
+            <FormSprite line={pet.line} form={f} shown={grown || f === e.form} founder={founder} />
             <b>{grown || f === e.form ? FORM_NAMES[f][lang] : "???"}</b>
             <span>{FORM_NAMES[f].how[lang]}</span>
           </li>

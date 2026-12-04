@@ -34,6 +34,7 @@ export const PAGES = [
   "privacy.html",
   "terms.html",
   "circuits.html",
+  "founders.html",
   "404.html",
 ] as const;
 

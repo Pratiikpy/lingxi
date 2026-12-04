@@ -62,7 +62,8 @@ import { ChainCheck } from "./ChainCheck";
 import { useWorld } from "../game/world";
 import { useBadges } from "../game/badges";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { boundingBox, type PixelCanvas } from "@lingxi/art";
 import "./arenarun.css";
@@ -142,7 +143,10 @@ function PetArt({ pet, scale, face = "happy" }: { pet: Pet; scale: number; face?
         : undefined,
     [canvas, pet.line, drawn, worn, pet.form],
   );
-  return <Art canvas={canvas} palette={PALETTE_OF[pet.line]} scale={scale} label={pet.name} overlay={overlay} />;
+  const founder = useOwnFounder(pet);
+  return (
+    <Art canvas={canvas} palette={paletteOf(pet.line, founder)} scale={scale} label={pet.name} overlay={overlay} />
+  );
 }
 
 const companionUnit = (id: string, i: number, edge = 0): TeamUnit => {
@@ -178,7 +182,8 @@ function petUnit(pet: Pet): TeamUnit {
 function RivalArt({ pet, scale, face = "happy" }: { pet: DuelPet; scale: number; face?: Expression }) {
   const drawn = pet.stage === "elder" ? "adult" : pet.stage;
   const canvas = useMemo(() => drawPet(pet.line, drawn as "baby", { expression: face }), [pet.line, drawn, face]);
-  return <Art canvas={canvas} palette={PALETTE_OF[pet.line]} scale={scale} label={pet.name} />;
+  // a rival from the arena's own draws: never a player's claim, so never in dawn colours
+  return <Art canvas={canvas} palette={paletteOf(pet.line)} scale={scale} label={pet.name} />;
 }
 
 /** the pet as it travels to the arena: its name, body and card (lessons, instincts, family, memory) */

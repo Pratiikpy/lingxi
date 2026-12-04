@@ -19,7 +19,7 @@ import {
   nearestClear,
   overBand,
 } from "./heroArt";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
 
 /** The pet's resting frame as a small canvas, in the scene's size for this width (heroArt.ts). */
 function petCanvas(narrow: boolean): HTMLCanvasElement {
@@ -28,7 +28,7 @@ function petCanvas(narrow: boolean): HTMLCanvasElement {
   out.width = art.w;
   out.height = art.h;
   const img = new ImageData(art.w, art.h);
-  img.data.set(toRgba(art, PALETTE_OF.gentle, 1));
+  img.data.set(toRgba(art, paletteOf("gentle"), 1));
   out.getContext("2d")!.putImageData(img, 0, 0);
   return out;
 }

@@ -35,7 +35,8 @@ import { accountOf, connectWallet, deployment, publicClient } from "../game/chai
 import { marketAvailable, useDesigns } from "../game/designs";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { errorText, firstLine } from "../game/errorText";
 import { SWATCHES, inkLabel, wellLabel } from "./studioColours";
@@ -49,6 +50,7 @@ const SLOT_NAME: Record<Slot, { en: string; zh: string }> = {
 const empty = (w: number, h: number) => Array.from({ length: h }, () => new Array(w).fill(0));
 
 export function StudioPanel({ pet }: { pet: Pet }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const save = useDesigns((s) => s.save);
@@ -259,7 +261,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
         <div className="studio-preview">
           <Sprite
             canvas={preview.canvas}
-            palette={PALETTE_OF[pet.line]}
+            palette={paletteOf(pet.line, founder)}
             scale={4}
             overlay={preview.overlay}
             crop={preview.crop}

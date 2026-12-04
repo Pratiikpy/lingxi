@@ -7,6 +7,7 @@ import { type Address, type Hex } from "viem";
 import { type Pet } from "@lingxi/game";
 import { useGame, whenKeptOnChain } from "./store";
 import { saveWrite } from "./saveRuntime";
+import { marksFromRecords } from "./founderMarks";
 
 export const OLD_KEY = "lingxi.chain.v1";
 export const CHAIN_KEY = "lingxi.chain.v2";
@@ -35,6 +36,11 @@ export interface ChainRecord {
    * the player moves it to a wallet
    */
   device?: boolean;
+  /**
+   * its founder number (plan 47 A3), as FounderEggs.numberOf said after its hatch or crown and on each load since
+   * (founders.ts); absent for a pet that is not a founder. The game draws its dawn colours from this and nothing else.
+   */
+  founder?: number;
 }
 
 /** Whether auto-save is on now, ending soon, or off. */
@@ -86,16 +92,29 @@ export function loadRecords(): Record<string, ChainRecord> {
 }
 
 export let records = loadRecords();
+marksFromRecords(records);
+/**
+ * Told whenever a record is stored, so the chain store can show the active pet's record at once. Set by chain.ts, which
+ * owns that store; modules that only write records (founders.ts) store through here instead of importing chain.ts,
+ * which would make an import cycle (chain.ts keeps pets through chainKeep.ts, which reads founder numbers).
+ */
+let onStored: () => void = () => {};
+export function whenStored(f: () => void): void {
+  onStored = f;
+}
+
 export function store(pet: Pet, rec: ChainRecord | null): void {
   const next = { ...records };
   if (rec) next[petKey(pet)] = rec;
   else delete next[petKey(pet)];
   records = next;
+  marksFromRecords(records);
   try {
     saveWrite(CHAIN_KEY, JSON.stringify(records));
   } catch {
     // in memory for this visit
   }
+  onStored();
 }
 /**
  * Hatches sent but not yet confirmed, by pet (A30): kept the moment a hatch is sent, so a keep that timed out never sends

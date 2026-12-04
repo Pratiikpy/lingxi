@@ -11,7 +11,7 @@ import { type TapeQuote, type TapeStep } from "@lingxi/chain";
 import { type Pet } from "@lingxi/game";
 import type { ChainInfo } from "./live";
 import { useGame } from "./store";
-import { type ChainRecord, petKey, records, store, type GivenConsent, activeRecord } from "./chainRecords";
+import { type ChainRecord, petKey, records, store, type GivenConsent, activeRecord, whenStored } from "./chainRecords";
 import { familyActions } from "./chainFamily";
 import { keepActions } from "./chainKeep";
 import { mindActions } from "./chainMind";
@@ -43,7 +43,8 @@ export interface ChainState {
   /** tape out this pet's current mind with the player's own wallet, verify it, and move the pet onto it */
   selfTape: (pet: Pet, q: TapeQuote, onStep: (s: TapeStep | "setBrain") => void) => Promise<boolean>;
   error: string | null;
-  keep: (pet: Pet) => Promise<void>;
+  /** keep the pet on X Layer with the player's wallet; with `egg`, hatched from that founder egg (plan 47 A3) */
+  keep: (pet: Pet, egg?: bigint) => Promise<void>;
   /** whether the server keeps pets on X Layer for players with no wallet (H4); null until asked */
   freeOn: boolean | null;
   checkFree: () => Promise<void>;
@@ -109,3 +110,6 @@ export const useChain = create<ChainState>((set, get) => ({
 useGame.subscribe((s, prev) => {
   if (s.pet?.bornAt !== prev.pet?.bornAt) useChain.setState({ record: activeRecord() });
 });
+
+// the active pet's record shows as soon as any module stores one (chainRecords' whenStored)
+whenStored(() => useChain.setState({ record: activeRecord() }));

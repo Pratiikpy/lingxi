@@ -57,7 +57,8 @@ export function FightView({
   onWatchAgain,
 }: FightState & {
   pet?: Pet;
-  self: { name: string; line: Pet["line"]; stage: PetStage };
+  /** `founder`: this device's pet's number from its chain record; a replay's other side never has one */
+  self: { name: string; line: Pet["line"]; stage: PetStage; founder?: number };
   replay?: boolean;
   onDone: () => void;
   onRematch: () => void;
@@ -241,6 +242,7 @@ export function FightView({
               <PetArt
                 canvas={side === 0 ? mine : theirs}
                 line={side === 0 ? self.line : partner.line}
+                {...(side === 0 && self.founder ? { founder: self.founder } : {})}
                 palette={
                   side === 1 && partner.look === "fly"
                     ? FLY

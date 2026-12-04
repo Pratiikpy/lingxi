@@ -36,7 +36,8 @@ import { useLang } from "../i18n";
 import { useBadges } from "../game/badges";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
-import { PALETTE_OF } from "../scene/palette";
+import { paletteOf } from "../scene/palette";
+import { useFounderMarks } from "../game/founderMarks";
 import { Chips } from "./parts";
 import { chipsFor } from "./ruleText";
 import { noteEvent, noteTallies } from "../game/tally";
@@ -320,7 +321,7 @@ async function postcard(pet: Pet, b: BuilderPet, lang: "en" | "zh"): Promise<Blo
   put(
     pet.line,
     mine,
-    PALETTE_OF[pet.line],
+    paletteOf(pet.line, useFounderMarks.getState().byPet[String(pet.bornAt)]),
     outfitOf(useWorld.getState().world, String(pet.bornAt)) as Outfit,
     44,
     112,

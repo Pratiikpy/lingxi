@@ -13,6 +13,7 @@ import { now } from "../game/gameClock";
 import { type ArenaFight, BEHEMOTH, drawn, duelPetOf, startFight, useArena } from "../game/arenaFight";
 
 import { useLang } from "../i18n";
+import { useOwnFounder } from "../game/founderMarks";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
 import { songForHour, useMusic } from "../game/music";
@@ -28,6 +29,7 @@ import { type Lang } from "./arena/shared";
 export { FightView } from "./arena/FightView";
 
 export function ArenaPanel({ pet }: { pet: Pet }) {
+  const founder = useOwnFounder(pet);
   const lang = useLang((s) => s.lang) as Lang;
   const fight = useArena((s) => s.fight);
   const setFight = (f: ArenaFight | null) => useArena.setState({ fight: f });
@@ -50,7 +52,7 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
       <FightView
         key={`${fight.result.seed}${again ? ":again" : ""}`}
         pet={pet}
-        self={{ name: pet.name, line: pet.line, stage: drawn(stageOf(pet, now())) }}
+        self={{ name: pet.name, line: pet.line, stage: drawn(stageOf(pet, now())), founder }}
         {...shown}
         replay={again}
         onDone={() => setFight(null)}

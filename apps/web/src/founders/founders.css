@@ -1,0 +1,123 @@
+.fw-wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+/* the founders' wall (plan 47 A3): each founder a card on the dawn shell's sky, its number large */
+.founders .fw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fw-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--s3) var(--s2) var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(170deg, #fff1d6, #ffe0e6 70%);
+  color: #2b2140;
+  text-align: center;
+  box-shadow: var(--lift-lo);
+}
+.fw-num {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-family: var(--display);
+  font-size: 20px;
+  color: #8a2c5c;
+}
+.fw-art {
+  display: grid;
+  place-items: center;
+  min-height: 108px;
+  padding-top: 10px;
+}
+.fw-card strong {
+  font-family: var(--round);
+  font-size: 16px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.fw-meta {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5b4e73;
+}
+.fw-links {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+.fw-links a {
+  color: #8a2c5c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fw-card {
+    background: linear-gradient(170deg, #3a2546, #46263f 70%);
+    color: #fff3e2;
+  }
+  :root:not([data-theme="light"]) .fw-num,
+  :root:not([data-theme="light"]) .fw-links a {
+    color: #ffb8cf;
+  }
+  :root:not([data-theme="light"]) .fw-meta {
+    color: #c9beea;
+  }
+}
+:root[data-theme="dark"] .fw-card {
+  background: linear-gradient(170deg, #3a2546, #46263f 70%);
+  color: #fff3e2;
+}
+:root[data-theme="dark"] .fw-num,
+:root[data-theme="dark"] .fw-links a {
+  color: #ffb8cf;
+}
+:root[data-theme="dark"] .fw-meta {
+  color: #c9beea;
+}
+.fw-empty {
+  justify-items: center;
+  text-align: center;
+}
+.fw-empty p {
+  margin: 0;
+  max-width: 46ch;
+}
+.fw-sale a {
+  margin-left: 4px;
+}
+.fw-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+  margin: 0;
+}
+.fw-stats div {
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  min-width: 0;
+}
+.fw-stats dt {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.fw-stats dd {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(20px, 5vw, 28px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.founders .tl-retry {
+  margin-left: 6px;
+}

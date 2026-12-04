@@ -12,7 +12,8 @@ import { play } from "../game/sound";
 import { useWorld } from "../game/world";
 import { noteEvent } from "../game/tally";
 import { roomOrHome, HOME_ROOM } from "@lingxi/world";
-import { PALETTE_OF, type PetStage } from "../scene/palette";
+import { paletteOf, type PetStage } from "../scene/palette";
+import { useFounderMarks } from "../game/founderMarks";
 import { now } from "../game/gameClock";
 import { recordOf } from "../game/chain";
 import { diaryFooter } from "./diaryFooter";
@@ -151,7 +152,11 @@ async function card(pet: Pet, lines: string[], date: string, lang: Lang, backdro
     expression: "happy",
     ...(pet.form ? { form: pet.form } : {}),
   });
-  const img = new ImageData(new Uint8ClampedArray(toRgba(art, PALETTE_OF[pet.line], 1)), art.w, art.h);
+  const img = new ImageData(
+    new Uint8ClampedArray(toRgba(art, paletteOf(pet.line, useFounderMarks.getState().byPet[String(pet.bornAt)]), 1)),
+    art.w,
+    art.h,
+  );
   const tmp = document.createElement("canvas");
   tmp.width = art.w;
   tmp.height = art.h;

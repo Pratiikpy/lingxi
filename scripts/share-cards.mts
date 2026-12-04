@@ -12,7 +12,7 @@ import { chromium } from "@playwright/test";
 import { PNG } from "pngjs";
 import { drawPet, toRgba } from "@lingxi/art";
 import { CARDS, SITE, cardTags } from "./lib/shareCards.mts";
-import { PALETTE_OF } from "../apps/web/src/scene/palette.ts";
+import { paletteOf } from "../apps/web/src/scene/palette.ts";
 
 const root = join(import.meta.dirname, "..");
 const web = join(root, "apps", "web");
@@ -26,7 +26,7 @@ const art = pathToFileURL(join(web, "public", "art", "rooms", "49_clearing", "ba
 function petFile(line: "gentle" | "bold" | "curious"): string {
   const c = drawPet(line, "adult", { expression: "happy" });
   const png = new PNG({ width: c.w, height: c.h });
-  png.data = Buffer.from(toRgba(c, PALETTE_OF[line], 1));
+  png.data = Buffer.from(toRgba(c, paletteOf(line), 1));
   const file = join(tmpdir(), `lingxi-card-pet-${line}.png`);
   writeFileSync(file, PNG.sync.write(png));
   return pathToFileURL(file).href;

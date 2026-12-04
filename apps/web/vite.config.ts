@@ -165,6 +165,7 @@ const PRELOADED: ReadonlyArray<{ page: string; entries: readonly string[]; saved
   // the other pages load their code from the page itself; what they gain here is their two web fonts from the start, so
   // the page is not restyled and laid out again when the fonts arrive after it has drawn (P3)
   { page: "tree.html", entries: [] },
+  { page: "founders.html", entries: [] },
   { page: "agents.html", entries: [] },
   { page: "privacy.html", entries: [] },
   { page: "terms.html", entries: [] },
@@ -333,6 +334,7 @@ async function prerenderOne<T>(entry: string, tmpName: string, run: (href: strin
     root: __dirname,
     configFile: false,
     logLevel: "warn",
+    define: FOUNDERS_DEFINE,
     plugins: [react()],
     build: {
       ssr: resolve(__dirname, entry),
@@ -523,7 +525,32 @@ function prerenderPages(): Plugin {
   };
 }
 
+/**
+ * Whether this build's deployment has the founder eggs (plan 47 A3), as a build-time constant: the landing page shows
+ * its founder card only then, and learns it without loading the game's network code (P3). The deployment is chosen as
+ * the game's network.ts chooses it (VITE_CHAIN), and a fork rehearsal names its eggs in VITE_FOUNDER_EGGS.
+ */
+function foundersOnBuild(): boolean {
+  const chain = process.env.VITE_CHAIN || "xlayer";
+  if ((chain === "rehearsal" || chain === "local") && process.env.VITE_FOUNDER_EGGS) return true;
+  const file = ({ xlayer: "xlayer.json", local: "local.json", rehearsal: "rehearsal.json" } as Record<string, string>)[
+    chain
+  ];
+  if (!file) return false;
+  try {
+    const d = JSON.parse(readFileSync(resolve(__dirname, "../../packages/chain/deployments", file), "utf8")) as {
+      founderEggs?: string;
+    };
+    return !!d.founderEggs;
+  } catch {
+    // no deployment record for this chain: no founder eggs either
+    return false;
+  }
+}
+const FOUNDERS_DEFINE = { __FOUNDERS_ON__: JSON.stringify(foundersOnBuild()) };
+
 export default defineConfig({
+  define: FOUNDERS_DEFINE,
   plugins: [
     react(),
     buildStamp(),
@@ -549,6 +576,8 @@ export default defineConfig({
         verify: resolve(__dirname, "verify.html"),
         agents: resolve(__dirname, "agents.html"),
         tree: resolve(__dirname, "tree.html"),
+        // the founders' wall (plan 47 A3)
+        founders: resolve(__dirname, "founders.html"),
         numbers: resolve(__dirname, "numbers.html"),
         handheld: resolve(__dirname, "handheld.html"),
         privacy: resolve(__dirname, "privacy.html"),

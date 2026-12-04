@@ -7,6 +7,8 @@ import { type ChainPet, lineOfState } from "@lingxi/chain";
 import type { unpackState } from "@lingxi/game";
 import { Named } from "../play/Named";
 import { T, short, viaText } from "./verifyText";
+import type { FounderProof } from "./founderProof";
+import { explorerTx } from "../game/network";
 
 type Lang = "en" | "zh";
 
@@ -15,6 +17,7 @@ export function PetFacts({
   pet,
   state,
   meta,
+  founder,
   colour,
   gates,
   unsaved,
@@ -27,6 +30,8 @@ export function PetFacts({
   state: ReturnType<typeof unpackState>;
   /** the picture and name the registry serves; undefined while it is read, null when there is none */
   meta: { name: string; image?: string; same?: boolean } | null | undefined;
+  /** its founder number and the transactions behind it (plan 47 A3); null with no founder eggs, undefined while read */
+  founder?: FounderProof | null;
   colour: number;
   gates: number;
   /** a little one the Breeder hatched and nobody has saved (A33) */
@@ -65,6 +70,7 @@ export function PetFacts({
         </figure>
       )}
       <dl>
+        {founder && founder.number > 0 && <FounderFacts lang={lang} f={founder} />}
         <dt>{t.owner}</dt>
         <dd className="mono">{short(pet.owner)}</dd>
         <dt>{t.brain}</dt>
@@ -165,5 +171,46 @@ export function LogPanel({
       )}
       {result && hosts.size > 0 && <p className="v-note mono">{viaText(hosts, lang)}</p>}
     </div>
+  );
+}
+
+/** A founder's number, and the two transactions behind it, each a link to X Layer's explorer (plan 47 A3). */
+function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
+  const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
+  const link = (tx: string | null, label: string) => {
+    const href = tx ? explorerTx(tx) : null;
+    return href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
+        {label} {short(tx ?? "")}
+      </a>
+    ) : (
+      <span className="v-note">
+        {label} {L("(not found by this node)", "（这个节点没找到）")}
+      </span>
+    );
+  };
+  return (
+    <>
+      <dt>{L("Founder", "创始")}</dt>
+      <dd data-testid="founder-number">
+        <b className="v-founder">
+          {L(`Founder #${f.number}`, `创始 #${f.number}`)}
+          {f.supply ? ` / ${f.supply}` : ""}
+        </b>
+        <span className="v-note v-block">
+          {L(
+            "Read from FounderEggs on X Layer. Its picture above is drawn in its line's dawn colours by FounderLook; nothing else about it differs from any pet.",
+            "从 X Layer 上的 FounderEggs 读出。上面的图由 FounderLook 用本系的晨曦配色画出；除此之外它和任何宠物都一样。",
+          )}
+        </span>
+        <span className="v-block">{link(f.eggTx, L("Egg bought in", "蛋的购买交易"))}</span>
+        <span className="v-block">
+          {link(
+            f.usedTx,
+            f.hatched ? L("Hatched from it in", "用它孵化的交易") : L("Crowned with it in", "用它加冕的交易"),
+          )}
+        </span>
+      </dd>
+    </>
   );
 }
