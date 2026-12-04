@@ -1,11 +1,32 @@
 --- a/services/api/src/tree.ts
 +++ b/services/api/src/tree.ts
-@@ -55,7 +55,7 @@ export function buildTree(pets: readonly TreePet[]): Tree {
+@@ -51,12 +51,10 @@ export function buildTree(pets: readonly TreePet[]): Tree {
+   // each ancestor once, found with a set and a moving index: linear in the ancestors, not cubic (A147)
+   const ancestorsOf = (id: string): string[] => {
+     const out: string[] = [];
+-    const seen = new Set<string>([id]);
      const queue = [...(byId.get(id)?.parents ?? [])];
-     for (let i = 0; i < queue.length; i++) {
-       const a = queue[i]!;
+-    for (let i = 0; i < queue.length; i++) {
+-      const a = queue[i]!;
 -      if (seen.has(a)) continue;
+-      seen.add(a);
++    while (queue.length) {
++      const a = queue.shift()!;
 +      if (out.includes(a) || a === id) continue;
-       seen.add(a);
        out.push(a);
        queue.push(...(byId.get(a)?.parents ?? []));
+     }
+@@ -65,10 +63,10 @@ export function buildTree(pets: readonly TreePet[]): Tree {
+   const nodes = pets
+     .map((p) => {
+       const ancestors = ancestorsOf(p.id);
+-      const designers = new Set<string>();
++      const designers: string[] = [];
+       for (const who of [p.owner, ...ancestors.map((a) => byId.get(a)?.owner ?? null)])
+-        if (who) designers.add(who.toLowerCase());
+-      return { ...p, generation: genOf(p.id), ancestors, designers: [...designers] };
++        if (who && !designers.includes(who.toLowerCase())) designers.push(who.toLowerCase());
++      return { ...p, generation: genOf(p.id), ancestors, designers };
+     })
+     .sort((a, b) => a.block - b.block || Number(a.id) - Number(b.id));
+   const pairs = new Set(nodes.filter((n) => n.parents).map((n) => [...n.parents!].sort().join("+")));

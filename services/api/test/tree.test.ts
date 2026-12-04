@@ -118,18 +118,18 @@ describe("the tree stays cheap as it grows (A147)", () => {
     return out;
   };
 
-  it("one bred line of 1,500 pets builds in seconds, not ages, with every ancestor once", () => {
+  it("one bred line of 3,000 pets builds in a few seconds at most, with every ancestor once", () => {
     const t0 = performance.now();
-    const t = buildTree(line(1_500));
+    const t = buildTree(line(3_000));
     const took = performance.now() - t0;
-    // the fault this guards walks every path to an ancestor, about 2^1500 of them in this line: it never finishes.
-    // Built once per ancestor, the line takes about 0.3 s here and up to 1 s on a CI runner busy with every other
-    // package's tests (1,045 ms seen 2026-11-24), so the limit is far above that and still nowhere near the fault
-    expect(took, `${Math.round(took)} ms`).toBeLessThan(5_000);
-    const last = t.pets.find((p) => p.id === "1500")!;
-    expect(last.ancestors.length).toBe(1_499);
-    expect(new Set(last.ancestors).size).toBe(1_499);
-  });
+    // built once per ancestor this line takes about 0.7 s here; the cubic walk A147 fixed (a queue shifted from its front,
+    // ancestors and designers found by searching lists) takes about 22 s, so 8 s leaves room either side on a busy runner
+    // (at 1,500 pets the two were 0.2 s and 3.2 s, too close to tell apart on one)
+    expect(took, `${Math.round(took)} ms`).toBeLessThan(8_000);
+    const last = t.pets.find((p) => p.id === "3000")!;
+    expect(last.ancestors.length).toBe(2_999);
+    expect(new Set(last.ancestors).size).toBe(2_999);
+  }, 120_000);
 
   it("serves one built answer until the indexer moves on, and pages it for whoever asks", async () => {
     let head = 100;
