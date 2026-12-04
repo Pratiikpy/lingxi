@@ -27,6 +27,8 @@ export * from "./extras";
 export * from "./founderEggsAbi";
 export * from "./founderLookAbi";
 export * from "./founders";
+export * from "./seasonPassAbi";
+export * from "./seasonPass";
 export * from "./anchor";
 export * from "./receipts";
 export * from "./relayAuth";
