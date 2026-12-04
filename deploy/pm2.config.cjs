@@ -78,6 +78,8 @@ module.exports = {
         LINGXI_TAP_KEY_FILE: path.join(secrets, "tap-signer.env"),
         // the village pet's signer, VillageBook's one writer: tapes out and records each week (plan 41 row V)
         LINGXI_VILLAGE_KEY_FILE: path.join(secrets, "village.env"),
+        // plan 43 A6: the developer key (store and read only) for 1.2.419.tape on TapeRelay: each week's tally file is kept there too
+        LINGXI_TAPERELAY_KEY_FILE: path.join(secrets, "taperelay.env"),
         LINGXI_ADOPTION: "0x58212451fcd46ff6130cff428f2f4273f4cc7596",
         LINGXI_EXTRAS: "0x560c7dc63a45e5afe53ad156152555a5c067598d",
         LINGXI_PAPERS_STORE: path.join(root, "services", "api", "data", "adoption-papers.json"),
