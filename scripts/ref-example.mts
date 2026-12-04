@@ -6,7 +6,8 @@
  *
  *   npx tsx scripts/ref-example.mts             build it and prove it on every input against the trust circuit read
  *                                               from X Layer (resolved locally, nothing sent)
- *   npx tsx scripts/ref-example.mts --tapeout   also tape it out (needs LINGXI_EXAMPLE_KEY_FILE: a funded key, and the
+ *   npx tsx scripts/ref-example.mts --tapeout   also tape it out (needs LINGXI_EXAMPLE_KEY_FILE: a funded key, K= or
+ *                                               DEPLOYER_PRIVATE_KEY=, and the
  *                                               processor's TAPEOUT_FEE), then read it back and run it on X Layer
  */
 
@@ -76,8 +77,11 @@ if (wrong) process.exit(1);
 if (process.argv.includes("--tapeout")) {
   const keyFile = process.env.LINGXI_EXAMPLE_KEY_FILE;
   if (!keyFile) throw new Error("--tapeout needs LINGXI_EXAMPLE_KEY_FILE: a file holding the funded key's K=0x… line");
-  const key = /K=(0x[0-9a-fA-F]{64})/.exec(readFileSync(keyFile, "utf8"))?.[1] as Hex | undefined;
-  if (!key) throw new Error("no K=0x… key in that file");
+  // the key's line: K=0x… as the example's own file has it, or the deployer's DEPLOYER_PRIVATE_KEY=0x…
+  const key = /^(?:K|DEPLOYER_PRIVATE_KEY)=(0x[0-9a-fA-F]{64})\s*$/m.exec(readFileSync(keyFile, "utf8"))?.[1] as
+    | Hex
+    | undefined;
+  if (!key) throw new Error("no K=0x… or DEPLOYER_PRIVATE_KEY=0x… key in that file");
   const wallet = createWalletClient({
     account: privateKeyToAccount(key),
     chain: { ...xLayer, rpcUrls: { default: { http: [RPC] } } },

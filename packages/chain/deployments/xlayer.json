@@ -162,5 +162,14 @@
   "extrasTx": "0x874b824b7ebcc09342b3d47bcbffefb4cf0cb6197509454cc801e3fe02ebb864",
   "villageBook": "0x60519fe9293cd94a55b8c8cad6bbb8557bfffe1c",
   "villageBookBlock": 77423677,
-  "villageSigner": "0xE9988877B74ABc98De454792a7a624bC55A707dA"
+  "villageSigner": "0xE9988877B74ABc98De454792a7a624bC55A707dA",
+  "refExample": {
+    "id": "25",
+    "tx": "0x145572efbd6f48bdefdc18e0854c8fb79b823aa3ca87d7772f1eb5a7a35011bb",
+    "refs": "trust",
+    "keccak": "0x83f686048c4bf01fb8661396e668f37cb7e31fc576da90a69f5ffae9d2b0910d",
+    "bytes": 191,
+    "gates": 16,
+    "at": "2026-12-04"
+  }
 }

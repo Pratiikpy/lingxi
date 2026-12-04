@@ -128,6 +128,7 @@ const d = JSON.parse(
 ) as Deployment & {
   circuits: Record<string, { id: string }>;
   rules: Record<string, { id: string; tx: string; gates: number }>;
+  refExample?: { id: string; tx: string; refs: string; keccak: Hex; bytes: number; gates: number };
 };
 const pub = createPublicClient({
   chain: { ...xLayer, rpcUrls: { default: { http: [RPCS[0]!] } } },
@@ -181,6 +182,32 @@ const rules = RULES.map((rule) => {
     vectors: inputs.map((i) => [i, rule.reference(i)] as [number, number]),
   };
 });
+
+/**
+ * H6/A12: a circuit that uses one of Lingxi's by REF, taped out as another project would (scripts/ref-example.mts):
+ * listed with the rule it REFs, the same pins and the same vectors, which X Layer must answer through the REF.
+ */
+const refExample = (() => {
+  const ex = d.refExample;
+  if (!ex) return null;
+  const base = rules.find((r) => r.name === ex.refs);
+  if (!base) throw new Error(`the REF example names a rule (${ex.refs}) that is not in the catalogue`);
+  return {
+    ...base,
+    name: "ref-example",
+    nameZh: "REF 示例",
+    about: {
+      en: `Not one of Lingxi's own: a circuit built the way another project would build one, that REFs Lingxi's ${base.name} rule (circuit #${base.id}) and passes its answer through. REF'd gates burn no transistors, so only its 16 gates are new. Copy scripts/ref-example.mts and put your own gates between the REF and the outputs.`,
+      zh: `这不是灵犀自己的电路：它按别的项目会采用的方式搭建，通过 REF 引用灵犀的${base.nameZh}规则（电路 #${base.id}），并把它的答案原样传出。被 REF 的门不消耗晶体管，所以只有它自己的 16 个门是新的。复制 scripts/ref-example.mts，在 REF 和输出之间放上你自己的门。`,
+    },
+    refs: base.id,
+    id: ex.id,
+    tx: ex.tx,
+    gates: ex.gates,
+    netlistBytes: ex.bytes,
+    netlistKeccak: ex.keccak,
+  };
+})();
 
 const BRAINS = ["gentle", "bold", "curious"] as const;
 /** Beats in each brain's documented walk. */
@@ -301,12 +328,13 @@ const catalogue = {
   },
   rules,
   brains,
+  ...(refExample ? { refExample } : {}),
 };
 
 /** Runs every vector on X Layer and reads every netlist back: the list of disagreements (empty when all agree). */
 async function onChain(c: typeof catalogue): Promise<string[]> {
   const wrong: string[] = [];
-  for (const r of c.rules) {
+  for (const r of [...c.rules, ...(c.refExample ? [c.refExample] : [])]) {
     const stored = (await pub.readContract({
       address: c.processor,
       abi: processorAbi,

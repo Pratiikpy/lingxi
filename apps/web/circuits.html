@@ -53,6 +53,9 @@
 
   <h2 id="h-brains">Starter pet brains</h2>
   <div id="brains"></div>
+
+  <h2 id="h-ref">Using one in your own circuit</h2>
+  <div id="ref"></div>
   </div>
   <!-- held invisible with the catalogue, so it does not jump down the page as the catalogue fills in above it -->
   <nav class="cx-foot pending" id="foot" aria-label="About Lingxi">
@@ -67,8 +70,8 @@
 "use strict";
 const SEL = { eval: "934d06ea", step: "e8281a1a" }; // first 4 bytes of keccak256("eval(uint256,bytes)") and ("step(uint256,bytes,bytes)")
 const T = {
-  en: { title: "Lingxi circuits", note: "This page uses none of the game's code: it reads circuits.json and asks X Layer directly.", enc: "How to call one", pins: "The pet-brain pins (LX-PET/1)", rules: "Rule circuits", brains: "Starter pet brains", run: "Run on X Layer", all: "Check every vector on X Layer", input: "input", answer: "X Layer says", documented: "the catalogue says", agree: "agree", differ: "DIFFER", of: "of", vectorsAgree: "vectors agree with X Layer", unreach: "X Layer could not be reached; try again", circuit: "circuit", bits: "input bits", hash: "netlist keccak256", pin: "pins", field: "field", values: "values", outputs: "outputs", inputs: "inputs", next: "next memory", state: "from a fresh (all-zero) memory", want: "want", mood: "mood", nudge: "nudge", processor: "processor", memory: "memory", bitsWord: "bits", fieldsOf: "What each bit means", chain: "chain", unread: "circuits.json could not be read. Reload the page to try again.", privacy: "Privacy", terms: "Terms", contact: "Contact", about: "About Lingxi" },
-  zh: { title: "灵犀电路", note: "这个页面没有用游戏的任何代码：它读 circuits.json，直接问 X Layer。", enc: "怎么调用", pins: "宠物大脑的引脚（LX-PET/1）", rules: "规则电路", brains: "初始宠物大脑", run: "在 X Layer 上运行", all: "在 X Layer 上核对全部向量", input: "输入", answer: "X Layer 的答案", documented: "目录里写的", agree: "一致", differ: "不一致", of: "/", vectorsAgree: "条向量与 X Layer 一致", unreach: "暂时连不上 X Layer，请再试", circuit: "电路", bits: "输入位数", hash: "网表 keccak256", pin: "引脚", field: "字段", values: "取值", outputs: "输出", inputs: "输入", next: "下一刻的记忆", state: "从全新（全为 0）的记忆开始", want: "想做", mood: "心情", nudge: "性格推动", processor: "处理器", memory: "记忆", bitsWord: "位", fieldsOf: "每一位的含义", chain: "链", unread: "读不到 circuits.json。请刷新页面再试。", privacy: "隐私", terms: "条款", contact: "联系我们", about: "关于灵犀" },
+  en: { title: "Lingxi circuits", note: "This page uses none of the game's code: it reads circuits.json and asks X Layer directly.", enc: "How to call one", pins: "The pet-brain pins (LX-PET/1)", rules: "Rule circuits", brains: "Starter pet brains", ref: "Using one in your own circuit", refs: "REFs", run: "Run on X Layer", all: "Check every vector on X Layer", input: "input", answer: "X Layer says", documented: "the catalogue says", agree: "agree", differ: "DIFFER", of: "of", vectorsAgree: "vectors agree with X Layer", unreach: "X Layer could not be reached; try again", circuit: "circuit", bits: "input bits", hash: "netlist keccak256", pin: "pins", field: "field", values: "values", outputs: "outputs", inputs: "inputs", next: "next memory", state: "from a fresh (all-zero) memory", want: "want", mood: "mood", nudge: "nudge", processor: "processor", memory: "memory", bitsWord: "bits", fieldsOf: "What each bit means", chain: "chain", unread: "circuits.json could not be read. Reload the page to try again.", privacy: "Privacy", terms: "Terms", contact: "Contact", about: "About Lingxi" },
+  zh: { title: "灵犀电路", note: "这个页面没有用游戏的任何代码：它读 circuits.json，直接问 X Layer。", enc: "怎么调用", pins: "宠物大脑的引脚（LX-PET/1）", rules: "规则电路", brains: "初始宠物大脑", ref: "在你自己的电路里使用", refs: "REF 引用", run: "在 X Layer 上运行", all: "在 X Layer 上核对全部向量", input: "输入", answer: "X Layer 的答案", documented: "目录里写的", agree: "一致", differ: "不一致", of: "/", vectorsAgree: "条向量与 X Layer 一致", unreach: "暂时连不上 X Layer，请再试", circuit: "电路", bits: "输入位数", hash: "网表 keccak256", pin: "引脚", field: "字段", values: "取值", outputs: "输出", inputs: "输入", next: "下一刻的记忆", state: "从全新（全为 0）的记忆开始", want: "想做", mood: "心情", nudge: "性格推动", processor: "处理器", memory: "记忆", bitsWord: "位", fieldsOf: "每一位的含义", chain: "链", unread: "读不到 circuits.json。请刷新页面再试。", privacy: "隐私", terms: "条款", contact: "联系我们", about: "关于灵犀" },
 };
 const LINE_ZH = { gentle: "温柔", bold: "勇敢", curious: "好奇" };
 // the reader's language: their saved choice on this site, else the browser's (as every other page reads it)
@@ -141,7 +144,7 @@ function renderChrome() {
   $("f-privacy").textContent = t.privacy; $("f-terms").textContent = t.terms; $("f-contact").textContent = t.contact; $("foot").setAttribute("aria-label", t.about);
   $("title").textContent = t.title; document.title = t.title;
   $("note").textContent = t.note;
-  $("h-enc").textContent = t.enc; $("h-pins").textContent = t.pins; $("h-rules").textContent = t.rules; $("h-brains").textContent = t.brains;
+  $("h-enc").textContent = t.enc; $("h-pins").textContent = t.pins; $("h-rules").textContent = t.rules; $("h-brains").textContent = t.brains; $("h-ref").textContent = t.ref;
   if (!cat) $("about").textContent = failed ? t.unread : "";
 }
 
@@ -160,6 +163,9 @@ function render() {
   }
   $("rules").replaceChildren(...cat.rules.map(ruleCard));
   $("brains").replaceChildren(...cat.brains.map(brainCard));
+  // H6/A12: a circuit taped out the way another project would, using one of Lingxi's by REF; checked on X Layer like the rest
+  $("h-ref").hidden = !cat.refExample;
+  $("ref").replaceChildren(...(cat.refExample ? [ruleCard(cat.refExample)] : []));
 }
 
 function ruleCard(r) {

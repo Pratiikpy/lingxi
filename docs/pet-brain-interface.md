@@ -69,7 +69,9 @@ chain.
 A TapeOut netlist can REF any registered processor's circuit; REF'd gates burn no transistors. The worked example
 [`scripts/ref-example.mts`](../scripts/ref-example.mts) builds a circuit that REFs Lingxi's trust rule (circuit #8) and
 passes its answer through, and proves it gives the trust rule's answer on every input with the circuit read from X
-Layer. Copy it and put your own gates between the REF and the outputs.
+Layer. Copy it and put your own gates between the REF and the outputs. It is taped out as circuit #25 on Lingxi's
+processor ([the transaction](https://www.oklink.com/xlayer/tx/0x145572efbd6f48bdefdc18e0854c8fb79b823aa3ca87d7772f1eb5a7a35011bb)),
+and the circuit catalogue lists it with its vectors, which X Layer answers through the REF.
 
 ## Checking an answer
 
