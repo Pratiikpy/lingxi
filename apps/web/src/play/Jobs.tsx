@@ -83,11 +83,11 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
         <p className="small">
           {L(
             `${pet.name} is still little: play together now. Pet School is open already, and once grown it can take a job.`,
-            `${pet.name}还小，现在就一起玩吧。宠物学校现在就能去，长大后还能去打工。`,
+            `${pet.name}还小，现在就一起玩吧。宠物学堂现在就能去，长大后还能去打工。`,
           )}
         </p>
         <button type="button" className="btn" onClick={() => (play("tap"), onSchool())}>
-          <Icon name="star" size={16} /> {L("Go to Pet School", "去宠物学校")}
+          <Icon name="star" size={16} /> {L("Go to Pet School", "去宠物学堂")}
         </button>
       </section>
     );
@@ -99,11 +99,11 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
         <p className="small">
           {L(
             `${pet.name} is old enough for Pet School. Each level it passes is something it has really learned: the lesson goes into its brain. Once grown, what it learned decides which jobs suit it.`,
-            `${pet.name}到了上宠物学校的年纪。每过一关，都是它真正学会的东西：这一课会写进它的大脑。长大后，学过的东西决定它适合做什么工作。`,
+            `${pet.name}到了上宠物学堂的年纪。每过一关，都是它真正学会的东西：这一课会写进它的大脑。长大后，学过的东西决定它适合做什么工作。`,
           )}
         </p>
         <button type="button" className="btn primary" onClick={() => (play("tap"), onSchool())}>
-          <Icon name="star" size={16} /> {L("Go to Pet School", "去宠物学校")}
+          <Icon name="star" size={16} /> {L("Go to Pet School", "去宠物学堂")}
         </button>
       </section>
     );
