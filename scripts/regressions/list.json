@@ -951,7 +951,7 @@
     "id": "A39-diary-waits-for-indexer",
     "row": "A39",
     "bug": "the proof page called a genuine diary failed when the pet was not indexed yet",
-    "test": { "kind": "e2e", "spec": "e2e/specs/diary.spec.ts", "title": "a kept pet's diary is published and its proof page reads it back, checked against the chain (en, light, phone)" }
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/verify/diaryWaits.test.tsx", "name": "says it is waiting while the hatching is not indexed, then checks the diary as genuine once it is" }
   },
   {
     "id": "A40-newcomers-share",
