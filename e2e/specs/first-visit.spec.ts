@@ -39,7 +39,11 @@ for (const look of [
     // the choices, made on the standalone screen: the first touch starts the game's code loading behind it
     await page.locator(".egg").nth(1).click();
     await page.locator(".instinct").first().click();
-    await page.fill("#pet-name", "Ququ");
+    // typed as a player types, select-all and keys to whatever has the focus: Playwright's fill selects through a handle
+    // on the box it found, so a hand-over between its select and its typing typed into the new box beside the name
+    await page.locator("#pet-name").click();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type("Ququ");
     await page.locator("#pet-name").blur();
     await expect.poll(() => gameAskedFor(page), { timeout: 60_000 }).toBe(true);
     // the full game takes over at a calm moment and mounts the same screen: nothing chosen is lost
