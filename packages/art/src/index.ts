@@ -9,3 +9,4 @@ export * from "./wear";
 export * from "./designs";
 export * from "./builders";
 export * from "./lamp";
+export * from "./founder";
