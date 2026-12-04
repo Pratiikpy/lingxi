@@ -1,0 +1,43 @@
+diff --git b/apps/web/src/play/PlayApp.tsx a/apps/web/src/play/PlayApp.tsx
+index e6d3b00c..b678ab5b 100644
+--- b/apps/web/src/play/PlayApp.tsx
++++ a/apps/web/src/play/PlayApp.tsx
+@@ -406,7 +406,7 @@ export function PlayApp() {
+       )}
+       <RoomDialogs pet={pet} onDuel={() => setTab("spar")} />
+ 
+-      <TabSheets tab={tab} close={close} pick={pick} pet={pet} bagLocked={lockedTabs.includes("bag")} />
++      <TabSheets tab={tab} close={close} pick={pick} pet={pet} />
+ 
+       <PetNotices
+         pet={pet}
+diff --git b/apps/web/src/play/app/TabSheets.tsx a/apps/web/src/play/app/TabSheets.tsx
+index cdda159d..d793a656 100644
+--- b/apps/web/src/play/app/TabSheets.tsx
++++ a/apps/web/src/play/app/TabSheets.tsx
+@@ -60,24 +60,17 @@ export function TabSheets({
+   close,
+   pick,
+   pet,
+-  bagLocked = false,
+ }: {
+   tab: Tab;
+   close: () => void;
+   pick: (t: Tab) => void;
+   pet: Pet;
+-  /** the Bag tab still waits for day 2: Feed opens it all the same, titled for what it is doing (N8) */
+-  bagLocked?: boolean;
+ }) {
+   const t = useT();
+   const lang = useLang((s) => s.lang);
+   return (
+     <>
+-      <Sheet
+-        open={tab === "bag"}
+-        title={bagLocked ? t("bag.feedTitle", { name: pet.name }) : t("bag.title")}
+-        onClose={close}
+-      >
++      <Sheet open={tab === "bag"} title={t("bag.title")} onClose={close}>
+         <BagPanel onFed={close} />
+       </Sheet>
+       <Sheet open={tab === "mail"} title={lang === "zh" ? "邮件" : "Mail"} onClose={close}>

@@ -1,0 +1,129 @@
+diff --git b/apps/web/src/game/questUi.ts a/apps/web/src/game/questUi.ts
+index 2fd77515..360d647d 100644
+--- b/apps/web/src/game/questUi.ts
++++ a/apps/web/src/game/questUi.ts
+@@ -22,8 +22,6 @@ interface QuestUi {
+   /** the quest whose card is open from the pet's bubble or the book */
+   open: string | null;
+   setOpen: (id: string | null) => void;
+-  /** a quest handed in as its card opened: the card shows its closing lines (N3) */
+-  closing: string | null;
+   /** the book's tab to show when it next opens (a goal's toast opens Together) */
+   bookTab: "story" | "today" | "together" | "milestones" | null;
+   setBookTab: (t: QuestUi["bookTab"]) => void;
+@@ -43,8 +41,7 @@ export const useQuestUi = create<QuestUi>((set, get) => ({
+     set({ note: head ?? null, queue: rest });
+   },
+   open: null,
+-  setOpen: (open) => set({ open, ...(open ? {} : { closing: null }) }),
+-  closing: null,
++  setOpen: (open) => set({ open }),
+   bookTab: null,
+   setBookTab: (bookTab) => set({ bookTab }),
+ }));
+diff --git b/apps/web/src/game/quests.ts a/apps/web/src/game/quests.ts
+index 179e3ff0..dfc6a650 100644
+--- b/apps/web/src/game/quests.ts
++++ a/apps/web/src/game/quests.ts
+@@ -110,16 +110,6 @@ export function handIn(id: string): readonly Reward[] | null {
+   return r.rewards;
+ }
+ 
+-/**
+- * Opens a quest's card. A finished one is handed in on the same tap and its card opens on the closing lines, so a
+- * player never has to hand it in twice, and closing the card early cannot leave it unhanded (N3).
+- */
+-export function openQuest(id: string): void {
+-  const done = allStatuses()[id] === "ready" && handIn(id) !== null;
+-  useQuestUi.setState({ closing: done ? id : null });
+-  useQuestUi.getState().setOpen(id);
+-}
+-
+ export function putDown(id: string): boolean {
+   const q = QUEST_BY_ID[id];
+   if (!q) return false;
+diff --git b/apps/web/src/play/Quests.tsx a/apps/web/src/play/Quests.tsx
+index 6bbe8288..5a663497 100644
+--- b/apps/web/src/play/Quests.tsx
++++ a/apps/web/src/play/Quests.tsx
+@@ -32,7 +32,6 @@ import {
+   conditionView,
+   giverRoom,
+   handIn,
+-  openQuest,
+   putDown,
+   takeQuest,
+   takeWeeklyGift,
+@@ -154,7 +153,7 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
+           <span className="small">{L("Go and talk to them to take it on.", "去和他们说话就能接下。")}</span>
+         )}
+         {status === "ready" && !inPerson && (
+-          <button type="button" className="btn primary" onClick={() => (play("tap"), openQuest(q.id))}>
++          <button type="button" className="btn primary" onClick={() => (play("tap"), setOpen(q.id))}>
+             {L("Hand it in", "交任务")}
+           </button>
+         )}
+@@ -363,13 +362,11 @@ export function QuestDialog() {
+           ? "closing"
+           : forced === "intro"
+             ? "offer"
+-            : useQuestUi.getState().closing === open
+-              ? "closing"
+-              : st === "ready"
+-                ? "ready"
+-                : st === "active"
+-                  ? "active"
+-                  : "offer",
++            : st === "ready"
++              ? "ready"
++              : st === "active"
++                ? "active"
++                : "offer",
+       );
+       setAt(0);
+     }
+@@ -427,9 +424,7 @@ export function QuestDialog() {
+             ))}
+           </ul>
+         )}
+-        {(mode === "offer" || mode === "closing" ? last : mode === "ready") && (
+-          <Rewards rewards={q.rewards} lang={lang} />
+-        )}
++        {(mode === "offer" ? last : mode === "ready") && <Rewards rewards={q.rewards} lang={lang} />}
+         <div className="row">
+           {mode === "offer" && last && (
+             <button type="button" className="btn primary" onClick={() => takeQuest(q.id) && setOpen(null)}>
+@@ -533,6 +528,7 @@ export function QuestToast({ onOpenBook }: { onOpenBook: () => void }) {
+ export function PetQuestBubble() {
+   const lang = useLang((s) => s.lang) as Lang;
+   const pet = useGame((s) => s.pet);
++  const setOpen = useQuestUi((s) => s.setOpen);
+   const statuses = useQuestStatuses();
+   const mine = STORY.filter((q) => q.giver === "pet");
+   const ready = mine.find((q) => statuses[q.id] === "ready");
+@@ -543,7 +539,7 @@ export function PetQuestBubble() {
+     <button
+       type="button"
+       className={`pet-quest${ready ? " ready" : ""}`}
+-      onClick={() => (play("tap"), openQuest(q.id))}
++      onClick={() => (play("tap"), setOpen(q.id))}
+       aria-label={
+         lang === "zh" ? `${pet.name}有话想说：${q.title.zh}` : `${pet.name} wants to say something: ${q.title.en}`
+       }
+@@ -557,6 +553,7 @@ export function PetQuestBubble() {
+ export function LaneQuests({ id }: { id: string }) {
+   const lang = useLang((s) => s.lang) as Lang;
+   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
++  const setOpen = useQuestUi((s) => s.setOpen);
+   const statuses = useQuestStatuses();
+   const mine = STORY.filter(
+     (q) => q.giver === `lane:${id}` && ["available", "ready", "active"].includes(statuses[q.id]!),
+@@ -571,7 +568,7 @@ export function LaneQuests({ id }: { id: string }) {
+             {q.title[lang]}
+           </span>
+           {statuses[q.id] !== "active" && (
+-            <button type="button" className="btn primary" onClick={() => (play("tap"), openQuest(q.id))}>
++            <button type="button" className="btn primary" onClick={() => (play("tap"), setOpen(q.id))}>
+               {statuses[q.id] === "ready" ? L("Hand it in", "交任务") : L("Hear it out", "听听看")}
+             </button>
+           )}

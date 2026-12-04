@@ -1,0 +1,34 @@
+diff --git a/apps/web/src/play/Games.tsx b/apps/web/src/play/Games.tsx
+index 7a32bea3..e1c37124 100644
+--- a/apps/web/src/play/Games.tsx
++++ b/apps/web/src/play/Games.tsx
+@@ -158,11 +158,6 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) =>
+   const [score, setScore] = useState(0);
+   const [left, setLeft] = useState(20);
+   const st = useRef({ x: 50, drops: [] as Drop[], score: 0, next: 0, id: 0, start: 0, ended: false });
+-  // N2: the round's clock starts once; the screen redrawing (a new onEnd each time) must never restart it
+-  const endRef = useRef(onEnd);
+-  useEffect(() => {
+-    endRef.current = onEnd;
+-  }, [onEnd]);
+   const art = useMemo(
+     () =>
+       drawPet(pet.line, drawn(stageOf(pet, now())), { expression: "happy", ...(pet.form ? { form: pet.form } : {}) }),
+@@ -189,7 +184,7 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) =>
+       if (t >= 20) {
+         if (!s.ended) {
+           s.ended = true;
+-          endRef.current(s.score);
++          onEnd(s.score);
+         }
+         return;
+       }
+@@ -230,7 +225,7 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) =>
+       cancelAnimationFrame(raf);
+       window.removeEventListener("keydown", key);
+     };
+-  }, []);
++  }, [onEnd]);
+ 
+   const move = (clientX: number) => {
+     const r = area.current?.getBoundingClientRect();

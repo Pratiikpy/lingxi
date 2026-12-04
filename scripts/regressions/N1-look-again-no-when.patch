@@ -1,0 +1,26 @@
+diff --git a/apps/web/src/i18n/strings.en.ts b/apps/web/src/i18n/strings.en.ts
+index b35b8d62..d813c92a 100644
+--- a/apps/web/src/i18n/strings.en.ts
++++ b/apps/web/src/i18n/strings.en.ts
+@@ -145,7 +145,7 @@ export const en = {
+   "world.firstVisit": "A new place! +{n} coins.",
+   "world.fail.tired": "Too tired. Let your pet rest first.",
+   "world.fail.asleep": "Shh, your pet is asleep.",
+-  "world.fail.already": "You already looked here this hour. Come back later, or look somewhere else.",
++  "world.fail.already": "You already looked here this hour.",
+   "world.fail.nothingHere": "Nothing to find in this room.",
+   "world.fail.coins": "Not enough coins.",
+   "world.fail.missing": "Missing some ingredients.",
+diff --git a/apps/web/src/i18n/strings.zh.ts b/apps/web/src/i18n/strings.zh.ts
+index 61580b09..046656d0 100644
+--- a/apps/web/src/i18n/strings.zh.ts
++++ b/apps/web/src/i18n/strings.zh.ts
+@@ -148,7 +148,7 @@ export const zh: Record<Key, string> = {
+   "world.firstVisit": "新地方！+{n} 金币。",
+   "world.fail.tired": "太累了，先让宠物休息一下。",
+   "world.fail.asleep": "嘘，宠物在睡觉。",
+-  "world.fail.already": "这一小时已经找过这里了。晚点再来，或者换个地方找找。",
++  "world.fail.already": "这一小时已经找过这里了。",
+   "world.fail.nothingHere": "这个房间里没什么可找的。",
+   "world.fail.coins": "金币不够。",
+   "world.fail.missing": "还缺一些材料。",
