@@ -369,6 +369,9 @@ importers:
       '@lingxi/api-schema':
         specifier: workspace:*
         version: link:../../packages/api
+      '@lingxi/art':
+        specifier: workspace:*
+        version: link:../../packages/art
       '@lingxi/brain':
         specifier: workspace:*
         version: link:../../packages/brain
@@ -400,9 +403,6 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@lingxi/art':
-        specifier: workspace:*
-        version: link:../../packages/art
       '@types/node':
         specifier: 22.15.30
         version: 22.15.30

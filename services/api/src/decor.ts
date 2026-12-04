@@ -19,7 +19,9 @@
 import { createHash } from "node:crypto";
 import { PLAYER_SECRET, playerIdFor } from "@lingxi/chain";
 import { DECOR_BY_ID, PLACE_AREA, ROOM_MAX } from "@lingxi/world";
+import type { PassSeason } from "@lingxi/chain";
 import { hasStore, readStore, saveJson } from "./durable";
+import { SEASON_HOME_PIECES, passSeason } from "./passes";
 
 export type Placed = Array<{ id: string; x: number; y: number }>;
 
@@ -32,16 +34,30 @@ const KEYED_ID = /^[0-9a-f]{24}$/;
 const hash = (secret: string): string => createHash("sha256").update(`lingxi-decor:${secret}`).digest("hex");
 
 /**
- * Known pieces only, each once, inside the room, at most a full room (ROOM_MAX); null when the shape is wrong. What
- * visitors see is cut down further to what the home's linked wallets allow (see homes.ts).
+ * Every piece a home may hold, and its place in the packed form below: the game's pieces (the free ones and those on X
+ * Layer, DECOR_BY_ID), then the season passes' home pieces (plan 47, A4). New pieces only ever go at the end, so a home
+ * packed before keeps its pieces.
  */
-export function cleanPlaced(v: unknown): Placed | null {
-  if (!Array.isArray(v) || v.length > ROOM_MAX) return null;
+const PIECES = [...Object.keys(DECOR_BY_ID), ...[...SEASON_HOME_PIECES].filter((id) => !(id in DECOR_BY_ID))];
+const PIECE = new Map(PIECES.map((id, i) => [id, i]));
+
+/**
+ * The courtyard's own decoration spaces (plan 47, A4): eight, apart from the home's 12 to 24, never raised by room
+ * packs. Its pieces follow the home's rules: known pieces, each once, inside the same room bounds.
+ */
+export const COURTYARD_SPACES = 8;
+
+/**
+ * Known pieces only, each once, inside the room, at most `most` (a full room, ROOM_MAX); null when the shape is wrong.
+ * What visitors see is cut down further to what the home's linked wallets allow (see homes.ts).
+ */
+export function cleanPlaced(v: unknown, most: number = ROOM_MAX): Placed | null {
+  if (!Array.isArray(v) || v.length > most) return null;
   const out: Placed = [];
   for (const p of v) {
     if (!p || typeof p !== "object") return null;
     const { id, x, y } = p as Record<string, unknown>;
-    if (typeof id !== "string" || !(id in DECOR_BY_ID) || out.some((o) => o.id === id)) return null;
+    if (typeof id !== "string" || !PIECE.has(id) || out.some((o) => o.id === id)) return null;
     if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) return null;
     out.push({
       id,
@@ -53,13 +69,10 @@ export function cleanPlaced(v: unknown): Placed | null {
 }
 
 /**
- * A home's pieces as one string, in memory (P10): three character codes a piece, its place among the game's pieces (the
- * free ones and those on X Layer, DECOR_BY_ID) and its x and y. An array of objects took 1,863 bytes for a full room, 93 MB
- * at the cap of 50,000 homes; the string takes 72 characters. The file keeps each home's pieces as the array it always
- * was.
+ * A home's pieces as one string, in memory (P10): three character codes a piece, its place among the pieces (PIECES)
+ * and its x and y. An array of objects took 1,863 bytes for a full room, 93 MB at the cap of 50,000 homes; the string
+ * takes 72 characters. The file keeps each home's pieces as the array it always was.
  */
-const PIECES = Object.keys(DECOR_BY_ID);
-const PIECE = new Map(PIECES.map((id, i) => [id, i]));
 /** a piece the game does not have cannot be packed, and cleanPlaced lets none through: it is left out, never guessed */
 const pack = (placed: Placed): string =>
   placed
@@ -79,8 +92,23 @@ function unpack(packed: string): Placed {
 
 export interface DecorStore {
   get: (owner: string) => Placed | null;
-  /** Saves an owner's decorations; false when the key does not match or the input is bad. */
-  set: (owner: string, secret: unknown, placed: unknown) => Placed | false;
+  /**
+   * Saves an owner's decorations, and with `courtyard` the season the home's courtyard is dressed in (plan 47, A4; null
+   * takes the choice away, absent keeps it), and with `courtyardPlaced` the courtyard's own pieces (at most
+   * COURTYARD_SPACES; absent keeps the layout before); false when the key does not match or the input is bad. Whether
+   * visitors see the courtyard is for the chain to say (homes.ts, live.ts).
+   */
+  set: (
+    owner: string,
+    secret: unknown,
+    placed: unknown,
+    courtyard?: unknown,
+    courtyardPlaced?: unknown,
+  ) => Placed | false;
+  /** The season the owner dressed the courtyard in, or null. */
+  courtyard: (owner: string) => PassSeason | null;
+  /** The pieces the owner placed in the courtyard. */
+  courtyardPlaced: (owner: string) => Placed;
   /** Whether this key is the home's: the key a home was bound to, or for a new home the key its id comes from. Stores nothing. */
   authorise: (owner: string, secret: unknown) => boolean;
   /** Whether a home is kept for this owner. */
@@ -91,15 +119,26 @@ export interface DecorStore {
 
 export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () => number = Date.now): DecorStore {
   /** owner → home, ordered from the home active least recently to the one active most recently; its pieces packed */
-  const homes = new Map<string, { key: string; packed: string; at: number }>();
+  const homes = new Map<string, { key: string; packed: string; at: number; yard?: PassSeason; yardPacked?: string }>();
   if (file && hasStore(file)) {
     try {
-      const raw = readStore(file) as Record<string, { key: string; placed: unknown; at?: number }>;
+      const raw = readStore(file) as Record<
+        string,
+        { key: string; placed: unknown; at?: number; yard?: unknown; yardPlaced?: unknown }
+      >;
       const loaded = Object.entries(raw).sort(([, a], [, b]) => (a.at ?? 0) - (b.at ?? 0));
       for (const [owner, h] of loaded) {
         const placed = cleanPlaced(h.placed);
+        const yard = passSeason(h.yard);
+        const yardPlaced = h.yardPlaced === undefined ? [] : cleanPlaced(h.yardPlaced, COURTYARD_SPACES);
         if (OWNER_ID.test(owner) && typeof h.key === "string" && placed)
-          homes.set(owner, { key: h.key, packed: pack(placed), at: typeof h.at === "number" ? h.at : 0 });
+          homes.set(owner, {
+            key: h.key,
+            packed: pack(placed),
+            at: typeof h.at === "number" ? h.at : 0,
+            ...(yard ? { yard } : {}),
+            ...(yardPlaced?.length ? { yardPacked: pack(yardPlaced) } : {}),
+          });
       }
     } catch {
       // a damaged file starts an empty store rather than stopping the server
@@ -111,7 +150,16 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
     timer = setTimeout(() => {
       timer = null;
       try {
-        const kept = [...homes].map(([o, h]) => [o, { key: h.key, placed: unpack(h.packed), at: h.at }]);
+        const kept = [...homes].map(([o, h]) => [
+          o,
+          {
+            key: h.key,
+            placed: unpack(h.packed),
+            at: h.at,
+            ...(h.yard ? { yard: h.yard } : {}),
+            ...(h.yardPacked ? { yardPlaced: unpack(h.yardPacked) } : {}),
+          },
+        ]);
         saveJson(file, undefined, JSON.stringify(Object.fromEntries(kept)));
       } catch (e) {
         process.stderr.write(`decor store not saved: ${(e as Error).message}\n`);
@@ -136,17 +184,28 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
       return true;
     },
     holds: (owner) => homes.has(owner),
+    courtyard: (owner) => homes.get(owner)?.yard ?? null,
+    courtyardPlaced: (owner) => unpack(homes.get(owner)?.yardPacked ?? ""),
     size: () => homes.size,
-    set: (owner, secret, raw) => {
+    set: (owner, secret, raw, courtyard, courtyardRaw) => {
       if (!OWNER_ID.test(owner) || typeof secret !== "string" || !PLAYER_SECRET.test(secret)) return false;
       const placed = cleanPlaced(raw);
       if (!placed) return false;
+      // a dress named must be a season's; absent keeps the one chosen before
+      const chosen = passSeason(courtyard);
+      if (courtyard !== undefined && courtyard !== null && !chosen) return false;
+      // the courtyard's pieces: as the home's, at most its eight spaces; absent keeps the layout before
+      const yardPlaced = courtyardRaw === undefined ? undefined : cleanPlaced(courtyardRaw, COURTYARD_SPACES);
+      if (yardPlaced === null) return false;
       const key = hash(secret);
       const held = homes.get(owner);
       if (held && held.key !== key) return false;
       if (!held && owner !== playerIdFor(secret)) return false;
-      // a new home is kept only once it holds something, and only while there is room
-      if (!held && placed.length === 0) return placed;
+      const yard = courtyard === undefined ? held?.yard : (chosen ?? undefined);
+      const yardPacked = yardPlaced === undefined ? held?.yardPacked : pack(yardPlaced);
+      // a new home is kept only once it holds something (pieces, a courtyard's dress or its pieces), and only while
+      // there is room
+      if (!held && placed.length === 0 && !yard && !yardPacked) return placed;
       if (!held && homes.size >= maxHomes) {
         // the keyed home active least recently makes room; its owner's game sends it again on their next visit
         let idle: string | null = null;
@@ -159,7 +218,13 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
         homes.delete(idle);
       }
       homes.delete(owner);
-      homes.set(owner, { key, packed: pack(placed), at: now() });
+      homes.set(owner, {
+        key,
+        packed: pack(placed),
+        at: now(),
+        ...(yard ? { yard } : {}),
+        ...(yardPacked ? { yardPacked } : {}),
+      });
       save();
       return placed;
     },

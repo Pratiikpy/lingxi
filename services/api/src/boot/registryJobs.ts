@@ -43,6 +43,8 @@ import { createJobs } from "../jobs";
 import { withHistory, withPackets, withTree } from "../routes/chainReads";
 import { SNAPSHOT_DIR } from "../routes/health";
 import type { Founders } from "./founders";
+import type { KeepsakeDeployment, PassDeployment } from "@lingxi/chain";
+import { createKeepsakeTally } from "../passes";
 /**
  * The chain's head as the health report reads it (P8): one request to the node, ten seconds at most, never from a
  * cache, so a node that has died is seen on the next reading. Its own function so the fork test that kills a node
@@ -267,6 +269,9 @@ export function startRegistryJobs({
     if (circuitCounter) jobs.loop("circuits", () => circuitCounter.catchUp(), 20_000);
     // the relayer's hatches are sponsored keeps; every other pet was kept by its owner's wallet or another (H10)
     const sponsors = relayer ? [relayer.address] : [];
+    // the season pass and the keepsakes (plan 47, A4 and A5): absent from the record until deployed
+    const passAt = (chainCtx?.deployment as PassDeployment | undefined)?.seasonPass;
+    const keepsakesAt = (chainCtx?.deployment as KeepsakeDeployment | undefined)?.keepsakes;
     const numbersDeps: NumbersDeps = {
       pub: visitorPub,
       counts: (since) => indexer.counts(since),
@@ -295,7 +300,10 @@ export function startRegistryJobs({
         adoption: env("LINGXI_ADOPTION"),
         extras: env("LINGXI_EXTRAS") ?? chainCtx?.deployment.extras,
         founderEggs: founders?.reads.contract ?? undefined,
+        seasonPass: passAt,
+        keepsakes: keepsakesAt,
       },
+      ...(keepsakesAt ? { keepsakeTally: createKeepsakeTally(visitorPub, keepsakesAt) } : {}),
       explorer: "https://www.oklink.com/xlayer",
     };
     // R74: the numbers are read at start and every 40 s after, so a visit is answered from the last read at once

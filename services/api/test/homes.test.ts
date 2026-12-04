@@ -126,7 +126,7 @@ describe("what visitors see (plan 4.9)", () => {
   it("a home with no linked wallet shows its game pieces, up to 12, and no on-chain piece", async () => {
     const homes = createHomes({ chain: fakeChain().chain });
     const view = await homes.view(HOME);
-    expect(view).toEqual({ capacity: 12, held: [] });
+    expect(view).toEqual({ capacity: 12, held: [], passes: [] });
     expect(visible(placed(16, ["star-lamp"]), view).map((p) => p.id)).toEqual(placed(12).map((p) => p.id));
   });
 
@@ -138,7 +138,7 @@ describe("what visitors see (plan 4.9)", () => {
     state.packs[alice.address] = 2;
     state.pieces[alice.address] = ["star-lamp", "fern", "nope"];
     const view = await homes.view(HOME);
-    expect(view).toEqual({ capacity: 20, held: ["star-lamp"] });
+    expect(view).toEqual({ capacity: 20, held: ["star-lamp"], passes: [] });
     expect(visible(placed(19, ["star-lamp", "moon-window"]), view).map((p) => p.id)).toEqual(
       placed(19, ["star-lamp"])
         .slice(0, 20)
@@ -161,14 +161,14 @@ describe("what visitors see (plan 4.9)", () => {
     const homes = createHomes({ chain, now: () => t });
     await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
     state.down = true;
-    expect(await homes.view(HOME)).toEqual({ capacity: 12, held: [] });
+    expect(await homes.view(HOME)).toEqual({ capacity: 12, held: [], passes: [] });
     state.down = false;
     state.packs[alice.address] = 1;
     state.pieces[alice.address] = ["moon-window"];
-    expect(await homes.view(HOME)).toEqual({ capacity: 16, held: ["moon-window"] });
+    expect(await homes.view(HOME)).toEqual({ capacity: 16, held: ["moon-window"], passes: [] });
     state.down = true;
     t += 61_000;
-    expect(await homes.view(HOME)).toEqual({ capacity: 16, held: ["moon-window"] });
+    expect(await homes.view(HOME)).toEqual({ capacity: 16, held: ["moon-window"], passes: [] });
   });
 
   it("a pet's name colour shows only when a linked wallet owns the pet", async () => {

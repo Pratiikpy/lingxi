@@ -10,7 +10,16 @@ import { type Address, type PublicClient, createPublicClient, http, parseAbi, pa
 import { WINDOW } from "./indexer";
 import { hasStore, readStore, saveJson } from "./durable";
 import type { RefScanner } from "./refScan";
-import { founderEggsAbi } from "@lingxi/chain";
+import {
+  type KeepsakeDay,
+  type PassDeployment,
+  type PassSeason,
+  founderEggsAbi,
+  keepsakesAbi,
+  readEditions,
+  seasonPassAbi,
+} from "@lingxi/chain";
+import type { KeepsakeTally } from "./passes";
 
 /** FounderEggs' counts the numbers page shows, in the order `founders` reads them. */
 const FOUNDER_COUNTS = ["sold", "gifted", "used", "received", "withdrawn"] as const;
@@ -333,7 +342,12 @@ export interface NumbersDeps {
     extras?: Address;
     /** the founder eggs (plan 47, A3), once deployed */
     founderEggs?: Address;
+    /** the season pass and the growing-up keepsakes (plan 47, A4 and A5), once deployed */
+    seasonPass?: Address;
+    keepsakes?: Address;
   };
+  /** keepsakes made per day, counted from the keepsakes contract (passes.ts); present once it is deployed */
+  keepsakeTally?: KeepsakeTally;
   explorer: string;
 }
 
@@ -388,6 +402,26 @@ export interface Numbers {
    * crowned), and OKB taken in and sent to the treasury, in wei; null before the contract exists
    */
   founders: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
+  /**
+   * The season passes (plan 47, A4), from SeasonPass itself: each season's edition with its price (wei) and passes
+   * sold, all passes sold, and OKB taken in and sent to the treasury (wei); null before the contract exists
+   */
+  passes: {
+    seasons: Array<{ season: PassSeason; edition: number; price: string; sold: number }>;
+    sold: number;
+    okbReceived: string;
+    okbWithdrawn: string;
+  } | null;
+  /**
+   * The growing-up keepsakes (plan 47, A5), from Keepsakes itself: how many were made for each day (30, 100, 365) and
+   * in all, and OKB taken in and sent to the treasury (wei); null before the contract exists
+   */
+  keepsakes: {
+    made: Record<KeepsakeDay, number>;
+    total: number;
+    okbReceived: string;
+    okbWithdrawn: string;
+  } | null;
   pins: number | null;
   /** circuits on other TapeOut processors whose netlists REF a Lingxi circuit (H6); complete once every processor is read */
   usedByOthers: {
@@ -413,6 +447,13 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
   const eggs = d.contracts.founderEggs;
   const eggCount = (fn: (typeof FOUNDER_COUNTS)[number]) =>
     d.pub.readContract({ address: eggs!, abi: founderEggsAbi, functionName: fn }) as Promise<bigint>;
+  const pass = d.contracts.seasonPass;
+  const keep = d.contracts.keepsakes;
+  const income = (address: Address, abi: typeof seasonPassAbi | typeof keepsakesAbi) =>
+    Promise.all([
+      d.pub.readContract({ address, abi, functionName: "received" }) as Promise<bigint>,
+      d.pub.readContract({ address, abi, functionName: "withdrawn" }) as Promise<bigint>,
+    ]);
   const [
     head,
     nextPetId,
@@ -424,6 +465,8 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
     pins,
     extrasSold,
     founderCounts,
+    passRead,
+    keepRead,
   ] = await Promise.all([
     d.pub.getBlockNumber({ cacheTime: 0 }),
     read(d.contracts.registry, "nextPetId"),
@@ -435,6 +478,12 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
     d.contracts.gift ? read(d.contracts.gift, "total") : Promise.resolve(null),
     d.contracts.extras ? Promise.all([sold(0), sold(1), sold(2)]) : Promise.resolve(null),
     eggs ? Promise.all(FOUNDER_COUNTS.map(eggCount)) : Promise.resolve(null),
+    pass
+      ? Promise.all([readEditions(d.pub, { seasonPass: pass } as PassDeployment), income(pass, seasonPassAbi)])
+      : Promise.resolve(null),
+    keep && d.keepsakeTally
+      ? Promise.all([d.keepsakeTally.count(), income(keep, keepsakesAbi)])
+      : Promise.resolve(null),
   ]);
   const c = d.counts(Math.floor(nowMs / 1000) - 86_400);
   const since = Math.floor(nowMs / 1000) - WEEK_SEC;
@@ -517,6 +566,27 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
           made: Number(founderCounts[2]),
           okbReceived: founderCounts[3]!.toString(),
           okbWithdrawn: founderCounts[4]!.toString(),
+        }
+      : null,
+    passes: passRead
+      ? {
+          seasons: passRead[0].map((e) => ({
+            season: e.season,
+            edition: e.id,
+            price: e.price.toString(),
+            sold: e.sold,
+          })),
+          sold: passRead[0].reduce((n, e) => n + e.sold, 0),
+          okbReceived: passRead[1][0].toString(),
+          okbWithdrawn: passRead[1][1].toString(),
+        }
+      : null,
+    keepsakes: keepRead
+      ? {
+          made: keepRead[0],
+          total: Object.values(keepRead[0]).reduce((n, x) => n + x, 0),
+          okbReceived: keepRead[1][0].toString(),
+          okbWithdrawn: keepRead[1][1].toString(),
         }
       : null,
     pins: pins === null ? null : Number(pins),

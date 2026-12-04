@@ -14,8 +14,10 @@
 
 import type { IncomingMessage } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
-import { type DecorStore, type Placed, createDecorStore } from "./decor";
+import { COURTYARD_SPACES, type DecorStore, type Placed, createDecorStore } from "./decor";
 import { type Homes, visible } from "./homes";
+import { courtyardShown } from "./passes";
+import type { PassSeason } from "@lingxi/chain";
 import { CARD_MAX, canonicalCard, isRelayAddress, shownName } from "@lingxi/game";
 import { MAX_PLACED } from "@lingxi/world";
 import { FREE_SHARE, PREFIX_SHARE, RateLimiter, prefixOf, shareOf } from "./limit";
@@ -203,18 +205,34 @@ export class LiveRooms {
     this.watching.unref?.();
   }
 
-  /** A home's pieces as a visitor sees them: what the owner placed, cut to what its linked wallets allow on X Layer. */
-  private async shown(owner: string, who?: string): Promise<Placed> {
+  /**
+   * A home as a visitor sees it: what the owner placed, cut to what its linked wallets allow on X Layer, and the
+   * courtyard's dress (plan 47, A4): the season the owner chose while a linked wallet holds its pass, else the first
+   * pass held, else null (no courtyard).
+   */
+  private async shown(
+    owner: string,
+    who?: string,
+  ): Promise<{ placed: Placed; courtyard: PassSeason | null; courtyardPlaced: Placed }> {
     const placed = this.decor.get(owner) ?? [];
-    return visible(placed, this.homes ? await this.homes.view(owner, who) : { capacity: MAX_PLACED, held: [] });
+    const view = this.homes ? await this.homes.view(owner, who) : { capacity: MAX_PLACED, held: [], passes: [] };
+    const courtyard = courtyardShown(this.decor.courtyard(owner), view.passes);
+    return {
+      placed: visible(placed, view),
+      courtyard,
+      // the courtyard's own pieces, only while a linked wallet holds a pass, by the same on-chain rule, in its 8 spaces
+      courtyardPlaced: courtyard
+        ? visible(this.decor.courtyardPlaced(owner), { capacity: COURTYARD_SPACES, held: view.held })
+        : [],
+    };
   }
 
-  /** Sends a home's pieces to everyone in it (every copy of the space). */
+  /** Sends a home's pieces and its courtyard to everyone in it (every copy of the space). */
   private async showHome(owner: string): Promise<void> {
-    const placed = await this.shown(owner);
-    const home = `home:${owner}`;
+    const home = await this.shown(owner);
+    const space = `home:${owner}`;
     for (const key of this.spaces.keys())
-      if (key === home || key.startsWith(`${home}#`)) this.broadcast(key, { t: "decor", owner, placed });
+      if (key === space || key.startsWith(`${space}#`)) this.broadcast(key, { t: "decor", owner, ...home });
   }
 
   /**
@@ -306,8 +324,8 @@ export class LiveRooms {
     if (space.startsWith("home:")) {
       const owner = space.slice(5);
       // the visitor's own views of homes are limited (A81)
-      void this.shown(owner, c.address).then((placed) => {
-        if (c.space?.startsWith(space)) this.send(c, { t: "decor", owner, placed });
+      void this.shown(owner, c.address).then((home) => {
+        if (c.space?.startsWith(space)) this.send(c, { t: "decor", owner, ...home });
       });
     }
   }
@@ -504,7 +522,9 @@ export class LiveRooms {
         if (!c.member.id) return;
         const something = Array.isArray(m.placed) && m.placed.length > 0;
         if (something && this.overHomeShare(c)) return this.send(c, { t: "decorRefused", reason: "tooMany" });
-        const placed = this.decor.set(c.member.id, m.key, m.placed);
+        // the courtyard's dress travels with the pieces: a season, null to take it away, or absent to keep it
+        // and the courtyard's own pieces likewise: a list, or absent to keep them
+        const placed = this.decor.set(c.member.id, m.key, m.placed, m.courtyard, m.courtyardPlaced);
         if (!placed) return this.send(c, { t: "decorRefused" });
         void this.showHome(c.member.id);
         return;

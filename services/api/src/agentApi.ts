@@ -17,7 +17,9 @@ import { MANIFESTS, MAX_GATES as BRAIN_MAX, compileProgram, decodeProgram, gateC
 import {
   type Deployment,
   type FounderDeployment,
+  type KeepsakeDeployment,
   founderNumbers,
+  keepsakeDays,
   readMetadata,
   readNetlist,
   readPet,
@@ -141,6 +143,14 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
           // an unread number is no number: the pet is still answered, as with its picture
           .catch(() => null)
       : null;
+    // its growing-up keepsakes (plan 47, A5), each day made with its token id: null before the keepsakes are deployed,
+    // or when the contract cannot be read
+    const keepsakes = (chain.deployment as KeepsakeDeployment).keepsakes
+      ? await keepsakeDays(chain.pub, chain.deployment, BigInt(id), p.born)
+          .then((days) => days.flatMap((k) => (k.made ? [{ day: k.day, id: k.made.toString() }] : [])))
+          // an unread list is no list: the pet is still answered, as with its picture
+          .catch(() => null)
+      : null;
     return {
       status: 200,
       body: {
@@ -159,6 +169,7 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
         image: meta?.image ?? null,
         parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
         founder,
+        keepsakes,
         proof: `${SITE}/verify.html#${id}`,
         history: `${SITE}/api/pets/${id}/history`,
         brain: `${SITE}/api/v1/pets/${id}/brain`,
@@ -185,7 +196,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
         "GET /api/v1/spar?program=lx1.…&vs=pip":
           "spar a brain (a Lingxi program code, or p1=… / chips=… for a TapeFly brain) against a partner or fly:<rival>; &seed= for a fixed fight",
         "GET /api/v1/pets/:id":
-          "a pet on X Layer: owner, line, brain circuit, day, log hash, its founder number (founder: a number, or null when it is not a founder), and its picture as the registry draws it on chain (an SVG data URI)",
+          "a pet on X Layer: owner, line, brain circuit, day, log hash, its founder number (founder: a number, or null when it is not a founder), its growing-up keepsakes (keepsakes: [{ day: 30, 100 or 365, id: its token id }], or null before they exist on chain), and its picture as the registry draws it on chain (an SVG data URI)",
         "GET /api/v1/pets/:id/brain": "the pet's brain netlist as stored on chain (TAP-02 bytes)",
         "POST /api/v1/agents/adopt":
           "{ agent, name, line, instincts? } → a token; keep it, it is shown once. At most 5 pets at once per agent name and per address; a pet nobody cares for in 30 days goes home",

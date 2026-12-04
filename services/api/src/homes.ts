@@ -12,7 +12,9 @@
  */
 
 import { type Address, type Hex, getAddress, isAddress, recoverMessageAddress } from "viem";
-import { DECOR_BY_ID, MAX_PACKS, MAX_PLACED, ROOM_PER_PACK, homeLinkMessage } from "@lingxi/world";
+import { MAX_PACKS, MAX_PLACED, ROOM_PER_PACK, homeLinkMessage } from "@lingxi/world";
+import type { PassSeason } from "@lingxi/chain";
+import { isChainPiece } from "./passes";
 import { RateLimiter } from "./limit";
 import type { Placed } from "./decor";
 import { hasStore, readStore, saveJson } from "./durable";
@@ -46,8 +48,10 @@ const SAVE_DELAY_MS = 2_000;
 export interface HomeChain {
   /** the most room packs any of these wallets holds */
   roomPacks: (wallets: readonly Address[]) => Promise<number>;
-  /** the on-chain decorations any of these wallets holds, by the game's piece id */
+  /** the on-chain decorations any of these wallets holds, by the game's piece id (the shop's and the passes' pieces) */
   piecesHeld: (wallets: readonly Address[]) => Promise<string[]>;
+  /** the seasons whose pass any of these wallets holds (plan 47, A4); absent before the pass is deployed */
+  passesHeld?: (wallets: readonly Address[]) => Promise<PassSeason[]>;
   ownerOf: (petId: bigint) => Promise<Address>;
   nameColour: (petId: bigint) => Promise<number>;
   /** the pet's founder number on FounderEggs (0 = none); absent before the founder eggs are deployed */
@@ -57,13 +61,18 @@ export interface HomeChain {
 export interface HomeView {
   capacity: number;
   held: string[];
+  /** the seasons whose pass a linked wallet holds: the courtyards a visitor may be shown */
+  passes: PassSeason[];
 }
 
-const BARE: HomeView = { capacity: MAX_PLACED, held: [] };
+const BARE: HomeView = { capacity: MAX_PLACED, held: [], passes: [] };
 
-/** A home's pieces as visitors see them: on-chain pieces only while held, then at most the home's capacity. */
-export function visible(placed: Placed, view: HomeView): Placed {
-  return placed.filter((p) => !DECOR_BY_ID[p.id]?.chain || view.held.includes(p.id)).slice(0, view.capacity);
+/**
+ * A home's pieces as visitors see them: on-chain pieces (the shop's, the goals' keepsakes and the season passes') only
+ * while held, then at most the home's capacity.
+ */
+export function visible(placed: Placed, view: Pick<HomeView, "capacity" | "held">): Placed {
+  return placed.filter((p) => !isChainPiece(p.id) || view.held.includes(p.id)).slice(0, view.capacity);
 }
 
 export interface Homes {
@@ -285,9 +294,17 @@ export function createHomes(
       // a visitor past their reads this minute sees what is known of the home, or its game pieces (A81)
       if (who !== undefined && !viewers.take(who, now())) return cached?.view ?? BARE;
       try {
-        const [packs, held] = await Promise.all([opts.chain.roomPacks(ws), opts.chain.piecesHeld(ws)]);
+        const [packs, held, passes] = await Promise.all([
+          opts.chain.roomPacks(ws),
+          opts.chain.piecesHeld(ws),
+          opts.chain.passesHeld ? opts.chain.passesHeld(ws) : Promise.resolve([]),
+        ]);
         const p = Number.isInteger(packs) && packs > 0 ? Math.min(MAX_PACKS, packs) : 0;
-        const view = { capacity: MAX_PLACED + ROOM_PER_PACK * p, held: held.filter((id) => !!DECOR_BY_ID[id]?.chain) };
+        const view: HomeView = {
+          capacity: MAX_PLACED + ROOM_PER_PACK * p,
+          held: held.filter(isChainPiece),
+          passes: [...new Set(passes)],
+        };
         remember(views, owner, { at: now(), view }, cacheEntries);
         return view;
       } catch {
