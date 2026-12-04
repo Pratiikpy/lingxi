@@ -256,11 +256,11 @@ Every number below is counted by `scripts/readme-facts.mts` from the suites them
 
 | Suite | Command | Passing |
 |---|---|---|
-| TypeScript, every package | `pnpm test` | <!--f:tests-->2563<!--/f--> (game <!--f:tests-game-->395<!--/f--> · world <!--f:tests-world-->198<!--/f--> · api <!--f:tests-api-->750<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->111<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->920<!--/f--> · art <!--f:tests-art-->13<!--/f-->) |
-| Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->263<!--/f--> |
-| Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->79<!--/f--> |
-| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->886<!--/f--> |
-| End to end: the game in real browsers, against a fork of X Layer | `pnpm e2e` | <!--f:e2e-->181<!--/f--> tests in <!--f:e2e-specs-->64<!--/f--> specs (each a file in `e2e/specs/`; CI runs every one on each push) |
+| TypeScript, every package | `pnpm test` | <!--f:tests-->2697<!--/f--> (game <!--f:tests-game-->408<!--/f--> · world <!--f:tests-world-->198<!--/f--> · api <!--f:tests-api-->796<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->136<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->942<!--/f--> · art <!--f:tests-art-->41<!--/f-->) |
+| Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->370<!--/f--> |
+| Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->95<!--/f--> |
+| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->961<!--/f--> |
+| End to end: the game in real browsers, against a fork of X Layer | `pnpm e2e` | <!--f:e2e-->185<!--/f--> tests in <!--f:e2e-specs-->65<!--/f--> specs (each a file in `e2e/specs/`; CI runs every one on each push) |
 | With a screen reader: NVDA reads the game's first minutes aloud, in English and Chinese, while the keyboard plays; every phrase it speaks is kept and checked | `pnpm e2e:sr` | run on demand on Windows (it needs NVDA, installed with `npx @guidepup/setup install`, and the screen's focus, so CI does not run it) |
 
 `pnpm status:check` runs all of it, plus lint, the type check, the repo's hygiene checks and whether the live site serves the current commit.
