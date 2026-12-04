@@ -13,7 +13,16 @@ import { SERVICE_DIR } from "../paths";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createPublicClient, custom, fallback, http, type PublicClient } from "viem";
-import { type Deployment, nameColours, packsHeld, petRegistryAbi, piecesHeld, xLayer } from "@lingxi/chain";
+import {
+  type Deployment,
+  type FounderDeployment,
+  founderNumbers,
+  nameColours,
+  packsHeld,
+  petRegistryAbi,
+  piecesHeld,
+  xLayer,
+} from "@lingxi/chain";
 import { type HomeChain } from "../homes";
 import { budgetedRequest } from "../visitorBudget";
 export { SITE_CACHE_MAX, scriptPolicy, withSite } from "../routes/site";
@@ -77,6 +86,8 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
       LINGXI_ITEM_SHOP: d.itemShop,
       LINGXI_ADOPTION: d.adoptionCentre,
       LINGXI_EXTRAS: d.extras,
+      // the founder eggs (plan 47, A3): absent until deployed; the record gains them with their deploy block
+      LINGXI_FOUNDERS_FROM: (d as FounderDeployment).founderEggsBlock,
     };
     for (const [key, value] of Object.entries(fromRecord))
       if (process.env[key] === undefined && value !== undefined) process.env[key] = String(value);
@@ -106,6 +117,13 @@ export function homeChainOf({
         args: [id],
       })) as `0x${string}`,
     nameColour: async (id) => (await nameColours(visitorPub, chainCtx.deployment, [id]))[id.toString()] ?? 0,
+    // a founder's number (plan 47, A3), from FounderEggs itself; none before it is deployed
+    ...((chainCtx.deployment as FounderDeployment).founderEggs
+      ? {
+          founderNumber: async (id: bigint) =>
+            (await founderNumbers(visitorPub, chainCtx.deployment, [id]))[id.toString()] ?? 0,
+        }
+      : {}),
   };
   return { homeChain };
 }

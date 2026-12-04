@@ -2,9 +2,9 @@
  * What visitors see of a home, checked against X Layer (plan 4.9). A home's device may link wallets to it by
  * signing one message with each (no transaction, no cost). The server then shows a home's on-chain pieces only while
  * a linked wallet holds them, lets it show 12 pieces plus 4 for each room pack its linked wallets hold, and gives a
- * pet's name its colour only while a linked wallet owns that pet. A home with no linked wallet shows its game pieces,
- * up to 12, as it always did. Chain readings are cached briefly; when X Layer cannot be read, the last good reading
- * stands, and with none the home shows only what needs no chain.
+ * pet's name its colour, and the pet its founder number, only while a linked wallet owns that pet. A home with no
+ * linked wallet shows its game pieces, up to 12, as it always did. Chain readings are cached briefly; when X Layer
+ * cannot be read, the last good reading stands, and with none the home shows only what needs no chain.
  *
  * A74: linking costs only a free signature, so the store remembers when each home was last seen (linked, or its owner
  * in a room) and, when full, lets go of the home seen longest ago rather than refusing every new home for good. A home
@@ -50,6 +50,8 @@ export interface HomeChain {
   piecesHeld: (wallets: readonly Address[]) => Promise<string[]>;
   ownerOf: (petId: bigint) => Promise<Address>;
   nameColour: (petId: bigint) => Promise<number>;
+  /** the pet's founder number on FounderEggs (0 = none); absent before the founder eggs are deployed */
+  founderNumber?: (petId: bigint) => Promise<number>;
 }
 
 export interface HomeView {
@@ -81,7 +83,18 @@ export interface Homes {
   /** the colour a pet's name shows with in this player's company: 0 unless a linked wallet owns the pet. `fresh`
    * looks at the chain again (after the player changed it), at most once every few seconds per pet. */
   colourOf: (owner: string, petId: unknown, fresh?: boolean) => Promise<number>;
+  /** the founder number a pet shows with in this player's company (plan 47, A3): 0 unless a linked wallet owns the
+   * pet, by the same rule, cache and limits as its name colour (both are read together). `fresh` looks again, after
+   * the player crowned it, at most once every few seconds per pet. */
+  founderOf: (owner: string, petId: unknown, fresh?: boolean) => Promise<number>;
 }
+
+/** What a pet shows with in its player's company, read together from the chain: name colour and founder number. */
+interface Marks {
+  colour: number;
+  founder: number;
+}
+const PLAIN: Marks = { colour: 0, founder: 0 };
 
 export function createHomes(
   opts: {
@@ -146,9 +159,10 @@ export function createHomes(
   const views = new Map<string, { at: number; view: HomeView }>();
   /** uncached home views each visitor may cause a minute (A81) */
   const viewers = new RateLimiter(VIEWS_PER_MINUTE, 60_000);
-  const colours = new Map<string, { at: number; colour: number }>();
+  /** name colours and founder numbers read, by `owner:petId` */
+  const colours = new Map<string, { at: number; marks: Marks }>();
   /** colour reads under way, and the pets each player has had read this hour (A52) */
-  const reading = new Map<string, Promise<number>>();
+  const reading = new Map<string, Promise<Marks>>();
   const askedBy = new Map<string, { since: number; pets: Set<string> }>();
   const forget = (owner: string) => {
     views.delete(owner);
@@ -156,6 +170,55 @@ export function createHomes(
   };
 
   const wallets = (owner: string) => links.get(owner) ?? [];
+
+  /**
+   * A pet's name colour and founder number in `owner`'s company, both 0 unless a wallet linked to the home owns the pet
+   * (one ownerOf read vouches for both). Cached a minute, or `freshMs` when asked fresh; at most COLOUR_PETS_PER_HOUR
+   * distinct pets read per player an hour (A52), the rest answered from what is known.
+   */
+  const marksOf = async (owner: string, petId: unknown, fresh: boolean): Promise<Marks> => {
+    if (typeof petId !== "string" || !/^\d{1,20}$/.test(petId) || petId === "0") return PLAIN;
+    const ws = wallets(owner);
+    if (!ws.length || !opts.chain) return PLAIN;
+    const key = `${owner}:${petId}`;
+    const cached = colours.get(key);
+    if (cached && now() - cached.at < (fresh ? freshMs : CACHE_MS)) return cached.marks;
+    // the same pet asked again while it is being read waits for that read (A52)
+    const flying = reading.get(key);
+    if (flying) return flying;
+    const t = now();
+    const asked = askedBy.get(owner);
+    const window = asked && t - asked.since < 3_600_000 ? asked : { since: t, pets: new Set<string>() };
+    if (!window.pets.has(petId) && window.pets.size >= COLOUR_PETS_PER_HOUR) return cached?.marks ?? PLAIN;
+    window.pets.add(petId);
+    remember(askedBy, owner, window, cacheEntries);
+    const read = (async (): Promise<Marks> => {
+      try {
+        const id = BigInt(petId);
+        const holder = getAddress(await opts.chain!.ownerOf(id));
+        if (!ws.includes(holder)) {
+          remember(colours, key, { at: now(), marks: PLAIN }, cacheEntries);
+          return PLAIN;
+        }
+        const [colour, founder] = await Promise.all([
+          opts.chain!.nameColour(id),
+          opts.chain!.founderNumber ? opts.chain!.founderNumber(id) : Promise.resolve(0),
+        ]);
+        const marks = {
+          colour: Number.isInteger(colour) && colour > 0 && colour <= 32 ? colour : 0,
+          founder: Number.isSafeInteger(founder) && founder > 0 ? founder : 0,
+        };
+        remember(colours, key, { at: now(), marks }, cacheEntries);
+        return marks;
+      } catch {
+        return cached?.marks ?? PLAIN;
+      } finally {
+        reading.delete(key);
+      }
+    })();
+    reading.set(key, read);
+    return read;
+  };
 
   return {
     wallets,
@@ -231,39 +294,7 @@ export function createHomes(
         return cached?.view ?? BARE;
       }
     },
-    colourOf: async (owner, petId, fresh = false) => {
-      if (typeof petId !== "string" || !/^\d{1,20}$/.test(petId) || petId === "0") return 0;
-      const ws = wallets(owner);
-      if (!ws.length || !opts.chain) return 0;
-      const key = `${owner}:${petId}`;
-      const cached = colours.get(key);
-      if (cached && now() - cached.at < (fresh ? freshMs : CACHE_MS)) return cached.colour;
-      // the same pet asked again while it is being read waits for that read (A52)
-      const flying = reading.get(key);
-      if (flying) return flying;
-      // a player is read colours for at most COLOUR_PETS_PER_HOUR distinct pets an hour; the rest from what is known
-      const t = now();
-      const asked = askedBy.get(owner);
-      const window = asked && t - asked.since < 3_600_000 ? asked : { since: t, pets: new Set<string>() };
-      if (!window.pets.has(petId) && window.pets.size >= COLOUR_PETS_PER_HOUR) return cached?.colour ?? 0;
-      window.pets.add(petId);
-      remember(askedBy, owner, window, cacheEntries);
-      const read = (async () => {
-        try {
-          const id = BigInt(petId);
-          const holder = getAddress(await opts.chain!.ownerOf(id));
-          const colour = ws.includes(holder) ? await opts.chain!.nameColour(id) : 0;
-          const c = Number.isInteger(colour) && colour > 0 && colour <= 32 ? colour : 0;
-          remember(colours, key, { at: now(), colour: c }, cacheEntries);
-          return c;
-        } catch {
-          return cached?.colour ?? 0;
-        } finally {
-          reading.delete(key);
-        }
-      })();
-      reading.set(key, read);
-      return read;
-    },
+    colourOf: async (owner, petId, fresh = false) => (await marksOf(owner, petId, fresh)).colour,
+    founderOf: async (owner, petId, fresh = false) => (await marksOf(owner, petId, fresh)).founder,
   };
 }

@@ -72,6 +72,8 @@ export interface Member {
   x: number;
   /** the pet's name colour (plan 4.9), present only when a wallet linked to this player's home owns the pet */
   colour?: number;
+  /** the pet's founder number (plan 47, A3), present only when a wallet linked to this player's home owns the pet */
+  founder?: number;
   /** the owner's TapeRelay address for pet letters (H13), passed on only in its exact form */
   relay?: string;
 }
@@ -231,6 +233,25 @@ export class LiveRooms {
     else delete next.colour;
     c.member = next;
     if (c.space) this.broadcast(c.space, { t: "colour", id, colour });
+  }
+
+  /**
+   * Reads a member's founder number and tells everyone in its space when it changed (0 is none): {t:"founder", id,
+   * founder}, as the name colour's message carries `colour`. As with the name colour, a number is only ever given while
+   * a wallet linked to the player's home owns the pet, read from FounderEggs; see Homes.founderOf.
+   */
+  private async refound(c: Client, fresh: boolean): Promise<void> {
+    if (!this.homes) return;
+    const id = c.member.id;
+    const petId = c.petId;
+    const number = petId ? await this.homes.founderOf(id, petId, fresh) : 0;
+    // the client may have said hello as another pet in the meantime; then that hello's reading counts
+    if (c.member.id !== id || c.petId !== petId || (c.member.founder ?? 0) === number) return;
+    const next: Member = { ...c.member };
+    if (number) next.founder = number;
+    else delete next.founder;
+    c.member = next;
+    if (c.space) this.broadcast(c.space, { t: "founder", id, founder: number });
   }
 
   stats(): { online: number; spaces: number } {
@@ -444,6 +465,8 @@ export class LiveRooms {
         // the pet's name colour, only when a wallet linked to this player's home owns the pet on X Layer
         c.petId = typeof m.petId === "string" && /^\d{1,20}$/.test(m.petId) ? m.petId : null;
         void this.recolour(c, false);
+        // and its founder number, by the same rule
+        void this.refound(c, false);
         return;
       }
       case "go": {
@@ -501,7 +524,11 @@ export class LiveRooms {
           if (!r.ok) return;
           void this.showHome(owner);
           // the player's pets already out in rooms gain or lose their colour with the wallets that vouch for it
-          for (const other of this.clients) if (other.member.id === owner) void this.recolour(other, false);
+          for (const other of this.clients)
+            if (other.member.id === owner) {
+              void this.recolour(other, false);
+              void this.refound(other, false);
+            }
         };
         if (m.t === "unlink") done(this.homes.unlink(owner, m.wallet));
         else void this.homes.link(owner, m.wallet, m.signature).then(done);
@@ -510,6 +537,11 @@ export class LiveRooms {
       case "recolour": {
         // the player changed the name colour on chain: look again (the homes service limits how often)
         if (c.member.id) void this.recolour(c, true);
+        return;
+      }
+      case "recrown": {
+        // the player made the pet a founder on chain: look again (the homes service limits how often)
+        if (c.member.id) void this.refound(c, true);
         return;
       }
       case "links": {

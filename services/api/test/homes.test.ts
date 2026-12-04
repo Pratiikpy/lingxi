@@ -17,13 +17,17 @@ const alice = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88
 const bob = privateKeyToAccount("0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a");
 const HOME = "home1234";
 
-/** A chain where each wallet holds what the test says, and reads can be made to fail. */
-function fakeChain() {
+/**
+ * A chain where each wallet holds what the test says, and reads can be made to fail. With `founders`, FounderEggs is
+ * deployed and pets have the founder numbers the test gives them.
+ */
+function fakeChain({ founders = false }: { founders?: boolean } = {}) {
   const state = {
     packs: {} as Record<string, number>,
     pieces: {} as Record<string, string[]>,
     owners: {} as Record<string, Address>,
     colours: {} as Record<string, number>,
+    numbers: {} as Record<string, number>,
     down: false,
     reads: 0,
   };
@@ -41,6 +45,7 @@ function fakeChain() {
       return o;
     },
     nameColour: async (id) => (guard(), state.colours[id.toString()] ?? 0),
+    ...(founders ? { founderNumber: async (id: bigint) => (guard(), state.numbers[id.toString()] ?? 0) } : {}),
   };
   return { state, chain };
 }
@@ -660,5 +665,213 @@ describe("the home caches hold 5,000 readings each (P10)", () => {
     expect(state.reads).toBe(reads);
     await homes.view("home0001");
     expect(state.reads).toBe(reads + 2);
+  });
+});
+
+describe("a pet's founder number in its player's company (plan 47, A3)", () => {
+  it("shows only while a linked wallet owns the pet: an unlinked claim, or another's pet, has none", async () => {
+    const { state, chain } = fakeChain({ founders: true });
+    const homes = createHomes({ chain });
+    state.owners["7"] = alice.address;
+    state.owners["8"] = bob.address;
+    state.numbers["7"] = 12;
+    state.numbers["8"] = 3;
+    expect(await homes.founderOf(HOME, "7"), "no wallet linked: the client's word is not enough").toBe(0);
+    await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
+    expect(await homes.founderOf(HOME, "7")).toBe(12);
+    expect(await homes.founderOf(HOME, "8"), "a founder the player does not own").toBe(0);
+    expect(await homes.founderOf(HOME, "999")).toBe(0);
+    for (const bad of ["0", "-1", "abc", 7, null]) expect(await homes.founderOf(HOME, bad)).toBe(0);
+    // unlinked again: the number goes with the wallet
+    homes.unlink(HOME, alice.address);
+    expect(await homes.founderOf(HOME, "7")).toBe(0);
+  });
+
+  it("before FounderEggs is deployed every pet has none, and the colour reads as before", async () => {
+    const { state, chain } = fakeChain();
+    const homes = createHomes({ chain });
+    state.owners["7"] = alice.address;
+    state.colours["7"] = 3;
+    state.numbers["7"] = 12;
+    await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
+    expect(await homes.founderOf(HOME, "7")).toBe(0);
+    expect(await homes.colourOf(HOME, "7")).toBe(3);
+  });
+
+  it("colour and number are read together, once, and share the player's limit of 12 pets an hour", async () => {
+    let t = 0;
+    const { state, chain } = fakeChain({ founders: true });
+    const homes = createHomes({ chain, now: () => t });
+    await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
+    for (let i = 1; i <= 20; i++) {
+      state.owners[String(i)] = alice.address;
+      state.colours[String(i)] = 3;
+      state.numbers[String(i)] = i;
+    }
+    const before = state.reads;
+    expect(await Promise.all([homes.colourOf(HOME, "1"), homes.founderOf(HOME, "1")])).toEqual([3, 1]);
+    expect(state.reads - before, "one ownerOf, one nameColour, one founder number").toBe(3);
+    for (let i = 2; i <= 20; i++) await homes.founderOf(HOME, String(i));
+    expect(state.reads - before, "12 pets read, the rest answered from what is known").toBe(36);
+    expect(await homes.founderOf(HOME, "20")).toBe(0);
+    expect(await homes.colourOf(HOME, "20")).toBe(0);
+    t += 3_600_001;
+    expect(await homes.founderOf(HOME, "20")).toBe(20);
+  });
+
+  it("a pet crowned on chain is read again on request, but no more than once every few seconds", async () => {
+    const { state, chain } = fakeChain({ founders: true });
+    let t = 1_000_000;
+    const homes = createHomes({ chain, now: () => t });
+    state.owners["7"] = alice.address;
+    await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
+    expect(await homes.founderOf(HOME, "7")).toBe(0);
+    state.numbers["7"] = 9;
+    t += 10_000;
+    expect(await homes.founderOf(HOME, "7"), "an ordinary reading keeps what it read for a minute").toBe(0);
+    expect(await homes.founderOf(HOME, "7", true)).toBe(9);
+    const reads = state.reads;
+    t += 1_000;
+    expect(await homes.founderOf(HOME, "7", true)).toBe(9);
+    expect(state.reads).toBe(reads);
+  });
+
+  it("a failed read keeps what was known", async () => {
+    const { state, chain } = fakeChain({ founders: true });
+    let t = 0;
+    const homes = createHomes({ chain, now: () => t });
+    state.owners["7"] = alice.address;
+    state.numbers["7"] = 5;
+    await homes.link(HOME, alice.address, await alice.signMessage({ message: homeLinkMessage(HOME) }));
+    expect(await homes.founderOf(HOME, "7")).toBe(5);
+    state.down = true;
+    t += 61_000;
+    expect(await homes.founderOf(HOME, "7")).toBe(5);
+  });
+});
+
+describe("founders in live rooms (plan 47, A3)", () => {
+  const { state, chain } = fakeChain({ founders: true });
+  const rooms = new LiveRooms(createDecorStore(), createHomes({ chain, freshMs: 0 }));
+  const http = createServer();
+  let port = 0;
+  beforeAll(async () => {
+    attachLive(http, rooms, ["http://ok.test"]);
+    await new Promise<void>((r) => http.listen(0, r));
+    port = (http.address() as AddressInfo).port;
+  });
+  afterAll(() => http.close());
+
+  const connect = (): Promise<{
+    ws: WebSocket;
+    next: (t: string, timeout?: number) => Promise<Record<string, unknown>>;
+  }> =>
+    new Promise((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/live`, { headers: { origin: "http://ok.test" } });
+      const inbox: Array<Record<string, unknown>> = [];
+      const waiters: Array<{ t: string; r: (m: Record<string, unknown>) => void }> = [];
+      ws.on("message", (raw) => {
+        const m = JSON.parse(raw.toString()) as Record<string, unknown>;
+        const w = waiters.findIndex((x) => x.t === m.t);
+        if (w >= 0) waiters.splice(w, 1)[0]!.r(m);
+        else inbox.push(m);
+      });
+      const next = (t: string, timeout = 2000) =>
+        new Promise<Record<string, unknown>>((res, rej) => {
+          const i = inbox.findIndex((m) => m.t === t);
+          if (i >= 0) return res(inbox.splice(i, 1)[0]!);
+          const w = { t, r: (m: Record<string, unknown>) => (clearTimeout(timer), res(m)) };
+          const timer = setTimeout(() => (waiters.splice(waiters.indexOf(w), 1), rej(new Error(`no ${t}`))), timeout);
+          waiters.push(w);
+        });
+      ws.on("open", () => resolve({ ws, next }));
+      ws.on("error", reject);
+    });
+  const send = (p: { ws: WebSocket }, m: unknown) => p.ws.send(JSON.stringify(m));
+  const keyOf = (who: string) => createHash("md5").update(who).digest("hex");
+  const idOf = (who: string) => playerIdFor(keyOf(who));
+  const hello = (who: string, space: string, petId?: string) => ({
+    t: "hello",
+    id: idOf(who),
+    key: keyOf(who),
+    name: "Pip",
+    line: "gentle",
+    stage: "child",
+    mood: 2,
+    space,
+    ...(petId ? { petId } : {}),
+  });
+  const memberIn = (room: Record<string, unknown>, who: string) =>
+    (room.members as Array<Record<string, unknown>>).find((m) => m.id === idOf(who));
+
+  it("a claimed founder with no linked wallet comes in plain, and stays plain when it asks again", async () => {
+    state.owners["61"] = alice.address;
+    state.numbers["61"] = 7;
+    const b = await connect();
+    send(b, hello("watch0101", "room:81"));
+    await b.next("room");
+    const a = await connect();
+    // the client says it is pet 61, a founder: nothing vouches for it
+    send(a, hello("claimer01", "room:81", "61"));
+    await b.next("joined");
+    send(a, { t: "recrown" });
+    await expect(b.next("founder", 500)).rejects.toThrow("no founder");
+    const c = await connect();
+    send(c, hello("watch0102", "room:81"));
+    expect(memberIn(await c.next("room"), "claimer01")?.founder).toBeUndefined();
+    for (const p of [a, b, c]) p.ws.close();
+  });
+
+  it("a founder whose linked wallet owns it gains its number, loses it when unlinked, and newcomers see it listed", async () => {
+    state.owners["62"] = bob.address;
+    state.numbers["62"] = 3;
+    const a = await connect();
+    send(a, hello("crowned01", "room:82", "62"));
+    await a.next("room");
+    const b = await connect();
+    send(b, hello("watch0201", "room:82"));
+    expect(memberIn(await b.next("room"), "crowned01")?.founder).toBeUndefined();
+    send(a, {
+      t: "link",
+      key: keyOf("crowned01"),
+      wallet: bob.address,
+      signature: await bob.signMessage({ message: homeLinkMessage(idOf("crowned01")) }),
+    });
+    await a.next("linked");
+    expect(await b.next("founder")).toEqual({ t: "founder", id: idOf("crowned01"), founder: 3 });
+    const c = await connect();
+    send(c, hello("watch0202", "room:82"));
+    expect(memberIn(await c.next("room"), "crowned01")?.founder).toBe(3);
+    send(a, { t: "unlink", key: keyOf("crowned01"), wallet: bob.address });
+    await a.next("linked");
+    expect(await b.next("founder")).toEqual({ t: "founder", id: idOf("crowned01"), founder: 0 });
+    for (const p of [a, b, c]) p.ws.close();
+  });
+
+  it("a pet crowned while in the room shows its number when the player asks the server to look again", async () => {
+    state.owners["63"] = alice.address;
+    const a = await connect();
+    send(a, hello("crowner01", `home:${idOf("crowner01")}`));
+    await a.next("room");
+    send(a, {
+      t: "link",
+      key: keyOf("crowner01"),
+      wallet: alice.address,
+      signature: await alice.signMessage({ message: homeLinkMessage(idOf("crowner01")) }),
+    });
+    await a.next("linked");
+    const b = await connect();
+    send(b, hello("watch0301", "room:83"));
+    await b.next("room");
+    send(a, hello("crowner01", "room:83", "63"));
+    await b.next("joined");
+    await expect(b.next("founder", 300)).rejects.toThrow("no founder");
+    state.numbers["63"] = 11;
+    send(a, { t: "recrown" });
+    expect(await b.next("founder")).toEqual({ t: "founder", id: idOf("crowner01"), founder: 11 });
+    // nothing changed: nothing is sent
+    send(a, { t: "recrown" });
+    await expect(b.next("founder", 500)).rejects.toThrow("no founder");
+    for (const p of [a, b]) p.ws.close();
   });
 });

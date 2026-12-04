@@ -16,6 +16,8 @@ export interface TreePet {
   name?: string;
   /** its name colour on X Layer (plan 4.9), when it has one */
   colour?: number;
+  /** its founder number on FounderEggs (plan 47, A3), when it has one */
+  founder?: number;
 }
 
 export interface TreeNode extends TreePet {

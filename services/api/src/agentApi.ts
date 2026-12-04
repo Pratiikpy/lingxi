@@ -14,7 +14,14 @@ import type { Address, PublicClient } from "viem";
 import type { z } from "zod";
 import { AgentAdoptBody, AgentCareBody, AgentTeachBody, SparQuery } from "@lingxi/api-schema";
 import { MANIFESTS, MAX_GATES as BRAIN_MAX, compileProgram, decodeProgram, gateCount } from "@lingxi/brain";
-import { type Deployment, readMetadata, readNetlist, readPet } from "@lingxi/chain";
+import {
+  type Deployment,
+  type FounderDeployment,
+  founderNumbers,
+  readMetadata,
+  readNetlist,
+  readPet,
+} from "@lingxi/chain";
 import {
   FLY_RIVALS,
   type Fighter,
@@ -126,6 +133,14 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
     const p = await readPet(chain.pub, chain.deployment, BigInt(id));
     // the pet is answered without its name and picture when the registry's metadata cannot be read
     const meta = await readMetadata(chain.pub, chain.deployment, BigInt(id)).catch(() => null);
+    // its founder number on FounderEggs (plan 47, A3): null when it is not a founder, before the eggs are deployed, or
+    // when the contract cannot be read
+    const founder = (chain.deployment as FounderDeployment).founderEggs
+      ? await founderNumbers(chain.pub, chain.deployment, [BigInt(id)])
+          .then((n) => n[id] || null)
+          // an unread number is no number: the pet is still answered, as with its picture
+          .catch(() => null)
+      : null;
     return {
       status: 200,
       body: {
@@ -143,6 +158,7 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
         // the picture PetLook draws on chain, from the registry's own token URI (null if it could not be read)
         image: meta?.image ?? null,
         parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
+        founder,
         proof: `${SITE}/verify.html#${id}`,
         history: `${SITE}/api/pets/${id}/history`,
         brain: `${SITE}/api/v1/pets/${id}/brain`,
@@ -169,7 +185,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
         "GET /api/v1/spar?program=lx1.…&vs=pip":
           "spar a brain (a Lingxi program code, or p1=… / chips=… for a TapeFly brain) against a partner or fly:<rival>; &seed= for a fixed fight",
         "GET /api/v1/pets/:id":
-          "a pet on X Layer: owner, line, brain circuit, day, log hash, and its picture as PetLook draws it on chain (an SVG data URI)",
+          "a pet on X Layer: owner, line, brain circuit, day, log hash, its founder number (founder: a number, or null when it is not a founder), and its picture as the registry draws it on chain (an SVG data URI)",
         "GET /api/v1/pets/:id/brain": "the pet's brain netlist as stored on chain (TAP-02 bytes)",
         "POST /api/v1/agents/adopt":
           "{ agent, name, line, instincts? } → a token; keep it, it is shown once. At most 5 pets at once per agent name and per address; a pet nobody cares for in 30 days goes home",
@@ -184,7 +200,8 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
           "every operation above as a signed (TAP-13) method: { id, method?, params } in, an envelope signed by the key the manifest delegates out; a refusal is a signed error",
         "GET /.well-known/tapeapi.json":
           "the service manifest (TAP-11): every method, the signer's delegation from the holder of circuit #1, and the pinned MCP tools (TAP-15); the same file is published on chain in Lingxi's DeWEB container",
-        "POST /mcp": "an MCP server (JSON-RPC over HTTP) with five tools: read_pet, run_spar, propose_lesson, village_board and village_week",
+        "POST /mcp":
+          "an MCP server (JSON-RPC over HTTP) with five tools: read_pet, run_spar, propose_lesson, village_board and village_week",
       },
     }),
   );

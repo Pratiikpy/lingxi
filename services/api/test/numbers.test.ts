@@ -453,6 +453,45 @@ describe("live numbers", () => {
     expect(failing.circuits?.last7d).toBeNull();
   });
 
+  it("serves the founder eggs' counts from FounderEggs itself, and null before it exists (plan 47, A3)", async () => {
+    const EGGS = "0x00000000000000000000000000000000000e6650" as const;
+    const { client } = fakeChain(2_150);
+    const counted: Record<string, bigint> = {
+      sold: 120n,
+      gifted: 7n,
+      used: 40n,
+      received: 12_000_000_000_000_000_000n,
+      withdrawn: 10_000_000_000_000_000_000n,
+    };
+    const base = client.readContract.bind(client);
+    const pub = {
+      ...client,
+      readContract: async (q: { address: string; functionName: string }) =>
+        q.address === EGGS ? counted[q.functionName] : base(q as never),
+    } as unknown as PublicClient;
+    const sales = createSalesCounter({ rpc: "", markets: [], client, paceMs: 0 });
+    const deps = {
+      pub,
+      counts,
+      petsIndexedTo: () => 2_140,
+      sales,
+      contracts: { registry: REG, founderEggs: EGGS },
+      explorer: "https://x",
+    };
+    const n = await readNumbers(deps);
+    expect(n.founders).toEqual({
+      sold: 120,
+      gifted: 7,
+      made: 40,
+      okbReceived: "12000000000000000000",
+      okbWithdrawn: "10000000000000000000",
+    });
+    expect(n.contracts.founderEggs).toEqual({ address: EGGS, url: `https://x/address/${EGGS}` });
+    const before = await readNumbers({ ...deps, contracts: { registry: REG } });
+    expect(before.founders).toBeNull();
+    expect(before.contracts.founderEggs).toBeUndefined();
+  });
+
   it("before the BEM contracts exist, their numbers are absent rather than invented", async () => {
     const { client } = fakeChain(1_300);
     const sales = createSalesCounter({ rpc: "", markets: [{ address: OKB, fromBlock: 1_000 }], client, paceMs: 0 });

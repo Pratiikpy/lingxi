@@ -10,6 +10,10 @@ import { type Address, type PublicClient, createPublicClient, http, parseAbi, pa
 import { WINDOW } from "./indexer";
 import { hasStore, readStore, saveJson } from "./durable";
 import type { RefScanner } from "./refScan";
+import { founderEggsAbi } from "@lingxi/chain";
+
+/** FounderEggs' counts the numbers page shows, in the order `founders` reads them. */
+const FOUNDER_COUNTS = ["sold", "gifted", "used", "received", "withdrawn"] as const;
 
 const SALES = [
   parseAbiItem("event Minted(uint256 indexed id, address indexed buyer, uint32 quantity, uint256 paid)"),
@@ -327,6 +331,8 @@ export interface NumbersDeps {
     itemShop?: Address;
     adoption?: Address;
     extras?: Address;
+    /** the founder eggs (plan 47, A3), once deployed */
+    founderEggs?: Address;
   };
   explorer: string;
 }
@@ -377,6 +383,11 @@ export interface Numbers {
   earned: (Earned & { indexedTo: number }) | null;
   /** paid extras bought (plan 4.9): room packs, look packs and name colours; null before the contract exists */
   extras: { room: number; looks: number; colours: number } | null;
+  /**
+   * The founder eggs (plan 47, A3), from FounderEggs' own counts: eggs sold and given, founders made (eggs hatched or
+   * crowned), and OKB taken in and sent to the treasury, in wei; null before the contract exists
+   */
+  founders: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
   pins: number | null;
   /** circuits on other TapeOut processors whose netlists REF a Lingxi circuit (H6); complete once every processor is read */
   usedByOthers: {
@@ -399,18 +410,32 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
       functionName: "sold",
       args: [f],
     }) as Promise<bigint>;
-  const [head, nextPetId, marketBurned, breedingBurned, shopBurned, adoptionBurned, extrasBurned, pins, extrasSold] =
-    await Promise.all([
-      d.pub.getBlockNumber({ cacheTime: 0 }),
-      read(d.contracts.registry, "nextPetId"),
-      read(d.contracts.marketBem, "totalBurned"),
-      read(d.contracts.breeder, "totalBurned"),
-      read(d.contracts.itemShop, "totalBurned"),
-      read(d.contracts.adoption, "totalBurned"),
-      read(d.contracts.extras, "totalBurned"),
-      d.contracts.gift ? read(d.contracts.gift, "total") : Promise.resolve(null),
-      d.contracts.extras ? Promise.all([sold(0), sold(1), sold(2)]) : Promise.resolve(null),
-    ]);
+  const eggs = d.contracts.founderEggs;
+  const eggCount = (fn: (typeof FOUNDER_COUNTS)[number]) =>
+    d.pub.readContract({ address: eggs!, abi: founderEggsAbi, functionName: fn }) as Promise<bigint>;
+  const [
+    head,
+    nextPetId,
+    marketBurned,
+    breedingBurned,
+    shopBurned,
+    adoptionBurned,
+    extrasBurned,
+    pins,
+    extrasSold,
+    founderCounts,
+  ] = await Promise.all([
+    d.pub.getBlockNumber({ cacheTime: 0 }),
+    read(d.contracts.registry, "nextPetId"),
+    read(d.contracts.marketBem, "totalBurned"),
+    read(d.contracts.breeder, "totalBurned"),
+    read(d.contracts.itemShop, "totalBurned"),
+    read(d.contracts.adoption, "totalBurned"),
+    read(d.contracts.extras, "totalBurned"),
+    d.contracts.gift ? read(d.contracts.gift, "total") : Promise.resolve(null),
+    d.contracts.extras ? Promise.all([sold(0), sold(1), sold(2)]) : Promise.resolve(null),
+    eggs ? Promise.all(FOUNDER_COUNTS.map(eggCount)) : Promise.resolve(null),
+  ]);
   const c = d.counts(Math.floor(nowMs / 1000) - 86_400);
   const since = Math.floor(nowMs / 1000) - WEEK_SEC;
   const nextId = d.circuits
@@ -484,6 +509,15 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
     ),
     extras: extrasSold
       ? { room: Number(extrasSold[0]), looks: Number(extrasSold[1]), colours: Number(extrasSold[2]) }
+      : null,
+    founders: founderCounts
+      ? {
+          sold: Number(founderCounts[0]),
+          gifted: Number(founderCounts[1]),
+          made: Number(founderCounts[2]),
+          okbReceived: founderCounts[3]!.toString(),
+          okbWithdrawn: founderCounts[4]!.toString(),
+        }
       : null,
     pins: pins === null ? null : Number(pins),
     usedByOthers: d.refs ? d.refs.totals() : null,

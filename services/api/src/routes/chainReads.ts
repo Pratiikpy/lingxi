@@ -55,16 +55,25 @@ export const TREE_PAGE_MAX = 1_000;
 /**
  * The tree of life: every pet on chain with its generation, ancestors and the
  * owners who raised them. Names come from PetLook and name colours from the
- * extras contract (plan 4.9); both are remembered for ten minutes.
+ * extras contract (plan 4.9); both are remembered for ten minutes. Founder numbers (plan 47, A3) come from FounderEggs'
+ * own `numbersOf`, remembered the same way, except that a number once read is kept for good (a founder's number never
+ * changes), and a pet the founder index has seen made a founder shows its number before the next read.
  */
 export function withTree(
   app: Hono,
   indexer: Pick<Indexer, "pets" | "head">,
   nameOf?: (id: string) => Promise<string>,
   coloursOf?: (ids: string[]) => Promise<Record<string, number>>,
+  founders?: {
+    /** numbers read from the contract (0 = none) */
+    read: (ids: string[]) => Promise<Record<string, number>>;
+    /** the number the founder index has read from the contract's events, 0 when none */
+    known?: (id: string) => number;
+  },
 ): Hono {
   const names = new Map<string, { name: string; at: number }>();
   const colours = new Map<string, { colour: number; at: number }>();
+  const numbers = new Map<string, { number: number; at: number }>();
   const NAME_TTL = 10 * 60_000;
   // one refresh at a time, whoever asks: requests arriving during it wait for the same one (A52)
   let refreshing: Promise<void> | null = null;
@@ -92,11 +101,27 @@ export function withTree(
         if (got) for (const id of stale) colours.set(id, { colour: got[id] ?? 0, at: Date.now() });
       }
     }
+    if (founders) {
+      // a pet with a number keeps it for good; one without is asked again after the same ten minutes
+      const stale = pets
+        .filter((p) => {
+          const n = numbers.get(p.id);
+          return !n || (n.number === 0 && n.at < Date.now() - NAME_TTL);
+        })
+        .slice(0, 200)
+        .map((p) => p.id);
+      if (stale.length) {
+        // a failed read keeps what was known and asks again on the next request
+        const got = await founders.read(stale).catch(() => null);
+        if (got) for (const id of stale) numbers.set(id, { number: got[id] ?? 0, at: Date.now() });
+      }
+    }
   };
+  const founderOf = (id: string) => numbers.get(id)?.number || founders?.known?.(id) || 0;
   // the built tree, kept until the indexer moves on or a name or colour changes (A147)
   let built: { key: string; tree: ReturnType<typeof buildTree>; text: string } | null = null;
   const look = (pets: ReturnType<typeof indexer.pets>) =>
-    pets.map((p) => `${names.get(p.id)?.name ?? ""}:${colours.get(p.id)?.colour ?? 0}`).join("|");
+    pets.map((p) => `${names.get(p.id)?.name ?? ""}:${colours.get(p.id)?.colour ?? 0}:${founderOf(p.id)}`).join("|");
   app.get("/api/tree", async (c) => {
     const pets = indexer.pets();
     refreshing ??= refresh(pets).finally(() => (refreshing = null));
@@ -107,7 +132,8 @@ export function withTree(
         pets.map((p) => {
           const name = names.get(p.id)?.name;
           const colour = colours.get(p.id)?.colour;
-          return { ...p, ...(name ? { name } : {}), ...(colour ? { colour } : {}) };
+          const founder = founderOf(p.id);
+          return { ...p, ...(name ? { name } : {}), ...(colour ? { colour } : {}), ...(founder ? { founder } : {}) };
         }),
       );
       built = { key, tree, text: JSON.stringify({ ok: true, indexedTo: indexer.head(), ...tree }) };

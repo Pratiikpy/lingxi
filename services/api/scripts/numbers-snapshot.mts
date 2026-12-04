@@ -1,9 +1,9 @@
 /**
- * `pnpm numbers:snapshot`: the numbers stores a running server has built (the pet history, the goals, the circuits and the
- * sales), copied into snapshots/xlayer with what they were taken from, so a fresh server starts there instead of walking
- * X Layer from each contract's deployment (snapshot.ts, P3). The contracts and their starting blocks are read from the
- * deploy configuration the server runs with (deploy/pm2.config.cjs) and the deployment record, so a snapshot can only fit
- * the walk that made it. Only chain data is copied: the team's private wallet list (data/team.json) is never read here.
+ * `pnpm numbers:snapshot`: the numbers stores a running server has built (the pet history, the goals, the circuits, the
+ * sales and, once deployed, the founder eggs), copied into snapshots/xlayer with what they were taken from, so a fresh
+ * server starts there instead of walking X Layer from each contract's deployment (snapshot.ts, P3). The contracts and
+ * their starting blocks are read from the deploy configuration the server runs with (deploy/pm2.config.cjs) and the
+ * deployment record, so a snapshot can only fit the walk that made it. Only chain data is copied: the team's private wallet list (data/team.json) is never read here.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -19,6 +19,8 @@ const env = pm2.apps.find((a) => a.name === "lingxi-server")?.env ?? {};
 const deployment = JSON.parse(readFileSync(join(root, "packages", "chain", "deployments", "xlayer.json"), "utf8")) as {
   processor?: string;
   processorBlock?: number;
+  founderEggs?: string;
+  founderEggsBlock?: number;
 };
 const out = join(root, "services", "api", "snapshots", "xlayer");
 const need = (k: string) => {
@@ -35,6 +37,13 @@ const stores = {
 };
 for (const [name, file] of Object.entries(stores))
   if (!existsSync(file)) throw new Error(`no ${name} store at ${file}: take a snapshot where the server has run`);
+// the founder eggs' index (plan 47, A3), once the deployment record has the contract
+const foundersFrom = Number(env.LINGXI_FOUNDERS_FROM ?? deployment.founderEggsBlock ?? 0);
+if (deployment.founderEggs && foundersFrom > 0) {
+  const file = env.LINGXI_FOUNDERS_STORE ?? join(root, "services", "api", "data", "founders.json");
+  if (!existsSync(file)) throw new Error(`no founders store at ${file}: take a snapshot where the server has run`);
+  (stores as Record<string, string>).founders = file;
+}
 
 // the lowest block every store has reached: the snapshot is complete up to it
 const read = (f: string) => JSON.parse(readFileSync(f, "utf8")) as { next?: number | Record<string, number> };
@@ -59,6 +68,10 @@ const meta: SnapshotMeta = {
   ]
     .filter((m): m is { address: string; fromBlock: number } => !!m.address && m.fromBlock > 0)
     .map((m) => ({ address: m.address.toLowerCase(), fromBlock: m.fromBlock })),
+  founders:
+    deployment.founderEggs && foundersFrom > 0
+      ? { address: deployment.founderEggs.toLowerCase(), fromBlock: foundersFrom }
+      : null,
 };
 mkdirSync(out, { recursive: true });
 for (const [name, file] of Object.entries(stores)) copyFileSync(file, join(out, `${name}.json`));

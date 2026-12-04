@@ -30,6 +30,7 @@ const NAMED: Record<string, [string, string]> = {
   sourcify: ["Sourcify's verdicts", "Sourcify 对合约的验证结果"],
   daily: ["the daily challenge's block", "每日挑战区块"],
   tree: ["the family tree", "家族树"],
+  founders: ["the founders' wall", "创始者名录"],
   lane: ["Builders' Lane's tape-out count", "建设者小巷的流片计数"],
   goals: ["goals", "目标"],
   numbers: ["the numbers", "各项数字"],

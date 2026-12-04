@@ -64,6 +64,8 @@ import { mountVillage } from "./boot/village";
 import { mountLamp } from "./boot/lamp";
 import { mountOpenApis } from "./boot/openApis";
 import { startRegistryJobs } from "./boot/registryJobs";
+import { startFounders } from "./boot/founders";
+import { withFounders } from "./routes/founders";
 
 function loadKey(): string | undefined {
   if (process.env.ANTHROPIC_API_KEY) return process.env.ANTHROPIC_API_KEY;
@@ -370,7 +372,10 @@ if (isMain) {
   mountLamp({ app, jobs, dataDir, rpc: rpcMain });
   startKeepsakes({ jobs, chainCtx, relayer, seasons });
 
-  startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn });
+  // plan 47, A3: the founder eggs' index and wall, answered (empty) before the contract is deployed
+  const founders = startFounders({ jobs, chainCtx, visitorPub, dataDir });
+  withFounders(app, founders.reads);
+  startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn, founders });
   // TG1/TG3: the Telegram bot, when its token file is configured: its webhook, and reminders by message
   const botToken = readBotToken(process.env.LINGXI_TELEGRAM_BOT_FILE);
   const bot = botToken ? { token: botToken, call: botApi(botToken) } : null;

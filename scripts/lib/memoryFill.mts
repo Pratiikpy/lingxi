@@ -800,6 +800,7 @@ function readPathFor(re: RegExp): string {
     "/api/pets/9/log",
     "/api/duels/aaaaaaaaaaaaaaaa",
     "/api/tree",
+    "/api/founders",
     "/api/v1/agents/me",
     `/api/sit/${"a".repeat(24)}`,
     "/api/papers/9",

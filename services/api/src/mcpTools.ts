@@ -67,12 +67,14 @@ async function readPetTool(args: Record<string, unknown>, deps: ToolDeps): Promi
     parents: string[];
     proof: string;
     logHash: string;
+    founder: number | null;
   };
   const parents = b.parents.length ? ` Its parents are pets #${b.parents.join(" and #")}.` : "";
   const born = new Date(b.born * 1000).toISOString().slice(0, 10);
+  const founder = b.founder ? ` It is founder #${b.founder}.` : "";
   const { ok: _ok, image: _image, ...data } = r.body;
   return text(
-    `${b.name || `Pet #${args.id}`} is a ${b.line} pet, owned by ${b.owner}, born ${born}, on day ${b.day}. Its mind is circuit #${b.brainId} on processor ${b.processor}; its log hash is ${b.logHash}.${parents} Proof page: ${b.proof}`,
+    `${b.name || `Pet #${args.id}`} is a ${b.line} pet, owned by ${b.owner}, born ${born}, on day ${b.day}. Its mind is circuit #${b.brainId} on processor ${b.processor}; its log hash is ${b.logHash}.${parents}${founder} Proof page: ${b.proof}`,
     { found: true, ...data },
   );
 }

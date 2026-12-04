@@ -42,6 +42,7 @@ import { petLookAbi as lookAbi } from "@lingxi/chain";
 import { createJobs } from "../jobs";
 import { withHistory, withPackets, withTree } from "../routes/chainReads";
 import { SNAPSHOT_DIR } from "../routes/health";
+import type { Founders } from "./founders";
 /**
  * The chain's head as the health report reads it (P8): one request to the node, ten seconds at most, never from a
  * cache, so a node that has died is seen on the next reading. Its own function so the fork test that kills a node
@@ -70,6 +71,7 @@ export function startRegistryJobs({
   dataDir,
   app,
   sponsorOn,
+  founders,
 }: {
   jobs: ReturnType<typeof createJobs>;
   chainCtx: { pub: PublicClient; deployment: Deployment } | undefined;
@@ -79,6 +81,8 @@ export function startRegistryJobs({
   dataDir: string;
   app: Hono;
   sponsorOn: () => boolean;
+  /** the founder eggs (boot/founders.ts): the tree's founder numbers and the numbers page's counts */
+  founders?: Founders;
 }) {
   if (process.env.LINGXI_REGISTRY && process.env.LINGXI_REGISTRY_FROM) {
     // P3: a fresh server's pet history starts from the snapshot in the repo when it walks the same registry (snapshot.ts)
@@ -124,6 +128,9 @@ export function startRegistryJobs({
               chainCtx.deployment,
               ids.map((x) => BigInt(x)),
             )
+        : undefined,
+      founders?.reads.contract
+        ? { read: founders.numbersOf, ...(founders.index ? { known: founders.index.numberOf } : {}) }
         : undefined,
     );
     jobs.loop("indexer", () => indexer.catchUp(), 15_000);
@@ -287,6 +294,7 @@ export function startRegistryJobs({
         itemShop: env("LINGXI_ITEM_SHOP"),
         adoption: env("LINGXI_ADOPTION"),
         extras: env("LINGXI_EXTRAS") ?? chainCtx?.deployment.extras,
+        founderEggs: founders?.reads.contract ?? undefined,
       },
       explorer: "https://www.oklink.com/xlayer",
     };

@@ -17,10 +17,12 @@ export interface SnapshotMeta {
   registry: { address: string; fromBlock: number };
   processor: { address: string; fromBlock: number } | null;
   markets: Array<{ address: string; fromBlock: number }>;
+  /** the founder eggs' contract and its deploy block (plan 47, A3), when the snapshot holds their index */
+  founders?: { address: string; fromBlock: number } | null;
 }
 
 /** The stores a snapshot holds, by their file name in it. */
-export type SnapshotStore = "history" | "goals" | "circuits" | "sales";
+export type SnapshotStore = "history" | "goals" | "circuits" | "sales" | "founders";
 
 export function readSnapshotMeta(dir: string): SnapshotMeta | null {
   const file = join(dir, "meta.json");
@@ -45,8 +47,16 @@ export function snapshotFits(
     processor?: string;
     processorFrom?: number;
     markets?: Array<{ address: string; fromBlock: number }>;
+    founders?: { address: string; fromBlock: number };
   },
 ): boolean {
+  if (store === "founders")
+    return (
+      !!meta.founders &&
+      !!walk.founders &&
+      same(walk.founders.address, meta.founders.address) &&
+      walk.founders.fromBlock === meta.founders.fromBlock
+    );
   if (store === "history" || store === "goals")
     return same(walk.registry, meta.registry.address) && walk.registryFrom === meta.registry.fromBlock;
   if (store === "circuits")

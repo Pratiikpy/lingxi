@@ -6,6 +6,8 @@ import { createAgentStore } from "../src/agents";
 import { withAgentApi } from "../src/agentApi";
 import { createSeasonStore } from "../src/season";
 import { RateLimiter } from "../src/limit";
+import { handleMcp } from "../src/mcp";
+import { MCP_TOOLS } from "../src/mcpToolDefs";
 
 function setup(start = Date.UTC(2026, 10, 18, 9)) {
   let t = start;
@@ -261,7 +263,8 @@ describe("a pet on X Layer, as the agent API gives it (A95)", () => {
     ).json()) as { ok: boolean; image?: string; name?: string };
     expect(body).toMatchObject({ ok: true, name: "Lingxi #1", image });
     const index = (await (await app.request("/api/v1")).json()) as { endpoints: Record<string, string> };
-    expect(index.endpoints["GET /api/v1/pets/:id"]).toMatch(/picture as PetLook draws it on chain/);
+    expect(index.endpoints["GET /api/v1/pets/:id"]).toMatch(/picture as the registry draws it on chain/);
+    expect(index.endpoints["GET /api/v1/pets/:id"]).toMatch(/founder number \(founder: a number, or null/);
     // C6: the index names the signed door, its manifest and the tool server, not only the plain routes
     expect(index.endpoints["POST /api/v1/:method"]).toMatch(/signed \(TAP-13\)/);
     expect(index.endpoints["GET /.well-known/tapeapi.json"]).toMatch(/manifest \(TAP-11\)/);
@@ -280,5 +283,75 @@ describe("the agents API index says what holds (A101)", () => {
     const season = index.endpoints["POST /api/v1/agents/me/season"]!;
     expect(season).not.toMatch(/go to agent-raised pets|kept for/);
     expect(season).toMatch(/agent-raised pets may take at most 16 of the week's 64 places; players may fill all 64/);
+  });
+});
+
+describe("a pet's founder number, as agents read it (plan 47, A3)", () => {
+  const EGGS = "0x00000000000000000000000000000000000e6650";
+  const pet = {
+    processor: "0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e",
+    brainId: 1n,
+    line: 2,
+    brainBits: 8,
+    day: 3,
+    born: 1_790_000_000,
+    checkedAt: 5,
+    logHash: `0x${"11".repeat(32)}`,
+    state: 0n,
+    parentA: 0n,
+    parentB: 0n,
+  };
+  const chainWith = (numbers: Record<string, bigint>, founderEggs?: string, down = false) => ({
+    pub: {
+      readContract: async ({ functionName, args }: { functionName: string; args?: readonly unknown[] }) => {
+        if (functionName === "pet") return pet;
+        if (functionName === "ownerOf") return "0xA551feD6f2Ab35d509A71B74D5E9F38742E0aaD8";
+        if (functionName === "numbersOf") {
+          if (down) throw new Error("rpc");
+          return (args![0] as bigint[]).map((id) => numbers[id.toString()] ?? 0n);
+        }
+        throw new Error(functionName);
+      },
+    } as never,
+    deployment: {
+      registry: "0x103d7252eb6b2fec22b3f65a6bb605945f280e99",
+      ...(founderEggs ? { founderEggs } : {}),
+    } as never,
+  });
+  const get = async (chain: ReturnType<typeof chainWith>, id: string) => {
+    const app = withAgentApi(new Hono(), {
+      agents: createAgentStore(undefined, () => Date.UTC(2026, 11, 5)),
+      seasons: createSeasonStore(undefined, () => Date.UTC(2026, 11, 5)),
+      limiter: new RateLimiter(10_000, 60_000),
+      chain,
+    });
+    return (await (await app.request(`/api/v1/pets/${id}`)).json()) as { ok: boolean; founder: unknown };
+  };
+
+  it("is the number FounderEggs holds for the pet, or null for a pet that is not a founder", async () => {
+    const chain = chainWith({ "7": 12n }, EGGS);
+    expect(await get(chain, "7")).toMatchObject({ ok: true, founder: 12 });
+    expect(await get(chain, "8")).toMatchObject({ ok: true, founder: null });
+  });
+
+  it("is null before the founder eggs are deployed, and when FounderEggs cannot be read", async () => {
+    expect(await get(chainWith({ "7": 12n }), "7")).toMatchObject({ ok: true, founder: null });
+    expect(await get(chainWith({ "7": 12n }, EGGS, true), "7")).toMatchObject({ ok: true, founder: null });
+  });
+
+  it("the MCP read_pet tool says it, in words and in its structured answer, with the same five tools", async () => {
+    const r = (await handleMcp(
+      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "read_pet", arguments: { id: "7" } } },
+      { chain: chainWith({ "7": 12n }, EGGS) },
+    )) as { result: { content: Array<{ text: string }>; structuredContent: { founder: unknown } } };
+    expect(r.result.content[0]!.text).toContain("It is founder #12.");
+    expect(r.result.structuredContent.founder).toBe(12);
+    const plain = (await handleMcp(
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "read_pet", arguments: { id: "8" } } },
+      { chain: chainWith({}, EGGS) },
+    )) as { result: { content: Array<{ text: string }>; structuredContent: { founder: unknown } } };
+    expect(plain.result.content[0]!.text).not.toContain("founder");
+    expect(plain.result.structuredContent.founder).toBeNull();
+    expect(MCP_TOOLS).toHaveLength(5);
   });
 });

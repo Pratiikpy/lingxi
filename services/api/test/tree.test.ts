@@ -88,6 +88,77 @@ describe("the tree route", () => {
   });
 });
 
+describe("the tree's founders (plan 47, A3)", () => {
+  it("adds each founder's number from FounderEggs, keeps a number for good, and asks again about the rest", async () => {
+    const pets = [pet("1", "0xA"), pet("2", "0xB"), pet("3", "0xC")];
+    const asked: string[][] = [];
+    let numbers: Record<string, number> = { "1": 0, "2": 5, "3": 0 };
+    let t = 1_000_000;
+    const realNow = Date.now;
+    Date.now = () => t;
+    try {
+      const app = withTree(new Hono(), { pets: () => pets, head: () => 9 }, undefined, undefined, {
+        read: async (ids) => (asked.push(ids), numbers),
+      });
+      const read = async () =>
+        ((await (await app.request("/api/tree")).json()) as { pets: Array<{ id: string; founder?: number }> }).pets.map(
+          (p) => [p.id, p.founder ?? 0],
+        );
+      expect(await read()).toEqual([
+        ["1", 0],
+        ["2", 5],
+        ["3", 0],
+      ]);
+      expect(asked).toEqual([["1", "2", "3"]]);
+      // within ten minutes nothing is asked again
+      await read();
+      expect(asked).toHaveLength(1);
+      numbers = { "1": 0, "2": 5, "3": 8 };
+      t += 10 * 60_000 + 1;
+      expect(await read()).toEqual([
+        ["1", 0],
+        ["2", 5],
+        ["3", 8],
+      ]);
+      // a number once read is never asked again; a pet without one is
+      expect(asked[1]).toEqual(["1", "3"]);
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("a founder the index has just seen shows at once; a failed read leaves the rest plain and tries again", async () => {
+    const pets = [pet("1", "0xA"), pet("2", "0xB")];
+    let down = true;
+    const app = withTree(new Hono(), { pets: () => pets, head: () => 9 }, undefined, undefined, {
+      read: async () => {
+        if (down) throw new Error("rpc");
+        return { "1": 3, "2": 0 };
+      },
+      known: (id) => (id === "2" ? 4 : 0),
+    });
+    const read = async () =>
+      ((await (await app.request("/api/tree")).json()) as { pets: Array<{ id: string; founder?: number }> }).pets.map(
+        (p) => [p.id, p.founder ?? 0],
+      );
+    expect(await read()).toEqual([
+      ["1", 0],
+      ["2", 4],
+    ]);
+    down = false;
+    expect(await read()).toEqual([
+      ["1", 3],
+      ["2", 4],
+    ]);
+  });
+
+  it("without the founder eggs no pet carries a number", async () => {
+    const app = withTree(new Hono(), { pets: () => [pet("1", "0xA")], head: () => 1 });
+    const body = (await (await app.request("/api/tree")).json()) as { pets: Array<Record<string, unknown>> };
+    expect(body.pets[0]).not.toHaveProperty("founder");
+  });
+});
+
 describe("the tree's names are read once at a time, whoever asks (A52)", () => {
   it("two requests at an expiry make one read per stale pet, never more than eight at once", async () => {
     const pets = Array.from({ length: 30 }, (_, i) => pet(String(i + 1), "0xA"));

@@ -16,6 +16,8 @@ export const READ_LIMITS: ReadonlyArray<readonly [RegExp, number]> = [
   [/^\/api\/pets\/\d+\/log$/, 30],
   [/^\/api\/duels\/[^/]+$/, 120],
   [/^\/api\/tree$/, 30],
+  // the founders' wall: up to 419 founders with their names and the sale (plan 47, A3), read as the tree is
+  [/^\/api\/founders$/, 30],
   [/^\/api\/v1\/agents\/me$/, 60],
   // a sitting pack with its homecoming, up to 1.2 MB, and a pet's papers, up to 600 KB (A119)
   [/^\/api\/sit\/[a-f0-9]{24}$/, 30],
