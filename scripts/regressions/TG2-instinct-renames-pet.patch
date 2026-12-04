@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+index cb8a2afc..2f84f172 100644
+--- a/apps/web/src/play/Hatch.tsx
++++ b/apps/web/src/play/Hatch.tsx
+@@ -37,7 +37,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+   // TG2: the name comes with the egg, so switching an instinct on never renames the pet under the player's eyes (it
+   // did: the button said "Hatch Numibo" and a pet called Sukes hatched); Shuffle or another egg gives a new one
+   const eggCircuit = useMemo(() => netlistBytes(compileProgram(composeProgram(line, [], 0))), [line]);
+-  const suggested = useMemo(() => nameFromBrain(eggCircuit, draw), [eggCircuit, draw]);
++  const suggested = useMemo(() => nameFromBrain(netlistBytes(compileProgram(composeProgram(line, [], instinctBits(instincts)))), draw), [line, instincts, draw]);
+   const name = typed ?? suggested[lang === "zh" ? "zh" : "en"];
+   const setName = (v: string) => update({ typed: v });
+   const toggle = (k: Instinct) => {

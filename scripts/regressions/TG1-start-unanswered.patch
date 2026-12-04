@@ -1,0 +1,13 @@
+diff --git a/services/api/src/telegramBot.ts b/services/api/src/telegramBot.ts
+index 340a340f..49c2b589 100644
+--- a/services/api/src/telegramBot.ts
++++ b/services/api/src/telegramBot.ts
+@@ -108,7 +108,7 @@ export const playButton = (lang: Lang) => ({
+ /** What the bot says to a message: the command's answer, in the sender's language; null for anything else. */
+ export function answerTo(text: string, lang: Lang): { text: string; play: boolean; stop: boolean } | null {
+   const cmd = (text.trim().split(/\s+/)[0] ?? "").replace(/@\w+$/, "").toLowerCase();
+-  if (cmd === "/start") return { text: WELCOME[lang], play: true, stop: false };
++  
+   if (cmd === "/help") return { text: HELP[lang], play: true, stop: false };
+   if (cmd === "/stop") return { text: STOPPED[lang], play: false, stop: true };
+   return null;
