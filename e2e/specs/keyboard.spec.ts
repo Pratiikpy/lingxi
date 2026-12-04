@@ -150,15 +150,8 @@ for (const look of [
     await expect(page.locator(".pet-quest.ready")).toBeVisible();
     await tabTo(page, ".pet-quest.ready");
     await page.keyboard.press("Enter");
+    // N3: the Enter that opens a finished quest hands it in; its card opens on the closing lines
     await dialog.waitFor();
-    const handIn = p.t("Hand it in", "交任务");
-    for (let i = 0; i < 10 && !(await dialog.locator(".btn.primary", { hasText: handIn }).count()); i++) {
-      await tabTo(page, ".qd-bubble");
-      await page.keyboard.press("Enter");
-      await page.waitForTimeout(200);
-    }
-    await tabTo(page, ".fam-card.qd .btn.primary");
-    await page.keyboard.press("Enter");
     await expect
       .poll(async () => Object.keys((await quests(page)).done ?? {}), { message: "the quest is handed in" })
       .toContain("q01");

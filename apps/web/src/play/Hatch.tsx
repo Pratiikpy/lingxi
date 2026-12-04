@@ -97,6 +97,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   // Z2: while the player picks an egg, the room it hatches into is fetched (the scene's code and the home's picture),
   // so the first home screen is drawn at once rather than as an empty box
   useEffect(() => {
+    // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
     void import("../scene/RoomScene").catch(() => undefined);
     void import("@lingxi/world")
       .then(({ HOME, roomOrHome }) => {
@@ -105,6 +106,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           img.src = src;
         }
       })
+      // a warm-up only: if it fails, the pictures load when the room is drawn
       .catch(() => undefined);
   }, []);
   // R58: drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back

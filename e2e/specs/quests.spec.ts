@@ -98,8 +98,8 @@ for (const look of [
 
     for (let i = 0; i < 3; i++) await patPet(page);
     await expect(page.locator(".pet-quest.ready"), "the pet says the quest is done").toBeVisible();
+    // N3: the tap that opens a finished quest hands it in; its card opens on the closing lines
     await tapMoving(page.locator(".pet-quest.ready"));
-    await answer(p, { en: "Hand it in", zh: "交任务" });
     await expect
       .poll(async () => Object.keys((await book(page)).done ?? {}), { message: "the quest is handed in" })
       .toContain("q01");
@@ -130,8 +130,8 @@ for (const look of [
     await page.locator(".qb-tab", { hasText: t("Today", "今日") }).click();
     const card = page.locator(".qc-list li").filter({ hasText: care!.title[look.lang] });
     await expect(card.locator(".btn.primary"), "the daily is ready to hand in").toBeVisible();
+    // N3: one tap on the card hands it in
     await card.locator(".btn.primary").click();
-    await answer(p, { en: "Hand it in", zh: "交任务" });
     await expect
       .poll(async () => (await book(page)).today?.done ?? [], { message: "the daily is handed in" })
       .toContain(care!.id);
