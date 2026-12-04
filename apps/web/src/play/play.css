@@ -1135,7 +1135,8 @@ html:has(.sheet) {
 
 .world-toast {
   top: auto;
-  bottom: 66px;
+  /* above the thinking strip (bottom 10px), however many lines the strip wraps to on a phone */
+  bottom: calc(10px + var(--think-h, 46px) + 10px);
   background: var(--sky);
 }
 .pill {

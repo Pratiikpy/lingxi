@@ -556,8 +556,21 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
           want: pet.last.want,
         }
     : decidingChips(decidingPart(pet).program, pet.last.rule, lang);
+  // the strip's height, kept on the room, so a note shown above it clears it however many lines it wraps to
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stripRef.current;
+    const room = el?.closest<HTMLElement>(".stage");
+    if (!el || !room || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => room.style.setProperty("--think-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      room.style.removeProperty("--think-h");
+    };
+  }, []);
   return (
-    <div className={`think${taught ? " taught" : ""}`} aria-live="off">
+    <div ref={stripRef} className={`think${taught ? " taught" : ""}`} aria-live="off">
       <em>{t(taught ? "try.mark" : "think.label")}</em>
       <Chips when={c.when} then={c.then} want={c.want} />
       {/* where the deciding rule came from (G1) */}
