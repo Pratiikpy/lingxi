@@ -599,6 +599,24 @@ describe("reading pays across the field (D8, target spar-reading-pays)", () => {
   );
 });
 
+describe("the fight-reading brain reads its own wounds (D8)", () => {
+  it("snacks once it is hurt, before it is nearly beaten, rather than chasing an opening", async () => {
+    const { READER } = await import("../scripts/sim90/field");
+    const { runBeat, encodeSenses, decodeOutput, stateBits } = await import("@lingxi/brain");
+    const want = (hunger: number) =>
+      decodeOutput(
+        runBeat(
+          READER,
+          new Array<number>(stateBits(READER)).fill(0),
+          encodeSenses({ hunger, joy: 2, energy: 2, clean: 2, time: 1, action: 0, event: 2, owner: 0 }),
+        ).out,
+      ).want;
+    expect(want(2), "hurt, with an opening in front of it: it snacks").toBe(1);
+    expect(want(3), "nearly beaten: it snacks").toBe(1);
+    expect(want(1), "unhurt: it takes the opening").toBe(2);
+  });
+});
+
 describe("a bag item's spar bonus is what its label says (D14)", () => {
   it("every spar item changes fights in the current version, at face value; earlier versions never read the bonus", async () => {
     const { ITEM } = await import("@lingxi/world");
