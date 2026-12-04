@@ -312,7 +312,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
     if (!rival) theirs = foe.map((id, i) => companionUnit(id, i, edge));
     const mine = [petUnit(pet), ...before.team.map((id, i) => companionUnit(id, i))];
     const result = teamSpar(mine, theirs, battleSeed(before));
-    // C5: the fight counts the moment it is decided, before it is played out: leaving or reloading during the
+    // CR5: the fight counts the moment it is decided, before it is played out: leaving or reloading during the
     // replay no longer undoes a lost fight (or loses a won run's prize)
     settleFight(before, result.winner);
     setFinding(false);

@@ -187,7 +187,7 @@ body {
 button {
   font: inherit;
   color: inherit;
-  /* C7: a quick double tap on a button no longer selects its label */
+  /* CR7: a quick double tap on a button no longer selects its label */
   -webkit-user-select: none;
   user-select: none;
 }

@@ -145,7 +145,7 @@ export function Words({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule, re
           {t("teach.ask")}
         </button>
       </div>
-      {/* C7: the limit is shown once the words come near it, rather than cut short silently */}
+      {/* CR7: the limit is shown once the words come near it, rather than cut short silently */}
       {words.length >= WORDS_MAX - 40 && (
         <p className="small words-count" aria-live="polite">
           {words.length}/{WORDS_MAX}

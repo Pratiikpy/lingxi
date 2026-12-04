@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * C5: an arena fight counts the moment it is decided. Reloading or leaving while it is played out used to undo it (the
+ * CR5: an arena fight counts the moment it is decided. Reloading or leaving while it is played out used to undo it (the
  * run was saved only when the replay ended), so a lost fight could be fought again.
  */
 import { act, createElement } from "react";
@@ -12,7 +12,7 @@ vi.mock("./Sprite", () => ({ Sprite: () => null }));
 vi.mock("../game/arenaApi", () => ({ findRival: async () => null, saveLine: () => undefined }));
 afterEach(() => leave());
 
-describe("an arena fight is saved as soon as it is decided (C5)", () => {
+describe("an arena fight is saved as soon as it is decided (CR5)", () => {
   it("the run has moved on while the fight is still being played out", async () => {
     await visit({ at: Date.UTC(2026, 10, 21, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

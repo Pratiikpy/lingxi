@@ -213,7 +213,7 @@ describe("the world store: walking and looking around", () => {
     expect(said(found)[0]).toMatch(/^Found .+\.$/);
     expect(said(found)[1]).toMatch(/^找到了 .+。$/);
     expect(useGame.getState().pet!.meters.energy).toBeLessThanOrEqual(energy - 10 * SUB);
-    // C3: a second tap straight after keeps the find on screen
+    // CR3: a second tap straight after keeps the find on screen
     w().forage();
     expect(w().notice, "the find is not wiped by a quick second tap").toBe(found);
     // a little later, the same hour: nothing more here yet, and it says so
@@ -309,7 +309,7 @@ describe("the world store: the bag, coins and the bench", () => {
     expect(tallyOf(w().world, `FED_GROUP:${localDay(Date.now(), pet.tzOffsetMin)}-grain`)).toBe(1);
   });
 
-  it("food a full pet would only be overfed with stays in the bag, however fast the taps (C1)", async () => {
+  it("food a full pet would only be overfed with stays in the bag, however fast the taps (CR1)", async () => {
     const { w, useGame, arrange } = await open();
     arrange((x) => ({ ...x, bag: { ...x.bag, [GOLDEN_APPLE]: 3 } }));
     const pet = useGame.getState().pet!;

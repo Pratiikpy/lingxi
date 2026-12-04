@@ -504,7 +504,7 @@ html:has(.hatch-bar) {
   text-underline-offset: 3px;
 }
 
-/* C7: the name's length against its limit, quiet beside the field */
+/* CR7: the name's length against its limit, quiet beside the field */
 .name-count {
   align-self: center;
   color: var(--ink-soft);

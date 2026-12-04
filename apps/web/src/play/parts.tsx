@@ -355,7 +355,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
   return (
     <div className="today-card">
       <button type="button" className="tcard-errands" onClick={() => (play("tap"), onToday())}>
-        {/* C6: no count until the day's errands are dealt: it said 0/3 and then 0/2 once a closed part left a slot empty */}
+        {/* CR6: no count until the day's errands are dealt: it said 0/3 and then 0/2 once a closed part left a slot empty */}
         <b>
           {today ? (zh ? `今天 ${done}/${offered.length}` : `Today ${done}/${offered.length}`) : zh ? "今天" : "Today"}
         </b>

@@ -141,7 +141,7 @@ describe("pet names in the prompt", () => {
     expect(systemPrompt("gentle", "Mochi")).toContain("called Mochi");
   });
 
-  it("the reply calls the pet by the name the player gave it, not the cleaned one (C2)", async () => {
+  it("the reply calls the pet by the name the player gave it, not the cleaned one (CR2)", async () => {
     const { withOwnName } = await import("../src/teach");
     const said = (name: string, en: string, zh: string) =>
       withOwnName({ ok: false, reason: "notUnderstood", reply: { en, zh } } as const, name).reply;

@@ -14,7 +14,7 @@ import { useLang, useT, type Key } from "../i18n";
 export function Announcer({ name, voice }: { name: string; voice: boolean }) {
   const t = useT();
   const { lang } = useLang();
-  // C7: what was said carries its language: after a switch, a line in the old language is no longer on the page
+  // CR7: what was said carries its language: after a switch, a line in the old language is no longer on the page
   const [said, setSaid] = useState<{ key: string; text: string; lang: string } | null>(null);
   // the words of the moment a note or a line arrives: the name, the language and whether the pet may speak
   const now = useRef({ t, lang, name, voice });

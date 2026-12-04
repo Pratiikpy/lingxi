@@ -101,7 +101,7 @@
 }
 .ar-slot,
 .ar-offer {
-  /* C7: a quick double tap on a place or an offer does not select its text */
+  /* CR7: a quick double tap on a place or an offer does not select its text */
   -webkit-user-select: none;
   user-select: none;
   display: grid;
@@ -119,7 +119,7 @@
 .ar-offer b {
   font-family: var(--round);
   line-height: 1.1;
-  /* C7: a long pet name stays inside its place, cut with an ellipsis */
+  /* CR7: a long pet name stays inside its place, cut with an ellipsis */
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;

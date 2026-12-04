@@ -10,7 +10,7 @@ import {
 import { useBadges } from "./badges";
 import { work, fedTally, toVisible } from "@lingxi/game";
 
-/** How long a find stays on screen before a repeat tap may replace it with "already looked here" (C3). */
+/** How long a find stays on screen before a repeat tap may replace it with "already looked here" (CR3). */
 const FIND_READ_MS = 2500;
 let lastFindAt = -Infinity;
 
@@ -94,7 +94,7 @@ export function exploreActions(
       const kin = p ? affinitiesOf(p.line, ((p.instincts ?? 0) & 1) === 1) : [];
       const r = forageHere(get().world, now(), petEnergy(), mods, kin);
       if (!r.ok) {
-        // C3: a quick second tap must not wipe what the first one found before it could be read
+        // CR3: a quick second tap must not wipe what the first one found before it could be read
         const shown = get().notice;
         if (r.reason === "already" && shown?.kind === "found" && now() - lastFindAt < FIND_READ_MS) return;
         play("error");
@@ -172,7 +172,7 @@ export function exploreActions(
     },
     use: (item) => {
       const def = ITEM[item];
-      // C1: food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
+      // CR1: food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
       // the whole bag, a little grumpier each time
       const fed = useGame.getState().pet;
       if (def?.kind === "food" && fed && !fed.asleep && toVisible(fed.meters.food) >= FULL_AT) {

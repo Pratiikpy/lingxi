@@ -210,7 +210,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 spellCheck={false}
                 aria-describedby="pet-name-note pet-name-count"
               />
-              {/* C7: the limit is shown, so a long name is not cut short without a word */}
+              {/* CR7: the limit is shown, so a long name is not cut short without a word */}
               <span className="name-count small" id="pet-name-count" aria-live="polite">
                 {visibleLength(name)}/{NAME_MAX}
               </span>

@@ -236,7 +236,7 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
 }
 
 /**
- * C2: the prompt only ever sees the cleaned name, so a pet called "<b>asdf</b>" was "basdfb" in the reply while the
+ * CR2: the prompt only ever sees the cleaned name, so a pet called "<b>asdf</b>" was "basdfb" in the reply while the
  * header showed its real name. The reply gets the real name back, as plain text the page shows as text; nothing of it
  * ever reaches the model.
  */

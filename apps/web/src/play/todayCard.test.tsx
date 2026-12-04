@@ -132,7 +132,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     host.remove();
   });
 
-  it("claims no count before the day's errands are dealt, and the dealt count after (C6)", async () => {
+  it("claims no count before the day's errands are dealt, and the dealt count after (CR6)", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { useGame } = await import("../game/store");
