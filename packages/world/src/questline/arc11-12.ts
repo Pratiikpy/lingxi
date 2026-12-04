@@ -117,7 +117,7 @@ export const ARC_11_12: QuestDef[] = [
       say(
         undefined,
         "It's the product, period. Builders attract builders. Here's your hard hat.",
-        "It's the product, period. 建设者吸引建设者。这是你的安全帽。",
+        "说到底，就是做产品。建设者吸引建设者。这是你的安全帽。",
       ),
     ],
     objectives: [

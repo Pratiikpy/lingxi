@@ -312,9 +312,9 @@ export const BUILDER_PETS: readonly BuilderPet[] = [
     spot: { x: 102, y: 110 },
     look: { line: "bold", stage: "child", palette: "sunny", outfit: { head: "b:hardhat" } },
     lines: [
-      { en: "It's the product, period.", zh: "It's the product, period." },
-      { en: "On we go.", zh: "On we go." },
-      { en: "Builders attract builders.", zh: "Builders attract builders." },
+      { en: "It's the product, period.", zh: "说到底，就是做产品。" },
+      { en: "On we go.", zh: "接着干。" },
+      { en: "Builders attract builders.", zh: "建设者吸引建设者。" },
     ],
     about: { en: "Hardhat ignores the noise and goes to work.", zh: "安全帽不理会噪音，只管开工。" },
     mind: {
