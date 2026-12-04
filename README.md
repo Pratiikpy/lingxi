@@ -7,7 +7,7 @@
   <a href="https://1-2-419.tapekit.org/"><img alt="DeWEB" src="https://img.shields.io/badge/on_chain-1.2.419.tape-2B2140?style=flat-square"></a>
   <a href="https://www.oklink.com/xlayer/address/0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e"><img alt="X Layer" src="https://img.shields.io/badge/X_Layer-chain_196-FFC83D?style=flat-square"></a>
   <a href="https://github.com/Pratiikpy/lingxi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Pratiikpy/lingxi/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="#contracts-on-x-layer-mainnet"><img alt="Contracts" src="https://img.shields.io/badge/contracts-11_verified_on_Sourcify-9BE8FF?style=flat-square"></a>
+  <a href="#contracts-on-x-layer-mainnet"><img alt="Contracts" src="https://img.shields.io/badge/contracts-12_verified_on_Sourcify-9BE8FF?style=flat-square"></a>
 </p>
 
 <p align="center">
