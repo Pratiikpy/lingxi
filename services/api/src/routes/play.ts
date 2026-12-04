@@ -10,7 +10,6 @@
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
-import { readFileSync } from "node:fs";
 import { type Context, Hono } from "hono";
 import {
   ArenaOpponentQuery,
@@ -33,6 +32,7 @@ import { createVoice } from "../voice";
 import { type Library } from "../library";
 import { type MoveStore } from "../move";
 import { clientIp } from "../clientIp";
+import { readEnvFile } from "../envFile";
 import { modelCaller } from "../tokenBudget";
 import { LINGXI_SITE } from "@lingxi/chain/site";
 
@@ -195,12 +195,8 @@ export function makePusher(
 ): Pusher | null {
   const file = process.env.LINGXI_PUSH_KEY_FILE;
   if (!file) return null;
-  const env = Object.fromEntries(
-    readFileSync(file, "utf8")
-      .split(/\r?\n/)
-      .filter((l) => l.includes("="))
-      .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
-  );
+  // a key file named but missing leaves reminders off, like every other key file, rather than stopping the server
+  const env = readEnvFile(file);
   if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return null;
   return createPusher({
     publicKey: env.VAPID_PUBLIC,
