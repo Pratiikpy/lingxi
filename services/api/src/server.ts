@@ -6,6 +6,7 @@
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
+import { withHostRedirect } from "./hostRedirect";
 import { storeOk, watchDisk } from "./storage";
 import { withOriginCheck } from "./originCheck";
 import { LEDGER_FILE, noteRestart } from "./restartLedger";
@@ -104,6 +105,8 @@ export function createApp(
   petOnChain?: PetOnChainReader,
 ) {
   const app = new Hono();
+  // knole.me, the short name, goes on to the game's own address (hostRedirect.ts)
+  withHostRedirect(app);
   const origins = (process.env.LINGXI_ORIGINS ?? "http://localhost:5199,http://localhost:4173").split(",");
   // the agent API, and a pet's public log and history, are open to any origin; the rest answers only the game's pages
   // every write is held to its route's size before a byte of it is parsed (bodyLimits.ts)
