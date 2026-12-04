@@ -187,6 +187,9 @@ body {
 button {
   font: inherit;
   color: inherit;
+  /* C7: a quick double tap on a button no longer selects its label */
+  -webkit-user-select: none;
+  user-select: none;
 }
 /* R26: a link is drawn in the theme's ink and underlined, visited or not, in both themes: never the browser's own blue or
    purple. A link with a look of its own (a button, a nav item) sets it on its class, which outranks this */

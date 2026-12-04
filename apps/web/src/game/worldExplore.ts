@@ -8,7 +8,14 @@ import {
   takeVillageGift as takeVillageGiftRule,
 } from "@lingxi/world";
 import { useBadges } from "./badges";
-import { work, fedTally } from "@lingxi/game";
+import { work, fedTally, toVisible } from "@lingxi/game";
+
+/** How long a find stays on screen before a repeat tap may replace it with "already looked here" (C3). */
+const FIND_READ_MS = 2500;
+let lastFindAt = -Infinity;
+
+/** A pet this full (of 1000) would be overfed: the sim's own line (sim.ts, wasFull). */
+const FULL_AT = 900;
 import {
   ITEM,
   buy as buyItem,
@@ -87,9 +94,13 @@ export function exploreActions(
       const kin = p ? affinitiesOf(p.line, ((p.instincts ?? 0) & 1) === 1) : [];
       const r = forageHere(get().world, now(), petEnergy(), mods, kin);
       if (!r.ok) {
+        // C3: a quick second tap must not wipe what the first one found before it could be read
+        const shown = get().notice;
+        if (r.reason === "already" && shown?.kind === "found" && now() - lastFindAt < FIND_READ_MS) return;
         play("error");
         return set({ notice: { id: nextId(), kind: "fail", reason: r.reason } });
       }
+      lastFindAt = now();
       tirePet(mods.forageEnergy);
       // D2: on the village's lucky day, the first look around in its room finds one more thing
       const lucky = luckyFindRule(r.world, now(), mods);
@@ -161,6 +172,13 @@ export function exploreActions(
     },
     use: (item) => {
       const def = ITEM[item];
+      // C1: food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
+      // the whole bag, a little grumpier each time
+      const fed = useGame.getState().pet;
+      if (def?.kind === "food" && fed && !fed.asleep && toVisible(fed.meters.food) >= FULL_AT) {
+        play("error");
+        return set({ notice: { id: nextId(), kind: "fail", reason: "petFull" } });
+      }
       const r = take(get().world, item);
       if (!def || !r.ok) {
         play("error");

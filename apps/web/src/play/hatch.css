@@ -473,6 +473,9 @@ html:has(.hatch-bar) {
 .hatch .name-row {
   content-visibility: auto;
   contain-intrinsic-size: auto 150px;
+  /* the containment clips what paints outside the row: room inside it for the name field's focus ring */
+  box-sizing: border-box;
+  padding: 6px;
 }
 
 /* the hatch screen's own restore button (P5: its rule lived with the save sheet, which a first visit does not load) */
@@ -499,4 +502,12 @@ html:has(.hatch-bar) {
   padding: 12px 0;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* C7: the name's length against its limit, quiet beside the field */
+.name-count {
+  align-self: center;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

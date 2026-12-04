@@ -80,6 +80,8 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
     none: ["You don't have one of those.", "你没有这个。"],
     stage: ["Your pet needs to grow up a little more for that.", "宠物还要再长大一些才行。"],
     allDug: ["Every plot is already dug.", "所有地块都已经开出来了。"],
+    // C1: a full pet's bag keeps its food (a fast second tap emptied it)
+    petFull: ["Your pet is full. The food stays in the bag for later.", "宠物已经饱了，食物先留在背包里。"],
   };
   const m = more[nt.reason ?? ""];
   if (m) return lang === "zh" ? m[1] : m[0];

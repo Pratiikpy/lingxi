@@ -131,4 +131,47 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     act(() => root.unmount());
     host.remove();
   });
+
+  it("claims no count before the day's errands are dealt, and the dealt count after (C6)", async () => {
+    await visit({ at: Date.UTC(2026, 10, 23, 9) });
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const { useGame } = await import("../game/store");
+    const { useWorld } = await import("../game/world");
+    const { Actions } = await import("./parts");
+    useGame.getState().hatch("gentle", "Kiri");
+    const w = useWorld.getState().world;
+    const { today: _gone, ...book } = (w.quests ?? { done: {}, active: {} }) as unknown as Record<string, unknown>;
+    useWorld.setState({ world: { ...w, quests: book } as never });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const noop = () => {};
+    const draw = () =>
+      root.render(
+        createElement(Actions, {
+          pet: useGame.getState().pet!,
+          onFeed: noop,
+          onPlay: noop,
+          onClean: noop,
+          onSleep: noop,
+          onMedicine: noop,
+          onToday: noop,
+          onCollection: noop,
+        }),
+      );
+    await act(async () => draw());
+    const errands = () => host.querySelector(".tcard-errands b")!.textContent;
+    expect(errands(), "nothing dealt: no number").toBe("Today");
+    // a first day with the map closed deals two
+    useWorld.setState({
+      world: {
+        ...w,
+        quests: { ...book, today: { day: "2026-11-23", offered: ["d-breakfast", "d-pats"], done: [] } },
+      } as never,
+    });
+    await act(async () => draw());
+    expect(errands()).toBe("Today 0/2");
+    act(() => root.unmount());
+    host.remove();
+  });
 });

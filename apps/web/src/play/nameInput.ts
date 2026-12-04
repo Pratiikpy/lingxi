@@ -4,7 +4,7 @@
  * composing (pinyin turning into characters), the field is left alone and is cut when the composition ends.
  */
 import type { ChangeEvent, CompositionEvent } from "react";
-import { NAME_MAX, takeVisible } from "@lingxi/game";
+import { NAME_MAX, graphemes, takeVisible } from "@lingxi/game";
 
 /** The value a name field takes after a change. */
 export function nameAfterChange(e: ChangeEvent<HTMLInputElement>, max = NAME_MAX): string {
@@ -15,3 +15,10 @@ export function nameAfterChange(e: ChangeEvent<HTMLInputElement>, max = NAME_MAX
 export function nameAfterComposition(e: CompositionEvent<HTMLInputElement>, max = NAME_MAX): string {
   return takeVisible(e.currentTarget.value, max);
 }
+
+/** How many characters a person sees in a name (an emoji counts once), as the limit counts them. */
+export function visibleLength(name: string): number {
+  return graphemes(name).length;
+}
+
+export { NAME_MAX };

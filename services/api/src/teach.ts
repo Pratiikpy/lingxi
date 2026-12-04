@@ -232,5 +232,23 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
   } catch {
     return { ok: false, reason: "error", detail: "answer was not JSON" };
   }
-  return finishProposal(raw, req.mind, req.stage);
+  return withOwnName(finishProposal(raw, req.mind, req.stage), req.name);
+}
+
+/**
+ * C2: the prompt only ever sees the cleaned name, so a pet called "<b>asdf</b>" was "basdfb" in the reply while the
+ * header showed its real name. The reply gets the real name back, as plain text the page shows as text; nothing of it
+ * ever reaches the model.
+ */
+export function withOwnName<T extends TeachResult>(r: T, name: string | undefined): T {
+  if (!("reply" in r) || !r.reply) return r;
+  const own = (name ?? "").trim().slice(0, 12);
+  const clean = cleanName(name);
+  if (!own || clean === own || clean === "the pet" || [...clean].length < 2) return r;
+  const esc = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const word = new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])`, "gu");
+  return {
+    ...r,
+    reply: { en: r.reply.en.replace(word, () => own), zh: r.reply.zh.split(clean).join(own) },
+  };
 }

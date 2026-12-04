@@ -50,6 +50,12 @@ describe("what the game says aloud (R8)", () => {
     expect(region.textContent).toBe("Kiko says: Hello, little one");
     await act(async () => useGame.setState({ toast: { id: 9003, note: "cleaned" } }));
     expect(region.textContent).toBe("All clean. Kiko sneezed once.");
+    // C7: switched to Chinese, the English note is no longer there to be read
+    const { useLang } = await import("../i18n");
+    await act(async () => useLang.setState({ lang: "zh" }));
+    await show(false);
+    expect(region.textContent).toBe("");
+    await act(async () => useLang.setState({ lang: "en" }));
 
     act(() => root.unmount());
     host.remove();

@@ -20,7 +20,7 @@ import { PALETTE_OF } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import { useSaveFileUi } from "./saveFileUi";
 import { useHatchDraft } from "./hatchDraft";
-import { nameAfterChange, nameAfterComposition } from "./nameInput";
+import { NAME_MAX, nameAfterChange, nameAfterComposition, visibleLength } from "./nameInput";
 import "./hatch.css";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
@@ -187,14 +187,18 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           </fieldset>
           <div className="name-row">
             <label htmlFor="pet-name">{t("hatch.name")}</label>
-            <p className="name-from">
-              {typed === null
+            <p className="name-from" id="pet-name-note">
+              {!name.trim()
                 ? lang === "zh"
-                  ? "这颗蛋自己带着的名字，可以改"
-                  : "The name this egg came with; change it if you like"
-                : lang === "zh"
-                  ? "你起的名字"
-                  : "Your own name"}
+                  ? "先给它起个名字，才能孵化。"
+                  : "Give it a name to hatch it."
+                : typed === null
+                  ? lang === "zh"
+                    ? "这颗蛋自己带着的名字，可以改"
+                    : "The name this egg came with; change it if you like"
+                  : lang === "zh"
+                    ? "你起的名字"
+                    : "Your own name"}
             </p>
             <div className="name-field">
               <input
@@ -204,7 +208,12 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 onCompositionEnd={(e) => setName(nameAfterComposition(e))}
                 autoComplete="off"
                 spellCheck={false}
+                aria-describedby="pet-name-note pet-name-count"
               />
+              {/* C7: the limit is shown, so a long name is not cut short without a word */}
+              <span className="name-count small" id="pet-name-count" aria-live="polite">
+                {visibleLength(name)}/{NAME_MAX}
+              </span>
               <button type="button" className="shuffle" onClick={shuffle}>
                 {t("hatch.shuffle")}
               </button>

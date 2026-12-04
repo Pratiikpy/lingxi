@@ -135,7 +135,7 @@ export function Words({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule, re
         <input
           id="teach-words"
           value={words}
-          maxLength={240}
+          maxLength={WORDS_MAX}
           placeholder={t("teach.wordsHint")}
           onChange={(e) => setWords(e.target.value)}
           autoComplete="off"
@@ -145,11 +145,24 @@ export function Words({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule, re
           {t("teach.ask")}
         </button>
       </div>
+      {/* C7: the limit is shown once the words come near it, rather than cut short silently */}
+      {words.length >= WORDS_MAX - 40 && (
+        <p className="small words-count" aria-live="polite">
+          {words.length}/{WORDS_MAX}
+        </p>
+      )}
       {busy && <p className="small thinking-dots">{t("teach.thinking", { name: pet.name })}</p>}
-      {msg && <p className="reply">{msg}</p>}
+      {msg && (
+        <p className="reply" ref={(el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" })}>
+          {msg}
+        </p>
+      )}
     </form>
   );
 }
+
+/** The most a lesson in words may say: the server's MAX_WORDS (@lingxi/api-schema), held equal by wordsMax.test. */
+export const WORDS_MAX = 240;
 
 export const BUILD_FIELDS = ["hunger", "joy", "energy", "clean", "time", "action", "event", "owner"] as const;
 

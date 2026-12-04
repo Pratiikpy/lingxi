@@ -213,7 +213,11 @@ describe("the world store: walking and looking around", () => {
     expect(said(found)[0]).toMatch(/^Found .+\.$/);
     expect(said(found)[1]).toMatch(/^找到了 .+。$/);
     expect(useGame.getState().pet!.meters.energy).toBeLessThanOrEqual(energy - 10 * SUB);
-    // the same hour: nothing more here yet
+    // C3: a second tap straight after keeps the find on screen
+    w().forage();
+    expect(w().notice, "the find is not wiped by a quick second tap").toBe(found);
+    // a little later, the same hour: nothing more here yet, and it says so
+    vi.advanceTimersByTime(3_000);
     w().forage();
     expect(said(w().notice)).toEqual([
       "You already looked here this hour. Come back later, or look somewhere else.",
@@ -305,12 +309,16 @@ describe("the world store: the bag, coins and the bench", () => {
     expect(tallyOf(w().world, `FED_GROUP:${localDay(Date.now(), pet.tzOffsetMin)}-grain`)).toBe(1);
   });
 
-  it("food a full pet will not eat is not counted as eaten", async () => {
-    const { w, useGame } = await open();
+  it("food a full pet would only be overfed with stays in the bag, however fast the taps (C1)", async () => {
+    const { w, useGame, arrange } = await open();
+    arrange((x) => ({ ...x, bag: { ...x.bag, [GOLDEN_APPLE]: 3 } }));
     const pet = useGame.getState().pet!;
     useGame.getState().replace({ ...pet, meters: { ...pet.meters, food: 950 * SUB } });
-    w().use(GOLDEN_APPLE);
-    expect(useGame.getState().toast?.note).toBe("overfed");
+    const joy = useGame.getState().pet!.meters.joy;
+    for (let i = 0; i < 3; i++) w().use(GOLDEN_APPLE);
+    expect(w().notice).toMatchObject({ kind: "fail", reason: "petFull" });
+    expect(w().world.bag[GOLDEN_APPLE], "every apple is still in the bag").toBe(3);
+    expect(useGame.getState().pet!.meters.joy, "and the pet is not made grumpy").toBe(joy);
     expect(tallyOf(w().world, `FED:${GOLDEN_APPLE}`)).toBe(0);
   });
 

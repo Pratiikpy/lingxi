@@ -198,6 +198,9 @@ function rivalUnit(p: DuelPet): TeamUnit {
 }
 
 /** The entry card on the arena screen. */
+/** A team fight's winner (0 mine, 1 theirs, else a draw) as the run counts it. */
+const sideOf = (winner: number): 1 | -1 | 0 => (winner === 0 ? 1 : winner === 1 ? -1 : 0);
+
 export function RunCard({ onOpen }: { onOpen: () => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const { run, best, won } = useRun();
@@ -274,6 +277,19 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
     play(why ? "error" : sound);
   };
 
+  const settleFight = (before: RunState, winner: number) => {
+    const next = settle(before, sideOf(winner));
+    const end = outcome(next);
+    if (end === "playing") return put(next);
+    finish(next, end === "won");
+    noteEvent("run-finished");
+    if (end === "won") {
+      useWorld.getState().reward(RUN_WIN_COINS);
+      useBadges.getState().note("sparWins");
+      noteTally("SPAR_WIN");
+    }
+  };
+
   const fight = async () => {
     if (finding) return;
     play("tap");
@@ -295,9 +311,13 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
     const edge = rival ? 0 : ghostLevel(before.round);
     if (!rival) theirs = foe.map((id, i) => companionUnit(id, i, edge));
     const mine = [petUnit(pet), ...before.team.map((id, i) => companionUnit(id, i))];
+    const result = teamSpar(mine, theirs, battleSeed(before));
+    // C5: the fight counts the moment it is decided, before it is played out: leaving or reloading during the
+    // replay no longer undoes a lost fight (or loses a won run's prize)
+    settleFight(before, result.winner);
     setFinding(false);
     setBattle({
-      result: teamSpar(mine, theirs, battleSeed(before)),
+      result,
       foe,
       edge,
       ...(rival ? { rival: rival.pet } : {}),
@@ -318,20 +338,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
         result={battle.result}
         round={battle.before.round}
         onDone={() => {
-          const r = battle.result.winner;
-          const next = settle(battle.before, r === 0 ? 1 : r === 1 ? -1 : 0);
-          const end = outcome(next);
-          if (end === "playing") put(next);
-          else {
-            finish(next, end === "won");
-            noteEvent("run-finished");
-            if (end === "won") {
-              useWorld.getState().reward(RUN_WIN_COINS);
-              useBadges.getState().note("sparWins");
-              noteTally("SPAR_WIN");
-              play("success");
-            }
-          }
+          if (outcome(settle(battle.before, sideOf(battle.result.winner))) === "won") play("success");
           setBattle(null);
         }}
       />
@@ -416,7 +423,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
       <ol className="ar-line">
         <li className="ar-slot is-pet">
           <PetArt pet={pet} scale={3} />
-          <b>{pet.name}</b>
+          <b title={pet.name}>{pet.name}</b>
           <span className="small ar-hp">{L("leads · 100 hp", "队长 · 100 体力")}</span>
         </li>
         {run.team.map((id, i) => {

@@ -140,6 +140,22 @@ describe("pet names in the prompt", () => {
     expect(cleanName("")).toBe("the pet");
     expect(systemPrompt("gentle", "Mochi")).toContain("called Mochi");
   });
+
+  it("the reply calls the pet by the name the player gave it, not the cleaned one (C2)", async () => {
+    const { withOwnName } = await import("../src/teach");
+    const said = (name: string, en: string, zh: string) =>
+      withOwnName({ ok: false, reason: "notUnderstood", reply: { en, zh } } as const, name).reply;
+    expect(said("<b>asdf</b>", "basdfb will nap when tired.", "basdfb累了就会打个盹。")).toEqual({
+      en: "<b>asdf</b> will nap when tired.",
+      zh: "<b>asdf</b>累了就会打个盹。",
+    });
+    // only the whole name in English, never a word that merely contains it
+    expect(said("Mo!", "Mo likes Mochi.", "Mo喜欢").en).toBe("Mo! likes Mochi.");
+    // a clean name, an empty one, or one cleaned down to a single letter is left alone
+    expect(said("Mochi", "Mochi naps.", "团子").en).toBe("Mochi naps.");
+    expect(said("🐱🐱", "the pet naps.", "").en).toBe("the pet naps.");
+    expect(said("<b>", "b is for bed.", "").en).toBe("b is for bed.");
+  });
 });
 
 describe("the health detail is for this machine only (A64)", () => {
