@@ -283,6 +283,8 @@ export const zh: Record<Key, string> = {
   "remind.homeScreen": "在 iPhone 上，需要先把灵犀添加到主屏幕：点“分享”，再点“添加到主屏幕”，然后从主屏幕打开。",
   "remind.unsupported": "这个浏览器收不到提醒，可以试试 Chrome、Edge、Firefox 或 Safari。",
   "remind.denied": "这个网站的通知被关掉了。请在浏览器的网站设置里允许通知，再试一次。",
+  "remind.telegram": "在 Telegram 里，提醒由灵犀的机器人发消息给你。Telegram 会先问你是否允许。",
+  "remind.deniedTelegram": "灵犀的机器人还不能给你发消息。再点一次并选“允许”，或者打开机器人发送 /start。",
   "remind.failed": "没能打开提醒，过一会儿再试试。",
   "auto.title": "自动保存",
   "auto.pitch":

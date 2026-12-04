@@ -19,6 +19,8 @@ import type {
   SitHomeBody,
   SitLeaveBody,
   TeachBody,
+  TelegramRemindBody,
+  TelegramStopBody,
   VoiceBody,
   VoucherQuery,
 } from "@lingxi/api-schema";
@@ -143,6 +145,18 @@ export const pushPlanBody = (
 
 /** POST /api/push/stop. */
 export const pushStopBody = (endpoint: string): PushStopBody => ({ endpoint });
+
+/** POST /api/telegram/remind (TG3): the reminders, with Telegram's signed launch data in place of a subscription. */
+export const telegramRemindBody = (
+  initData: string,
+  lang: "en" | "zh",
+  name: string,
+  tz: number,
+  reminders: Array<{ kind: NeedKind; at: number }>,
+): TelegramRemindBody => ({ initData, lang, name: name.slice(0, 24), tz, reminders });
+
+/** POST /api/telegram/remind/stop. */
+export const telegramStopBody = (initData: string): TelegramStopBody => ({ initData });
 
 /** GET /api/goals: every goal, with each of these wallets' share. */
 export const goalsQuery = (wallets: readonly string[]): GoalsQuery =>

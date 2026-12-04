@@ -292,6 +292,8 @@ export const en = {
   "remind.unsupported": "This browser can't receive reminders. Try Chrome, Edge, Firefox or Safari.",
   "remind.denied":
     "Notifications are blocked for this site. Allow them in the browser's site settings, then try again.",
+  "remind.telegram": "In Telegram, Lingxi's bot sends the reminders as messages. Telegram will ask you to allow it.",
+  "remind.deniedTelegram": "Lingxi's bot isn't allowed to message you yet. Tap again and choose Allow, or open the bot and send /start.",
   "remind.failed": "Couldn't turn reminders on. Try again in a moment.",
   "auto.title": "Auto-save",
   "auto.pitch":

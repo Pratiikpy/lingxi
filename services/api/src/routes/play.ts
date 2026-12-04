@@ -186,8 +186,13 @@ export function withPush(app: Hono, pusher: Pusher, limiter = new RateLimiter(30
   return app;
 }
 
-/** Reminders, when a key file (VAPID_PUBLIC / VAPID_PRIVATE / VAPID_SUBJECT) is configured. */
-export function makePusher(): Pusher | null {
+/**
+ * Reminders, when a key file (VAPID_PUBLIC / VAPID_PRIVATE / VAPID_SUBJECT) is configured; with the bot's sender
+ * (TG3), a player inside Telegram can have them by message too.
+ */
+export function makePusher(
+  telegram?: (userId: number, text: string, lang: "en" | "zh") => Promise<{ gone: boolean }>,
+): Pusher | null {
   const file = process.env.LINGXI_PUSH_KEY_FILE;
   if (!file) return null;
   const env = Object.fromEntries(
@@ -202,6 +207,7 @@ export function makePusher(): Pusher | null {
     privateKey: env.VAPID_PRIVATE,
     subject: env.VAPID_SUBJECT ?? LINGXI_SITE,
     store: process.env.LINGXI_PUSH_STORE,
+    ...(telegram ? { telegram } : {}),
   });
 }
 

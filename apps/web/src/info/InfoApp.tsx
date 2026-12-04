@@ -98,8 +98,8 @@ const PRIVACY: Section[] = [
         "在村子公告板上：你的浏览器生成的投票密钥（里面没有任何资产）、你提议的课和你的投票、认证票对应的宠物和它照顾者的地址，以及你来看过、喂过或摸过小苗的日子。每周的计票文件是公开的，列出每条提议和每张票及其投票密钥。为了限制每个网络的新投票人数，我们只保存下文说的那种代码。",
       ],
       [
-        "If you turn reminders on: the address your browser gives for notifications and the times you chose, until you turn them off.",
-        "如果你打开提醒：浏览器提供的通知地址和你选的时间，直到你关闭提醒。",
+        "If you turn reminders on: the address your browser gives for notifications (inside Telegram, your Telegram user number instead, so Lingxi's bot can message you), your pet's name, your time zone and when your pet will next need you, until you turn them off or send /stop to the bot.",
+        "如果你打开提醒：浏览器提供的通知地址（在 Telegram 里则是你的 Telegram 用户编号，好让灵犀的机器人给你发消息）、宠物的名字、你的时区和宠物下次需要你的时间，直到你关闭提醒或给机器人发送 /stop。",
       ],
       [
         "To keep the service fair (how often a network may ask for things, how much of the day's language model it may use), a code made from your network address with a key only our server holds and never copies off it. Without that key the code cannot be turned back into the address. It is kept only beside what it limits (an arena or season entry, a pet left with a sitter, a reminder, the day's model use, a pet raised by an agent, a duel link, a lesson used or reported in the library, a pet kept for you) and goes when that does.",

@@ -90,6 +90,7 @@ const NOT_PLAYER_DATA: Record<string, string> = {
   LINGXI_TAP_KEY_FILE: "the key the server signs TAP answers with",
   LINGXI_VOUCHER_KEY_FILE: "the key the server signs keepsake vouchers with",
   LINGXI_PUSH_KEY_FILE: "the key the server signs reminders with",
+  LINGXI_TELEGRAM_BOT_FILE: "the Telegram bot's token, which its replies and reminders are sent with",
   LINGXI_RELAYER_KEY_FILE: "the relayer's wallet key",
   LINGXI_VILLAGE_KEY_FILE: "the village signer's wallet key",
   LINGXI_TAPERELAY_KEY_FILE: "the key the server stores tally files on TapeRelay with",

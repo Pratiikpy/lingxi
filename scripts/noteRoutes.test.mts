@@ -40,6 +40,7 @@ const NAMED: Record<string, [string, string]> = {
   rpc: ["The game's reads of X Layer", "游戏对 X Layer 的读取"],
   move: ["a save moved to another device", "搬到另一台设备的存档"],
   push: ["reminders", "提醒"],
+  telegram: ["reminders", "提醒"],
   teach: ["Teaching in plain words", "用自己的话教它"],
   voice: ["spoken lines", "宠物说的话"],
   tapeout: ["new minds for Lingxi to tape out", "请灵犀流片的新心智"],

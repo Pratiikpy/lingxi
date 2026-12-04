@@ -13,7 +13,8 @@ import { upcomingNeeds, type Pet } from "@lingxi/game";
 import { brainOf } from "./store";
 import { saveWrite } from "./saveRuntime";
 import { now as gameNow } from "./gameClock";
-import { pushPlanBody, pushStopBody } from "./requests";
+import { pushPlanBody, pushStopBody, telegramRemindBody, telegramStopBody } from "./requests";
+import { askTelegramToMessage, inTelegram, telegramInitData } from "./telegram";
 import { API_BASE } from "./apiBase";
 
 const BASE = API_BASE;
@@ -23,6 +24,8 @@ export type Support = "ok" | "needsHomeScreen" | "unsupported" | "noServer";
 
 export function support(): Support {
   if (!BASE) return "noServer";
+  // TG3: inside Telegram the bot sends the reminders, so the browser's own notifications do not matter
+  if (inTelegram()) return "ok";
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const standalone =
     window.matchMedia?.("(display-mode: standalone)").matches ||
@@ -89,26 +92,31 @@ export function planSignature(
   return [lang, name, ...needs.map((n) => `${n.kind}@${n.at <= now ? "due" : Math.round(n.at / 1_200_000)}`)].join("|");
 }
 
-async function sendPlan(sub: PushSubscription, pet: Pet, lang: "en" | "zh", force = false): Promise<boolean> {
+/** Where a plan goes: this browser's push subscription, or (TG3) the bot, for the player Telegram signed for. */
+type Target = { push: PushSubscription } | { telegram: string };
+
+async function sendPlan(to: Target, pet: Pet, lang: "en" | "zh", force = false): Promise<boolean> {
   const now = gameNow();
   const needs = upcomingNeeds(pet, now, brainOf(pet)).slice(0, 6);
   const sig = planSignature(needs, now, lang, pet.name);
   if (!force && sig === lastSig && now - lastSentAt < RESEND_MS) return true;
   // a need the pet already has is reminded a little later, not the instant the player looks away
   const reminders = needs.map((n) => ({ kind: n.kind, at: Math.max(n.at, now + 30 * 60_000) }));
-  const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-  const r = await fetch(`${BASE}/api/push/plan`, {
+  const tz = -new Date(gameNow()).getTimezoneOffset();
+  let path: string;
+  let body: unknown;
+  if ("telegram" in to) {
+    path = "/api/telegram/remind";
+    body = telegramRemindBody(to.telegram, lang, pet.name, tz, reminders);
+  } else {
+    const json = to.push.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
+    path = "/api/push/plan";
+    body = pushPlanBody({ endpoint: json.endpoint, keys: json.keys }, lang, pet.name, tz, reminders);
+  }
+  const r = await fetch(`${BASE}${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(
-      pushPlanBody(
-        { endpoint: json.endpoint, keys: json.keys },
-        lang,
-        pet.name,
-        -new Date(gameNow()).getTimezoneOffset(),
-        reminders,
-      ),
-    ),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   });
   // a refusal (busy) comes back as ok:false in the body, not as an HTTP error
@@ -127,11 +135,24 @@ export const useReminders = create<RemindState>((set, get) => ({
   error: null,
   enable: async (pet, lang) => {
     set({ busy: true, error: null });
+    const initData = telegramInitData();
+    if (initData) {
+      // TG3: Telegram's own popup asks the player to let the bot message them
+      try {
+        if (!(await askTelegramToMessage())) return set({ busy: false, error: "denied" });
+        if (!(await sendPlan({ telegram: initData }, pet, lang, true))) throw new Error("plan");
+        writeOn(true);
+        set({ on: true, busy: false });
+      } catch {
+        set({ busy: false, error: "failed" });
+      }
+      return;
+    }
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted") return set({ busy: false, error: "denied" });
       const sub = await subscription(true);
-      if (!sub || !(await sendPlan(sub, pet, lang, true))) throw new Error("plan");
+      if (!sub || !(await sendPlan({ push: sub }, pet, lang, true))) throw new Error("plan");
       writeOn(true);
       set({ on: true, busy: false });
     } catch {
@@ -140,6 +161,18 @@ export const useReminders = create<RemindState>((set, get) => ({
   },
   disable: async () => {
     set({ busy: true, error: null });
+    const initData = telegramInitData();
+    if (initData) {
+      await fetch(`${BASE}/api/telegram/remind/stop`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(telegramStopBody(initData)),
+        signal: AbortSignal.timeout(8000),
+        // turned off here either way; the player can also send /stop to the bot
+      }).catch(() => {});
+      writeOn(false);
+      return set({ on: false, busy: false });
+    }
     try {
       const sub = await subscription(false);
       if (sub) {
@@ -159,10 +192,17 @@ export const useReminders = create<RemindState>((set, get) => ({
     set({ on: false, busy: false });
   },
   replan: async (pet, lang) => {
-    if (!get().on || support() !== "ok" || Notification.permission !== "granted") return;
+    if (!get().on || support() !== "ok") return;
+    const initData = telegramInitData();
+    if (initData) {
+      // the next change tries again
+      await sendPlan({ telegram: initData }, pet, lang).catch(() => false);
+      return;
+    }
+    if (Notification.permission !== "granted") return;
     try {
       const sub = await subscription(false);
-      if (sub) await sendPlan(sub, pet, lang);
+      if (sub) await sendPlan({ push: sub }, pet, lang);
     } catch {
       // the next change tries again
     }

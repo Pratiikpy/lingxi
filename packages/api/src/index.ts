@@ -258,6 +258,18 @@ export type PushPlanBody = z.input<typeof PushPlanBody>;
 export const PushStopBody = z.object({ endpoint: z.string().max(800) });
 export type PushStopBody = z.input<typeof PushStopBody>;
 
+/* ── TG3: reminders by Lingxi's Telegram bot, for a player inside the mini app ── */
+
+/** The mini app's signed launch data (Telegram.WebApp.initData), checked by the server against the bot's token. */
+const INIT_DATA = z.string().min(1).max(4096);
+
+/** A reminder plan from inside Telegram: as a web plan, with the launch data in place of a push subscription. */
+export const TelegramRemindBody = PushPlanBody.omit({ subscription: true }).extend({ initData: INIT_DATA });
+export type TelegramRemindBody = z.input<typeof TelegramRemindBody>;
+
+export const TelegramStopBody = z.object({ initData: INIT_DATA });
+export type TelegramStopBody = z.input<typeof TelegramStopBody>;
+
 /* ── community goals and their keepsakes: GET /api/goals, GET /api/voucher ── */
 
 /** `?wallet=0x…,0x…`: at most eight wallets, comma-separated; none at all asks for the goals alone. */

@@ -48,6 +48,8 @@ import { withBodyLimits } from "./bodyLimits";
 import { budgetedClient, createTokenBudget, modelCaller } from "./tokenBudget";
 import { createJobs } from "./jobs";
 import { withSite } from "./routes/site";
+import { botApi, readBotToken, sendTo } from "./telegramBot";
+import { withTelegram } from "./routes/telegram";
 import { busy, withVoice, withSitting, withArena, withPush, makePusher, withMail, withLibrary } from "./routes/play";
 import { withSeason } from "./routes/season";
 export { SITE_CACHE_MAX, scriptPolicy, withSite } from "./routes/site";
@@ -369,11 +371,17 @@ if (isMain) {
   startKeepsakes({ jobs, chainCtx, relayer, seasons });
 
   startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn });
-  const pusher = makePusher();
+  // TG1/TG3: the Telegram bot, when its token file is configured: its webhook, and reminders by message
+  const botToken = readBotToken(process.env.LINGXI_TELEGRAM_BOT_FILE);
+  const bot = botToken ? { token: botToken, call: botApi(botToken) } : null;
+  const pusher = makePusher(
+    bot ? async (userId, text, lang) => ({ gone: (await sendTo(bot.call, userId, text, lang)).gone }) : undefined,
+  );
   if (pusher) {
     withPush(app, pusher);
     jobs.every("reminders", 60_000, () => pusher.tick(Date.now()));
   }
+  if (bot) withTelegram(app, bot, pusher);
   // the site: the live release of a releases folder (A10), or one folder as it is
   if (process.env.LINGXI_SITE) withSite(app, releaseSource(process.env.LINGXI_SITE));
   else if (process.env.LINGXI_STATIC) withSite(app, process.env.LINGXI_STATIC);

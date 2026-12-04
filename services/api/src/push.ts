@@ -57,6 +57,15 @@ interface Entry {
   net?: string;
 }
 
+/**
+ * TG3: a reminder for a player inside Telegram goes to them by the bot. Its target is written `telegram:<user id>`, and
+ * only the route that checks Telegram's signature on the player's launch data can make one (withTelegram); a plan sent
+ * to /api/push/plan with such an endpoint is refused like any other address that is not a push service.
+ */
+const TELEGRAM_TARGET = /^telegram:[1-9]\d{0,19}$/;
+export const telegramTarget = (userId: number): string => `telegram:${userId}`;
+const isTarget = (endpoint: string): boolean => isPushEndpoint(endpoint) || TELEGRAM_TARGET.test(endpoint);
+
 export const isPushEndpoint = (url: string): boolean => {
   try {
     const u = new URL(url);
@@ -101,6 +110,13 @@ export interface Pusher {
   publicKey: string;
   plan: (p: Plan, now: number, from?: string) => { ok: true } | { ok: false; reason: string };
   stop: (endpoint: string) => boolean;
+  /** TG3: a plan for a Telegram user the caller has already checked (withTelegram); the same rules as a web plan */
+  planTelegram: (
+    userId: number,
+    p: Omit<Plan, "subscription">,
+    now: number,
+    from?: string,
+  ) => { ok: true } | { ok: false; reason: string };
   /** send whatever is due; returns how many were sent */
   tick: (now: number) => Promise<number>;
   size: () => number;
@@ -178,6 +194,8 @@ export function createPusher(opts: {
   subject: string;
   store?: string;
   send?: Send;
+  /** TG3: sends a reminder to a Telegram user by the bot; `gone` when they blocked it. Without it, none is kept */
+  telegram?: (userId: number, text: string, lang: Plan["lang"]) => Promise<{ gone: boolean }>;
 }): Pusher {
   const slots = new Map<string, Slot>();
   const entries = entryShelf(opts.store ? `${opts.store}.d` : null);
@@ -218,7 +236,7 @@ export function createPusher(opts: {
     if (kept) {
       const left: Entry[] = [];
       for (const e of kept) {
-        if (!isPushEndpoint(e.sub.endpoint) || entries.has(idOf(e.sub.endpoint))) continue;
+        if (!isTarget(e.sub.endpoint) || entries.has(idOf(e.sub.endpoint))) continue;
         // a plan kept before addresses were coded held its planner's address: it is coded now (P6a)
         const c = e.by === undefined || CODE.test(e.by) ? null : recoded(e.by);
         const coded = c ? { ...e, by: c.by, ...(c.net !== undefined ? { net: c.net } : {}) } : e;
@@ -249,7 +267,7 @@ export function createPusher(opts: {
     const e = entries.get(id);
     // a file that cannot be read is left as it is, never deleted (entries.get said so), and not scheduled
     if (!e) continue;
-    if (!isPushEndpoint(e.sub.endpoint) || !e.reminders.length) entries.remove(id);
+    if (!isTarget(e.sub.endpoint) || !e.reminders.length) entries.remove(id);
     else if (idOf(e.sub.endpoint) !== id)
       process.stderr.write(`reminder ${id}: named for another endpoint, left as it is\n`);
     else schedule(id, e);
@@ -275,46 +293,63 @@ export function createPusher(opts: {
     entries.remove(id);
   };
 
+  /** a plan for a target already allowed: a push service's endpoint, or a Telegram user a signature named */
+  const planFor = (p: Plan, now: number, from?: string): { ok: true } | { ok: false; reason: string } => {
+    const endpoint = p.subscription.endpoint;
+    const id = idOf(endpoint);
+    const prev = slots.get(id);
+    if (!prev && slots.size >= MAX_SUBS) return { ok: false, reason: "full" };
+    const who = from !== undefined ? codeOf(from) : undefined;
+    if (!prev && who && heldOverCoded([...slots.values()].flatMap(plannerOf), who, MAX_DEVICES_PER_ADDRESS))
+      return { ok: false, reason: "tooMany" };
+    const reminders = p.reminders
+      .filter((r) => r.at >= now - 60_000 && r.at <= now + HORIZON_MS)
+      .map((r) => ({ kind: r.kind, at: outOfQuietHours(Math.max(r.at, now), p.tz) }))
+      .sort((a, b) => a.at - b.at);
+    const lastSent = prev?.lastSent ?? lastSentOf.get(id) ?? 0;
+    // a plan with nothing to send holds no place (A83)
+    if (reminders.length === 0) {
+      if (prev) drop(id);
+      rememberSent(id, lastSent, now);
+      return { ok: true };
+    }
+    try {
+      keep(id, {
+        sub: p.subscription,
+        lang: p.lang,
+        name: p.name,
+        tz: p.tz,
+        reminders,
+        lastSent,
+        ...ownerOf(who ?? prev ?? {}),
+      });
+    } catch (e) {
+      // a plan that could not be written is not kept, and the player is told it was not
+      process.stderr.write(`reminder plan not kept: ${(e as Error).message}\n`);
+      return { ok: false, reason: "unavailable" };
+    }
+    return { ok: true };
+  };
+
   return {
     publicKey: opts.publicKey,
     size: () => slots.size,
-    plan: (p, now, from) => {
-      const endpoint = p.subscription.endpoint;
-      if (!isPushEndpoint(endpoint)) return { ok: false, reason: "badEndpoint" };
-      const id = idOf(endpoint);
-      const prev = slots.get(id);
-      if (!prev && slots.size >= MAX_SUBS) return { ok: false, reason: "full" };
-      const who = from !== undefined ? codeOf(from) : undefined;
-      if (!prev && who && heldOverCoded([...slots.values()].flatMap(plannerOf), who, MAX_DEVICES_PER_ADDRESS))
-        return { ok: false, reason: "tooMany" };
-      const reminders = p.reminders
-        .filter((r) => r.at >= now - 60_000 && r.at <= now + HORIZON_MS)
-        .map((r) => ({ kind: r.kind, at: outOfQuietHours(Math.max(r.at, now), p.tz) }))
-        .sort((a, b) => a.at - b.at);
-      const lastSent = prev?.lastSent ?? lastSentOf.get(id) ?? 0;
-      // a plan with nothing to send holds no place (A83)
-      if (reminders.length === 0) {
-        if (prev) drop(id);
-        rememberSent(id, lastSent, now);
-        return { ok: true };
-      }
-      try {
-        keep(id, {
-          sub: p.subscription,
-          lang: p.lang,
-          name: p.name,
-          tz: p.tz,
-          reminders,
-          lastSent,
-          ...ownerOf(who ?? prev ?? {}),
-        });
-      } catch (e) {
-        // a plan that could not be written is not kept, and the player is told it was not
-        process.stderr.write(`reminder plan not kept: ${(e as Error).message}\n`);
-        return { ok: false, reason: "unavailable" };
-      }
-      return { ok: true };
-    },
+    plan: (p, now, from) =>
+      isPushEndpoint(p.subscription.endpoint) ? planFor(p, now, from) : { ok: false, reason: "badEndpoint" },
+    planTelegram: (userId, p, now, from) =>
+      !opts.telegram || !Number.isSafeInteger(userId) || userId <= 0
+        ? { ok: false, reason: "badEndpoint" }
+        : planFor(
+            {
+              ...p,
+              subscription: {
+                endpoint: telegramTarget(userId),
+                keys: { p256dh: "telegram-bot-reminder", auth: "telegram" },
+              },
+            },
+            now,
+            from,
+          ),
     stop: (endpoint) => {
       const id = idOf(endpoint);
       const had = slots.has(id);
@@ -355,7 +390,13 @@ export function createPusher(opts: {
         const order: ReminderKind[] = ["sick", "hungry", "dirty", "bored"];
         const kind = order.find((k) => reached.some((d) => d.kind === k)) ?? "hungry";
         const text = reminderText(kind, e.lang, e.name);
-        const r = await send(e.sub, JSON.stringify({ ...text, kind, url: "play.html" }));
+        const tg = TELEGRAM_TARGET.test(e.sub.endpoint) ? Number(e.sub.endpoint.slice("telegram:".length)) : null;
+        const r =
+          tg === null
+            ? await send(e.sub, JSON.stringify({ ...text, kind, url: "play.html" }))
+            : opts.telegram
+              ? await opts.telegram(tg, `${text.title}\n${text.body}`, e.lang)
+              : { gone: false };
         if (r.gone) {
           drop(id);
           lastSentOf.delete(id);

@@ -22,6 +22,7 @@ interface TgWebApp {
   openTelegramLink(url: string): void;
   onEvent(e: string, cb: () => void): void;
   addToHomeScreen?(): void;
+  requestWriteAccess?(cb?: (granted: boolean) => void): void;
   checkHomeScreenStatus?(cb: (status: "unsupported" | "unknown" | "added" | "missed") => void): void;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
   HapticFeedback: {
@@ -43,6 +44,19 @@ export const inTelegram = (): boolean => app() !== null;
 export function telegramLang(): "en" | "zh" | null {
   const code = app()?.initDataUnsafe.user?.language_code?.toLowerCase();
   return !code ? null : code.startsWith("zh") ? "zh" : "en";
+}
+
+/** The launch data Telegram signed for this player, which the server checks before the bot messages them (TG3). */
+export const telegramInitData = (): string | null => app()?.initData ?? null;
+
+/**
+ * TG3: asks the player, in Telegram's own popup, to let the bot message them (Bot API 6.9). True when they allow it; an
+ * older Telegram without the popup answers false, and the game says reminders need a newer Telegram.
+ */
+export function askTelegramToMessage(): Promise<boolean> {
+  const tg = app();
+  if (!tg || !tg.isVersionAtLeast("6.9") || !tg.requestWriteAccess) return Promise.resolve(false);
+  return new Promise((done) => tg.requestWriteAccess!((granted) => done(granted === true)));
 }
 
 /** The start parameter of a t.me/<bot>?startapp=<param> link. */

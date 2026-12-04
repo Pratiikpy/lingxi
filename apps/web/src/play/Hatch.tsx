@@ -34,11 +34,10 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const setLine = (l: StarterLine) => update({ line: l });
   // the suggested name is read from the chosen egg's own circuit (PRD F14); once the player types, it is theirs
   const setCracking = (k: number) => update({ cracking: k });
-  const circuit = useMemo(
-    () => netlistBytes(compileProgram(composeProgram(line, [], instinctBits(instincts)))),
-    [line, instincts],
-  );
-  const suggested = useMemo(() => nameFromBrain(circuit, draw), [circuit, draw]);
+  // TG2: the name comes with the egg, so switching an instinct on never renames the pet under the player's eyes (it
+  // did: the button said "Hatch Numibo" and a pet called Sukes hatched); Shuffle or another egg gives a new one
+  const eggCircuit = useMemo(() => netlistBytes(compileProgram(composeProgram(line, [], 0))), [line]);
+  const suggested = useMemo(() => nameFromBrain(eggCircuit, draw), [eggCircuit, draw]);
   const name = typed ?? suggested[lang === "zh" ? "zh" : "en"];
   const setName = (v: string) => update({ typed: v });
   const toggle = (k: Instinct) => {

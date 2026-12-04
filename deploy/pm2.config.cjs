@@ -44,6 +44,8 @@ module.exports = {
         LINGXI_BRAIN_STORE: path.join(root, "services", "api", "data", "brains-xlayer.json"),
         LINGXI_RELAY_PER_DAY: "100",
         LINGXI_PUSH_KEY_FILE: path.join(secrets, "push.env"),
+        // TG1/TG3: the bot's token, for its webhook and reminders by message
+        LINGXI_TELEGRAM_BOT_FILE: path.join(secrets, "telegram-bot.env"),
         LINGXI_PUSH_STORE: path.join(root, "services", "api", "data", "push-subscriptions.json"),
         LINGXI_LIBRARY_STORE: path.join(root, "services", "api", "data", "lesson-library.json"),
         LINGXI_DECOR_STORE: path.join(root, "services", "api", "data", "home-decor.json"),
