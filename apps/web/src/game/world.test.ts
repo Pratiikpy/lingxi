@@ -215,7 +215,10 @@ describe("the world store: walking and looking around", () => {
     expect(useGame.getState().pet!.meters.energy).toBeLessThanOrEqual(energy - 10 * SUB);
     // the same hour: nothing more here yet
     w().forage();
-    expect(said(w().notice)).toEqual(["You already looked here this hour.", "这一小时已经找过这里了。"]);
+    expect(said(w().notice)).toEqual([
+      "You already looked here this hour. Come back later, or look somewhere else.",
+      "这一小时已经找过这里了。晚点再来，或者换个地方找找。",
+    ]);
     // a new hour each time, until the room knows the pet and shows what it hides
     let secret = false;
     for (let i = 0; i < 8 && !secret; i++) {
@@ -663,6 +666,25 @@ describe("the world store: quests", () => {
     expect(tallyOf(w().world, "QUEST_DONE:q01")).toBe(1);
     expect(saved(storage)?.quests?.done.q01).toBeDefined();
     expect(quests.takeQuest("q01")).toBe(false);
+  });
+
+  it("opening a finished quest's card hands it in on the same tap and opens on its closing lines (N3)", async () => {
+    const { w, useGame, quests } = await open();
+    const { useQuestUi } = await import("./questUi");
+    expect(quests.takeQuest("q01")).toBe(true);
+    // a quest still under way opens as it is, nothing handed in
+    quests.openQuest("q01");
+    expect(useQuestUi.getState()).toMatchObject({ open: "q01", closing: null });
+    useQuestUi.getState().setOpen(null);
+    for (let i = 0; i < 3; i++) useGame.getState().act({ kind: "pet" });
+    quests.openQuest("q01");
+    expect(useQuestUi.getState()).toMatchObject({ open: "q01", closing: "q01" });
+    expect(quests.statusOf(QUEST_BY_ID.q01!)).toBe("done");
+    expect(tallyOf(w().world, "QUEST_DONE:q01")).toBe(1);
+    // closing the card early changes nothing: it was already handed in, once
+    useQuestUi.getState().setOpen(null);
+    expect(useQuestUi.getState().closing).toBeNull();
+    expect(tallyOf(w().world, "QUEST_DONE:q01")).toBe(1);
   });
 
   it("the lifetime tally ignores nothing-counts, and a fact or a world already in place is not written again", async () => {

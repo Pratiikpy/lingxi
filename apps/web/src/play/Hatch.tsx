@@ -177,8 +177,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
             <p className="name-from">
               {typed === null
                 ? lang === "zh"
-                  ? `从它的电路读出来的名字 · ${suggested.from}`
-                  : `Read from its circuit · ${suggested.from}`
+                  ? "这颗蛋自己带着的名字，可以改"
+                  : "The name this egg came with; change it if you like"
                 : lang === "zh"
                   ? "你起的名字"
                   : "Your own name"}

@@ -60,17 +60,24 @@ export function TabSheets({
   close,
   pick,
   pet,
+  bagLocked = false,
 }: {
   tab: Tab;
   close: () => void;
   pick: (t: Tab) => void;
   pet: Pet;
+  /** the Bag tab still waits for day 2: Feed opens it all the same, titled for what it is doing (N8) */
+  bagLocked?: boolean;
 }) {
   const t = useT();
   const lang = useLang((s) => s.lang);
   return (
     <>
-      <Sheet open={tab === "bag"} title={t("bag.title")} onClose={close}>
+      <Sheet
+        open={tab === "bag"}
+        title={bagLocked ? t("bag.feedTitle", { name: pet.name }) : t("bag.title")}
+        onClose={close}
+      >
         <BagPanel onFed={close} />
       </Sheet>
       <Sheet open={tab === "mail"} title={lang === "zh" ? "邮件" : "Mail"} onClose={close}>

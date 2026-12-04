@@ -110,6 +110,16 @@ export function handIn(id: string): readonly Reward[] | null {
   return r.rewards;
 }
 
+/**
+ * Opens a quest's card. A finished one is handed in on the same tap and its card opens on the closing lines, so a
+ * player never has to hand it in twice, and closing the card early cannot leave it unhanded (N3).
+ */
+export function openQuest(id: string): void {
+  const done = allStatuses()[id] === "ready" && handIn(id) !== null;
+  useQuestUi.setState({ closing: done ? id : null });
+  useQuestUi.getState().setOpen(id);
+}
+
 export function putDown(id: string): boolean {
   const q = QUEST_BY_ID[id];
   if (!q) return false;

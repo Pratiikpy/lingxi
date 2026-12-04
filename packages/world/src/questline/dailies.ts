@@ -147,10 +147,22 @@ export const DAILIES: QuestDef[] = [
   }),
   // ── explore ──
   d("look", "explore", {
-    title: T("Look around twice", "找两次"),
-    intro: [say("neutral", "Two places, two looks. Something is hiding today.", "两个地方，找两次。今天有东西藏着。")],
+    title: T("Look around twice today", "今天找两次"),
+    intro: [
+      say(
+        "neutral",
+        "Look around now, and again later: each hour hides something new.",
+        "现在找一次，过一会儿再找一次：每个小时都会藏着新东西。",
+      ),
+    ],
     outro: [say("proud", "Found! Treasure, or close enough.", "找到了！是宝贝，或者差不多算是。")],
-    objectives: [obj(from("FORAGE", undefined, 2), "Look around twice", "四处找找 2 次")],
+    objectives: [
+      obj(
+        from("FORAGE", undefined, 2),
+        "Look around twice today (once an hour in one place)",
+        "今天四处找找 2 次（同一个地方每小时一次）",
+      ),
+    ],
     rewards: [coins(10)],
   }),
   d("walk", "explore", {

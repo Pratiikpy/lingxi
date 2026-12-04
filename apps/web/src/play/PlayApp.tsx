@@ -406,7 +406,7 @@ export function PlayApp() {
       )}
       <RoomDialogs pet={pet} onDuel={() => setTab("spar")} />
 
-      <TabSheets tab={tab} close={close} pick={pick} pet={pet} />
+      <TabSheets tab={tab} close={close} pick={pick} pet={pet} bagLocked={lockedTabs.includes("bag")} />
 
       <PetNotices
         pet={pet}

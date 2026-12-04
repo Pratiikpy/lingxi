@@ -150,7 +150,7 @@ interface Drop {
   item: number;
 }
 
-function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void }) {
+export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const area = useRef<HTMLDivElement>(null);
   const [x, setX] = useState(50);
@@ -158,6 +158,11 @@ function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void })
   const [score, setScore] = useState(0);
   const [left, setLeft] = useState(20);
   const st = useRef({ x: 50, drops: [] as Drop[], score: 0, next: 0, id: 0, start: 0, ended: false });
+  // N2: the round's clock starts once; the screen redrawing (a new onEnd each time) must never restart it
+  const endRef = useRef(onEnd);
+  useEffect(() => {
+    endRef.current = onEnd;
+  }, [onEnd]);
   const art = useMemo(
     () =>
       drawPet(pet.line, drawn(stageOf(pet, now())), { expression: "happy", ...(pet.form ? { form: pet.form } : {}) }),
@@ -169,17 +174,22 @@ function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void })
 
   useEffect(() => {
     let raf = 0;
-    let last = performance.now();
-    st.current.start = last;
+    let last = -1;
     const tick = (now: number) => {
       const s = st.current;
+      // the round's clock is the frames' own: it starts at the first frame
+      if (last < 0) {
+        last = now;
+        s.start = now;
+        s.next = now;
+      }
       const dt = Math.min(50, now - last) / 1000;
       last = now;
       const t = (now - s.start) / 1000;
       if (t >= 20) {
         if (!s.ended) {
           s.ended = true;
-          onEnd(s.score);
+          endRef.current(s.score);
         }
         return;
       }
@@ -220,7 +230,7 @@ function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void })
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", key);
     };
-  }, [onEnd]);
+  }, []);
 
   const move = (clientX: number) => {
     const r = area.current?.getBoundingClientRect();
@@ -234,6 +244,11 @@ function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => void })
         <span>{lang === "zh" ? `接到 ${score}` : `Caught ${score}`}</span>
         <span>{lang === "zh" ? `${left} 秒` : `${left}s`}</span>
       </div>
+      <p className="game-how small">
+        {lang === "zh"
+          ? "在框里左右滑动手指或鼠标，宠物会跟着走；也可以用 ← → 方向键。"
+          : "Slide your finger or mouse across the box and your pet follows; the ← → keys work too."}
+      </p>
       <div
         ref={area}
         className="catch-area"

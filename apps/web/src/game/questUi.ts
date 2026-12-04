@@ -22,6 +22,8 @@ interface QuestUi {
   /** the quest whose card is open from the pet's bubble or the book */
   open: string | null;
   setOpen: (id: string | null) => void;
+  /** a quest handed in as its card opened: the card shows its closing lines (N3) */
+  closing: string | null;
   /** the book's tab to show when it next opens (a goal's toast opens Together) */
   bookTab: "story" | "today" | "together" | "milestones" | null;
   setBookTab: (t: QuestUi["bookTab"]) => void;
@@ -41,7 +43,8 @@ export const useQuestUi = create<QuestUi>((set, get) => ({
     set({ note: head ?? null, queue: rest });
   },
   open: null,
-  setOpen: (open) => set({ open }),
+  setOpen: (open) => set({ open, ...(open ? {} : { closing: null }) }),
+  closing: null,
   bookTab: null,
   setBookTab: (bookTab) => set({ bookTab }),
 }));

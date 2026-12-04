@@ -72,12 +72,23 @@ export function HolderPerkNote() {
         {L("Hold TapeOut?", "持有 TapeOut？")}
       </p>
       {!held ? (
-        <p className="hatch-perk-p">
-          {L(
-            "A TapeCode-Test1 gilds your eggs, and Test1 and Rig holders, and wallets that held BEM or FAB at the snapshot (block 76,052,000), get a free pin for their pet. Checking reads your wallet only: nothing to sign, nothing to pay.",
-            "持有 TapeCode-Test1，你的蛋就是镀金的；Test1 和矿机的持有人，以及在快照时（第 76,052,000 个区块）持有 BEM 或 FAB 的钱包，都能给宠物领一枚免费徽章。查看只读钱包：不用签名，不花钱。",
-          )}
-        </p>
+        <>
+          <p className="hatch-perk-p">
+            {L(
+              "Optional. TapeOut holders get a gilded egg and a free pin for their pet. Checking only reads your wallet: nothing to sign, nothing to pay.",
+              "可选。TapeOut 持有人能得到镀金蛋，还能给宠物领一枚免费徽章。只读取钱包：不用签名，不花钱。",
+            )}
+          </p>
+          <details className="hatch-perk-more">
+            <summary>{L("Who counts as a holder", "谁算持有人")}</summary>
+            <p className="hatch-perk-p">
+              {L(
+                "A TapeCode-Test1 gilds your eggs. Test1 and Rig holders, and wallets that held at least 0.1 BEM or 10 FAB at the snapshot (X Layer block 76,052,000), get the free pin.",
+                "持有 TapeCode-Test1，蛋就是镀金的。Test1 和矿机的持有人，以及在快照时（X Layer 第 76,052,000 个区块）持有至少 0.1 BEM 或 10 FAB 的钱包，都能领免费徽章。",
+              )}
+            </p>
+          </details>
+        </>
       ) : gives.length ? (
         <ul className="hatch-perk-list" aria-label={L("This wallet gives", "这个钱包能得到")}>
           {gives.map((g) => (

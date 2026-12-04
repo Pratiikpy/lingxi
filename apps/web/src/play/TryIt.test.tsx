@@ -59,6 +59,9 @@ describe("Try it follows what brings the lesson about (B4)", () => {
   it("a moment lesson shows what the pet would do then, without changing it", async () => {
     const { host, useTrial, useGame, close } = await open("nap");
     expect(host.textContent).toMatch(/will do this/);
+    // N7: the moment is listed after a colon, so a condition such as "you're here" never reads "when it's you're here"
+    expect(host.textContent).toMatch(/will do this when: /);
+    expect(host.textContent).not.toMatch(/when it's/);
     const pet = useGame.getState().pet!;
     await act(async () => (host.querySelector('button[data-hint="try"]') as HTMLButtonElement).click());
     const trial = useTrial.getState().trial;

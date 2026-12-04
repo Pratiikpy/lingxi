@@ -79,9 +79,14 @@
   font-family: var(--label);
   font-weight: 700;
 }
+.game-how {
+  margin: 4px 0 8px;
+  color: var(--ink-soft);
+}
 .catch-area {
   position: relative;
-  height: min(52vh, 360px);
+  /* N2: the whole box, catcher included, fits on a laptop screen 800px tall under the sheet's head */
+  height: min(42vh, 340px);
   border: 2px solid var(--line);
   border-radius: 16px;
   background-color: #a8dc8c;

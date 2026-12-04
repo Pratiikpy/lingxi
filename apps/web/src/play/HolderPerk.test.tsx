@@ -61,10 +61,10 @@ describe("the holder perks on the hatch screen (H9)", () => {
     expect(s.text()).toMatch(/A TapeCode-Test1 gilds your eggs/);
     // C3: BEM and FAB give the pin by the snapshot, never by today's balance
     expect(s.text()).toMatch(
-      /Test1 and Rig holders, and wallets that held BEM or FAB at the snapshot \(block 76,052,000\), get a free pin/,
+      /Test1 and Rig holders, and wallets that held at least 0\.1 BEM or 10 FAB at the snapshot \(X Layer block 76,052,000\), get the free pin/,
     );
     expect(s.text()).not.toMatch(/Test1, Rig, BEM and FAB holders get a free pin/);
-    expect(s.text()).toMatch(/Checking reads your wallet only: nothing to sign, nothing to pay/);
+    expect(s.text()).toMatch(/Checking only reads your wallet: nothing to sign, nothing to pay/);
     expect(s.host.querySelector(".hatch-perk-btn")!.textContent).toBe("Check my wallet");
     s.close();
   });

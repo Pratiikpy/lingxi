@@ -490,3 +490,13 @@ html:has(.hatch-bar) {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* N5: who counts as a holder, folded away so the egg screen stays about eggs */
+.hatch-perk-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  /* a list item keeps the open marker (R68); the padding gives the 44px tap height */
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

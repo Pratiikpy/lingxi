@@ -33,7 +33,7 @@ inEveryLook("journey 2: hatch, every egg and every kind of name", (look) => asyn
   // the name the circuit suggests, and another on shuffle
   const suggested = await name(page).inputValue();
   expect(suggested.trim().length, "a name is suggested").toBeGreaterThan(0);
-  await expect(page.locator(".name-from")).toContainText(p.t("Read from its circuit", "从它的电路读出来的名字"));
+  await expect(page.locator(".name-from")).toContainText(p.t("The name this egg came with", "这颗蛋自己带着的名字"));
   let shuffled = suggested;
   for (let i = 0; i < 5 && shuffled === suggested; i++) {
     await page.locator(".shuffle").click();
