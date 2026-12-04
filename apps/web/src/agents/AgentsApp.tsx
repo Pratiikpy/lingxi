@@ -221,8 +221,8 @@ else console.log(result.name, result.owner, verified)`}
         </p>
         <p className="small">
           {L(
-            "For a model: reading a pet, running a spar and proposing a lesson (which checks a rule and shows which situations it changes, teaching nothing) are tools of an MCP server at /mcp. The manifest pins the tools' definitions by their SHA-256 (TAP-15), and each tool is also a signed method. In an MCP host, TapeAPI's tapeapi-mcp checks the tools against that pin and every answer against the chain:",
-            "给模型用：读取宠物、切磋、提议一课（检查一条规则、说明它会改变哪些情况，不会真的教）是 /mcp 上 MCP 服务器的工具。服务清单用 SHA-256 钉住这些工具的定义（TAP-15），每个工具同时也是一个签名方法。在 MCP 客户端里，TapeAPI 的 tapeapi-mcp 会对照这个摘要检查工具，并对照链上验证每个回答：",
+            "For a model: reading a pet, running a spar, proposing a lesson (which checks a rule and shows which situations it changes, teaching nothing), and reading the village board and any past village week are the five tools of an MCP server at /mcp, with no key. The manifest pins the tools' definitions by their SHA-256 (TAP-15), and each tool is also a signed method. In an MCP host, TapeAPI's tapeapi-mcp checks the tools against that pin and every answer against the chain:",
+            "给模型用：读取宠物、切磋、提议一课（检查一条规则、说明它会改变哪些情况，不会真的教），以及读取村子的公告板和过去任何一周的村子记录，是 /mcp 上 MCP 服务器的五个工具，不需要密钥。服务清单用 SHA-256 钉住这些工具的定义（TAP-15），每个工具同时也是一个签名方法。在 MCP 客户端里，TapeAPI 的 tapeapi-mcp 会对照这个摘要检查工具，并对照链上验证每个回答：",
           )}
         </p>
         <CodeBlock

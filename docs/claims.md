@@ -103,6 +103,9 @@ Kinds of check:
 | landing-no-streaks | landing (EN, ZH), quests sheet | There are no streaks to lose: a weekly gift comes for any seven days with a daily done. | test:packages/world/test/story.test.ts |
 | landing-residents | landing (EN, ZH) | Residents remember the player: trust grows with gifts and errands. | test:packages/world/test/friendship.test.ts |
 | landing-garden | landing (EN, ZH) | The world has a garden to tend. | test:packages/world/test/garden.test.ts |
+| landing-village | landing (EN, ZH) | Sprout belongs to everyone: players propose a lesson in the week and vote at the weekend, and the winner joins its brain on X Layer. | test:services/api/test/villageClose.test.ts |
+| landing-goals | landing (EN, ZH) | The whole player base fills a goal together, and everyone who helped gets the keepsake. | test:services/api/test/goals.test.ts |
+| landing-lamp | landing (EN, ZH) | A wallet that mined FAB with FabX can give its pet a lamp that glows with what it mined, read from X Layer. | test:services/api/test/podClaims.test.ts |
 | landing-steps | landing (EN, ZH) | Walks are counted by the player's steps. | test:e2e/specs/walk-steps.spec.ts |
 | village-week | README, game (village board) | Each Sunday at 20:00 Beijing time the winning lesson joins Sprout's brain, taped out on X Layer and recorded in VillageBook with the SHA-256 of the week's tally file. | test:services/api/test/villageClose.test.ts |
 | village-recheck | README, proof page (#village) | Anyone can recheck every week, every signature and the circuit, without trusting Lingxi's server. | test:services/api/test/villageCheck.test.ts |
