@@ -1,0 +1,18 @@
+diff --git a/apps/web/src/game/worldExplore.ts b/apps/web/src/game/worldExplore.ts
+index 2f9e44a2..62cb0fe8 100644
+--- a/apps/web/src/game/worldExplore.ts
++++ b/apps/web/src/game/worldExplore.ts
+@@ -172,13 +172,6 @@ export function exploreActions(
+     },
+     use: (item) => {
+       const def = ITEM[item];
+-      // CR1: food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
+-      // the whole bag, a little grumpier each time
+-      const fed = useGame.getState().pet;
+-      if (def?.kind === "food" && fed && !fed.asleep && toVisible(fed.meters.food) >= FULL_AT) {
+-        play("error");
+-        return set({ notice: { id: nextId(), kind: "fail", reason: "petFull" } });
+-      }
+       const r = take(get().world, item);
+       if (!def || !r.ok) {
+         play("error");

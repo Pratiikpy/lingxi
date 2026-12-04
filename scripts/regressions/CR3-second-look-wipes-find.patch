@@ -1,0 +1,14 @@
+diff --git a/apps/web/src/game/worldExplore.ts b/apps/web/src/game/worldExplore.ts
+index 2f9e44a2..98aa99fd 100644
+--- a/apps/web/src/game/worldExplore.ts
++++ b/apps/web/src/game/worldExplore.ts
+@@ -94,9 +94,6 @@ export function exploreActions(
+       const kin = p ? affinitiesOf(p.line, ((p.instincts ?? 0) & 1) === 1) : [];
+       const r = forageHere(get().world, now(), petEnergy(), mods, kin);
+       if (!r.ok) {
+-        // CR3: a quick second tap must not wipe what the first one found before it could be read
+-        const shown = get().notice;
+-        if (r.reason === "already" && shown?.kind === "found" && now() - lastFindAt < FIND_READ_MS) return;
+         play("error");
+         return set({ notice: { id: nextId(), kind: "fail", reason: r.reason } });
+       }
