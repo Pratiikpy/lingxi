@@ -33,8 +33,8 @@ const PRIVACY: Section[] = [
     h: ["On your device", "在你的设备上"],
     p: [
       [
-        "Your pets, their memories, your choices and settings, and a key this device signs your pet's daily saves with are kept in this browser's own storage. They never leave it unless you send them: a save file you download, a link you share, or a pet you keep on X Layer.",
-        "你的宠物、它们的记忆、你的选择和设置，以及这台设备用来签署宠物每日存档的密钥，都保存在这个浏览器自己的存储里。除非你主动发出（下载存档文件、分享链接、把宠物留在 X Layer 上），它们不会离开这里。",
+        "Your pets, their memories, your choices and settings, a key this device signs your pet's daily saves with, and the public address of a wallet you check or connect for founder eggs are kept in this browser's own storage. They never leave it unless you send them: a save file you download, a link you share, or a pet you keep on X Layer.",
+        "你的宠物、它们的记忆、你的选择和设置、这台设备用来签署宠物每日存档的密钥，以及你为创始蛋查看或连接过的钱包的公开地址，都保存在这个浏览器自己的存储里。除非你主动发出（下载存档文件、分享链接、把宠物留在 X Layer 上），它们不会离开这里。",
       ],
       [
         "Clearing this browser's site data removes them. A save file, or keeping your pet on X Layer, is how you carry a pet across devices.",

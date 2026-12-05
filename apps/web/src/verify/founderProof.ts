@@ -50,6 +50,7 @@ export async function readFounderProof(
   const supply = sale?.supply ?? 0;
   if (!number) return { number: 0, supply, eggTx: null, usedTx: null, hatched: null };
   const egg = BigInt(number);
+  // no server or no answer is no pointer: both transactions then read "not found", never as no transaction
   const hint = await (pointers ?? serverPointers)(number).catch(() => null);
   let usedTx: Hex | null = null;
   let hatched: boolean | null = null;
@@ -102,6 +103,7 @@ async function eventIn(
   address: Address,
   event: typeof FOUNDED | typeof BOUGHT | typeof GIFTED,
 ): Promise<Array<Record<string, unknown>>> {
+  // a receipt the chain cannot give is a pointer not accepted: the row says "not found"
   const r = await pc.getTransactionReceipt({ hash: tx }).catch(() => null);
   if (!r || r.status !== "success") return [];
   return r.logs.flatMap((l) => {
