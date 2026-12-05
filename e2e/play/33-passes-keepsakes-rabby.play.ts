@@ -45,19 +45,36 @@ import { answers, freePort, start, stop, waitFor, type Started } from "../harnes
 import { dismiss, expect, sheet } from "../fixtures";
 import { type Passes, moveClock, startPasses } from "../helpers/passes";
 import { MomentRecorder, type Moment } from "../helpers/frames";
+import { layoutProblems, type LayoutProblem } from "../helpers/layout";
 import {
+  WALLET_VIEWPORT,
+  isDefaultLook,
   launchRabby,
   nextPopup,
   popupText,
   pressCancel,
   pressMain,
   rawClick,
+  rabbyMentions,
+  rabbySays,
   readAlerts,
   setUpRabby,
+  walletLook,
+  walletLookName,
 } from "../helpers/rabby";
 import { test } from "./play";
 
-const OUT = join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "passes-keepsakes");
+/** the look the wallet journey is played in (LINGXI_RABBY_LOOK, helpers/rabby.ts); the default keeps its first folder */
+const LOOK = walletLook();
+const DAY = join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10));
+const OUT = isDefaultLook(LOOK)
+  ? join(DAY, "passes-keepsakes")
+  : join(DAY, "rabby-looks", `passes-keepsakes-${walletLookName(LOOK)}`);
+/** the game's words in the look's language */
+const W = (en: string, zh: string) => (LOOK.lang === "zh" ? zh : en);
+/** the pets' names as a player of that language gives them */
+const PIP = W("Pip", "皮皮");
+const BAO = W("Bao", "包包");
 const ACCOUNT = testAccount(5);
 const ME = ACCOUNT.address;
 const KEY = toHex(ACCOUNT.getHdKey().privateKey!);
@@ -79,7 +96,17 @@ let ps: Passes;
 let snapshot: string | null = null;
 const games: Started[] = [];
 const ports: number[] = [];
-const evidence: { popups: unknown[]; chain: unknown[]; moments: Moment[]; errors: string[]; notes: string[] } = {
+const evidence: {
+  look: string;
+  popups: unknown[];
+  chain: unknown[];
+  moments: Moment[];
+  errors: string[];
+  notes: string[];
+  layout: Array<{ shot: string; problems: LayoutProblem[] }>;
+} = {
+  look: walletLookName(LOOK),
+  layout: [],
   popups: [],
   chain: [],
   moments: [],
@@ -161,8 +188,18 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
     test.setTimeout(90 * 60_000);
     const dir = join(OUT, "rabby");
     mkdirSync(dir, { recursive: true });
-    const shot = (page: Page, name: string) => page.screenshot({ path: join(dir, `${name}.png`) }).catch(() => {});
-    const { ctx, id } = await launchRabby(join(run.dir, "passes", "rabby-profile"));
+    /**
+     * A screen kept: Rabby's own pages as they are; a game page also measured for what a person would call broken at
+     * this size and scheme (helpers/layout.ts), the problems written beside the picture's name.
+     */
+    const shot = async (page: Page, name: string) => {
+      await page.screenshot({ path: join(dir, `${name}.png`) }).catch(() => {});
+      if (page.url().startsWith("http")) {
+        const problems = await layoutProblems(page).catch(() => []);
+        evidence.layout.push({ shot: name, problems });
+      }
+    };
+    const { ctx, id } = await launchRabby(join(run.dir, "passes", `rabby-profile-${walletLookName(LOOK)}`), LOOK);
     const watch = (p: Page) => {
       p.on("console", (m) => m.type() === "error" && evidence.errors.push(`${p.url()}: ${m.text().slice(0, 240)}`));
       p.on("pageerror", (e) => evidence.errors.push(`${p.url()}: ${e.message.slice(0, 240)}`));
@@ -253,10 +290,14 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           await popup.waitForTimeout(4_000);
           const text = await popupText(popup);
           await shot(popup, `${label}-popup-${n}`);
-          const isTx =
-            /Interact contract|Simulation Results|Simulation Failed|Unknown Signature Type|Contract Call|Send Token/i.test(
-              text,
-            );
+          const isTx = rabbyMentions(
+            "Interact contract",
+            "Simulation Results",
+            "Simulation Failed",
+            "Unknown Signature Type",
+            "Contract Call",
+            "Send Token",
+          ).test(text);
           if (!isTx) {
             evidence.popups.push({ label, n, kind: "other", text: text.slice(0, 400) });
             if (await readAlerts(popup)) await shot(popup, `${label}-popup-${n}-alert-read`);
@@ -266,7 +307,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           const first = !checked;
           checked = true;
           let raw = "";
-          const viewRaw = popup.getByText(/^View Raw$/i).first();
+          const viewRaw = popup.getByText(rabbySays("View Raw")).first();
           if (await viewRaw.isVisible().catch(() => false)) {
             await viewRaw.click().catch(() => {});
             await popup.waitForTimeout(1_500);
@@ -318,10 +359,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         expect(checked, `${label}: Rabby asked for a transaction`).toBe(true);
       };
       const setGasLimit = async (popup: Page, name: string, gas: bigint) => {
-        await popup
-          .getByText(/^Advanced Settings$/)
-          .first()
-          .click();
+        await popup.getByText(rabbySays("Advanced Settings")).first().click();
         const input = popup.locator("input.popup-input").first();
         await input.waitFor({ timeout: 10_000 });
         await input.click();
@@ -330,7 +368,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await shot(popup, `${name}-gas-limit`);
         const ok = popup
           .locator(".ant-drawer-content, .ant-modal-content")
-          .getByRole("button", { name: "Confirm" })
+          .getByRole("button", { name: rabbySays("Confirm") })
           .last();
         const box = await ok.boundingBox();
         if (box) await rawClick(popup, box);
@@ -342,13 +380,20 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
       const open = async (port: number) => {
         const page = await ctx.newPage();
         watch(page);
-        // English unless a picture asked for another language
+        await page.setViewportSize(WALLET_VIEWPORT[LOOK.size]);
+        // English unless a picture asked for another language; Chinese comes from the browser's language, as a new
+        // player's game chooses it
         await page.addInitScript(
-          `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); if (!localStorage.getItem('lingxi.lang')) localStorage.setItem('lingxi.lang','en'); }`,
+          LOOK.lang === "en"
+            ? `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); if (!localStorage.getItem('lingxi.lang')) localStorage.setItem('lingxi.lang','en'); }`
+            : `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); }`,
         );
         await page.goto(`http://localhost:${port}/play.html`);
         await page.locator(".hatch").first().waitFor({ timeout: 120_000 });
         await page.locator("div[data-prerender]").waitFor({ state: "detached", timeout: 60_000 });
+        expect(await page.evaluate(() => document.documentElement.lang), "the game speaks the look's language").toMatch(
+          LOOK.lang === "zh" ? /^zh/ : /^en/,
+        );
         return page;
       };
       const hatch = async (page: Page, name: string) => {
@@ -360,7 +405,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await dismiss(page);
       };
       const record = async (page: Page, name: string, petName: string) => {
-        const r = new MomentRecorder(page, OUT, `moment-${name}`, { lang: "en", name: petName });
+        const r = new MomentRecorder(page, OUT, `moment-${name}`, { lang: LOOK.lang, name: petName });
         await r.start();
         return async () => {
           await page.waitForTimeout(2_000);
@@ -400,10 +445,10 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
 
       // ---- the pass ---------------------------------------------------------------------------------------------
       const page = await open(ports[0]!);
-      await hatch(page, "Pip");
+      await hatch(page, PIP);
       await page.locator(".season-open").click();
       const card = page.locator(".pass-card");
-      await expect(card).toContainText("0.1 OKB, once", { timeout: 120_000 });
+      await expect(card).toContainText(W("0.1 OKB, once", "0.1 OKB，一次"), { timeout: 120_000 });
       await shot(page, "10-season-sheet");
       const before = await passNow("before");
       expect(before.passes, "the wallet holds no pass yet").toEqual([]);
@@ -411,9 +456,12 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
       await test.step("a purchase turned down in Rabby: the game says so, and nothing is taken", async () => {
         await card.locator(".pass-buy .btn.primary").click();
         await walletAsks("11-pass-rejected", { ...PASS, value: PASS_PRICE }, "reject");
-        await expect(card.locator(".pass-note.bad")).toContainText("Nothing was signed, so nothing changed.", {
-          timeout: 60_000,
-        });
+        await expect(card.locator(".pass-note.bad")).toContainText(
+          W("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。"),
+          {
+            timeout: 60_000,
+          },
+        );
         await shot(page, "12-pass-rejected");
         const after = await passNow("after the rejected purchase");
         expect(after.held).toBe(before.held);
@@ -423,10 +471,12 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
 
       await test.step("this season's pass bought at the price shown, checked in Rabby, read back from the chain", async () => {
         const from = (await ps.pub.getBlockNumber()) + 1n;
-        const done = await record(page, "pass-buy", "Pip");
+        const done = await record(page, "pass-buy", PIP);
         await card.locator(".pass-buy .btn.primary").click();
         await walletAsks("13-pass-buy", { ...PASS, value: PASS_PRICE }, "confirm");
-        await expect(card.locator(".pass-note.ok")).toContainText("is yours for good", { timeout: 300_000 });
+        await expect(card.locator(".pass-note.ok")).toContainText(W("is yours for good", "季票永远是你的了"), {
+          timeout: 300_000,
+        });
         await done();
         await shot(page, "14-pass-bought");
         const after = await passNow("after buying the pass");
@@ -446,7 +496,9 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         expect(bought.to.toLowerCase()).toBe(ME.toLowerCase());
         expect(bought.paid).toBe(PASS_PRICE);
         evidence.notes.push(`pass buy gas: limit ${txs[0]!.gasLimit}, used ${txs[0]!.gasUsed}`);
-        await expect(card.locator(".pass-held")).toContainText("Your wallet holds this pass");
+        await expect(card.locator(".pass-held")).toContainText(
+          W("Your wallet holds this pass", "你的钱包已经有这张季票了"),
+        );
       });
 
       await test.step("a pass bought for a friend's address, read back as the friend's", async () => {
@@ -459,7 +511,9 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await shot(page, "15-friend-address");
         await card.locator(".pass-buy .btn.primary").click();
         await walletAsks("16-pass-friend", { ...PASS, value: PASS_PRICE }, "confirm");
-        await expect(card.locator(".pass-note.ok")).toContainText("is on its way to", { timeout: 300_000 });
+        await expect(card.locator(".pass-note.ok")).toContainText(W("is on its way to", "季票已经送到"), {
+          timeout: 300_000,
+        });
         await shot(page, "17-friend-bought");
         const friend = await passNow("the friend after", FRIEND);
         expect(friend.passes).toEqual([season]);
@@ -480,18 +534,18 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await chip.scrollIntoViewIfNeeded();
         await shot(page, "18-wardrobe-season");
         await chip.click();
-        await expect(page.locator(".wd-title")).toContainText(/Blossom watcher|Lantern bearer/);
+        await expect(page.locator(".wd-title")).toContainText(/Blossom watcher|Lantern bearer|赏花人|提灯人/);
         await shot(page, "19-wardrobe-worn");
         await page.keyboard.press("Escape");
-        const yard = page.locator(".room-act", { hasText: "Courtyard" });
+        const yard = page.locator(".room-act", { hasText: W("Courtyard", "小院") });
         await yard.waitFor({ timeout: 120_000 });
         await yard.click();
-        await expect(page.locator(".room-name")).toContainText("Courtyard");
+        await expect(page.locator(".room-name")).toContainText(W("Courtyard", "小院"));
         await shot(page, "20-courtyard");
-        await page.locator(".room-act", { hasText: "Decorate" }).click();
+        await page.locator(".room-act", { hasText: W("Decorate", "布置") }).click();
         const piece = page
           .locator(".decor-piece")
-          .filter({ hasText: /Blossom branch vase|Lantern string/ })
+          .filter({ hasText: /Blossom branch vase|Lantern string|瓶插花枝|灯笼串/ })
           .first();
         await piece.waitFor({ timeout: 60_000 });
         await shot(page, "21-decorate-shelf");
@@ -499,7 +553,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         const box = await page.locator(".stage").boundingBox();
         if (!box) throw new Error("the room is not on the screen");
         await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.62);
-        await expect(page.locator(".decor-count")).toContainText("Courtyard 1 of 8");
+        await expect(page.locator(".decor-count")).toContainText(W("Courtyard 1 of 8", "小院 1/8"));
         await page.locator(".decor-bar .btn.primary").first().click();
         // a placement is saved through the server, never a transaction: any popup here is a finding
         const popup = await nextPopup(ctx, id, 6_000);
@@ -546,7 +600,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
 
       // ---- the keepsake -----------------------------------------------------------------------------------------
       const page2 = await open(ports[1]!);
-      await hatch(page2, "Bao");
+      await hatch(page2, BAO);
       let pet = 0n;
       await test.step("the pet kept with the wallet (PetRegistry), checked in Rabby", async () => {
         await sheet(page2, "me");
@@ -576,7 +630,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         });
         expect(owner.toLowerCase(), "kept, owned by the Rabby account").toBe(ME.toLowerCase());
         const row = page2.locator(".ks-row").last();
-        await expect(row).toContainText("Keepsake opens on X Layer", { timeout: 60_000 });
+        await expect(row).toContainText(W("Keepsake opens on X Layer", "纪念在 X Layer 上"), { timeout: 60_000 });
         await shot(page2, "32-kept-keepsake-not-yet");
       });
 
@@ -625,21 +679,21 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await make.click();
         await expect(page2.locator(".fam-modal .ks-unnamed")).toContainText(`Lingxi #${pet}`, { timeout: 60_000 });
         await shot(page2, "36a-confirm-name-not-on-chain");
-        await page2.locator(".fam-modal .btn", { hasText: "Not now" }).click();
+        await page2.locator(".fam-modal .btn", { hasText: W("Not now", "先不了") }).click();
         // as the confirm says: "Name on chain" on this page
-        const claim = page2.locator(".keeping", { hasText: "Name on chain" });
+        const claim = page2.locator(".keeping", { hasText: W("Name on chain", "链上名字") });
         await claim.scrollIntoViewIfNeeded();
-        await expect(claim.locator("#chain-name")).toHaveValue("Bao");
+        await expect(claim.locator("#chain-name")).toHaveValue(BAO);
         await shot(page2, "36b-name-claim");
-        await claim.getByRole("button", { name: "Claim this name" }).click();
+        await claim.getByRole("button", { name: W("Claim this name", "认领这个名字") }).click();
         await walletAsks(
           "36c-name",
           { to: look, abi: petLookAbi as Abi, fn: "setName", value: 0n, name: "PetLook", gas: GAS.registry },
           "confirm",
         );
-        await expect(claim).toContainText("Known on chain as Bao", { timeout: 300_000 });
+        await expect(claim).toContainText(W(`Known on chain as ${BAO}`, `在链上叫做${BAO}`), { timeout: 300_000 });
         expect(await ps.pub.readContract({ address: look, abi: petLookAbi, functionName: "nameOf", args: [pet] })).toBe(
-          "Bao",
+          BAO,
         );
         await shot(page2, "36d-name-claimed");
       });
@@ -651,7 +705,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await shot(page2, "36-keepsake-ready");
         const held0 = await ps.pub.getBalance({ address: ps.keepsakes });
         const from = (await ps.pub.getBlockNumber()) + 1n;
-        const done = await record(page2, "keepsake-make", "Bao");
+        const done = await record(page2, "keepsake-make", BAO);
         await make.click();
         await expect(page2.locator(".fam-modal")).toContainText("0.05 OKB");
         await page2.waitForTimeout(1_500);
@@ -706,7 +760,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           }),
         );
         writeFileSync(join(dir, `keepsake-${ks}-chain.svg`), svg);
-        expect(svg).toContain("Bao");
+        expect(svg).toContain(BAO);
         const [tx] = await decodedSince(ps.keepsakes, keepsakesAbi as Abi, from);
         expect(tx).toMatchObject({ status: "success", call: "make", value: KEEPSAKE_PRICE });
         expect(tx!.from.toLowerCase()).toBe(ME.toLowerCase());
@@ -728,14 +782,14 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         );
         expect(shown, "the game shows the page exactly as the chain draws it").toBe(svg);
         await page2.locator(".ks-page-card .btn.primary").click();
-        await expect(row).toContainText(`See keepsake #${ks}`);
+        await expect(row).toContainText(W(`See keepsake #${ks}`, `看纪念 #${ks}`));
         await shot(page2, "40-keepsake-row-made");
       });
 
       await test.step("its frame on the Decorate shelf, stood at home", async () => {
         await page2.keyboard.press("Escape");
-        await page2.locator(".room-act", { hasText: "Decorate" }).click();
-        const frame = page2.locator(".decor-piece", { hasText: "Full-month portrait" });
+        await page2.locator(".room-act", { hasText: W("Decorate", "布置") }).click();
+        const frame = page2.locator(".decor-piece", { hasText: W("Full-month portrait", "满月照") });
         await frame.waitFor({ timeout: 120_000 });
         await shot(page2, "41-frame-shelf");
         await frame.click();

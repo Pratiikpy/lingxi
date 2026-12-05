@@ -15,6 +15,53 @@ export const RABBY_EXT = join(__dirname, "..", "fixtures", "rabby", "ext");
 
 type Box = { x: number; y: number; width: number; height: number };
 
+/**
+ * Rabby's words in the two languages its window shows here: English, and Simplified Chinese when the browser's language
+ * is Chinese (Rabby follows it on first run, as a Chinese player's Rabby does). Taken from Rabby's own
+ * locales/{en,zh-CN}/messages.json in the pinned build.
+ */
+const RABBY_WORDS: Record<string, string> = {
+  "I already have an address": "我已经有一个地址",
+  "Seed Phrase or Private Key": "助记词或私钥",
+  "Private Key": "私钥",
+  Next: "下一步",
+  Confirm: "确认",
+  "Address Imported": "地址已导入",
+  "Modify RPC URL": "修改 RPC URL",
+  Save: "保存",
+  Add: "添加",
+  Connect: "连接",
+  Sign: "签名",
+  Approve: "授权",
+  Allow: "允许",
+  Cancel: "取消",
+  "Ignore all": "忽略所有|忽略全部",
+  "View Raw": "查看原始数据",
+  "Advanced Settings": "高级设置",
+  "Interact contract": "与合约交互",
+  "Simulation Results": "交易模拟结果",
+  "Simulation Failed": "交易模拟失败",
+  "Unknown Signature Type": "未知签名类型",
+  "Contract Call": "合约调用",
+  "Send Token": "发送代币",
+};
+/** a word as a pattern; Chinese words allow a space between characters, as Rabby's buttons draw two-character words
+ * ("确 认", antd's spacing) */
+const esc = (w: string) => {
+  const e = w.replace(/[.*+?^${}()[\]\\]/g, "\\$&");
+  return /[㐀-鿿]/.test(w) ? [...e].join("\\s?") : e;
+};
+/** A pattern for Rabby's words in either language: `rabbySays("Confirm", "Sign")` is /^(Confirm|确认|Sign|签名)$/. */
+export function rabbySays(...words: string[]): RegExp {
+  const all = words.flatMap((w) => [esc(w), ...(RABBY_WORDS[w] ? RABBY_WORDS[w]!.split("|").map(esc) : [])]);
+  return new RegExp(`^(${all.join("|")})$`, "i");
+}
+/** The same words found anywhere in a popup's text. */
+export function rabbyMentions(...words: string[]): RegExp {
+  const all = words.flatMap((w) => [esc(w), ...(RABBY_WORDS[w] ? RABBY_WORDS[w]!.split("|").map(esc) : [])]);
+  return new RegExp(`(${all.join("|")})`, "i");
+}
+
 /** Raw input events at a box's centre: Playwright's own click can drop on Rabby's popup (guide §4.5). */
 export async function rawClick(page: Page, box: Box): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
@@ -32,11 +79,39 @@ export async function rawClick(page: Page, box: Box): Promise<void> {
   await cdp.detach().catch(() => {});
 }
 
+/**
+ * The look a wallet journey is played in (plan 47 step 4): a phone-sized or desktop game page, light or dark, English or
+ * Chinese. It comes from LINGXI_RABBY_LOOK (`phone-dark-zh`); the default is the look the journeys were first played in,
+ * desktop, light, English. Rabby's own popups stay desktop windows whatever the look, as a phone-sized browser window
+ * with an extension gets them; the colour scheme is the browser's, so Rabby follows it as it would on that machine.
+ * Chinese is the browser's language (navigator.language), which is how the game chooses it for a new player; Rabby
+ * keeps the browser's interface language (chrome.i18n), which the window keeps in English here.
+ */
+export interface WalletLook {
+  size: "phone" | "desktop";
+  scheme: "light" | "dark";
+  lang: "en" | "zh";
+}
+export const DEFAULT_WALLET_LOOK: WalletLook = { size: "desktop", scheme: "light", lang: "en" };
+/** The game page's size in each look; the browser window (and so Rabby's popups) stays at the desktop size. */
+export const WALLET_VIEWPORT = { phone: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 } } as const;
+
+export function walletLook(spec = process.env.LINGXI_RABBY_LOOK): WalletLook {
+  if (!spec) return DEFAULT_WALLET_LOOK;
+  const m = /^(phone|desktop)-(light|dark)-(en|zh)$/.exec(spec.trim());
+  if (!m) throw new Error(`LINGXI_RABBY_LOOK is "${spec}"; it is <phone|desktop>-<light|dark>-<en|zh>`);
+  return { size: m[1] as WalletLook["size"], scheme: m[2] as WalletLook["scheme"], lang: m[3] as WalletLook["lang"] };
+}
+export const walletLookName = (l: WalletLook): string => `${l.size}-${l.scheme}-${l.lang}`;
+export const isDefaultLook = (l: WalletLook): boolean => walletLookName(l) === walletLookName(DEFAULT_WALLET_LOOK);
+
 /** A Chrome profile with Rabby loaded, headed (extensions need a window), and Rabby's extension id. */
-export async function launchRabby(profile: string, viewport = { width: 1280, height: 800 }) {
+export async function launchRabby(profile: string, look: WalletLook = DEFAULT_WALLET_LOOK) {
   const ctx = await chromium.launchPersistentContext(profile, {
     headless: false,
-    viewport,
+    viewport: WALLET_VIEWPORT.desktop,
+    colorScheme: look.scheme,
+    ...(look.lang === "zh" ? { locale: "zh-CN" } : {}),
     args: [`--disable-extensions-except=${RABBY_EXT}`, `--load-extension=${RABBY_EXT}`],
   });
   let id = "";
@@ -61,19 +136,16 @@ export async function setUpRabby(
   const password = `lingxi-rabby-${Date.now()}`;
   const rabby = await ctx.newPage();
   await rabby.goto(`chrome-extension://${id}/index.html#/new-user/guide`);
-  await rabby.getByRole("button", { name: "I already have an address" }).click();
-  await rabby
-    .getByText(/Seed Phrase or Private Key/i)
-    .first()
-    .click();
-  await rabby.getByText("Private Key", { exact: true }).click();
+  await rabby.getByRole("button", { name: rabbySays("I already have an address") }).click();
+  await rabby.getByText(rabbyMentions("Seed Phrase or Private Key")).first().click();
+  await rabby.getByText(rabbySays("Private Key")).first().click();
   await rabby.locator("textarea, input").first().click();
   await rabby.keyboard.type(o.key, { delay: 5 });
   await expect(
     rabby.getByText(new RegExp(o.addressStart, "i")).first(),
     "Rabby reads the address the key belongs to",
   ).toBeVisible();
-  await rabby.getByRole("button", { name: "Next" }).click();
+  await rabby.getByRole("button", { name: rabbySays("Next") }).click();
   const pw = rabby.locator('input[type="password"]');
   await pw.nth(0).fill(password);
   await pw.nth(1).fill(password);
@@ -84,23 +156,47 @@ export async function setUpRabby(
     ((await usage.getAttribute("aria-checked")) === "true" || (await usage.isChecked().catch(() => false)))
   )
     await usage.click();
+  // the switch slides for a moment: the picture is taken once it reads off, so it shows the choice made
+  if (await usage.count()) await expect(usage, "usage data left off").not.toHaveAttribute("aria-checked", "true");
+  await rabby.waitForTimeout(400);
   await o.shot(rabby, "01-password");
-  await rabby.getByRole("button", { name: "Confirm" }).click();
-  await expect(rabby.getByText("Address Imported")).toBeVisible({ timeout: 30_000 });
+  await rabby.getByRole("button", { name: rabbySays("Confirm") }).click();
+  await expect(rabby.getByText(rabbySays("Address Imported"))).toBeVisible({ timeout: 30_000 });
   await o.shot(rabby, "02-imported");
 
   // X Layer's RPC in Rabby: the fork, so every read and every transaction stays on it
   if (!o.rpc) return rabby;
   await rabby.goto(`chrome-extension://${id}/index.html#/custom-rpc`);
-  await rabby.getByRole("button", { name: "Modify RPC URL" }).click();
-  const search = rabby.locator('input[placeholder*="earch" i]').first();
+  await rabby.getByRole("button", { name: rabbySays("Modify RPC URL") }).click();
+  const search = rabby.locator('input[placeholder*="earch" i], input[placeholder*="搜索"]').first();
   if (await search.count()) await search.fill("X Layer");
-  await rabby.getByText("X Layer", { exact: true }).first().click();
+  // the chain list slides up: a press while it moves can miss the row, so it is pressed until the chain's RPC form (a
+  // second drawer with an input of its own) has opened over the list
+  const inputs = await rabby.locator("input").count();
+  for (let i = 0; i < 4; i++) {
+    await rabby.waitForTimeout(600);
+    // raw input at the row's drawn box: Playwright's own click can drop on Rabby's repainting list (as on its popups)
+    const row = rabby
+      .locator(".select-chain-item-name", { hasText: /^X Layer$/ })
+      .filter({ visible: true })
+      .first();
+    const box = await row.boundingBox();
+    if (box) await rawClick(rabby, box);
+    else await rabby.getByText("X Layer", { exact: true }).first().click();
+    const opened = await expect
+      .poll(() => rabby.locator("input").count(), { timeout: 3_000 })
+      .toBeGreaterThan(inputs)
+      .then(
+        () => true,
+        () => false,
+      );
+    if (opened) break;
+  }
   const url = rabby.locator("input").last();
   await url.fill(o.rpc);
   await o.shot(rabby, "03-rpc");
   await rabby
-    .getByRole("button", { name: /^(Save|Confirm|Add)$/ })
+    .getByRole("button", { name: rabbySays("Save", "Confirm", "Add") })
     .first()
     .click();
   await expect(rabby.getByText(o.rpc).first(), "the fork is X Layer's RPC in Rabby").toBeVisible({
@@ -137,7 +233,7 @@ export const popupText = async (popup: Page): Promise<string> =>
  * go on: "Ignore all", as a player who knows this site would (guide §4.6). True when there was one.
  */
 export async function readAlerts(popup: Page): Promise<boolean> {
-  const ignore = popup.getByText(/^Ignore all$/i).first();
+  const ignore = popup.getByText(rabbySays("Ignore all")).first();
   if (!(await ignore.isVisible().catch(() => false))) return false;
   const ib = await ignore.boundingBox().catch(() => null);
   if (ib) await rawClick(popup, ib);
@@ -150,7 +246,9 @@ export async function pressMain(popup: Page, tries = 40): Promise<boolean> {
   for (let i = 0; i < tries && !popup.isClosed(); i++) {
     await readAlerts(popup);
     const cta = popup
-      .getByRole("button", { name: /^(Connect|Confirm|Sign|Approve|Switch network|Add|Allow)$/ })
+      .getByRole("button", {
+        name: rabbySays("Connect", "Confirm", "Sign", "Approve", "Switch network", "Add", "Allow"),
+      })
       .first();
     const box = (await cta.isVisible().catch(() => false)) ? await cta.boundingBox().catch(() => null) : null;
     if (box && (await cta.isEnabled().catch(() => false))) {
@@ -166,7 +264,7 @@ export async function pressMain(popup: Page, tries = 40): Promise<boolean> {
 /** Presses a popup's Cancel (or Reject); true when pressed. */
 export async function pressCancel(popup: Page): Promise<boolean> {
   for (let i = 0; i < 20 && !popup.isClosed(); i++) {
-    const no = popup.getByRole("button", { name: /^(Cancel|Reject)$/ }).first();
+    const no = popup.getByRole("button", { name: rabbySays("Cancel", "Reject") }).first();
     const box = (await no.isVisible().catch(() => false)) ? await no.boundingBox().catch(() => null) : null;
     if (box) {
       await rawClick(popup, box);
@@ -196,7 +294,9 @@ export async function drainPopups(
       await shot(popup, `${label}-popup-${n}`);
       if (await readAlerts(popup)) await shot(popup, `${label}-popup-${n}-alert-read`);
       const cta = popup
-        .getByRole("button", { name: /^(Connect|Confirm|Sign|Approve|Switch network|Add|Allow)$/ })
+        .getByRole("button", {
+          name: rabbySays("Connect", "Confirm", "Sign", "Approve", "Switch network", "Add", "Allow"),
+        })
         .first();
       const box = (await cta.isVisible().catch(() => false)) ? await cta.boundingBox().catch(() => null) : null;
       if (box && (await cta.isEnabled().catch(() => false))) {

@@ -16,11 +16,15 @@ import { useSaveFileUi } from "./saveFileUi";
 import { type GameParts, loadGame } from "./gameParts";
 import { WARM_AFTER_MS } from "../game/warm";
 import { play } from "../game/sound";
+import { usePageMeta } from "../i18n/pageMeta";
 
 /** How often a loaded game checks for a calm moment to take over. */
 const CALM_CHECK_MS = 400;
 
 export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) => void; onFail: () => void }) {
+  // the page under this screen speaks the player's language from the first moment, as the full game's does (P47-10):
+  // its lang, title and description were English for a Chinese player until the game took over
+  usePageMeta("play");
   useEffect(() => {
     let over = false;
     let fingerDown = false;

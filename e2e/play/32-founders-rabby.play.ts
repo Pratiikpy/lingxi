@@ -18,7 +18,7 @@
  * light and dark: the sale card, the confirm screens, the home notice, the Pet page row, the shop card, the proof page,
  * founders.html and the Clearing's plaque. Evidence goes to qa/play/<today>/founders.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type BrowserContext, type Page } from "@playwright/test";
 import {
@@ -26,30 +26,48 @@ import {
   type Hash,
   decodeFunctionData,
   formatEther,
+  hexToString,
   parseEventLogs,
   toFunctionSelector,
   toHex,
 } from "viem";
 import { founderEggsAbi } from "../../packages/chain/src/founderEggsAbi";
+import { founderLookAbi } from "../../packages/chain/src/founderLookAbi";
+import { petRegistryAbi } from "../../packages/chain/src/registryAbi";
 import { testAccount } from "../harness/run";
 import { start, stop, waitFor, answers, type Started } from "../harness/procs";
 import { dismiss, expect, sheet } from "../fixtures";
 import { type Founders, startFounders } from "../helpers/founders";
 import { MomentRecorder, type Moment } from "../helpers/frames";
+import { layoutProblems, type LayoutProblem } from "../helpers/layout";
 import {
+  WALLET_VIEWPORT,
+  isDefaultLook,
   launchRabby,
   nextPopup,
   popupText,
   pressCancel,
   pressMain,
   rawClick,
+  rabbyMentions,
+  rabbySays,
   readAlerts,
   setUpRabby,
+  walletLook,
+  walletLookName,
 } from "../helpers/rabby";
 import { onTheGreen } from "../helpers/village";
 import { test } from "./play";
 
-const OUT = join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "founders");
+/** the look the wallet journey is played in (LINGXI_RABBY_LOOK, helpers/rabby.ts); the default keeps its first folder */
+const LOOK = walletLook();
+const DAY = join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10));
+const OUT = isDefaultLook(LOOK) ? join(DAY, "founders") : join(DAY, "rabby-looks", `founders-${walletLookName(LOOK)}`);
+/** the game's words in the look's language */
+const W = (en: string, zh: string) => (LOOK.lang === "zh" ? zh : en);
+/** the pets' names as a player of that language gives them */
+const DAWN = W("Dawn", "晨光");
+const EMBER = W("Ember", "小焰");
 const ACCOUNT = testAccount(5);
 const ME = ACCOUNT.address;
 const KEY = toHex(ACCOUNT.getHdKey().privateKey!);
@@ -62,13 +80,139 @@ const short = (a: string) => `${a.slice(0, 8)}...${a.slice(-6)}`.toLowerCase();
 let f: Founders;
 const games: Array<Started & { child?: import("node:child_process").ChildProcess }> = [];
 /** everything the chain and Rabby said, written as evidence */
-const evidence: { popups: unknown[]; chain: unknown[]; moments: Moment[]; errors: string[]; notes: string[] } = {
+const evidence: {
+  look: string;
+  popups: unknown[];
+  chain: unknown[];
+  moments: Moment[];
+  errors: string[];
+  notes: string[];
+  layout: Array<{ shot: string; problems: LayoutProblem[] }>;
+} = {
+  look: walletLookName(LOOK),
+  layout: [],
   popups: [],
   chain: [],
   moments: [],
   errors: [],
   notes: [],
 };
+/**
+ * The founder pictures as the chain draws them on the fork, written so the dawn palettes can be judged before
+ * FounderLook's art is frozen: each founder's tokenURI through the registry, as any wallet or market reads it, and its
+ * picture in each of the three lines (gentle, bold, curious) at its own stage and grown up, plus the dawn shell (stage
+ * 0), drawn by the registry's renderer and by mainnet's FounderLook at its mainnet address (the fork carries mainnet's
+ * state, so its palettes are mainnet's). The palettes of both are read and compared. SVGs and PNG renders go to
+ * <OUT>/founder-pictures.
+ */
+async function founderPictures(ctx: BrowserContext, pets: bigint[], runDir: string): Promise<void> {
+  const dir = join(OUT, "founder-pictures");
+  mkdirSync(dir, { recursive: true });
+  const fork = JSON.parse(readFileSync(join(runDir, "founders", "deployment.json"), "utf8")) as { registry: Address };
+  const mainnet = JSON.parse(
+    readFileSync(join(__dirname, "..", "..", "packages", "chain", "deployments", "xlayer.json"), "utf8"),
+  ) as { registry: Address; founderLook?: Address };
+  const renderer = await f.pub.readContract({ address: fork.registry, abi: petRegistryAbi, functionName: "renderer" });
+  const looks: Array<{ who: string; at: Address }> = [{ who: "registry-renderer", at: renderer }];
+  if (mainnet.founderLook && mainnet.founderLook.toLowerCase() !== renderer.toLowerCase()) {
+    const code = await f.pub.getCode({ address: mainnet.founderLook });
+    if (code && code !== "0x") looks.push({ who: "mainnet-founderlook", at: mainnet.founderLook });
+    else evidence.notes.push(`mainnet FounderLook ${mainnet.founderLook} has no code on the fork`);
+  }
+  const palettes: Record<string, unknown> = {};
+  for (const l of looks) {
+    const pal = [];
+    for (let i = 0n; i < 4n; i++)
+      pal.push(await f.pub.readContract({ address: l.at, abi: founderLookAbi, functionName: "palette", args: [i] }));
+    const frozen = await f.pub.readContract({ address: l.at, abi: founderLookAbi, functionName: "artFrozen" });
+    palettes[l.who] = { address: l.at, artFrozen: frozen, palettes: pal };
+  }
+  const same =
+    looks.length > 1 &&
+    JSON.stringify((palettes[looks[0]!.who] as { palettes: unknown }).palettes) ===
+      JSON.stringify((palettes[looks[1]!.who] as { palettes: unknown }).palettes);
+  const files: string[] = [];
+  const write = (name: string, svg: string) => {
+    writeFileSync(join(dir, `${name}.svg`), svg);
+    files.push(name);
+  };
+  const LINES = ["gentle", "bold", "curious"] as const;
+  for (const pet of pets) {
+    if (!pet) continue;
+    // as a wallet reads it: the registry's tokenURI, its JSON and its picture
+    const uri = await f.pub.readContract({
+      address: fork.registry,
+      abi: petRegistryAbi,
+      functionName: "tokenURI",
+      args: [pet],
+    });
+    const json = JSON.parse(Buffer.from(uri.split(",")[1]!, "base64").toString("utf8")) as {
+      name: string;
+      image: string;
+      attributes: unknown;
+    };
+    writeFileSync(join(dir, `pet-${pet}-tokenURI.json`), JSON.stringify(json, null, 2));
+    write(`pet-${pet}-tokenURI`, Buffer.from(json.image.split(",")[1]!, "base64").toString("utf8"));
+    const { state } = await f.pub.readContract({
+      address: fork.registry,
+      abi: petRegistryAbi,
+      functionName: "pet",
+      args: [pet],
+    });
+    const stage = Number((state >> 148n) & 7n);
+    const ownLine = Number((state >> 152n) & 3n);
+    evidence.notes.push(`founder pet ${pet}: "${json.name}", line ${LINES[ownLine] ?? ownLine}, stage ${stage}`);
+    // the same state in each line, at its own stage and grown up, and as an egg (the dawn shell)
+    const withLook = (line: number, st: number) =>
+      (state & ~((3n << 152n) | (7n << 148n))) | (BigInt(line) << 152n) | (BigInt(st) << 148n);
+    for (const l of looks) {
+      for (const st of [...new Set([stage, 4])])
+        for (const [line, lineName] of LINES.entries()) {
+          const svg = await f.pub.readContract({
+            address: l.at,
+            abi: founderLookAbi,
+            functionName: "founderSvgOf",
+            args: [withLook(line, st)],
+          });
+          write(`pet-${pet}-${l.who}-${lineName}-stage${st}`, hexToString(svg));
+        }
+      const shell = await f.pub.readContract({
+        address: l.at,
+        abi: founderLookAbi,
+        functionName: "founderSvgOf",
+        args: [withLook(ownLine, 0)],
+      });
+      write(`pet-${pet}-${l.who}-shell`, hexToString(shell));
+    }
+  }
+  // the PNG renders: each SVG drawn by the browser at 384 px on the game's paper colour
+  const page = await ctx.newPage();
+  await page.setViewportSize({ width: 400, height: 400 });
+  for (const name of files) {
+    const svg = readFileSync(join(dir, `${name}.svg`), "utf8");
+    await page.setContent(
+      `<body style="margin:0;background:#f6efe2;display:grid;place-items:center;height:400px"><img style="width:384px;height:384px;image-rendering:pixelated" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}"></body>`,
+    );
+    await page.waitForFunction(() => (document.querySelector("img") as HTMLImageElement).complete);
+    const drawn = await page.evaluate(() => (document.querySelector("img") as HTMLImageElement).naturalWidth > 0);
+    if (!drawn) evidence.notes.push(`${name}.svg did not draw in the browser`);
+    await page.screenshot({ path: join(dir, `${name}.png`) });
+  }
+  await page.close();
+  writeFileSync(
+    join(dir, "palettes.json"),
+    JSON.stringify(
+      { palettes, sameOnBoth: same, pictures: files },
+      (_, v) => (typeof v === "bigint" ? v.toString() : v),
+      2,
+    ),
+  );
+  evidence.notes.push(
+    `founder pictures: ${files.length} SVGs and PNGs; drawn by ${looks.map((l) => `${l.who} ${l.at}`).join(" and ")}; palettes ${looks.length > 1 ? (same ? "the same on both" : "DIFFER between them") : "read from one"}`,
+  );
+  expect(existsSync(join(dir, "palettes.json"))).toBe(true);
+}
+
 const save = () =>
   writeFileSync(
     join(OUT, "evidence.json"),
@@ -125,6 +269,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
   });
 
   test("the founder screens as pictures: two sizes, both languages, light and dark", async ({ browser }) => {
+    test.skip(!isDefaultLook(LOOK), "the founder pictures are taken in all eight looks by the default run");
     test.setTimeout(60 * 60_000);
     const dir = join(OUT, "pictures");
     mkdirSync(dir, { recursive: true });
@@ -326,8 +471,18 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
     test.setTimeout(60 * 60_000);
     const dir = join(OUT, "rabby");
     mkdirSync(dir, { recursive: true });
-    const shot = (page: Page, name: string) => page.screenshot({ path: join(dir, `${name}.png`) }).catch(() => {});
-    const { ctx, id } = await launchRabby(join(run.dir, "founders", "rabby-profile"));
+    /**
+     * A screen kept: Rabby's own pages as they are; a game page also measured for what a person would call broken at
+     * this size and scheme (helpers/layout.ts), the problems written beside the picture's name.
+     */
+    const shot = async (page: Page, name: string) => {
+      await page.screenshot({ path: join(dir, `${name}.png`) }).catch(() => {});
+      if (page.url().startsWith("http")) {
+        const problems = await layoutProblems(page).catch(() => []);
+        evidence.layout.push({ shot: name, problems });
+      }
+    };
+    const { ctx, id } = await launchRabby(join(run.dir, "founders", `rabby-profile-${walletLookName(LOOK)}`), LOOK);
     const watch = (p: Page) => {
       p.on("console", (m) => m.type() === "error" && evidence.errors.push(`${p.url()}: ${m.text().slice(0, 240)}`));
       p.on("pageerror", (e) => evidence.errors.push(`${p.url()}: ${e.message.slice(0, 240)}`));
@@ -398,7 +553,12 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           await popup.waitForTimeout(4_000);
           const text = await popupText(popup);
           await shot(popup, `${label}-popup-${n}`);
-          const isTx = /Interact contract|Simulation Results|Unknown Signature Type|Contract Call/i.test(text);
+          const isTx = rabbyMentions(
+            "Interact contract",
+            "Simulation Results",
+            "Unknown Signature Type",
+            "Contract Call",
+          ).test(text);
           if (!isTx) {
             evidence.popups.push({ label, n, kind: "other", text: text.slice(0, 400) });
             if (await readAlerts(popup)) await shot(popup, `${label}-popup-${n}-alert-read`);
@@ -409,7 +569,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           checked = true;
           // what the player signs: Rabby's raw transaction, read from its own "View Raw"
           let raw = "";
-          const viewRaw = popup.getByText(/^View Raw$/i).first();
+          const viewRaw = popup.getByText(rabbySays("View Raw")).first();
           if (await viewRaw.isVisible().catch(() => false)) {
             await viewRaw.click().catch(() => {});
             await popup.waitForTimeout(1_500);
@@ -450,10 +610,13 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
             if (want.value > 0n) {
               expect
                 .soft(text, `${label}: Rabby shows exactly ${formatEther(want.value)} OKB leaving`)
-                .toMatch(new RegExp(`-\\s*${formatEther(want.value).replace(".", "\\.")}0*\\s*OKB`));
+                // English Rabby writes "- 0.1 OKB"; Chinese Rabby "支付 OKB 0.1 OKB" (pay)
+                .toMatch(new RegExp(`(-|支付\\s*OKB)\\s*${formatEther(want.value).replace(".", "\\.")}0*\\s*OKB`));
               expect.soft(all, `${label}: the raw value is ${toHex(want.value)}`).toContain(toHex(want.value).slice(2));
             } else {
-              expect.soft(text, `${label}: no OKB leaves the wallet beyond gas`).not.toMatch(/-\s*\d[\d.,]*\s*OKB/);
+              expect
+                .soft(text, `${label}: no OKB leaves the wallet beyond gas`)
+                .not.toMatch(/-\s*\d[\d.,]*\s*OKB|支付\s*OKB\s*(0?\.\d*[1-9]|[1-9])[\d.,]*\s*OKB/);
             }
           }
           if (decide === "reject" && first) {
@@ -472,10 +635,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       };
 
       const setGasLimit = async (popup: Page, name: string) => {
-        await popup
-          .getByText(/^Advanced Settings$/)
-          .first()
-          .click();
+        await popup.getByText(rabbySays("Advanced Settings")).first().click();
         const input = popup.locator("input.popup-input").first();
         await input.waitFor({ timeout: 10_000 });
         await input.click();
@@ -484,7 +644,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
         await shot(popup, `${name}-gas-limit`);
         const ok = popup
           .locator(".ant-drawer-content, .ant-modal-content")
-          .getByRole("button", { name: "Confirm" })
+          .getByRole("button", { name: rabbySays("Confirm") })
           .last();
         const box = await ok.boundingBox();
         if (box) await rawClick(popup, box);
@@ -495,17 +655,24 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       const open = async (port: number) => {
         const page = await ctx.newPage();
         watch(page);
+        await page.setViewportSize(WALLET_VIEWPORT[LOOK.size]);
+        // English is chosen in the game; Chinese comes from the browser's language, as a new player's game chooses it
         await page.addInitScript(
-          `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); localStorage.setItem('lingxi.lang','en'); }`,
+          LOOK.lang === "en"
+            ? `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); localStorage.setItem('lingxi.lang','en'); }`
+            : `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); }`,
         );
         await page.goto(`http://localhost:${port}/play.html`);
         await page.locator(".hatch").first().waitFor({ timeout: 120_000 });
         await page.locator("div[data-prerender]").waitFor({ state: "detached", timeout: 60_000 });
         await page.locator(".founder-card .founder-terms").waitFor({ timeout: 120_000 });
+        expect(await page.evaluate(() => document.documentElement.lang), "the game speaks the look's language").toMatch(
+          LOOK.lang === "zh" ? /^zh/ : /^en/,
+        );
         return page;
       };
-      const record = async (page: Page, name: string, lang: "en" | "zh", petName?: string) => {
-        const r = new MomentRecorder(page, OUT, `moment-${name}`, { lang, name: petName });
+      const record = async (page: Page, name: string, petName?: string) => {
+        const r = new MomentRecorder(page, OUT, `moment-${name}`, { lang: LOOK.lang, name: petName });
         await r.start();
         return async () => {
           await page.waitForTimeout(2_000);
@@ -516,10 +683,13 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
         };
       };
 
+      /** the pets made founders in this run: the one hatched from an egg, then the one crowned */
+      const founderPets: bigint[] = [];
+
       // ---- device 1: a purchase turned down, then one egg bought -------------------------------------------------
       const page = await open(PORTS[0]);
       const card = page.locator(".founder-card");
-      await expect(card).toContainText("0.1 OKB each");
+      await expect(card).toContainText(W("0.1 OKB each", "每颗 0.1 OKB"));
       await shot(page, "10-card");
       const before = await chainNow("before");
       /** the egg numbers this wallet will get: the next ones sold (the pictures test may have bought some first) */
@@ -527,9 +697,12 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       await test.step("the purchase turned down in Rabby: the game says so, and nothing is taken", async () => {
         await card.locator(".founder-buy .btn.primary").click();
         await walletAsks("11-buy-rejected", { to: f.eggs, fn: "buy", value: PRICE }, "reject");
-        await expect(card.locator(".founder-note.bad")).toContainText("Nothing was signed, so nothing changed.", {
-          timeout: 60_000,
-        });
+        await expect(card.locator(".founder-note.bad")).toContainText(
+          W("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。"),
+          {
+            timeout: 60_000,
+          },
+        );
         await shot(page, "12-buy-rejected");
         const after = await chainNow("after the rejected purchase");
         expect(after.held).toBe(before.held);
@@ -539,7 +712,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
 
       await test.step("one egg bought at the price shown, checked in Rabby, read back from the chain", async () => {
         const from = await f.pub.getBlockNumber();
-        const done = await record(page, "buy", "en");
+        const done = await record(page, "buy");
         await card.locator(".founder-buy .btn.primary").click();
         await walletAsks("13-buy", { to: f.eggs, fn: "buy", value: PRICE }, "confirm");
         await expect(card.locator(".founder-note.ok")).toContainText(`#${E1}`, { timeout: 300_000 });
@@ -558,26 +731,28 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           quantity: 1n,
           paid: PRICE,
         });
-        await expect(card).toContainText(`${400 - Number(after.sold)} of 419 left`);
+        await expect(card).toContainText(
+          W(`${400 - Number(after.sold)} of 419 left`, `还剩 ${400 - Number(after.sold)} / 419`),
+        );
       });
 
       await test.step("a pet hatched from egg #1 (FounderEggs.hatch, no OKB), read back from the chain", async () => {
         const from = await f.pub.getBlockNumber();
-        const done = await record(page, "hatch-from-egg", "en", "Dawn");
+        const done = await record(page, "hatch-from-egg", DAWN);
         await page.locator(".founder-choice").click();
         // the field holds a suggested name: cleared first, then typed as a person types
         await page.locator("#pet-name").fill("");
-        await page.locator("#pet-name").pressSequentially("Dawn", { delay: 40 });
-        await expect(page.locator(".hatch-go")).toContainText(`from egg #${E1}`);
+        await page.locator("#pet-name").pressSequentially(DAWN, { delay: 40 });
+        await expect(page.locator(".hatch-go")).toContainText(W(`from egg #${E1}`, `从创始蛋 #${E1} 孵化`));
         await page.click(".hatch-go");
         const confirm = page.locator(".founder-confirm");
-        await expect(confirm).toContainText("cannot be undone");
+        await expect(confirm).toContainText(W("cannot be undone", "不能退回"));
         await shot(page, "15-hatch-confirm");
         await confirm.locator(".btn.primary").click();
         await page.locator(".stage").waitFor({ timeout: 60_000 });
         // the home notice says "founder #1" for 8 s only: watched from before the wallet is answered
         const told = page
-          .locator(".founder-task", { hasText: `founder #${E1}` })
+          .locator(".founder-task", { hasText: W(`founder #${E1}`, `创始 #${E1}`) })
           .waitFor({ timeout: 300_000 })
           .then(() => shot(page, "17-founder-1"));
         await walletAsks("16-hatch", { to: f.eggs, fn: "hatch", value: 0n }, "confirm");
@@ -616,9 +791,12 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           }),
         ).toBe(founded.petId);
         evidence.notes.push(`founder #${E1} is pet ${founded.petId}`);
+        founderPets.push(founded.petId);
         await dismiss(page);
         await sheet(page, "me");
-        await expect(page.locator(".founder-row").first()).toContainText(`Founder #${E1} / 419`);
+        await expect(page.locator(".founder-row").first()).toContainText(
+          W(`Founder #${E1} / 419`, `创始 #${E1} / 419`),
+        );
         await shot(page, "18-pet-page-founder-1");
       });
 
@@ -647,7 +825,9 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           `after two eggs the card ${offered ? "still offers" : "no longer offers"} a purchase: ${(await card2.innerText()).replace(/\s+/g, " ")}`,
         );
         expect.soft(offered, "no purchase offered once the wallet has its two").toBe(0);
-        await expect.soft(card2.locator(".founder-full")).toContainText("as many as one wallet may buy");
+        await expect
+          .soft(card2.locator(".founder-full"))
+          .toContainText(W("as many as one wallet may buy", "到了每个钱包的上限"));
         if (offered) {
           // what a player who presses it meets: refused before any transaction, nothing taken
           const was = await chainNow("before a third egg");
@@ -659,7 +839,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
             await pressCancel(popup);
           }
           await expect(card2.locator(".founder-note.bad")).toContainText(
-            /as many founder eggs as one wallet may buy|Nothing was/,
+            /as many founder eggs as one wallet may buy|Nothing was|已经到上限|没有签名/,
             {
               timeout: 60_000,
             },
@@ -673,7 +853,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
 
       let keptPet = 0n;
       await test.step("a pet kept the ordinary way (PetRegistry), checked in Rabby", async () => {
-        await page2.fill("#pet-name", "Ember");
+        await page2.fill("#pet-name", EMBER);
         await page2.click(".hatch-go");
         await page2.locator(".stage").waitFor({ timeout: 60_000 });
         await page2.waitForTimeout(1_200);
@@ -716,16 +896,18 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
 
       await test.step("crowned with egg #2 (FounderEggs.crown, no OKB), read back from the chain", async () => {
         const from = await f.pub.getBlockNumber();
-        const crown = page2.locator(".founder-row", { hasText: "founder's mark" });
+        const crown = page2.locator(".founder-row", { hasText: W("founder's mark", "创始印记") });
         await crown.scrollIntoViewIfNeeded();
         await shot(page2, "28-crown-row");
-        const done = await record(page2, "crown", "en", "Ember");
+        const done = await record(page2, "crown", EMBER);
         await crown.locator(".btn.primary").click();
-        await expect(page2.locator(".founder-confirm")).toContainText("cannot be undone");
+        await expect(page2.locator(".founder-confirm")).toContainText(W("cannot be undone", "不能退回"));
         await shot(page2, "29-crown-confirm");
         await page2.locator(".founder-confirm .btn.primary").click();
         await walletAsks("30-crown", { to: f.eggs, fn: "crown", value: 0n }, "confirm");
-        await expect(page2.locator(".founder-row b", { hasText: `Founder #${E1 + 1} / 419` })).toBeVisible({
+        await expect(
+          page2.locator(".founder-row b", { hasText: W(`Founder #${E1 + 1} / 419`, `创始 #${E1 + 1} / 419`) }),
+        ).toBeVisible({
           timeout: 300_000,
         });
         await done();
@@ -752,6 +934,11 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
             args: [BigInt(E1 + 1)],
           }),
         ).toBe(keptPet);
+      });
+      founderPets.push(keptPet);
+
+      await test.step("the founders' pictures as X Layer draws them, in each line, for the palettes' check", async () => {
+        await founderPictures(ctx, founderPets, run.dir);
       });
       save();
       expect.soft(evidence.errors, "no console or page errors in the game").toEqual([]);
