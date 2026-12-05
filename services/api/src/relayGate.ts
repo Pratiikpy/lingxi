@@ -82,7 +82,8 @@ export async function checkRelayAuth(
   const now = deps.now();
   if (Math.abs(now / 1000 - a.time) > WINDOW_S) return { ok: false, reason: "expired" };
   // signed before this server's book began: it may have been used before a restart, which the book no longer knows
-  if (a.time * 1000 < deps.nonces.startedAt) return { ok: false, reason: "expired" };
+  // (whole seconds, as the signature carries its time: a request signed in the second the server began is taken)
+  if (a.time < Math.floor(deps.nonces.startedAt / 1000)) return { ok: false, reason: "expired" };
   let signer: Address;
   try {
     signer = await recoverMessageAddress({
