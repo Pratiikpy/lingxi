@@ -28,8 +28,11 @@ const STAY = new Set(["lingxi.session.v1", "lingxi.device.v1", "lingxi.reminders
 const BEFORE = "lingxi.before-move.v1";
 const MOVED = "lingxi.moved.v1";
 const ARRIVED = "lingxi.arrived";
-/** Never part of a save that travels: a tab's stamps, and the copies the save module keeps (save.ts). */
-const NEVER = new Set(["lingxi.writer.lease", "lingxi.handheld.lease"]);
+/**
+ * Never part of a save that travels, nor replaced by one that lands: a tab's stamps, the goal gifts this device has seen
+ * taken (HB8-6, goals.ts), and the copies the save module keeps (save.ts).
+ */
+const NEVER = new Set(["lingxi.writer.lease", "lingxi.handheld.lease", "lingxi.goals.taken.v1"]);
 /** Keys that act for this device or player: one replaced by a different one is kept for good under REPLACED. */
 const DEVICE_KEYS = ["lingxi.session.v1", "lingxi.device.v1", "lingxi.player.v1", "lingxi.decorKey"] as const;
 const REPLACED = "lingxi.keys.replaced.v1";

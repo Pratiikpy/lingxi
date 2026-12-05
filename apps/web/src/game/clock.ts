@@ -11,6 +11,10 @@
  * - Before the server has answered on a visit, the game never goes back past the last moment it saw: a device clock set
  *   back offline holds the game there, and time runs on from it.
  * - Small corrections backwards (the round trip's noise) are absorbed rather than run backwards.
+ * - HB8-5: what the server has vouched for is kept apart (`confirmedAt`): the moment of its last answer, carried on by
+ *   the monotonic timer alone, and kept across visits. A day's rewards (a daily, the weekly gift) are cashed only for a
+ *   day this has reached, so a clock record pushed ahead while the server cannot be reached moves the pet's day but
+ *   pays nothing for a day that has not come.
  */
 
 export const CLOCK_KEY = "lingxi.clock.v1";
@@ -33,11 +37,15 @@ export interface ClockDeps {
   write: (k: string, v: string) => void;
   /** the server's time in milliseconds, or a rejection when it cannot be reached */
   serverTime?: () => Promise<number>;
+  /** told each time the server's answer is taken */
+  onSynced?: () => void;
 }
 
 interface Saved {
   offset: number;
   seen: number;
+  /** the latest moment the server vouched for (HB8-5); absent before it ever answered */
+  confirmed?: number;
 }
 
 export function createClock(d: ClockDeps) {
@@ -60,11 +68,19 @@ export function createClock(d: ClockDeps) {
   let anchorMono = d.mono();
   let persistedAt = 0;
   let asking: Promise<boolean> | null = null;
+  /** the server's time at its last answer on this visit, and the monotonic timer then (HB8-5) */
+  let vouched: { at: number; mono: number } | null = null;
+  const savedConfirmed = Number.isFinite(saved.confirmed) ? saved.confirmed! : 0;
+
+  /** The latest moment the server has vouched for: its last answer plus the time the monotonic timer saw pass since. */
+  const confirmedAt = (): number =>
+    vouched ? Math.max(savedConfirmed, Math.round(vouched.at + (d.mono() - vouched.mono))) : savedConfirmed;
 
   const persist = (t: number) => {
     persistedAt = t;
     try {
-      d.write(CLOCK_KEY, JSON.stringify({ offset, seen } satisfies Saved));
+      const confirmed = confirmedAt();
+      d.write(CLOCK_KEY, JSON.stringify({ offset, seen, ...(confirmed ? { confirmed } : {}) } satisfies Saved));
     } catch {
       // the clock still runs for this visit
     }
@@ -81,12 +97,14 @@ export function createClock(d: ClockDeps) {
         if (!Number.isFinite(server) || m1 - m0 > MAX_ROUND_TRIP_MS) throw new Error("no usable answer");
         // the server's time at the moment its answer arrived, against the device's at that moment
         offset = server + (m1 - m0) / 2 - d.wall();
+        vouched = { at: server + (m1 - m0) / 2, mono: m1 };
         held = 0;
         synced = true;
         anchorWall = d.wall();
         anchorMono = d.mono();
         seen = d.wall() + offset;
         persist(seen);
+        d.onSynced?.();
         return true;
       } catch {
         // no answer: a held jump was the device waking from sleep, not a clock set ahead
@@ -133,7 +151,7 @@ export function createClock(d: ClockDeps) {
     return Math.round(t);
   };
 
-  return { now, sync, synced: () => synced };
+  return { now, sync, synced: () => synced, confirmedAt };
 }
 
 export type Clock = ReturnType<typeof createClock>;

@@ -1390,7 +1390,7 @@ html:has(.sheet) {
   gap: 2px;
 }
 .rows dd.warn {
-  color: #c2410c;
+  color: var(--warn-ink);
   font-weight: 700;
 }
 /* R64: habits not yet formed (a leaning, or none) read as a note beside the pet's nature, not as a second nature */
@@ -3637,7 +3637,7 @@ html:has(.sheet) {
   align-items: center;
 }
 .pl-send .warn {
-  color: #b42318;
+  color: var(--warn-ink);
 }
 .pl-ok {
   color: var(--ink);

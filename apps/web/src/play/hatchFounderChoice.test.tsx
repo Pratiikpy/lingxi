@@ -53,6 +53,31 @@ describe("the egg screen once a wallet holds a founder egg (F5)", () => {
     MotionGlobalConfig.skipAnimations = false;
   });
 
+  it("keeps the first minute to pick, name, hatch: the sale card comes after the name row and the Hatch button (polish 5)", async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    MotionGlobalConfig.skipAnimations = true;
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+      putImageData: () => {},
+      clearRect: () => {},
+      drawImage: () => {},
+    } as never);
+    const { Hatch } = await import("./Hatch");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => root.render(createElement(Hatch, { onHatch: () => {} })));
+    await vi.waitFor(() => expect(host.querySelector(".founder-card")).not.toBeNull());
+    const card = host.querySelector(".founder-card")!;
+    const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(after(host.querySelector(".eggs")!, host.querySelector(".name-row")!)).toBe(true);
+    expect(after(host.querySelector(".name-row")!, card)).toBe(true);
+    expect(after(host.querySelector(".hatch-go")!, card)).toBe(true);
+    act(() => root.unmount());
+    host.remove();
+    MotionGlobalConfig.skipAnimations = false;
+  });
+
   it("keeps the founder egg chosen when the full game takes over from the first visit's screen (F15)", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     MotionGlobalConfig.skipAnimations = true;

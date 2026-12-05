@@ -67,8 +67,41 @@ const LOW: Record<"food" | "joy" | "energy" | "clean", { en: string; zh: string 
   clean: { en: "dusty", zh: "灰扑扑的" },
 };
 
+const ZERO: Record<"food" | "joy" | "energy" | "clean", { en: string; zh: string }> = {
+  food: { en: "Full", zh: "饱腹" },
+  joy: { en: "Happy", zh: "开心" },
+  energy: { en: "Rested", zh: "精神" },
+  clean: { en: "Clean", zh: "干净" },
+};
+
+/**
+ * HB8-1: the floor holds a need for four days without its care, then it falls on and can reach zero. Then the card no
+ * longer says the needs waited at their lowest: it says they fell past it, which are at zero, and, when food or
+ * cleanliness is empty (what makes a pet ill), what it needs before it falls ill.
+ */
+function fallenText(empty: Array<"food" | "joy" | "energy" | "clean">, now: string, lang: Lang): string {
+  const meal = empty.includes("food");
+  const bath = empty.includes("clean");
+  if (lang === "zh") {
+    const zero = empty.length ? zhText`${empty.map((k) => ZERO[k].zh).join("和")}已经归零。` : "";
+    const fix = meal && bath ? "喂它吃饭、给它洗澡" : meal ? "喂它吃饭" : bath ? "给它洗澡" : "";
+    return (
+      zhText`它独自等得太久，需求没能停在最低处：现在${now}。` + zero + (fix ? zhText`再不${fix}，它就要生病了。` : "")
+    );
+  }
+  const names = empty.map((k) => ZERO[k].en);
+  const zero = names.length
+    ? ` ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)} are` : `${names[0]} is`} at zero.`
+    : "";
+  const fix = meal && bath ? "a meal and a bath" : meal ? "a meal" : bath ? "a bath" : "";
+  return `It was alone too long for its needs to wait at their lowest: it is ${now} now.${zero}${fix ? ` Without ${fix} soon, it will fall ill.` : ""}`;
+}
+
 /** How its needs held up while the player was away (G5): said plainly, never as blame. */
-export function needsText(pet: Pick<Pet, "name" | "meters" | "sick" | "hibernating">, lang: Lang): string {
+export function needsText(
+  pet: Pick<Pet, "name" | "meters" | "sick" | "hibernating" | "sinceCared">,
+  lang: Lang,
+): string {
   const n = awayNeeds(pet);
   const list = n.low.map((k) => LOW[k][lang]);
   const join = (xs: string[]) =>
@@ -81,6 +114,7 @@ export function needsText(pet: Pick<Pet, "name" | "meters" | "sick" | "hibernati
     return lang === "zh"
       ? zhText`好几天没人照顾，${pet.name}生病了。吃药就会好。`
       : `After days without care, ${pet.name} fell ill. Medicine makes it well.`;
+  if (n.kind === "fallen") return fallenText(n.empty, join(list), lang);
   if (n.kind === "waiting")
     return lang === "zh"
       ? zhText`它的需求停在最低处等你回来：现在${join(list)}。`

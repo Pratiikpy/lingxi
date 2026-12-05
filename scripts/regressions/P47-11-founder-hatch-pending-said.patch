@@ -1,0 +1,84 @@
+diff --git b/apps/web/src/game/founderMarks.ts a/apps/web/src/game/founderMarks.ts
+index b1ab9689..9a5dc037 100644
+--- b/apps/web/src/game/founderMarks.ts
++++ a/apps/web/src/game/founderMarks.ts
+@@ -10,8 +10,7 @@ import { create } from "zustand";
+ export interface FounderTask {
+   egg: number;
+   name: string;
+-  /** "pending": the hatch was sent and X Layer has not confirmed it yet; the chain store keeps watching (P47-11) */
+-  state: "working" | "pending" | "done" | "failed";
++  state: "working" | "done" | "failed";
+   /** why it did not finish, as founders.ts names it */
+   problem?: string;
+ }
+diff --git b/apps/web/src/play/founders/FounderTaskNote.tsx a/apps/web/src/play/founders/FounderTaskNote.tsx
+index 6038f019..a3f210fe 100644
+--- b/apps/web/src/play/founders/FounderTaskNote.tsx
++++ a/apps/web/src/play/founders/FounderTaskNote.tsx
+@@ -38,18 +38,13 @@ export function FounderTaskNote() {
+             `Keeping ${task.name} on X Layer from founder egg #${task.egg}: confirm in your wallet.`,
+             zhText`正在用创始蛋 #${task.egg} 把${task.name}存上 X Layer：请在钱包里确认。`,
+           )
+-        : task.state === "pending"
+-          ? L(
+-              `${task.name}'s hatch from founder egg #${task.egg} was sent, and X Layer hasn't confirmed it yet. Lingxi keeps watching and finishes it the moment it lands; nothing will be sent twice.`,
+-              zhText`${task.name}从创始蛋 #${task.egg} 的孵化已经发出去了，但 X Layer 还没有确认。灵犀会一直留意，一确认就完成；不会再发第二次。`,
+-            )
+-          : task.state === "done"
+-            ? L(`${task.name} is founder #${task.egg}.`, zhText`${task.name}是创始 #${task.egg} 了。`)
+-            : `${problemText(asProblem(task.problem), lang)} ${L(
+-                "You can try again on the Pet page, under On X Layer.",
+-                "可以在宠物页的「链上」里再试一次。",
+-              )}`}
+-      {(task.state === "failed" || task.state === "pending") && (
++        : task.state === "done"
++          ? L(`${task.name} is founder #${task.egg}.`, zhText`${task.name}是创始 #${task.egg} 了。`)
++          : `${problemText(asProblem(task.problem), lang)} ${L(
++              "You can try again on the Pet page, under On X Layer.",
++              "可以在宠物页的「链上」里再试一次。",
++            )}`}
++      {task.state === "failed" && (
+         <button
+           type="button"
+           className="founder-task-x"
+diff --git b/apps/web/src/play/founders/afterHatch.ts a/apps/web/src/play/founders/afterHatch.ts
+index 71182981..f19d49ed 100644
+--- b/apps/web/src/play/founders/afterHatch.ts
++++ a/apps/web/src/play/founders/afterHatch.ts
+@@ -8,21 +8,6 @@
+ import { useFounderMarks } from "../../game/founderMarks";
+ 
+ const WAIT_MS = 30_000;
+-
+-/** The note for a hatch still pending turns to done once this pet's founder number is on this device. */
+-function whenFounder(key: string, egg: number, name: string): void {
+-  const ours = (t: ReturnType<typeof useFounderMarks.getState>["task"]) =>
+-    t?.state === "pending" && t.egg === egg && t.name === name;
+-  const settle = (s: ReturnType<typeof useFounderMarks.getState>): boolean => {
+-    // another note took its place (a new hatch, or the player closed it): this one is no longer watched
+-    if (!ours(s.task)) return true;
+-    if (!s.byPet[key]) return false;
+-    useFounderMarks.setState({ task: { egg, name, state: "done" } });
+-    return true;
+-  };
+-  if (settle(useFounderMarks.getState())) return;
+-  const stop = useFounderMarks.subscribe((s) => settle(s) && stop());
+-}
+ const STEP_MS = 200;
+ 
+ export async function keepNewbornAsFounder(egg: number, name: string, line: string, since: number): Promise<void> {
+@@ -46,13 +31,6 @@ export async function keepNewbornAsFounder(egg: number, name: string, line: stri
+       useFounderMarks.setState({ task: { egg, name, state: "done" } });
+       return;
+     }
+-    // sent and not yet confirmed (P47-11): the chain store keeps watching and takes the pet up when the hatch lands, so
+-    // the note says so, never that nothing changed, and turns to done when the pet's founder number arrives
+-    if (error === "hatchPending" || error === "hatchUnchecked") {
+-      useFounderMarks.setState({ task: { egg, name, state: "pending" } });
+-      whenFounder(String(pet.bornAt), egg, name);
+-      return;
+-    }
+     useFounderMarks.setState({
+       task: {
+         egg,

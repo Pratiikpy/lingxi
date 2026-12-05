@@ -330,6 +330,17 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
             : "+1 for a pat every 12 hours; fades after a day without"}
         </span>
       </dd>
+      {pet.hibernating && (
+        <>
+          {/* HB8-2: why it sleeps on, and what wakes it, before anything about its health */}
+          <dt>{lang === "zh" ? "沉睡" : "Long sleep"}</dt>
+          <dd className="warn">
+            {lang === "zh"
+              ? "食物吃完了，它沉沉睡着了。喂它或摸摸它就会醒"
+              : "Its food ran out, so it fell into a long sleep. A meal or a pat wakes it."}
+          </dd>
+        </>
+      )}
       {pet.sick && (
         <>
           <dt>{lang === "zh" ? "身体" : "Health"}</dt>

@@ -223,7 +223,25 @@ function BagRow({
   );
 }
 
-export function BagPanel({ onFed }: { onFed: () => void }) {
+/** The rooms that sell food: the Corner Shop and the Vending Machine (catalogue SHOPS), each with its cheapest food. */
+export const FOOD_SHOPS = [13, 4] as const;
+
+/** Where food is sold, for an empty food list (HB8-7): each place by name, with the price its cheapest food starts at. */
+export function foodSoldText(lang: "en" | "zh"): string {
+  const places = FOOD_SHOPS.map((r) => {
+    const prices = (ROOMS[r]?.shop ?? [])
+      .map((i) => ITEM[i])
+      .filter((it) => it?.kind === "food" && it.price !== undefined)
+      .map((it) => it!.price!);
+    return { name: ROOMS[r]?.name[lang] ?? "", from: prices.length ? Math.min(...prices) : null };
+  }).filter((p) => p.name && p.from !== null);
+  if (lang === "zh")
+    return zhText`吃的可以买：${places.map((p) => zhText`${p.name}（${p.from} 金币起）`).join("、")}。在地图上走过去就能买。`;
+  const list = places.map((p) => `the ${p.name} (from ${p.from} coins)`);
+  return `Food is sold at ${list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0]}. Walk there on the map to buy some.`;
+}
+
+export function BagPanel({ onFed, onMap }: { onFed: () => void; onMap?: () => void }) {
   const t = useT();
   const { lang } = useLang();
   const { world, use, craft, buy, openBox, buyPiece } = useWorld();
@@ -306,7 +324,16 @@ export function BagPanel({ onFed }: { onFed: () => void }) {
             ))}
           </ul>
         ) : (
-          <CuteState who={{ cat: "groom" }} text={t("bag.empty")} />
+          <>
+            <CuteState who={{ cat: "groom" }} text={t("bag.empty")} />
+            {/* HB8-7: an empty food list says where food is sold, from what price, and opens the map to go there */}
+            <p className="small bag-where">{foodSoldText(lang)}</p>
+            {onMap && (
+              <button type="button" className="btn small-btn bag-map" onClick={onMap}>
+                {lang === "zh" ? "打开地图" : "Open the map"}
+              </button>
+            )}
+          </>
         )}
       </section>
       {drinks.length > 0 && (

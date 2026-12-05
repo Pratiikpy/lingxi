@@ -1,0 +1,27 @@
+diff --git a/apps/web/src/play/Quests.tsx b/apps/web/src/play/Quests.tsx
+index ea5cb3e..ab7ad59 100644
+--- a/apps/web/src/play/Quests.tsx
++++ b/apps/web/src/play/Quests.tsx
+@@ -114,11 +114,6 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
+       <div className="qc-head">
+         {(status === "available" || status === "active" || status === "ready") && <QuestIcon kind={status} />}
+         {/* HB8-3: one handed in is marked done, so today's finished ones read apart from the open ones */}
+-        {status === "done" && (
+-          <span className="q-icon qc-check" aria-hidden="true">
+-            ✓
+-          </span>
+-        )}
+         <b>{q.title[lang]}</b>
+         <span className="qc-from">
+           {L(`From ${giverName(q, lang, pet?.name ?? "")}`, zhText`来自${giverName(q, lang, pet?.name ?? "")}`)}
+@@ -156,9 +151,8 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
+       {status === "active" && counting && (
+         <p className="small qc-note">{L("Counts from when you took it on.", "从接下任务的那一刻开始算。")}</p>
+       )}
+-      {status !== "done" && <Rewards rewards={q.rewards} lang={lang} />}
++      <Rewards rewards={q.rewards} lang={lang} />
+       <div className="qc-actions">
+-        {status === "done" && <span className="small qc-handed">{L("Handed in", "已交")}</span>}
+         {status === "available" && !inPerson && (
+           <button type="button" className="btn primary" onClick={() => (play("tap"), setOpen(q.id))}>
+             {L("Hear it out", "听听看")}

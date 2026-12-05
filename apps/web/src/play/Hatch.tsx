@@ -226,28 +226,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               </button>
             ))}
           </div>
-          {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
-          {/* F5: the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card
-              (and its "the egg is yours" note) where the player was looking, instead of pushing it 271 px down */}
-          {walletEgg !== null && (
-            <button
-              type="button"
-              role="switch"
-              aria-checked={fromEgg}
-              className={`egg founder-choice${fromEgg ? " on" : ""}`}
-              onClick={() => (play("tap"), setFromEgg(!fromEgg))}
-            >
-              <span className="founder-choice-egg" aria-hidden="true">
-                <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={2} />
-              </span>
-              <b>{lang === "zh" ? zhText`从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
-              <span>
-                {lang === "zh"
-                  ? "它会穿着本系的晨曦配色出生，并存上 X Layer。"
-                  : "It is born in its line's dawn colours and kept on X Layer."}
-              </span>
-            </button>
-          )}
           <HolderPerkNote />
           <fieldset className="instincts">
             <legend>{t("hatch.instincts")}</legend>
@@ -319,6 +297,30 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           <button type="button" className="hatch-restore" onClick={() => useSaveFileUi.getState().show()}>
             {lang === "zh" ? "有存档文件？从文件恢复" : "Have a save file? Restore it"}
           </button>
+          {/* polish 5: the founder egg's sale card comes after the name and the Hatch button, so the first minute is pick,
+              name, hatch, with nothing to buy in between */}
+          {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
+          {/* F5: the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card
+              (and its "the egg is yours" note) where the player was looking, instead of pushing it 271 px down */}
+          {walletEgg !== null && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={fromEgg}
+              className={`egg founder-choice${fromEgg ? " on" : ""}`}
+              onClick={() => (play("tap"), setFromEgg(!fromEgg))}
+            >
+              <span className="founder-choice-egg" aria-hidden="true">
+                <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={2} />
+              </span>
+              <b>{lang === "zh" ? zhText`从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
+              <span>
+                {lang === "zh"
+                  ? "它会穿着本系的晨曦配色出生，并存上 X Layer。"
+                  : "It is born in its line's dawn colours and kept on X Layer."}
+              </span>
+            </button>
+          )}
         </>
       )}
       {cracking < 0 && <OnChainNote lang={lang as "en" | "zh"} />}

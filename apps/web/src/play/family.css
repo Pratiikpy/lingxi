@@ -33,7 +33,7 @@
   flex-wrap: wrap;
 }
 .fam-card .warn {
-  color: #c2410c;
+  color: var(--warn-ink);
 }
 .fam-born,
 .fam-row {
@@ -204,5 +204,5 @@
   flex-wrap: wrap;
 }
 .fam-consents .warn {
-  color: #c2410c;
+  color: var(--warn-ink);
 }

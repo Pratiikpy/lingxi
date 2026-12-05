@@ -57,10 +57,15 @@ const MEASURE = `(() => {
     if ((clipsX && el.scrollWidth > el.clientWidth + 1) || (clipsY && el.scrollHeight > el.clientHeight + 2 && s.overflowY !== "auto" && s.overflowY !== "scroll"))
       out.push({ kind: "cut-off", what: desc(el) + " shows " + el.clientWidth + "x" + el.clientHeight + " of " + el.scrollWidth + "x" + el.scrollHeight });
   }
+  // a sheet, dialog or bar drawn over the page covers what is under it by design: only controls of the same layer can
+  // be drawn over each other by mistake
+  const LAYER = "[role=dialog], dialog, .sheet, .fam-modal, .party-modal, .founder-confirm, .decor-bar, .tabs, nav";
+  const layer = (el) => el.closest(LAYER);
   for (let i = 0; i < controls.length; i++)
     for (let j = i + 1; j < controls.length; j++) {
       const a = controls[i], b = controls[j];
       if (a.contains(b) || b.contains(a)) continue;
+      if (layer(a) !== layer(b)) continue;
       const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
       const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
@@ -77,6 +82,7 @@ const MEASURE = `(() => {
     for (let e = el.parentElement; e; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) return true;
+      if (/(auto|scroll)/.test(s.overflowX) && e.scrollWidth > e.clientWidth) return true;
     }
     return document.scrollingElement.scrollHeight > H;
   };

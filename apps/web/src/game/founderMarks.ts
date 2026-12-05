@@ -10,7 +10,8 @@ import { create } from "zustand";
 export interface FounderTask {
   egg: number;
   name: string;
-  state: "working" | "done" | "failed";
+  /** "pending": the hatch was sent and X Layer has not confirmed it yet; the chain store keeps watching (P47-11) */
+  state: "working" | "pending" | "done" | "failed";
   /** why it did not finish, as founders.ts names it */
   problem?: string;
 }

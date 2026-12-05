@@ -11,7 +11,7 @@
  */
 
 import { EVENT } from "./sim";
-import { NEED_FLOOR, toVisible } from "./pet";
+import { FLOOR_HOLDS, NEED_FLOOR, NEED_ORDER, sinceCaredOf, toVisible } from "./pet";
 import type { Pet } from "./sim";
 
 /** Chance per minute, out of 10,000: a friend about every 4 hours, a toy every 5, a fright about once a day. */
@@ -84,15 +84,23 @@ export function awayFind(
 
 /**
  * How the pet's needs held up while its owner was away (G5), for the welcome-back card: well; waiting at the floor (and
- * which ones); ill after days without care; or in a long sleep because its food ran out. Hibernation is told
- * first: a pet asleep from hunger needs waking before anything else.
+ * which ones); fallen past the floor once it stopped holding (HB8-1: after FLOOR_HOLDS without the care that answers a
+ * need, it falls on, and can reach zero); ill after days without care; or in a long sleep because its food ran out.
+ * Hibernation is told first: a pet asleep from hunger needs waking before anything else. `empty` names the needs at zero.
  */
-export function awayNeeds(p: Pick<Pet, "meters" | "sick" | "hibernating">): {
-  kind: "fine" | "waiting" | "sick" | "hibernating";
+export function awayNeeds(p: Pick<Pet, "meters" | "sick" | "hibernating" | "sinceCared">): {
+  kind: "fine" | "waiting" | "fallen" | "sick" | "hibernating";
   low: Array<"food" | "joy" | "energy" | "clean">;
+  empty: Array<"food" | "joy" | "energy" | "clean">;
 } {
   const low = (["food", "joy", "energy", "clean"] as const).filter((k) => toVisible(p.meters[k]) <= NEED_FLOOR);
-  if (p.hibernating) return { kind: "hibernating", low };
-  if (p.sick) return { kind: "sick", low };
-  return { kind: low.length ? "waiting" : "fine", low };
+  const empty = low.filter((k) => toVisible(p.meters[k]) === 0);
+  const since = sinceCaredOf(p);
+  // a need past its floor: at zero, or under the floor with the floor's hold run out
+  const past = low.some(
+    (k) => empty.includes(k) || (toVisible(p.meters[k]) < NEED_FLOOR && since[NEED_ORDER.indexOf(k)]! > FLOOR_HOLDS),
+  );
+  if (p.hibernating) return { kind: "hibernating", low, empty };
+  if (p.sick) return { kind: "sick", low, empty };
+  return { kind: past ? "fallen" : low.length ? "waiting" : "fine", low, empty };
 }

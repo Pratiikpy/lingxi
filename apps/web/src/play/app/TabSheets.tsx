@@ -94,7 +94,7 @@ export function TabSheets({
         title={bagLocked ? t("bag.feedTitle", { name: pet.name }) : t("bag.title")}
         onClose={close}
       >
-        <BagPanel onFed={close} />
+        <BagPanel onFed={close} onMap={() => pick("map")} />
       </Sheet>
       <Sheet open={tab === "mail"} title={lang === "zh" ? "邮件" : "Mail"} onClose={close}>
         <MailTabs />

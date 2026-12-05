@@ -67,7 +67,7 @@
   color: #f2a900;
 }
 .games .warn {
-  color: #c2410c;
+  color: var(--warn-ink);
 }
 .game {
   display: grid;

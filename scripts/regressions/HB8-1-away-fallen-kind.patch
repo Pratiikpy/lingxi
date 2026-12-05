@@ -1,0 +1,11 @@
+diff --git a/packages/game/src/away.ts b/packages/game/src/away.ts
+index 4b85158..f855e21 100644
+--- a/packages/game/src/away.ts
++++ b/packages/game/src/away.ts
+@@ -102,5 +102,5 @@ export function awayNeeds(p: Pick<Pet, "meters" | "sick" | "hibernating" | "sinc
+   );
+   if (p.hibernating) return { kind: "hibernating", low, empty };
+   if (p.sick) return { kind: "sick", low, empty };
+-  return { kind: past ? "fallen" : low.length ? "waiting" : "fine", low, empty };
++  return { kind: low.length ? "waiting" : "fine", low, empty };
+ }

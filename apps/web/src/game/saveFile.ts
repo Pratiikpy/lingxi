@@ -23,8 +23,15 @@ const MAX_ROUNDS = 5_000_000;
 export const MIN_PASSPHRASE = 10;
 /** More text than a browser's storage holds is not a save. */
 const MAX_SAVE_CHARS = 5_500_000;
-/** Kept out of a save file: a tab's stamps, a move's backup and note, and the copies the save module keeps. */
-const LEFT_OUT = new Set(["lingxi.writer.lease", "lingxi.handheld.lease", "lingxi.before-move.v1", "lingxi.moved.v1"]);
+/** Kept out of a save file: a tab's stamps, a move's backup and note, the goal gifts taken here (HB8-6), and the copies the save module keeps. */
+/** HB8-6: the goal gifts this device has seen taken stay with it, so a restored file cannot take them again. */
+const LEFT_OUT = new Set([
+  "lingxi.writer.lease",
+  "lingxi.handheld.lease",
+  "lingxi.before-move.v1",
+  "lingxi.moved.v1",
+  "lingxi.goals.taken.v1",
+]);
 const GAME_KEY = /^lingxi\.[A-Za-z0-9_.-]+$/;
 const isSaved = (key: string) => GAME_KEY.test(key) && !LEFT_OUT.has(key);
 

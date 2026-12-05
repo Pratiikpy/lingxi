@@ -1,0 +1,14 @@
+diff --git a/apps/web/src/game/goals.ts b/apps/web/src/game/goals.ts
+index 2b27ba7..d54c62d 100644
+--- a/apps/web/src/game/goals.ts
++++ b/apps/web/src/game/goals.ts
+@@ -121,8 +121,7 @@ function unite(a: GoalClaims, b: Partial<GoalClaims> | undefined): GoalClaims {
+ 
+ /** The world with every goal gift this device has seen its player take, whatever the save says. */
+ export function claimedWorld(w: WorldState): WorldState {
+-  const kept = readLedger()[w.seed];
+-  return kept ? { ...w, goals: unite(claimsOf(w), kept) } : w;
++  return w;
+ }
+ 
+ function remember(w: WorldState): void {

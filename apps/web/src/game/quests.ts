@@ -20,8 +20,10 @@ import {
   claimWeekly,
   completeQuest,
   dropQuest,
+  localDay,
   questStatus,
   rollDailies,
+  weeklyGiftsWaiting,
 } from "@lingxi/world";
 import { useBadges } from "./badges";
 import { useChain } from "./chain";
@@ -30,7 +32,7 @@ import { play } from "./sound";
 import { useGame } from "./store";
 import { useWorld } from "./world";
 import { goalsDone, useGoals } from "./goals";
-import { now as gameNow } from "./gameClock";
+import { confirmedAt, now as gameNow } from "./gameClock";
 import { OPENS_ON, isOpen, useReveal } from "./reveal";
 
 const tzOffset = () => useGame.getState().pet?.tzOffsetMin ?? -new Date(gameNow()).getTimezoneOffset();
@@ -98,10 +100,29 @@ export function takeQuest(id: string): boolean {
   return true;
 }
 
+/**
+ * HB8-5: the latest day the server's clock has vouched for, in the pet's own day (as the dailies are rolled); null
+ * before it ever answered. A day's rewards are cashed only up to it: while /api/time cannot be reached care goes on,
+ * but a day pushed ahead of it (a clock record edited forward) pays nothing until it has really come.
+ */
+export function confirmedDay(): string | null {
+  const at = confirmedAt();
+  return at > 0 ? localDay(at, tzOffset()) : null;
+}
+
+/** Whether today's dailies are for a day the server has confirmed (HB8-5). */
+export function todayConfirmed(): boolean {
+  const day = useWorld.getState().world.quests?.today?.day;
+  const sure = confirmedDay();
+  return !!day && sure !== null && day <= sure;
+}
+
 /** Hand a ready quest in: its rewards are paid and the toast says what came. */
 export function handIn(id: string): readonly Reward[] | null {
   const q = QUEST_BY_ID[id];
   if (!q) return null;
+  // HB8-5: a daily is cashed only for a day the server's clock has confirmed
+  if (q.kind === "daily" && !todayConfirmed()) return null;
   const r = completeQuest(useWorld.getState().world, q, conditionView());
   if (!r.ok) return null;
   useWorld.getState().setWorld(r.world);
@@ -129,7 +150,16 @@ export function putDown(id: string): boolean {
   return true;
 }
 
+/** The weekly gifts waiting, counting only days the server's clock has confirmed (HB8-5). */
+export function weeklyGiftsConfirmed(w = useWorld.getState().world): number {
+  const sure = confirmedDay();
+  const b = w.quests;
+  if (!b || sure === null) return 0;
+  return weeklyGiftsWaiting({ ...w, quests: { ...b, days: (b.days ?? []).filter((d) => d <= sure) } });
+}
+
 export function takeWeeklyGift(): boolean {
+  if (weeklyGiftsConfirmed() < 1) return false;
   const r = claimWeekly(useWorld.getState().world, WEEKLY_GIFT);
   if (!r.ok) return false;
   useWorld.getState().setWorld(r.world);

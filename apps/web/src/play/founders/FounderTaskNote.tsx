@@ -38,13 +38,18 @@ export function FounderTaskNote() {
             `Keeping ${task.name} on X Layer from founder egg #${task.egg}: confirm in your wallet.`,
             zhText`正在用创始蛋 #${task.egg} 把${task.name}存上 X Layer：请在钱包里确认。`,
           )
-        : task.state === "done"
-          ? L(`${task.name} is founder #${task.egg}.`, zhText`${task.name}是创始 #${task.egg} 了。`)
-          : `${problemText(asProblem(task.problem), lang)} ${L(
-              "You can try again on the Pet page, under On X Layer.",
-              "可以在宠物页的「链上」里再试一次。",
-            )}`}
-      {task.state === "failed" && (
+        : task.state === "pending"
+          ? L(
+              `${task.name}'s hatch from founder egg #${task.egg} was sent, and X Layer hasn't confirmed it yet. Lingxi keeps watching and finishes it the moment it lands; nothing will be sent twice.`,
+              zhText`${task.name}从创始蛋 #${task.egg} 的孵化已经发出去了，但 X Layer 还没有确认。灵犀会一直留意，一确认就完成；不会再发第二次。`,
+            )
+          : task.state === "done"
+            ? L(`${task.name} is founder #${task.egg}.`, zhText`${task.name}是创始 #${task.egg} 了。`)
+            : `${problemText(asProblem(task.problem), lang)} ${L(
+                "You can try again on the Pet page, under On X Layer.",
+                "可以在宠物页的「链上」里再试一次。",
+              )}`}
+      {(task.state === "failed" || task.state === "pending") && (
         <button
           type="button"
           className="founder-task-x"

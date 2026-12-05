@@ -9,6 +9,7 @@ import { create } from "zustand";
 import {
   GOALS,
   GOAL_BY_ID,
+  type GoalClaims,
   type GoalStanding,
   type Reward,
   type TierPct,
@@ -16,11 +17,14 @@ import {
   claimGoalTiers,
   claimableTiers,
   canClaimEveryone,
+  claimsOf,
+  type WorldState,
 } from "@lingxi/world";
 import { deviceWallets, useChain } from "./chain";
 import { play } from "./sound";
 import { useQuestUi } from "./questUi";
 import { useWorld } from "./world";
+import { saveWrite } from "./saveRuntime";
 import { goalsQuery, withQuery } from "./requests";
 import { API_BASE } from "./apiBase";
 
@@ -86,11 +90,51 @@ export const standingOf = (id: string): GoalStanding => {
 export const goalsDone = (reports = useGoals.getState().reports): string[] =>
   GOALS.filter((g) => (reports[g.id]?.total ?? 0) >= g.target).map((g) => g.id);
 
+/**
+ * HB8-6: the goal gifts this device has seen taken, per player (the world's seed), kept outside the save file: a save
+ * file does not carry it (saveFile.ts LEFT_OUT) and a restore or a move does not replace it (move.ts NEVER). So a save
+ * restored from before a gift was taken cannot take it again; still once per player per goal, as the world's own record.
+ */
+export const GOALS_TAKEN_KEY = "lingxi.goals.taken.v1";
+
+type Ledger = Record<string, GoalClaims>;
+
+function readLedger(): Ledger {
+  try {
+    const v = JSON.parse(localStorage.getItem(GOALS_TAKEN_KEY) ?? "{}") as unknown;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Ledger) : {};
+  } catch {
+    return {};
+  }
+}
+
+const ids = (x: unknown): string[] => (Array.isArray(x) ? x.filter((i): i is string => typeof i === "string") : []);
+const pcts = (x: unknown): TierPct[] => (Array.isArray(x) ? x.filter((p): p is TierPct => typeof p === "number") : []);
+
+/** Two records of what was taken, together: a tier or a gift in either is taken. */
+function unite(a: GoalClaims, b: Partial<GoalClaims> | undefined): GoalClaims {
+  const tiers: Record<string, TierPct[]> = { ...a.tiers };
+  const bt = b?.tiers && typeof b.tiers === "object" ? b.tiers : {};
+  for (const [id, list] of Object.entries(bt)) tiers[id] = [...new Set([...(tiers[id] ?? []), ...pcts(list)])];
+  return { tiers, everyone: [...new Set([...a.everyone, ...ids(b?.everyone)])] };
+}
+
+/** The world with every goal gift this device has seen its player take, whatever the save says. */
+export function claimedWorld(w: WorldState): WorldState {
+  const kept = readLedger()[w.seed];
+  return kept ? { ...w, goals: unite(claimsOf(w), kept) } : w;
+}
+
+function remember(w: WorldState): void {
+  const ledger = readLedger();
+  saveWrite(GOALS_TAKEN_KEY, JSON.stringify({ ...ledger, [w.seed]: unite(claimsOf(w), ledger[w.seed]) }));
+}
+
 /** Anything this world can take from a goal now: its tiers, or the reward for everyone. */
 export function waitingIn(id: string): { tiers: TierPct[]; everyone: boolean } {
   const g = GOAL_BY_ID[id];
   if (!g || useGoals.getState().status !== "ready") return { tiers: [], everyone: false };
-  const w = useWorld.getState().world;
+  const w = claimedWorld(useWorld.getState().world);
   const s = standingOf(id);
   return { tiers: claimableTiers(w, g, s), everyone: canClaimEveryone(w, g, s) };
 }
@@ -111,8 +155,9 @@ function announce(): void {
 export function takeGoalTiers(id: string): { tiers: TierPct[]; rewards: Reward[] } | null {
   const g = GOAL_BY_ID[id];
   if (!g) return null;
-  const r = claimGoalTiers(useWorld.getState().world, g, standingOf(id));
+  const r = claimGoalTiers(claimedWorld(useWorld.getState().world), g, standingOf(id));
   if (!r.ok) return null;
+  remember(r.world);
   useWorld.getState().setWorld(r.world);
   play("success");
   return { tiers: r.tiers, rewards: r.rewards };
@@ -121,8 +166,9 @@ export function takeGoalTiers(id: string): { tiers: TierPct[]; rewards: Reward[]
 export function takeGoalEveryone(id: string): readonly Reward[] | null {
   const g = GOAL_BY_ID[id];
   if (!g) return null;
-  const r = claimGoalEveryone(useWorld.getState().world, g, standingOf(id));
+  const r = claimGoalEveryone(claimedWorld(useWorld.getState().world), g, standingOf(id));
   if (!r.ok) return null;
+  remember(r.world);
   useWorld.getState().setWorld(r.world);
   play("sparkle");
   return r.rewards;

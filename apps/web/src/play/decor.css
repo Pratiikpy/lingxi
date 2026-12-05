@@ -120,6 +120,11 @@
   /* the coral for text in each theme (P5: 5.4:1 on the light card; #c9542f was 4.3) */
   color: var(--coral-ink);
 }
+/* a shop tile stands on the tint, where the coral read 4.47:1 in the light theme: there the price is the coral deepened
+   towards the theme's ink (5.3:1 light; P47-17) */
+.decor-piece.shop small {
+  color: color-mix(in srgb, var(--coral-ink) 85%, var(--ink));
+}
 .decor-icon {
   width: 36px;
   height: 36px;

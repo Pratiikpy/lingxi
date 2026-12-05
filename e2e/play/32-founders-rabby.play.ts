@@ -490,6 +490,22 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
     try {
       await setUpRabby(ctx, id, { key: KEY, addressStart: ME.slice(0, 8), rpc: run.fork.rpc, shot });
 
+      /**
+       * When an outcome does not arrive: what the fork holds that it has not mined (anvil's pool, with each transaction's
+       * nonce and fee), the latest block's base fee and the wallet's nonce, so a stuck transaction is explained rather than
+       * guessed at.
+       */
+      const whyNotMined = async (label: string) => {
+        const [pool, block, nonce] = await Promise.all([
+          f.pub.request({ method: "txpool_content" as never, params: [] as never }).catch((e: Error) => e.message),
+          f.pub.getBlock(),
+          f.pub.getTransactionCount({ address: ME }),
+        ]);
+        const said = { label, pool, baseFeePerGas: block.baseFeePerGas, head: block.number, walletNonce: nonce };
+        evidence.chain.push(said);
+        save();
+        return said;
+      };
       const chainNow = async (label: string) => {
         const [eggsOwned, boughtBy, sold, held, wallet] = await Promise.all([
           f.pub.readContract({ address: f.eggs, abi: founderEggsAbi, functionName: "balanceOf", args: [ME] }),
@@ -756,7 +772,11 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           .waitFor({ timeout: 300_000 })
           .then(() => shot(page, "17-founder-1"));
         await walletAsks("16-hatch", { to: f.eggs, fn: "hatch", value: 0n }, "confirm");
-        await told;
+        await told.catch(async (e: Error) => {
+          await whyNotMined("the hatch's note did not come");
+          await shot(page, "17-founder-1-not-told");
+          throw e;
+        });
         await done();
         const after = await chainNow("after hatching from egg #1");
         expect(after.eggsOwned, "the egg is burned").toBe(0n);

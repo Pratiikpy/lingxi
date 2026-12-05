@@ -4,9 +4,13 @@
  * the game server's; the on-chain copy, which has no server, takes the time of X Layer's latest block instead.
  */
 
+import { create } from "zustand";
 import { createClock } from "./clock";
 import { keepInTime, savedClock, serverTime } from "./clockSources";
 import { saveWrite } from "./saveRuntime";
+
+/** Bumped each time the server's time is taken, so a screen that shows what it has vouched for draws again (HB8-5). */
+export const useClockSynced = create<{ n: number }>(() => ({ n: 0 }));
 
 export const clock = createClock({
   wall: () => Date.now(),
@@ -14,7 +18,11 @@ export const clock = createClock({
   storage: savedClock,
   write: (k, v) => void saveWrite(k, v),
   serverTime,
+  onSynced: () => useClockSynced.setState((s) => ({ n: s.n + 1 })),
 });
+
+/** The latest moment the server (or, on the on-chain copy, X Layer) has vouched for; 0 before it ever answered. */
+export const confirmedAt = (): number => clock.confirmedAt();
 
 /** The game's time now, in milliseconds since the epoch. */
 export const now = (): number => clock.now();

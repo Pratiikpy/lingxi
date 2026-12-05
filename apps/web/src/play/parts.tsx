@@ -305,7 +305,8 @@ export function Actions({
   );
   return (
     <div className="actions">
-      {btn("bowl", t("act.feed"), onFeed, m.food < 350 && !pet.asleep, false, "feed")}
+      {/* HB8-2: a pet in its long sleep from hunger is woken by a meal (or a pat): Feed is lit though it sleeps */}
+      {btn("bowl", t("act.feed"), onFeed, m.food < 350 && (!pet.asleep || pet.hibernating), false, "feed")}
       {pet.sick
         ? btn("pill", t("act.medicine"), onMedicine, true, false, "medicine")
         : btn("ball", t("act.play"), onPlay, false, pet.asleep, "play")}
@@ -594,6 +595,16 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
       room.style.removeProperty("--think-h");
     };
   }, []);
+  // HB8-2: a pet in its long sleep from hunger does not think; the strip says why it sleeps and what wakes it
+  if (pet.hibernating)
+    return (
+      <div ref={stripRef} className="think hibernating" aria-live="off">
+        <em>{lang === "zh" ? "沉睡中" : "long sleep"}</em>
+        <span className="think-say">
+          {lang === "zh" ? "食物吃完了。喂它或摸摸它就会醒。" : "Its food ran out. A meal or a pat wakes it."}
+        </span>
+      </div>
+    );
   return (
     <div ref={stripRef} className={`think${taught ? " taught" : ""}`} aria-live="off">
       <em>{t(taught ? "try.mark" : "think.label")}</em>

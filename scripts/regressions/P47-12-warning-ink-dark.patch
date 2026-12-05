@@ -1,0 +1,97 @@
+diff --git b/apps/web/src/play/arena.css a/apps/web/src/play/arena.css
+index 3cd1fa8d..82b2ed3d 100644
+--- b/apps/web/src/play/arena.css
++++ a/apps/web/src/play/arena.css
+@@ -257,7 +257,7 @@
+   color: #2f9e55;
+ }
+ .sp-coach .sp-warn {
+-  color: var(--warn-ink);
++  color: #c2410c;
+ }
+ .sp-result .row {
+   display: flex;
+diff --git b/apps/web/src/play/family.css a/apps/web/src/play/family.css
+index 56d07405..29df7955 100644
+--- b/apps/web/src/play/family.css
++++ a/apps/web/src/play/family.css
+@@ -33,7 +33,7 @@
+   flex-wrap: wrap;
+ }
+ .fam-card .warn {
+-  color: var(--warn-ink);
++  color: #c2410c;
+ }
+ .fam-born,
+ .fam-row {
+@@ -204,5 +204,5 @@
+   flex-wrap: wrap;
+ }
+ .fam-consents .warn {
+-  color: var(--warn-ink);
++  color: #c2410c;
+ }
+diff --git b/apps/web/src/play/games.css a/apps/web/src/play/games.css
+index 736f5146..15ae3f6c 100644
+--- b/apps/web/src/play/games.css
++++ a/apps/web/src/play/games.css
+@@ -67,7 +67,7 @@
+   color: #f2a900;
+ }
+ .games .warn {
+-  color: var(--warn-ink);
++  color: #c2410c;
+ }
+ .game {
+   display: grid;
+diff --git b/apps/web/src/play/play.css a/apps/web/src/play/play.css
+index bf34e06a..332a563f 100644
+--- b/apps/web/src/play/play.css
++++ a/apps/web/src/play/play.css
+@@ -1390,7 +1390,7 @@ html:has(.sheet) {
+   gap: 2px;
+ }
+ .rows dd.warn {
+-  color: var(--warn-ink);
++  color: #c2410c;
+   font-weight: 700;
+ }
+ /* R64: habits not yet formed (a leaning, or none) read as a note beside the pet's nature, not as a second nature */
+@@ -3637,7 +3637,7 @@ html:has(.sheet) {
+   align-items: center;
+ }
+ .pl-send .warn {
+-  color: var(--warn-ink);
++  color: #b42318;
+ }
+ .pl-ok {
+   color: var(--ink);
+diff --git b/apps/web/src/styles/tokens.css a/apps/web/src/styles/tokens.css
+index bf73ea77..b2319727 100644
+--- b/apps/web/src/styles/tokens.css
++++ a/apps/web/src/styles/tokens.css
+@@ -38,8 +38,6 @@
+   --strip: rgba(255, 253, 248, 0.93);
+   /* the thinking strip once a lesson decided: its mark, and the tag naming the rule a lesson or a parent gave */
+   --taught-ink: #c2410c;
+-  /* a warning line (the pet is ill, a refusal): this orange on the light card, the coral on the dark one (P47-12) */
+-  --warn-ink: #c2410c;
+   --tag-taught: #ffd9d3;
+   --tag-taught-ink: #8a2d0a;
+   --tag-given: #e6e0fa;
+@@ -109,7 +107,6 @@
+     --hover-warm: color-mix(in srgb, var(--sunny) 18%, var(--card));
+     --strip: color-mix(in srgb, var(--card) 93%, transparent);
+     --taught-ink: var(--coral-ink);
+-    --warn-ink: var(--coral-ink);
+     --tag-taught: color-mix(in srgb, var(--coral) 24%, var(--card));
+     --tag-taught-ink: var(--ink);
+     --tag-given: var(--tint);
+@@ -146,7 +143,6 @@
+   --hover-warm: color-mix(in srgb, var(--sunny) 18%, var(--card));
+   --strip: color-mix(in srgb, var(--card) 93%, transparent);
+   --taught-ink: var(--coral-ink);
+-  --warn-ink: var(--coral-ink);
+   --tag-taught: color-mix(in srgb, var(--coral) 24%, var(--card));
+   --tag-taught-ink: var(--ink);
+   --tag-given: var(--tint);

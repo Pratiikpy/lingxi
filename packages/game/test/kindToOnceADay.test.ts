@@ -119,7 +119,7 @@ describe("neglect never pays (D1)", () => {
 describe("what a returning player is told about the needs (G5)", () => {
   it("names the needs that waited at the floor, the illness of real neglect, and the long sleep", async () => {
     const { awayNeeds } = await import("../src/away");
-    expect(awayNeeds(fresh())).toEqual({ kind: "fine", low: [] });
+    expect(awayNeeds(fresh())).toEqual({ kind: "fine", low: [], empty: [] });
     const weekend = catchUp(fresh(), T0 + 60 * H, brain);
     const told = awayNeeds(weekend);
     expect(told.kind).toBe("waiting");
@@ -128,5 +128,19 @@ describe("what a returning player is told about the needs (G5)", () => {
     expect(awayNeeds(month).kind).toBe("hibernating");
     const ill = catchUp(fresh(), T0 + 175 * H, brain);
     expect(awayNeeds(ill).kind).toBe("sick");
+  });
+
+  it("once the floor's four days run out, a need that falls on is told as fallen, with those at zero named (HB8-1)", async () => {
+    const { awayNeeds } = await import("../src/away");
+    // 6.5 days alone: the floor gave way after four, food and joy have reached zero, and the pet is not ill yet
+    const away = catchUp(fresh(), T0 + 156 * H, brain);
+    const told = awayNeeds(away);
+    expect(away.sick).toBeFalsy();
+    expect(told.kind).toBe("fallen");
+    expect(told.empty).toContain("food");
+    // at three days the floor still holds: waiting, nothing at zero
+    const held = awayNeeds(catchUp(fresh(), T0 + 72 * H, brain));
+    expect(held.kind).toBe("waiting");
+    expect(held.empty).toEqual([]);
   });
 });

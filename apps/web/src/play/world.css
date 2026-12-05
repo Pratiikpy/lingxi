@@ -745,3 +745,14 @@
   font-weight: 800;
   color: var(--ink-soft);
 }
+
+/* HB8-7: under an empty food list, where food is sold and the way to the map */
+.bag-where {
+  margin: 4px 0 8px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.bag-map {
+  display: block;
+  margin: 0 auto;
+}

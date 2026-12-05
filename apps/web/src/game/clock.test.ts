@@ -139,4 +139,29 @@ describe("a day only moves forward (P1 S6)", () => {
     expect(dayAtLeast("Mon Nov 30 2026", "Thu Nov 26 2026")).toBe("Mon Nov 30 2026");
     expect(dayAtLeast("Wed Nov 18 2026", null)).toBe("Wed Nov 18 2026");
   });
+
+  it("keeps apart the moment the server vouched for: a record pushed ahead or a device jump offline does not move it (HB8-5)", async () => {
+    const d = device();
+    expect(d.clock.confirmedAt()).toBe(0);
+    expect(await d.clock.sync()).toBe(true);
+    expect(Math.abs(d.clock.confirmedAt() - d.real())).toBeLessThan(10);
+    // real time passing on the monotonic timer carries it on
+    d.pass(H);
+    expect(Math.abs(d.clock.confirmedAt() - d.real())).toBeLessThan(10);
+    // the device clock set two days ahead with the server gone: the game's time takes the jump as sleep, the vouched time does not
+    d.setOnline(false);
+    d.setDevice(2 * DAY);
+    d.clock.now();
+    await settle();
+    expect(d.clock.now() - d.real()).toBeGreaterThan(DAY);
+    expect(Math.abs(d.clock.confirmedAt() - d.real())).toBeLessThan(10);
+    // kept across visits; a record whose offset was edited ahead keeps the confirmed moment it held
+    d.clock.now();
+    d.pass(2 * 60_000);
+    d.clock.now();
+    const kept = JSON.parse(d.store.get(CLOCK_KEY)!) as { offset: number; seen: number; confirmed: number };
+    const later = device({ online: false, saved: { ...kept, offset: kept.offset + 3 * DAY } });
+    expect(later.clock.now() - later.real()).toBeGreaterThanOrEqual(3 * DAY - 10);
+    expect(Math.abs(later.clock.confirmedAt() - kept.confirmed)).toBe(0);
+  });
 });

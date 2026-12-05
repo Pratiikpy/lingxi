@@ -117,6 +117,30 @@
 .qc-available {
   border-style: dashed;
 }
+/* HB8-3: handed in: a mint ground and a check, its reward no longer offered */
+.qc-done {
+  background: color-mix(in srgb, var(--mint) 12%, var(--card));
+  box-shadow: none;
+}
+.qc-check {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mint);
+  /* plum on mint in both themes: the check reads at about 6:1 */
+  color: #2b2140;
+  font: 800 16px var(--round);
+}
+.qc-wait {
+  color: var(--ink-soft);
+}
+.qc-handed {
+  font-weight: 800;
+  color: var(--ink);
+}
 .qc-head {
   display: grid;
   grid-template-columns: auto 1fr;

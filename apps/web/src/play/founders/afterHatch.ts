@@ -8,6 +8,21 @@
 import { useFounderMarks } from "../../game/founderMarks";
 
 const WAIT_MS = 30_000;
+
+/** The note for a hatch still pending turns to done once this pet's founder number is on this device. */
+function whenFounder(key: string, egg: number, name: string): void {
+  const ours = (t: ReturnType<typeof useFounderMarks.getState>["task"]) =>
+    t?.state === "pending" && t.egg === egg && t.name === name;
+  const settle = (s: ReturnType<typeof useFounderMarks.getState>): boolean => {
+    // another note took its place (a new hatch, or the player closed it): this one is no longer watched
+    if (!ours(s.task)) return true;
+    if (!s.byPet[key]) return false;
+    useFounderMarks.setState({ task: { egg, name, state: "done" } });
+    return true;
+  };
+  if (settle(useFounderMarks.getState())) return;
+  const stop = useFounderMarks.subscribe((s) => settle(s) && stop());
+}
 const STEP_MS = 200;
 
 export async function keepNewbornAsFounder(egg: number, name: string, line: string, since: number): Promise<void> {
@@ -29,6 +44,13 @@ export async function keepNewbornAsFounder(egg: number, name: string, line: stri
     const { record, error } = useChain.getState();
     if (record) {
       useFounderMarks.setState({ task: { egg, name, state: "done" } });
+      return;
+    }
+    // sent and not yet confirmed (P47-11): the chain store keeps watching and takes the pet up when the hatch lands, so
+    // the note says so, never that nothing changed, and turns to done when the pet's founder number arrives
+    if (error === "hatchPending" || error === "hatchUnchecked") {
+      useFounderMarks.setState({ task: { egg, name, state: "pending" } });
+      whenFounder(String(pet.bornAt), egg, name);
       return;
     }
     useFounderMarks.setState({

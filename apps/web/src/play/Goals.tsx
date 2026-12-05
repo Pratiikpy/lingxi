@@ -24,7 +24,7 @@ import {
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
 import { useWorld } from "../game/world";
-import { type GoalReport, takeGoalEveryone, takeGoalTiers, useGoals, waitingIn } from "../game/goals";
+import { type GoalReport, claimedWorld, takeGoalEveryone, takeGoalTiers, useGoals, waitingIn } from "../game/goals";
 import { rewardText } from "./rewardText";
 import "./goals.css";
 import { now as gameNow } from "../game/gameClock";
@@ -79,7 +79,7 @@ function GoalCard({ g }: { g: GoalDef }) {
   const total = r?.total ?? 0;
   const mine = r?.mine ?? 0;
   const giver = CHARACTERS.find((c) => c.id === g.giver);
-  const taken = claimsOf(world).tiers[g.id] ?? [];
+  const taken = claimsOf(claimedWorld(world)).tiers[g.id] ?? [];
   const waiting = waitingIn(g.id);
   const next = nextTier(g, total);
   const [got, setGot] = useState<string | null>(null);

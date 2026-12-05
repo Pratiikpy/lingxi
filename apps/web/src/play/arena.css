@@ -257,7 +257,7 @@
   color: #2f9e55;
 }
 .sp-coach .sp-warn {
-  color: #c2410c;
+  color: var(--warn-ink);
 }
 .sp-result .row {
   display: flex;

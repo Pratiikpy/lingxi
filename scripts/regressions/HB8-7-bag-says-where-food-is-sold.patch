@@ -1,0 +1,17 @@
+diff --git a/apps/web/src/play/WorldPanels.tsx b/apps/web/src/play/WorldPanels.tsx
+index 069ded5..4ec60c9 100644
+--- a/apps/web/src/play/WorldPanels.tsx
++++ b/apps/web/src/play/WorldPanels.tsx
+@@ -327,12 +327,6 @@ export function BagPanel({ onFed, onMap }: { onFed: () => void; onMap?: () => vo
+           <>
+             <CuteState who={{ cat: "groom" }} text={t("bag.empty")} />
+             {/* HB8-7: an empty food list says where food is sold, from what price, and opens the map to go there */}
+-            <p className="small bag-where">{foodSoldText(lang)}</p>
+-            {onMap && (
+-              <button type="button" className="btn small-btn bag-map" onClick={onMap}>
+-                {lang === "zh" ? "打开地图" : "Open the map"}
+-              </button>
+-            )}
+           </>
+         )}
+       </section>

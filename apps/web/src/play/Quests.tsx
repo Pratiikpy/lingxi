@@ -36,9 +36,12 @@ import {
   putDown,
   takeQuest,
   takeWeeklyGift,
+  todayConfirmed,
   useQuestStatuses,
   useQuestUi,
+  weeklyGiftsConfirmed,
 } from "../game/quests";
+import { useClockSynced } from "../game/gameClock";
 import { QuestPanel } from "./WorldPanels";
 import { TogetherPanel, togetherWaiting } from "./Goals";
 import { rewardText } from "./rewardText";
@@ -103,10 +106,19 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
   );
   const where = whereText(q, lang);
   const inPerson = q.giver !== "pet" && q.kind === "story";
+  // HB8-5: a daily is handed in only for a day the server's clock has confirmed; drawn again when it answers
+  useClockSynced((s) => s.n);
+  const unconfirmed = status === "ready" && q.kind === "daily" && !todayConfirmed();
   return (
     <li className={`qc qc-${status}`}>
       <div className="qc-head">
         {(status === "available" || status === "active" || status === "ready") && <QuestIcon kind={status} />}
+        {/* HB8-3: one handed in is marked done, so today's finished ones read apart from the open ones */}
+        {status === "done" && (
+          <span className="q-icon qc-check" aria-hidden="true">
+            ✓
+          </span>
+        )}
         <b>{q.title[lang]}</b>
         <span className="qc-from">
           {L(`From ${giverName(q, lang, pet?.name ?? "")}`, zhText`来自${giverName(q, lang, pet?.name ?? "")}`)}
@@ -144,8 +156,9 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
       {status === "active" && counting && (
         <p className="small qc-note">{L("Counts from when you took it on.", "从接下任务的那一刻开始算。")}</p>
       )}
-      <Rewards rewards={q.rewards} lang={lang} />
+      {status !== "done" && <Rewards rewards={q.rewards} lang={lang} />}
       <div className="qc-actions">
+        {status === "done" && <span className="small qc-handed">{L("Handed in", "已交")}</span>}
         {status === "available" && !inPerson && (
           <button type="button" className="btn primary" onClick={() => (play("tap"), setOpen(q.id))}>
             {L("Hear it out", "听听看")}
@@ -154,7 +167,15 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
         {status === "available" && inPerson && (
           <span className="small">{L("Go and talk to them to take it on.", "去和他们说话就能接下。")}</span>
         )}
-        {status === "ready" && !inPerson && (
+        {unconfirmed && (
+          <span className="small qc-wait">
+            {L(
+              "Done. It can be handed in once the game has checked today's date with its server.",
+              "完成了。等游戏和服务器核对过今天的日期，就能交了。",
+            )}
+          </span>
+        )}
+        {status === "ready" && !inPerson && !unconfirmed && (
           <button type="button" className="btn primary" onClick={() => (play("tap"), openQuest(q.id))}>
             {L("Hand it in", "交任务")}
           </button>
@@ -203,7 +224,10 @@ export function QuestBook() {
   });
   const today = world.quests?.today;
   const days = world.quests?.days?.length ?? 0;
-  const gifts = weeklyGiftsWaiting(world);
+  // HB8-5: only days the server's clock has confirmed count towards a gift that can be opened
+  useClockSynced((s) => s.n);
+  const gifts = weeklyGiftsConfirmed(world);
+  const giftWaitsForDate = gifts < 1 && weeklyGiftsWaiting(world) > 0;
   return (
     <div className="questbook">
       <div className="qb-tabs" role="tablist">
@@ -283,6 +307,14 @@ export function QuestBook() {
                   zhText`任意 ${WEEKLY_DAYS} 天完成过每日任务就行，不用连续。下一份：${days % WEEKLY_DAYS}/${WEEKLY_DAYS}。`,
                 )}
               </span>
+              {giftWaitsForDate && (
+                <span className="small qc-wait">
+                  {L(
+                    "It opens once the game has checked today's date with its server.",
+                    "等游戏和服务器核对过今天的日期，就能打开。",
+                  )}
+                </span>
+              )}
             </div>
             <button type="button" className="btn primary" disabled={gifts < 1} onClick={() => takeWeeklyGift()}>
               {gifts > 0 ? L("Open it", "打开") : L("Not yet", "还没到")}

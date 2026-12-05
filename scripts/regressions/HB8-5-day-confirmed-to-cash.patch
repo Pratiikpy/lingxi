@@ -1,0 +1,20 @@
+diff --git a/apps/web/src/game/quests.ts b/apps/web/src/game/quests.ts
+index 1f1fef5..99ff524 100644
+--- a/apps/web/src/game/quests.ts
++++ b/apps/web/src/game/quests.ts
+@@ -122,7 +122,6 @@ export function handIn(id: string): readonly Reward[] | null {
+   const q = QUEST_BY_ID[id];
+   if (!q) return null;
+   // HB8-5: a daily is cashed only for a day the server's clock has confirmed
+-  if (q.kind === "daily" && !todayConfirmed()) return null;
+   const r = completeQuest(useWorld.getState().world, q, conditionView());
+   if (!r.ok) return null;
+   useWorld.getState().setWorld(r.world);
+@@ -159,7 +158,6 @@ export function weeklyGiftsConfirmed(w = useWorld.getState().world): number {
+ }
+ 
+ export function takeWeeklyGift(): boolean {
+-  if (weeklyGiftsConfirmed() < 1) return false;
+   const r = claimWeekly(useWorld.getState().world, WEEKLY_GIFT);
+   if (!r.ok) return false;
+   useWorld.getState().setWorld(r.world);
