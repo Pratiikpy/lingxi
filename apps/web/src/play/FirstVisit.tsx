@@ -5,7 +5,7 @@
  *
  * The game starts loading at the player's first touch or key, when they open the save-file sheet, or after a few quiet
  * seconds, whichever comes first; once it is in, the page hands over to the full game at a calm moment (no finger down,
- * no name being typed, no egg cracking), and the full game mounts the same hatch screen with every choice kept
+ * no name being typed, no egg cracking, no confirm screen open), and the full game mounts the same hatch screen with every choice kept
  * (hatchDraft.ts). Hatching before the game is in waits for it on the last crack frame, then lands in the room.
  */
 import { useEffect } from "react";
@@ -39,6 +39,8 @@ export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) =
       !fingerDown &&
       !keyDown &&
       useHatchDraft.getState().cracking < 0 &&
+      // nor is a founder egg's confirm screen waiting for an answer
+      !useHatchDraft.getState().asking &&
       !(document.activeElement instanceof HTMLInputElement);
     const load = () => {
       void loadGame().then(
@@ -97,7 +99,8 @@ export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) =
         void loadGame().then(
           (game) => {
             game.useGame.getState().hatch(line, name, instincts);
-            useHatchDraft.getState().reset();
+            // B4: the draft is not cleared here: the full game is drawn in a transition, and a cleared draft redrew this
+            // screen's egg choices at once, for about 0.1 s, before the room took over; the room clears it (PlayApp.tsx)
             play("success");
             handOver(game);
           },

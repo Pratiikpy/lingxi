@@ -63,6 +63,9 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
   const wallet = useFounders((s) => s.wallet);
   const held = useFounders((s) => (s.wallet ? (s.eggs[s.wallet] ?? null) : null));
   const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
+  // F4: a wallet known here (kept from an earlier visit) whose purchases are still being read is offered nothing yet,
+  // so a wallet that has bought its eggs never sees them offered again for a moment after a reload
+  const walletPending = useFounders((s) => !!s.wallet && !(s.wallet in s.bought) && !s.unread?.[s.wallet]);
   const quantity = useCardWork((s) => s.quantity);
   const setQuantity = (n: number) => useCardWork.setState({ quantity: n });
   // a purchase under way stays under way when the card is drawn again (one purchase at a time, never a second press)
@@ -139,8 +142,8 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
         ok: true,
         tx: out.tx,
         text: L(
-          `Founder egg${out.eggs.length > 1 ? "s" : ""} ${out.eggs.map((n) => `#${n}`).join(" and ")} ${out.eggs.length > 1 ? "are" : "is"} yours${out.holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it above, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
-          `创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以在上面用它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
+          `Founder egg${out.eggs.length > 1 ? "s" : ""} ${out.eggs.map((n) => `#${n}`).join(" and ")} ${out.eggs.length > 1 ? "are" : "is"} yours${out.holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
+          `创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
         ),
       });
     } catch (e) {
@@ -226,6 +229,10 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
                 {L("Open in the browser", "在浏览器里打开")}
               </button>
             </div>
+          ) : walletPending && canBuy ? (
+            <p className="small thinking-dots founder-reading" aria-live="polite">
+              {L("Reading what this wallet has bought", "正在读取这个钱包买过的蛋")}
+            </p>
           ) : full ? (
             <p className="small founder-full" role="status">
               {L(

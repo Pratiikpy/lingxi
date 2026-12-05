@@ -17,7 +17,8 @@ function openFoundersWall(): void {
   if (inTelegram()) openInBrowser(url);
   else window.open(url, "_blank", "noopener");
 }
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { loadRoomScene, loadedRoomScene } from "../../scene/sceneLoader";
 import type { Rule } from "@lingxi/brain";
 import { type Pet, strongestHabit, visibleMeters } from "@lingxi/game";
 import { type BuilderPet } from "@lingxi/game";
@@ -65,7 +66,7 @@ function useCourtyard(visiting: string | null): string | null {
   return courtyardBgs(season) ? season : null;
 }
 
-const RoomScene = lazy(() => import("../../scene/RoomScene").then((m) => ({ default: m.RoomScene })));
+const RoomSceneLazy = lazy(() => loadRoomScene().then((m) => ({ default: m.RoomScene })));
 
 type Lang = "en" | "zh";
 /** someone besides the pet the scene draws: another player's pet, a relative, the shy one */
@@ -159,6 +160,9 @@ export function RoomView({
   // Z2: while the scene's code arrives, the room's own picture stands in, so a just-hatched pet's room is never an
   // empty green box
   const waitBg = bgs[phase];
+  // F7: the scene's code already in hand (the egg screen fetched it) is drawn at once; a lazy component suspends on its
+  // first render even then, which painted the waiting picture for a turn. Chosen once, so the scene is never remounted
+  const [RoomScene] = useState(() => loadedRoomScene()?.RoomScene ?? RoomSceneLazy);
   return (
     <Suspense
       fallback={<div className="room-wait pixel" style={{ backgroundImage: `url(${waitBg})` }} aria-hidden="true" />}

@@ -1,0 +1,26 @@
+diff --git a/apps/web/src/i18n/index.ts b/apps/web/src/i18n/index.ts
+--- a/apps/web/src/i18n/index.ts
++++ b/apps/web/src/i18n/index.ts
+@@ -49,7 +49,7 @@
+     if (!(k in vars)) return `{${k}}`;
+     const v = String(vars[k]);
+     // F9: a Latin name in Chinese text is spaced from the characters beside it
+-    return lang === "zh" ? spaceAround(v, raw.slice(0, at), raw.slice(at + whole.length)) : v;
++    return v;
+   });
+ }
+ 
+diff --git a/apps/web/src/i18n/spaced.ts b/apps/web/src/i18n/spaced.ts
+--- a/apps/web/src/i18n/spaced.ts
++++ b/apps/web/src/i18n/spaced.ts
+@@ -11,8 +11,8 @@
+ /** `value` as it sits between `before` and `after`, with a space wherever its Latin edge meets an ideograph. */
+ export function spaceAround(value: string, before: string, after: string): string {
+   if (!value || !HAS_LATIN.test(value)) return value;
+-  const lead = IDEOGRAPH.test(before.slice(-1)) && LATIN_EDGE.test(value.charAt(0)) ? " " : "";
+-  const trail = IDEOGRAPH.test(after.slice(0, 1)) && LATIN_EDGE.test(value.slice(-1)) ? " " : "";
++  const lead = "";
++  const trail = "";
+   return lead + value + trail;
+ }
+ 

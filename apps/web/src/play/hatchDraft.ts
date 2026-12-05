@@ -17,9 +17,21 @@ export interface HatchDraft {
   instincts: Instinct[];
   /** the crack frame showing, -1 before the egg is tapped */
   cracking: number;
+  /** hatching from the founder egg the wallet holds (the egg screen's fourth choice) */
+  fromEgg: boolean;
+  /** the founder egg's confirm screen is open */
+  asking: boolean;
 }
 
-const FRESH: HatchDraft = { line: "gentle", draw: 0, typed: null, instincts: [], cracking: -1 };
+const FRESH: HatchDraft = {
+  line: "gentle",
+  draw: 0,
+  typed: null,
+  instincts: [],
+  cracking: -1,
+  fromEgg: false,
+  asking: false,
+};
 
 export const useHatchDraft = create<HatchDraft & { update: (part: Partial<HatchDraft>) => void; reset: () => void }>(
   (set) => ({

@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from "react";
 import type { Address } from "viem";
-import type { Deployment, FounderDeployment } from "@lingxi/chain";
+import type { Deployment, FounderDeployment, KeepsakeDeployment, PassDeployment } from "@lingxi/chain";
 import { deployment } from "../game/network";
 import { type SourceState, sourcifyPage, sourcifyState } from "../game/sourcify";
 import { API_BASE } from "../game/apiBase";
@@ -26,7 +26,9 @@ type Key =
   | "breederFree"
   | "villageBook"
   | "founderEggs"
-  | "founderLook";
+  | "founderLook"
+  | "seasonPass"
+  | "keepsakes";
 
 const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string } }> = [
   {
@@ -113,6 +115,22 @@ const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string
     name: "FounderLook",
     about: { en: "founders' pictures in their line's dawn colours", zh: "创始宠物的画像，用本系的晨曦配色" },
   },
+  {
+    key: "seasonPass",
+    name: "SeasonPass",
+    about: {
+      en: "one pass per season, in OKB: its five pieces and the wallets that hold it",
+      zh: "每季一张通行证，用 OKB 购买：它的五件物品，以及持有它的钱包",
+    },
+  },
+  {
+    key: "keepsakes",
+    name: "Keepsakes",
+    about: {
+      en: "a pet's 30-day, 100-day and one-year keepsakes, drawn on chain from its saved state",
+      zh: "宠物的满月、百日和周岁纪念页，按它保存的状态在链上绘制",
+    },
+  },
 ];
 
 const WORD: Record<SourceState, { en: string; zh: string }> = {
@@ -126,8 +144,8 @@ const WORD: Record<SourceState, { en: string; zh: string }> = {
 const VIA_SERVER = Boolean(API_BASE);
 
 export function ContractTable({ lang }: { lang: "en" | "zh" }) {
-  // the founder contracts are listed once the record names them (F6)
-  const d = deployment as (Deployment & FounderDeployment) | undefined;
+  // the founder contracts, the season pass and the keepsakes are listed once the record names them (F6)
+  const d = deployment as (Deployment & FounderDeployment & PassDeployment & KeepsakeDeployment) | undefined;
   const rows = CONTRACTS.flatMap((c) => {
     const address = d?.[c.key] as Address | undefined;
     return address ? [{ ...c, address }] : [];

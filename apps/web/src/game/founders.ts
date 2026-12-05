@@ -29,6 +29,7 @@ import { useGame } from "./store";
 import { test1Lookup } from "./test1Lookup";
 import { useFounderMarks } from "./founderMarks";
 import { useLive } from "./live";
+import { saveWrite, useSaveState } from "./saveRuntime";
 
 const founderDeployment = (): FounderDeployment | undefined => deployment as FounderDeployment | undefined;
 
@@ -47,15 +48,43 @@ interface FounderState {
   eggs: Record<string, number[]>;
   /** eggs each wallet (lower case) has bought so far, as the contract counts them against its cap */
   bought: Record<string, number>;
+  /** wallets (lower case) whose last reading X Layer did not answer: what they bought is not known */
+  unread: Record<string, true>;
+}
+
+/**
+ * F4: the wallet checked or connected here survives a reload, so the game does not offer eggs a wallet may no longer buy
+ * or ask to check it again. Only its public address is kept, never a key; it is a save like the others (it travels when
+ * the pets move, and nothing in it can act for the player).
+ */
+const WALLET_KEY = "lingxi.founders.wallet.v1";
+const ADDRESS = /^0x[0-9a-f]{40}$/;
+
+function savedWallet(): string | null {
+  try {
+    const v = localStorage.getItem(WALLET_KEY)?.toLowerCase() ?? null;
+    return v && ADDRESS.test(v) ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 export const useFounders = create<FounderState>(() => ({
   sale: null,
   saleState: "idle",
-  wallet: null,
+  wallet: savedWallet(),
   eggs: {},
   bought: {},
+  unread: {},
 }));
+
+/** Keeps the wallet's address, once this tab plays the game (a write before that is refused, so it is made again). */
+const keepWallet = () => {
+  const w = useFounders.getState().wallet;
+  if (w && ADDRESS.test(w) && w !== savedWallet()) saveWrite(WALLET_KEY, w);
+};
+useFounders.subscribe((s, was) => s.wallet !== was.wallet && keepWallet());
+useSaveState.subscribe((s, was) => s.role === "writer" && was.role !== "writer" && keepWallet());
 
 /** Read the sale's terms, counts and phase. */
 export async function readSale(): Promise<FounderSale | null> {
@@ -82,12 +111,16 @@ export async function readEggs(wallet: string): Promise<number[] | null> {
       founderReadiness(publicClient, d, wallet as Address, 1),
     ]);
     const w = wallet.toLowerCase();
-    useFounders.setState((s) => ({ eggs: { ...s.eggs, [w]: held }, bought: { ...s.bought, [w]: ready.bought } }));
+    useFounders.setState((s) => {
+      const { [w]: _was, ...unread } = s.unread;
+      return { eggs: { ...s.eggs, [w]: held }, bought: { ...s.bought, [w]: ready.bought }, unread };
+    });
     // the wallet checked or connected here: its lowest egg is the egg screen's fourth choice
     if (useFounders.getState().wallet === wallet.toLowerCase())
       useFounderMarks.setState({ walletEgg: held[0] ?? null });
     return held;
   } catch {
+    useFounders.setState((s) => ({ unread: { ...s.unread, [wallet.toLowerCase()]: true } }));
     return null;
   }
 }
@@ -105,7 +138,7 @@ export async function checkWallet(): Promise<{ wallet: string; eggs: number[] }>
 export function knownWallets(): string[] {
   const w = useFounders.getState().wallet;
   return [...new Set([...(w ? [w] : []), ...Object.values(records).map((r) => r.owner.toLowerCase())])].filter((a) =>
-    /^0x[0-9a-f]{40}$/.test(a),
+    ADDRESS.test(a),
   );
 }
 

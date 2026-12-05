@@ -1,7 +1,7 @@
 /** First run: pick one of three eggs, name it, watch it hatch. */
 
 import { OnChainNote } from "../OnChainNote";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
 import { useHoldings } from "../game/holders";
@@ -35,6 +35,8 @@ import { useSaveFileUi } from "./saveFileUi";
 import { useHatchDraft } from "./hatchDraft";
 import { NAME_MAX, nameAfterChange, nameAfterComposition, visibleLength } from "./nameInput";
 import "./hatch.css";
+import { zh } from "../i18n/spaced";
+import { loadRoomScene } from "../scene/sceneLoader";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
 
@@ -43,7 +45,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const { lang } = useLang();
   const reduce = useReducedMotion();
   // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
-  const { line, draw, typed, cracking, instincts, update } = useHatchDraft();
+  const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
   const setLine = (l: StarterLine) => update({ line: l });
   // the suggested name is read from the chosen egg's own circuit (PRD F14); once the player types, it is theirs
   const setCracking = (k: number) => update({ cracking: k });
@@ -61,8 +63,10 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const test1 = useHoldings((h) => h.held?.test1 === true);
   // the fourth choice: an unused founder egg the wallet checked here holds, as X Layer last said (founders.ts)
   const walletEgg = useFounderMarks((s) => (foundersHere() ? s.walletEgg : null));
-  const [fromEgg, setFromEgg] = useState(false);
-  const [asking, setAsking] = useState(false);
+  // F15: whether the egg is to hatch from a founder egg, and its confirm screen, live in the draft too, so a first visit's
+  // hand-over to the full game keeps them (it fell back to an ordinary egg, and an open confirm screen vanished)
+  const setFromEgg = (on: boolean) => update({ fromEgg: on });
+  const setAsking = (on: boolean) => update({ asking: on });
   const founderEgg = fromEgg && walletEgg ? walletEgg : null;
   // the pet that cracks out wears its line's dawn colours when it hatches from a founder egg
   const founderHatch = founderEgg ?? 0;
@@ -138,13 +142,15 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   // so the first home screen is drawn at once rather than as an empty box
   useEffect(() => {
     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
-    void import("../scene/RoomScene").catch(() => undefined);
-    void import("@lingxi/world")
-      .then(({ HOME, roomOrHome }) => {
-        for (const src of Object.values(roomOrHome(HOME).bgs)) {
+    void Promise.all([loadRoomScene(), import("@lingxi/world")])
+      .then(([scene, { HOME, roomOrHome }]) => {
+        const pictures = Object.values(roomOrHome(HOME).bgs);
+        for (const src of pictures) {
           const img = new Image();
           img.src = src;
         }
+        // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
+        scene.warmRoom(pictures);
       })
       // a warm-up only: if it fails, the pictures load when the room is drawn
       .catch(() => undefined);
@@ -206,6 +212,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               </button>
             ))}
           </div>
+          {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
+          {/* F5: the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card
+              (and its "the egg is yours" note) where the player was looking, instead of pushing it 271 px down */}
           {walletEgg !== null && (
             <button
               type="button"
@@ -214,7 +223,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               className={`egg founder-choice${fromEgg ? " on" : ""}`}
               onClick={() => (play("tap"), setFromEgg(!fromEgg))}
             >
-              <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={3} />
+              <span className="founder-choice-egg" aria-hidden="true">
+                <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={2} />
+              </span>
               <b>{lang === "zh" ? `从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
               <span>
                 {lang === "zh"
@@ -223,7 +234,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               </span>
             </button>
           )}
-          {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
           <HolderPerkNote />
           <fieldset className="instincts">
             <legend>{t("hatch.instincts")}</legend>
@@ -287,7 +297,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 ? t("hatch.go")
                 : founderEgg
                   ? lang === "zh"
-                    ? `从创始蛋 #${founderEgg} 孵化${name.trim()}`
+                    ? zh`从创始蛋 #${founderEgg} 孵化${name.trim()}`
                     : `Hatch ${name.trim()} from egg #${founderEgg}`
                   : t("hatch.goNamed", { name: name.trim() })}
             </button>

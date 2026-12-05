@@ -214,6 +214,12 @@ export function PlayApp() {
 
   // the page's language, title and description, in the reader's language (A111)
   usePageMeta("play");
+  // B4: a first visit's hatch hands its pet over here with the egg screen still on its last crack frame; the draft is
+  // cleared once this room is on screen, never before, so the egg choices never come back while the room is being drawn
+  const hasPet = !!pet;
+  useEffect(() => {
+    if (hasPet && useHatchDraft.getState().cracking >= 0) useHatchDraft.getState().reset();
+  }, [hasPet]);
   // row M: the miner's lamp's glow is read again once a day, for the wallet its reading was made for
   useEffect(() => {
     void useLamp.getState().refresh();

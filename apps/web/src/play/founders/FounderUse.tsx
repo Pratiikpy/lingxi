@@ -30,6 +30,7 @@ import { FounderEggArt } from "./FounderEggCard";
 import { problemText } from "./founderWords";
 import "../family.css";
 import "./founders.css";
+import { zh } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 const SUPPLY_FALLBACK = 419;
@@ -98,16 +99,16 @@ export function FounderConfirm({
           {how === "crown"
             ? L(
                 `${pet.name} becomes founder #${egg} / ${supply} on X Layer and wears its dawn colours for life, wherever it is drawn and whoever keeps it.`,
-                `${pet.name}会成为 X Layer 上的创始 #${egg} / ${supply}，一辈子穿着晨曦配色，无论在哪里出现、由谁照顾。`,
+                zh`${pet.name}会成为 X Layer 上的创始 #${egg} / ${supply}，一辈子穿着晨曦配色，无论在哪里出现、由谁照顾。`,
               )
             : how === "hatch"
               ? L(
                   `${pet.name} hatches from egg #${egg} and is kept on X Layer as founder #${egg} / ${supply}, wearing its line's dawn colours for life. Your wallet opens once the egg has cracked.`,
-                  `${pet.name}会从蛋 #${egg} 孵出来，存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着本系的晨曦配色。蛋破壳后钱包会打开。`,
+                  zh`${pet.name}会从蛋 #${egg} 孵出来，存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着本系的晨曦配色。蛋破壳后钱包会打开。`,
                 )
               : L(
                   `${pet.name} is kept on X Layer from egg #${egg}, as founder #${egg} / ${supply}, and wears its dawn colours for life. Its mind, meters and days are the same as an ordinary keep's.`,
-                  `${pet.name}会从蛋 #${egg} 存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着晨曦配色。它的大脑、数值和天数和普通保存完全一样。`,
+                  zh`${pet.name}会从蛋 #${egg} 存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着晨曦配色。它的大脑、数值和天数和普通保存完全一样。`,
                 )}
         </p>
         <p className="founder-final">
@@ -130,7 +131,7 @@ export function FounderConfirm({
             {busy
               ? L("Waiting for the wallet…", "等待钱包……")
               : how === "crown"
-                ? L(`Give ${pet.name} the mark`, `给${pet.name}戴上`)
+                ? L(`Give ${pet.name} the mark`, zh`给${pet.name}戴上`)
                 : L(`Use egg #${egg}`, `用蛋 #${egg}`)}
           </button>
         </div>
@@ -178,7 +179,9 @@ export function FounderKeep({ pet }: { pet: Pet }) {
         <button type="button" className="link" disabled={checking === "busy"} onClick={() => void check()}>
           {checking === "busy"
             ? L("Checking…", "查看中……")
-            : L("Hold a founder egg? Check my wallet", "有创始蛋？查看我的钱包")}
+            : knownWallets().length
+              ? L("Hold a founder egg in another wallet? Check it", "别的钱包里有创始蛋？查看一下")
+              : L("Hold a founder egg? Check my wallet", "有创始蛋？查看我的钱包")}
         </button>
         {checking === "none" && (
           <span role="status"> {L("This wallet holds no unused founder egg.", "这个钱包里没有未用的创始蛋。")}</span>
@@ -202,7 +205,7 @@ export function FounderKeep({ pet }: { pet: Pet }) {
       <p className="small">
         {L(
           `Keep ${pet.name} on X Layer from this egg instead, and it becomes a founder: its line's dawn colours for life.`,
-          `也可以用这颗蛋把${pet.name}存上 X Layer，它就成了创始宠物：一辈子穿着本系的晨曦配色。`,
+          zh`也可以用这颗蛋把${pet.name}存上 X Layer，它就成了创始宠物：一辈子穿着本系的晨曦配色。`,
         )}
       </p>
       <button
@@ -275,7 +278,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
       play("success");
       setNote({
         ok: true,
-        text: L(`${pet.name} is founder #${use.egg} now.`, `${pet.name}现在是创始 #${use.egg} 了。`),
+        text: L(`${pet.name} is founder #${use.egg} now.`, zh`${pet.name}现在是创始 #${use.egg} 了。`),
       });
     } catch (e) {
       play("error");
@@ -289,7 +292,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
     <div className="founder-row">
       <b>{L(`Founder egg #${use.egg}`, `创始蛋 #${use.egg}`)}</b>
       <button type="button" className="btn primary" disabled={busy} onClick={() => (play("tap"), setAsking(true))}>
-        {L(`Give ${pet.name} the founder's mark`, `给${pet.name}戴上创始印记`)}
+        {L(`Give ${pet.name} the founder's mark`, zh`给${pet.name}戴上创始印记`)}
       </button>
       {step && (
         <p className="small" role="status">

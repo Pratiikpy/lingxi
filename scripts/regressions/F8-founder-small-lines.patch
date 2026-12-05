@@ -1,0 +1,18 @@
+diff --git a/apps/web/src/play/founders/founders.css b/apps/web/src/play/founders/founders.css
+--- a/apps/web/src/play/founders/founders.css
++++ b/apps/web/src/play/founders/founders.css
+@@ -34,14 +34,6 @@
+ }
+ /* F8: the card's small lines are set here, not by the game's .small (play.css), which the egg screen of a first visit
+    has not loaded: there "Open to everyone until…" and the wallet line came out at the page's body size */
+-.founder-card .small,
+-.founder-confirm .small,
+-.founder-row .small,
+-.founder-check.small {
+-  font-size: 13px;
+-  line-height: 1.45;
+-  color: var(--ink-soft);
+-}
+ .founder-top {
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr);

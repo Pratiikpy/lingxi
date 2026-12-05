@@ -28,7 +28,9 @@ export function Lazy({ children, height = 240 }: { children: ReactNode; height?:
     const el = ref.current;
     if (!el || shown) return;
     const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setShown(true), {
-      root: el.closest(".sheet") ?? null,
+      // F14: the root is the box that scrolls (the sheet's body), so the 600 px margin reaches ahead of what shows; with
+      // the sheet itself as the root, the body clipped every panel until it was on screen, and each came in blank
+      root: el.closest(".sbody") ?? el.closest(".sheet") ?? null,
       rootMargin: "600px 0px",
     });
     io.observe(el);

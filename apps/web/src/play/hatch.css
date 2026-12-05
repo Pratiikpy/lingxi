@@ -513,14 +513,63 @@ html:has(.hatch-bar) {
 }
 
 /* the fourth choice (plan 47 A3): hatch from a founder egg the wallet holds, in the dawn shell's colours */
+/* F5: one row at every width, the egg in the same 56-pixel window the phone's egg rows use, so it reads as a fourth
+   egg rather than a tall empty box with the egg sunk at its foot */
 .egg.founder-choice {
   width: 100%;
-  margin-top: var(--s3);
+  box-sizing: border-box;
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--s3);
+  row-gap: 2px;
+  align-items: center;
+  padding: var(--s2) var(--s3);
+  text-align: left;
   background: linear-gradient(160deg, #fff1d6, #ffe0e6);
   color: #2b2140;
 }
-.egg.founder-choice span {
+.egg.founder-choice > .founder-choice-egg {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 72px;
+  height: 56px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.egg.founder-choice > .founder-choice-egg .pixel {
+  flex: none;
+  width: 96px !important;
+  height: 96px !important;
+}
+.egg.founder-choice b {
+  align-self: end;
+}
+.egg.founder-choice span:not(.founder-choice-egg) {
+  align-self: start;
   color: #5b4e73;
+  text-wrap: pretty;
+}
+/* in the dark theme it takes the founder card's own dusk dawn, so it is not the one bright box on the screen */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .egg.founder-choice {
+    background: linear-gradient(160deg, #3a2546, #46263f);
+    color: var(--ink);
+  }
+  :root:not([data-theme="light"]) .egg.founder-choice span:not(.founder-choice-egg) {
+    color: var(--ink-soft);
+  }
+}
+:root[data-theme="dark"] .egg.founder-choice {
+  background: linear-gradient(160deg, #3a2546, #46263f);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .egg.founder-choice span:not(.founder-choice-egg) {
+  color: var(--ink-soft);
 }
 .egg.founder-choice.on {
   outline: 3px solid var(--sunny);

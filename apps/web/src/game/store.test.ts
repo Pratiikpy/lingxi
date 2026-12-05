@@ -141,18 +141,18 @@ describe("the game store: care", () => {
     let s = useGame.getState();
     expect(s.toast?.note).toBe("ate");
     expect(toastText(s, "en")).toBe("Kiri ate it all up.");
-    expect(toastText(s, "zh")).toBe("Kiri吃得一干二净。");
+    expect(toastText(s, "zh")).toBe("Kiri 吃得一干二净。");
     expect(s.lastCare).toMatchObject({ kind: "feed", food: "art/items/rice_mochi.png" });
 
     useGame.getState().act({ kind: "play" });
     s = useGame.getState();
     // a play is a game, a shift or a walk; there is no ball, so the toast names none (G8)
     expect(toastText(s, "en")).toBe("Kiri liked playing with you.");
-    expect(toastText(s, "zh")).toBe("Kiri喜欢和你一起玩。");
+    expect(toastText(s, "zh")).toBe("Kiri 喜欢和你一起玩。");
     expect(s.lastCare).toEqual({ kind: "play", at: expect.any(Number) });
 
     useGame.getState().act({ kind: "clean" });
-    expect(toastText(useGame.getState(), "zh")).toBe("洗干净啦。Kiri打了个喷嚏。");
+    expect(toastText(useGame.getState(), "zh")).toBe("洗干净啦。Kiri 打了个喷嚏。");
     useGame.getState().act({ kind: "pet" });
     s = useGame.getState();
     expect(toastText(s, "en")).toBe("Kiri leans into your hand.");
@@ -185,7 +185,7 @@ describe("the game store: care", () => {
     const s = useGame.getState();
     expect(s.toast?.note).toBe("tooTired");
     expect(toastText(s, "en")).toBe("Kiri is too tired to play. Let it rest a while.");
-    expect(toastText(s, "zh")).toBe("Kiri太累了，玩不动。让它歇一会儿吧。");
+    expect(toastText(s, "zh")).toBe("Kiri 太累了，玩不动。让它歇一会儿吧。");
     expect(s.daily.played).toBe(false);
     expect(s.pet?.counts.play).toBe(0);
     expect(tallyOf(useWorld.getState().world, "CARE:play")).toBe(0);
@@ -200,7 +200,7 @@ describe("the game store: care", () => {
     const s = useGame.getState();
     expect(s.toast?.note).toBe("overfed");
     expect(toastText(s, "en")).toBe("Kiri was already full. A little grumpy now.");
-    expect(toastText(s, "zh")).toBe("Kiri早就饱了，现在有点不高兴。");
+    expect(toastText(s, "zh")).toBe("Kiri 早就饱了，现在有点不高兴。");
     expect(s.daily.fed).toBe(false);
   });
 
@@ -714,7 +714,7 @@ describe("the game store: teaching and growing", () => {
     expect(s.pet?.counts.lessons).toBe(1);
     expect(s.lastCare?.kind).toBe("learn");
     expect(toastText(s, "en")).toBe("Kiri learned something new.");
-    expect(toastText(s, "zh")).toBe("Kiri学会了新东西。");
+    expect(toastText(s, "zh")).toBe("Kiri 学会了新东西。");
     expect(tallyOf(useWorld.getState().world, "LESSON:0")).toBe(1);
     expect(useBadges.getState().ledger.lessons).toBe(1);
     expect(savedRoster(storage)?.pets[0]?.lessons).toEqual([lesson]);

@@ -7,7 +7,7 @@
  * so the scene never rebuilds on a state change.
  */
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Application, Container, Sprite } from "pixi.js";
 // the site sends a script policy without eval; this module gives Pixi the code paths that never need it
 import "pixi.js/unsafe-eval";
@@ -106,20 +106,71 @@ export interface SceneProps {
   onNpcTap: () => void;
 }
 
+const APP_OPTIONS = (resizeTo?: HTMLElement) => ({
+  backgroundAlpha: 0,
+  antialias: false,
+  autoDensity: true,
+  resolution: window.devicePixelRatio || 1,
+  ...(resizeTo ? { resizeTo } : { width: 1, height: 1 }),
+});
+
+let warm: Promise<Application | null> | null = null;
+
+/**
+ * F7: started on the egg screen while the egg cracks, so the room that follows draws its first frame at once: Pixi is
+ * up, its shaders are compiled by one frame drawn off screen, and the home's pictures are decoded and on the GPU. Only a
+ * still picture is drawn ahead (an animated one is left to the room). The room takes it (takeWarmRoom); any failure here
+ * leaves the room to start its own, as it always did.
+ */
+export function warmRoom(pictures: readonly string[]): void {
+  if (warm) return;
+  warm = (async () => {
+    const app = new Application();
+    await app.init(APP_OPTIONS());
+    // nothing to draw until the room takes it
+    app.ticker.stop();
+    for (const url of pictures.filter((u) => !u.endsWith(".gif"))) {
+      const s = await makeBg(url, true);
+      app.stage.addChild(s);
+      app.render();
+      app.stage.removeChild(s);
+      // the sprite only: its texture stays cached for the room (roomArt.ts bgTexture)
+      s.destroy();
+    }
+    return app;
+    // a warm-up only: if Pixi cannot start here, the room starts its own, as it always did
+  })().catch(() => null);
+}
+
+/** The app warmRoom started, once; null when there is none. */
+function takeWarmRoom(): Promise<Application | null> | null {
+  const w = warm;
+  warm = null;
+  return w;
+}
+
 export function RoomScene(props: SceneProps) {
   const host = useRef<HTMLDivElement>(null);
+  // F7: until the scene's first frame is drawn (Pixi starting, the room's picture decoded), the room's own picture stays
+  // over it, as it stood while the scene's code arrived; the box was flat green for up to a second after a hatch
+  const [drawn, setDrawn] = useState(false);
+  const wait = useRef<HTMLDivElement>(null);
   // the scene draws from the latest props on its own clock; they are handed over as each render commits
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
   });
 
-  useEffect(() => {
+  // F7: a layout effect, so when the room was warmed ahead (warmRoom) its first frame, the pet in it, is drawn before the
+  // browser paints the room at all: the egg's last frame gives way straight to the room with the pet in it
+  useLayoutEffect(() => {
     const el = host.current;
     if (!el) return;
     let disposed = false;
     let ready = false;
-    const app = new Application();
+    // the app started while the egg cracked (warmRoom), or a new one
+    const warmed = takeWarmRoom();
+    let app = new Application();
     let cleanup = () => {};
     // the app is destroyed exactly once, whichever side gets there first (Pixi's resize plugin throws on a second)
     let destroyed = false;
@@ -130,13 +181,13 @@ export function RoomScene(props: SceneProps) {
     };
 
     (async () => {
-      await app.init({
-        backgroundAlpha: 0,
-        antialias: false,
-        resizeTo: el,
-        autoDensity: true,
-        resolution: window.devicePixelRatio || 1,
-      });
+      const pre = warmed ? await warmed : null;
+      if (pre) {
+        app = pre;
+        app.resizeTo = el;
+        app.resize();
+        app.ticker.start();
+      } else await app.init(APP_OPTIONS(el));
       ready = true;
       if (disposed) {
         destroyApp();
@@ -288,8 +339,14 @@ export function RoomScene(props: SceneProps) {
         particles.update();
       };
       app.ticker.add(tick);
+      // F7: the first frame is drawn now rather than on the ticker's next turn, and the room's picture over the scene goes
+      // in the same task, so the browser paints the two together: the picture, then the room with the pet, nothing between
+      tick();
+      app.render();
       // the room answers taps once its first frame has drawn the pet (its body is what a tap is tested against)
-      app.ticker.addOnce(() => (el.dataset.ready = "1"));
+      el.dataset.ready = "1";
+      if (wait.current) wait.current.style.display = "none";
+      setDrawn(true);
       const onVis = () => (document.hidden ? app.ticker.stop() : app.ticker.start());
       document.addEventListener("visibilitychange", onVis);
       cleanup = () => {
@@ -308,5 +365,18 @@ export function RoomScene(props: SceneProps) {
     };
   }, []);
 
-  return <div ref={host} className="room-scene" />;
+  return (
+    <>
+      <div ref={host} className="room-scene" />
+      {!drawn && (
+        <div
+          ref={wait}
+          className="room-wait pixel"
+          style={{ backgroundImage: `url(${props.bgs[props.phase]})` }}
+          aria-hidden="true"
+          data-wait="scene"
+        />
+      )}
+    </>
+  );
 }

@@ -8,6 +8,7 @@ import { useLang } from "../../i18n";
 import { useFounderMarks } from "../../game/founderMarks";
 import type { FounderProblem } from "../../game/founderProblem";
 import { PROBLEMS, problemText } from "./founderWords";
+import { zh } from "../../i18n/spaced";
 
 /** A problem named by the chain store (a founder refusal, the wallet's own words, or a code) in the founder words. */
 export function asProblem(said: string | undefined): FounderProblem {
@@ -35,10 +36,10 @@ export function FounderTaskNote() {
       {task.state === "working"
         ? L(
             `Keeping ${task.name} on X Layer from founder egg #${task.egg}: confirm in your wallet.`,
-            `正在用创始蛋 #${task.egg} 把${task.name}存上 X Layer：请在钱包里确认。`,
+            zh`正在用创始蛋 #${task.egg} 把${task.name}存上 X Layer：请在钱包里确认。`,
           )
         : task.state === "done"
-          ? L(`${task.name} is founder #${task.egg}.`, `${task.name}是创始 #${task.egg} 了。`)
+          ? L(`${task.name} is founder #${task.egg}.`, zh`${task.name}是创始 #${task.egg} 了。`)
           : `${problemText(asProblem(task.problem), lang)} ${L(
               "You can try again on the Pet page, under On X Layer.",
               "可以在宠物页的「链上」里再试一次。",

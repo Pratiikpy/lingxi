@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/scene/RoomScene.tsx b/apps/web/src/scene/RoomScene.tsx
+--- a/apps/web/src/scene/RoomScene.tsx
++++ b/apps/web/src/scene/RoomScene.tsx
+@@ -368,7 +368,7 @@
+   return (
+     <>
+       <div ref={host} className="room-scene" />
+-      {!drawn && (
++      {false && (
+         <div
+           ref={wait}
+           className="room-wait pixel"

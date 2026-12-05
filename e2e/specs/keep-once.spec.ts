@@ -30,7 +30,7 @@ for (const look of [
     busy: "请求太多",
     left: "它的本能还没有放上去",
     update: "把新心智放上链",
-    keep: "把Pip放上 X Layer",
+    keep: "把 Pip 放上 X Layer",
   },
 ] as const) {
   test(`a kept pet whose circuit is turned down is never kept twice (${look.lang}, ${look.scheme}, ${look.size})`, async ({

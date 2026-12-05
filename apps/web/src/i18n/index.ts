@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { type Key, en, zh } from "./strings";
 import { telegramLang } from "../game/telegram";
+import { spaceAround } from "./spaced";
 
 export type Lang = "en" | "zh";
 const KEY = "lingxi.lang";
@@ -44,7 +45,12 @@ export type Vars = Record<string, string | number>;
 export function translate(lang: Lang, key: Key, vars?: Vars): string {
   const raw = (lang === "zh" ? zh : en)[key];
   if (!vars) return raw;
-  return raw.replace(/\{(\w+)\}/g, (_, k: string) => (k in vars ? String(vars[k]) : `{${k}}`));
+  return raw.replace(/\{(\w+)\}/g, (whole: string, k: string, at: number) => {
+    if (!(k in vars)) return `{${k}}`;
+    const v = String(vars[k]);
+    // F9: a Latin name in Chinese text is spaced from the characters beside it
+    return lang === "zh" ? spaceAround(v, raw.slice(0, at), raw.slice(at + whole.length)) : v;
+  });
 }
 
 export function useT(): (key: Key, vars?: Vars) => string {

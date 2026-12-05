@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/founders/FounderEggCard.tsx b/apps/web/src/play/founders/FounderEggCard.tsx
+--- a/apps/web/src/play/founders/FounderEggCard.tsx
++++ b/apps/web/src/play/founders/FounderEggCard.tsx
+@@ -65,7 +65,7 @@
+   const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
+   // F4: a wallet known here (kept from an earlier visit) whose purchases are still being read is offered nothing yet,
+   // so a wallet that has bought its eggs never sees them offered again for a moment after a reload
+-  const walletPending = useFounders((s) => !!s.wallet && !(s.wallet in s.bought) && !s.unread?.[s.wallet]);
++  const walletPending = false;
+   const quantity = useCardWork((s) => s.quantity);
+   const setQuantity = (n: number) => useCardWork.setState({ quantity: n });
+   // a purchase under way stays under way when the card is drawn again (one purchase at a time, never a second press)

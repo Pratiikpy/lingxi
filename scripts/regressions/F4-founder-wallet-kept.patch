@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/game/founders.ts b/apps/web/src/game/founders.ts
+--- a/apps/web/src/game/founders.ts
++++ b/apps/web/src/game/founders.ts
+@@ -72,7 +72,7 @@
+ export const useFounders = create<FounderState>(() => ({
+   sale: null,
+   saleState: "idle",
+-  wallet: savedWallet(),
++  wallet: null,
+   eggs: {},
+   bought: {},
+   unread: {},

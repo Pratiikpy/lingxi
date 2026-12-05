@@ -1,0 +1,26 @@
+diff --git a/apps/web/src/verify/ContractTable.tsx b/apps/web/src/verify/ContractTable.tsx
+--- a/apps/web/src/verify/ContractTable.tsx
++++ b/apps/web/src/verify/ContractTable.tsx
+@@ -114,22 +114,6 @@
+     key: "founderLook",
+     name: "FounderLook",
+     about: { en: "founders' pictures in their line's dawn colours", zh: "创始宠物的画像，用本系的晨曦配色" },
+-  },
+-  {
+-    key: "seasonPass",
+-    name: "SeasonPass",
+-    about: {
+-      en: "one pass per season, in OKB: its five pieces and the wallets that hold it",
+-      zh: "每季一张通行证，用 OKB 购买：它的五件物品，以及持有它的钱包",
+-    },
+-  },
+-  {
+-    key: "keepsakes",
+-    name: "Keepsakes",
+-    about: {
+-      en: "a pet's 30-day, 100-day and one-year keepsakes, drawn on chain from its saved state",
+-      zh: "宠物的满月、百日和周岁纪念页，按它保存的状态在链上绘制",
+-    },
+   },
+ ];
+ 

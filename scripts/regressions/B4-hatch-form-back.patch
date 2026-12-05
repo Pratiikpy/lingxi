@@ -1,0 +1,11 @@
+diff --git a/apps/web/src/play/FirstVisit.tsx b/apps/web/src/play/FirstVisit.tsx
+--- a/apps/web/src/play/FirstVisit.tsx
++++ b/apps/web/src/play/FirstVisit.tsx
+@@ -99,6 +99,7 @@
+         void loadGame().then(
+           (game) => {
+             game.useGame.getState().hatch(line, name, instincts);
++            useHatchDraft.getState().reset();
+             // B4: the draft is not cleared here: the full game is drawn in a transition, and a cleared draft redrew this
+             // screen's egg choices at once, for about 0.1 s, before the room took over; the room clears it (PlayApp.tsx)
+             play("success");

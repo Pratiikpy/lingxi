@@ -200,6 +200,8 @@
   background-size: cover;
   background-position: center;
   image-rendering: pixelated;
+  /* it stands over the scene until the scene's first frame (F7): a tap goes through to the room beneath */
+  pointer-events: none;
 }
 /* P5: the pet's own button, over where the pet is drawn: no pointer events (a tap reaches the canvas as before), and
    seen only as a ring when the keyboard is on it */

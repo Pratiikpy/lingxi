@@ -1,6 +1,6 @@
 /** A hand-drawn pixel sprite rendered into a small canvas at a whole-number scale. */
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { type OverlayPixel, type Palette, type PixelCanvas, paintOverlay, toRgba } from "@lingxi/art";
 
 export function Sprite({
@@ -20,7 +20,9 @@ export function Sprite({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const c = crop ?? { x: 0, y: 0, w: canvas.w, h: canvas.h };
-  useEffect(() => {
+  // drawn before the browser paints (F7): with a passive effect a new sprite, such as the header's face of a pet just
+  // hatched, was painted as an empty box first, for up to 0.15 s on a slow phone
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ctx = el.getContext("2d")!;

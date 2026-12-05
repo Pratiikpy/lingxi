@@ -32,6 +32,7 @@ vi.mock("../../game/founders", async () => {
     wallet: null as string | null,
     eggs: {} as Record<string, number[]>,
     bought: {} as Record<string, number>,
+    unread: {} as Record<string, true>,
   }));
   return {
     useFounders,
@@ -95,6 +96,19 @@ describe("the founder card's choice of how many eggs", () => {
     const { host, root } = await mount();
     expect(host.querySelector(".founder-buy")).toBeNull();
     expect(host.querySelector(".founder-full")?.textContent).toContain("as many as one wallet may buy");
+    root.unmount();
+  });
+
+  it("offers no egg while a wallet known from an earlier visit is still being read (F4)", async () => {
+    const { useFounders } = await import("../../game/founders");
+    useFounders.setState({ wallet: "0xdef", bought: {}, unread: {} } as never);
+    const { host, root } = await mount();
+    expect(host.querySelector(".founder-buy")).toBeNull();
+    expect(host.querySelector(".founder-reading")).not.toBeNull();
+    // the reading lands: it has bought its two, so it is told so and still offered nothing
+    await act(async () => useFounders.setState({ bought: { "0xdef": 2 } } as never));
+    expect(host.querySelector(".founder-buy")).toBeNull();
+    expect(host.querySelector(".founder-full")).not.toBeNull();
     root.unmount();
   });
 });
