@@ -66,8 +66,12 @@ describe.skipIf(!RPC || !FILE)("the season pass and the keepsakes through the se
       const chain = { ...xLayer, rpcUrls: { default: { http: [RPC ?? ""] } } };
       const pub = createPublicClient({ chain, transport: forkHttp(RPC) }) as PublicClient;
       const rpc = (m: string, p: unknown[]) => pub.request({ method: m as never, params: p as never });
-      const base = JSON.parse(readFileSync(FILE!, "utf8")) as PassDeployment &
-        KeepsakeDeployment & { outfitMarketV2: Address; look: Address };
+      // the mainnet record before the season pass and the keepsakes (on mainnet since 5 December): this test deploys its own
+      const base = Object.fromEntries(
+        Object.entries(JSON.parse(readFileSync(FILE!, "utf8")) as Record<string, unknown>).filter(
+          ([k]) => !/^(seasonPass|seasonItems|keepsakes)/.test(k),
+        ),
+      ) as unknown as PassDeployment & KeepsakeDeployment & { outfitMarketV2: Address; look: Address };
       const mined = async (hash: Hex) => {
         const r = await pub.waitForTransactionReceipt({ hash });
         if (r.status !== "success") throw new Error(`reverted: ${hash}`);
