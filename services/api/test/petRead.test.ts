@@ -140,4 +140,18 @@ describe("reading a pet for agents is fast and bounded (HB1-2)", () => {
     expect(r.result.content[0]!.text).toMatch(/X Layer did not answer in time; try again in 5 s/);
     expect(r.result.structuredContent).toMatchObject({ reason: "chainSlow", retryAfter: 5 });
   });
+
+  it("the brain door is bounded too: a node down is 503 with Retry-After, never 404 no pet (HB1-2)", async () => {
+    const { chain } = fakeChain({ down: true });
+    const app = withAgentApi(new Hono(), {
+      agents: createAgentStore(undefined, () => Date.UTC(2026, 11, 5)),
+      seasons: createSeasonStore(undefined, () => Date.UTC(2026, 11, 5)),
+      limiter: new RateLimiter(10_000, 60_000),
+      chain,
+    });
+    const res = await app.request("/api/v1/pets/7/brain");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("5");
+    expect(await res.json()).toMatchObject({ ok: false, reason: "chainSlow" });
+  });
 });

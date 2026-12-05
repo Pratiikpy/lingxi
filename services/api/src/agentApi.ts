@@ -35,7 +35,7 @@ import type { AgentStore } from "./agents";
 import { MAX_AGENT_ENTRIES, type SeasonStore } from "./season";
 import { RateLimiter } from "./limit";
 import { clientIp } from "./clientIp";
-import { petReaderFor } from "./petRead";
+import { PET_READ_DEADLINE_MS, PET_READ_RETRY_S, isRevert, petReaderFor } from "./petRead";
 import { badPet, isPetNumber } from "./refusals";
 import { LINGXI_SITE } from "@lingxi/chain/site";
 
@@ -168,7 +168,11 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
   };
 }
 
+/** The most circuits' netlists kept once read (a circuit's bytes never change once it is taped out). */
+const NETLISTS_KEPT = 2_000;
+
 export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
+  const netlists = new Map<string, Awaited<ReturnType<typeof readNetlist>>>();
   const limiter = deps.limiter ?? new RateLimiter(240, 3_600_000);
   const guard = (c: Context) => (limiter.take(who(c)) ? null : c.json({ ok: false, reason: "busy" }, 200));
 
@@ -254,9 +258,27 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
     if (busy) return busy;
     const id = c.req.param("id");
     if (!isPetNumber(id, 9)) return badPet(c);
+    // HB1-2 for the netlist too: bounded by the pet read's deadline, a slow node told apart from a pet that does not
+    // exist, and a circuit's bytes kept once read (a tape-out never changes)
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const p = await readPet(deps.chain.pub, deps.chain.deployment, BigInt(id));
-      const nl = await readNetlist(deps.chain.pub, p.processor as Address, p.brainId);
+      const chain = deps.chain;
+      const { p, nl } = await Promise.race([
+        (async () => {
+          const p = await readPet(chain.pub, chain.deployment, BigInt(id));
+          const key = `${p.processor.toLowerCase()}:${p.brainId}`;
+          let nl = netlists.get(key);
+          if (!nl) {
+            nl = await readNetlist(chain.pub, p.processor as Address, p.brainId);
+            if (netlists.size >= NETLISTS_KEPT) netlists.delete(netlists.keys().next().value as string);
+            netlists.set(key, nl);
+          }
+          return { p, nl };
+        })(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("slow")), PET_READ_DEADLINE_MS);
+        }),
+      ]);
       return c.json({
         ok: true,
         id,
@@ -269,8 +291,12 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
         nState: nl.nState,
         gates: nl.gates,
       });
-    } catch {
-      return c.json({ ok: false, reason: "unknown", detail: "no pet with that number" }, 404);
+    } catch (e) {
+      if (isRevert(e)) return c.json({ ok: false, reason: "unknown", detail: "no pet with that number" }, 404);
+      c.header("Retry-After", String(PET_READ_RETRY_S));
+      return c.json({ ok: false, reason: "chainSlow", detail: "X Layer did not answer in time; try again" }, 503);
+    } finally {
+      clearTimeout(timer);
     }
   });
 
