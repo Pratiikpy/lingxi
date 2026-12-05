@@ -164,6 +164,15 @@ export function withRpcProxy(app: Hono, opts: RpcProxyOptions) {
 }
 
 /** Sends the calls to each upstream in turn; the first well-formed JSON answer wins. */
+/** The JSON-RPC response(s) a node's refusing reply carries, or null when its body is not one. */
+async function jsonRpcAnswer(r: Response): Promise<unknown[] | null> {
+  const body = (await r.json().catch(() => null)) as unknown;
+  const one = (x: unknown) =>
+    !!x && typeof x === "object" && (x as { jsonrpc?: unknown }).jsonrpc === "2.0" && "error" in (x as object);
+  if (Array.isArray(body)) return body.length && body.every(one) ? body : null;
+  return one(body) ? [body] : null;
+}
+
 async function forward(
   calls: Call[],
   upstreams: string[],
@@ -181,7 +190,13 @@ async function forward(
         body: payload,
         signal: ctl.signal,
       });
-      if (!r.ok) continue;
+      if (!r.ok) {
+        // HB1-1: a node that turns a call down as bad input says so with HTTP 400 and a JSON-RPC error in the body; that
+        // is the answer (every node would give it), not a failure to try past, so it goes back to the caller as it came
+        const answer = r.status === 400 ? await jsonRpcAnswer(r) : null;
+        if (answer) return answer;
+        continue;
+      }
       const parsed = (await r.json()) as unknown;
       if (Array.isArray(parsed)) return parsed;
       if (parsed && typeof parsed === "object") return [parsed];

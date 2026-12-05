@@ -72,6 +72,19 @@ describe("the same-origin RPC door", () => {
     expect(r.status).toBe(502);
   });
 
+  it("hands back a node's own refusal of bad input instead of a 502 (HB1-1)", async () => {
+    const refusal = { jsonrpc: "2.0", id: 1, error: { code: -32602, message: "invalid transaction" } };
+    const { a, calls } = app({
+      "https://a": () => json(refusal, 400),
+      "https://b": () => json(refusal, 400),
+    });
+    const r = await post(a, { jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: ["0x00"] });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual(refusal);
+    // the first node's answer is the answer: no second node is asked
+    expect(calls).toEqual(["https://a"]);
+  });
+
   it("refuses methods the game never needs before they reach an upstream", async () => {
     const { a, calls } = app({ "https://a": () => json({}) });
     for (const method of [
