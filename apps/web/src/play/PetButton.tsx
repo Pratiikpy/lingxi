@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { type Pet, stageOf } from "@lingxi/game";
-import { HALF, PET_FEET, PET_HOME, roomOrigin, stripRoomOf } from "../scene/floor";
+import { HALF, HEAD, PET_FEET, PET_HOME, roomOrigin, stripRoomOf } from "../scene/floor";
 import { useLang, useT, type Key } from "../i18n";
 import { now } from "../game/gameClock";
 import { takeHatched } from "./afterHatch";
@@ -19,8 +19,23 @@ import { zhText } from "../i18n/spaced";
 export const SPEAK_EVERY_MS = 8_000;
 /** How long after the room is drawn the pet takes the focus following a hatching. */
 export const FOCUS_AFTER_HATCH_MS = 400;
-/** How tall the button stands above the pet's feet, in room pixels: a grown pet's height. */
-const PET_TALL = 40;
+/**
+ * How far above the pet's head the button reaches, in room pixels. HB1-6: it stood a grown pet's height (40) at every
+ * stage, so on a baby its ring hung 100 to 120 px above the head; it now follows the stage's own height (HEAD).
+ */
+const ABOVE_HEAD = 4;
+
+/** The pet's button over its drawn body: its stage's width and height, in CSS pixels at the room's scale. */
+export function petBox(o: { x: number; y: number; scale: number }, stage: DrawnStage) {
+  const half = HALF[stage] * o.scale;
+  const tall = HEAD[stage] + ABOVE_HEAD;
+  return {
+    left: o.x + PET_HOME * o.scale - half - 6,
+    top: o.y + (PET_FEET - tall) * o.scale,
+    width: 2 * half + 12,
+    height: tall * o.scale + 6,
+  };
+}
 
 type DrawnStage = keyof typeof HALF;
 
@@ -51,14 +66,7 @@ export function PetButton({ pet, stage, onPat }: { pet: Pet; stage: DrawnStage; 
     const el = box.current;
     if (!el) return;
     const measure = () => {
-      const o = roomOrigin(el.clientWidth, el.clientHeight, stripRoomOf(el));
-      const half = HALF[stage] * o.scale;
-      const next = {
-        left: o.x + PET_HOME * o.scale - half - 6,
-        top: o.y + (PET_FEET - PET_TALL) * o.scale,
-        width: 2 * half + 12,
-        height: PET_TALL * o.scale + 6,
-      };
+      const next = petBox(roomOrigin(el.clientWidth, el.clientHeight, stripRoomOf(el)), stage);
       // the room's children change often (a notice, a card); the pet's place only now and then
       setPlace((was) =>
         was && was.left === next.left && was.top === next.top && was.width === next.width && was.height === next.height

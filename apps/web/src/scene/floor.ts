@@ -12,6 +12,9 @@ export const PET_HOME = 64;
 /** Half a pet's width at each stage, in room pixels. */
 export const HALF = { baby: 10, child: 12, teen: 14, adult: 18 } as const;
 
+/** How tall each stage stands above its feet, in room pixels: for what goes above its head, and the pet's button. */
+export const HEAD = { baby: 15, child: 22, teen: 28, adult: 34 } as const;
+
 /** The eight spots a visitor may stand at, and the range it wanders over, as on a room that shows whole. */
 export const LANES = [26, 42, 86, 102, 34, 94, 18, 110] as const;
 export const WANDER = { min: 14, max: 114 } as const;

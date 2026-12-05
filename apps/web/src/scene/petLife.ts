@@ -6,15 +6,12 @@
  */
 import { type Container, Sprite } from "pixi.js";
 import type { Expression } from "@lingxi/art";
-import { PET_FEET, PET_HOME } from "./floor";
+import { HEAD, PET_FEET, PET_HOME } from "./floor";
 import { habitPose } from "./habitPose";
 import type { Particles } from "./particles";
 import { bgTexture } from "./roomArt";
 import type { SceneProps } from "./RoomScene";
 import { BITS, petTexture } from "./textures";
-
-/** How tall each stage stands, to put things above its head. */
-const HEAD = { baby: 15, child: 22, teen: 28, adult: 34 } as const;
 
 function expressionFor(p: SceneProps, now: number, blinking: boolean): { e: Expression; lit: boolean } {
   const care = p.lastCare && now - p.lastCare.at < 2600 ? p.lastCare.kind : null;
