@@ -20,7 +20,7 @@ import "./founders.css";
 import { sitePage } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
 import { readJson } from "../game/readJson";
-import { type FounderEntry, type FoundersAnswer, foundersFrom } from "./wall";
+import { type FounderEntry, type FoundersAnswer, foundersFrom, saleLine } from "./wall";
 import { zhText } from "../i18n/spaced";
 
 const API = API_BASE;
@@ -182,18 +182,9 @@ function FoundersWall({ lang }: { lang: Lang }) {
               </>
             )}
           </dl>
-          {sale && sale.phase !== "closed" && (
+          {sale && saleLine(sale, lang) && (
             <p className="small fw-sale">
-              {sale.phase === "before"
-                ? L(
-                    `The sale opens ${dayOf(sale.opens, lang)}; the first day is for TapeOut holders.`,
-                    zhText`${dayOf(sale.opens, lang)} 开售；第一天只给 TapeOut 持有人。`,
-                  )
-                : L(
-                    `On sale until ${dayOf(sale.closes, lang)}, in the game's shop. `,
-                    zhText`在游戏的商店里发售，到 ${dayOf(sale.closes, lang)} 结束。`,
-                  )}
-              <a href="play.html">{L("Open the game", "打开游戏")}</a>
+              {saleLine(sale, lang)} <a href="play.html">{L("Open the game", "打开游戏")}</a>
             </p>
           )}
           {data.founders.length ? (
