@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { create } from "zustand";
-import { formatEther } from "viem";
+import { formatEther, isAddress } from "viem";
 import {
   SEASON_DECOR,
   SEASON_SET_OF,
@@ -62,6 +62,17 @@ interface CardNote {
   text: string;
   tx?: string;
   ok: boolean;
+}
+
+/**
+ * P47-15: a friend's whole address, in groups of four after the 0x, for reading before paying: at 390 px the field shows
+ * only its last characters. Null until the field holds a well-formed address.
+ */
+export function fullAddress(v: string): string | null {
+  const a = v.trim();
+  if (!isAddress(a, { strict: false })) return null;
+  const groups = a.slice(2).match(/.{1,4}/g) ?? [];
+  return `0x ${groups.join(" ")}`;
 }
 /** a purchase under way and its answer: kept outside the card, so a redraw (the sheet's language, a reload of the
  * passes) keeps them, and only one purchase runs at a time */
@@ -369,6 +380,12 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
                     spellCheck={false}
                     maxLength={42}
                   />
+                  {fullAddress(friend) && (
+                    <span className="pass-friend-full" data-testid="friend-full">
+                      <span className="small">{L("The pass goes to:", "季票送到：")}</span>
+                      <code>{fullAddress(friend)}</code>
+                    </span>
+                  )}
                 </label>
               )}
               <button

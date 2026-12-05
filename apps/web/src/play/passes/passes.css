@@ -266,3 +266,19 @@
   color: var(--ink-soft);
   line-height: 1.4;
 }
+
+/* P47-15: the friend's whole address under the field, wrapping in groups of four so every character can be checked */
+.pass-friend-full {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+.pass-friend-full code {
+  font-family: var(--mono, monospace);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  word-spacing: 0.15em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
