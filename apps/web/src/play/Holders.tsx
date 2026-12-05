@@ -10,6 +10,7 @@ import { Icon, type IconName } from "./icons";
 import { HolderGiftPanel } from "./HolderGift";
 import { errorText } from "../game/errorText";
 import { MinerLampPanel } from "./MinerLamp";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -96,8 +97,8 @@ export function HoldersPanel({ pet }: { pet: Pet }) {
                 <b>{m.name[lang]}</b>
                 <span className="small">
                   {has
-                    ? L(`Unlocked: ${m.gives.en}`, `已解锁：${m.gives.zh}`)
-                    : L(`Gives ${m.gives.en}`, `可得：${m.gives.zh}`)}
+                    ? L(`Unlocked: ${m.gives.en}`, zhText`已解锁：${m.gives.zh}`)
+                    : L(`Gives ${m.gives.en}`, zhText`可得：${m.gives.zh}`)}
                 </span>
               </span>
             </li>
@@ -130,7 +131,7 @@ export function HoldersPanel({ pet }: { pet: Pet }) {
         <p className="small">
           {L(
             `Checked ${short(held.wallet)} on X Layer, ${new Date(held.at).toLocaleString("en")}.`,
-            `已在 X Layer 上查看 ${short(held.wallet)}，${new Date(held.at).toLocaleString("zh-CN")}。`,
+            zhText`已在 X Layer 上查看 ${short(held.wallet)}，${new Date(held.at).toLocaleString("zh-CN")}。`,
           )}
         </p>
       )}

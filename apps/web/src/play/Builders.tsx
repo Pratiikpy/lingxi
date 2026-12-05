@@ -48,6 +48,7 @@ import { now as gameNow } from "../game/gameClock";
 import { PALETTES, builderOutfit, useBuilders } from "../game/builderScene";
 import { BuilderArt } from "./BuilderArt";
 import { API_BASE } from "../game/apiBase";
+import { zhText } from "../i18n/spaced";
 
 const API = API_BASE;
 const BSC_RPC = "https://bsc-dataseed.bnbchain.org";
@@ -128,10 +129,17 @@ function BehemothMind({ lang }: { lang: "en" | "zh" }) {
           )
         : f.acc === 13
           ? L("13! The biggest Fibonacci number four bits can hold.", "13！四个比特能装下的最大斐波那契数。")
-          : L(`Counting up the Fibonacci numbers: its lamps show ${f.acc}.`, `正在数斐波那契数：它的灯显示 ${f.acc}。`);
+          : L(
+              `Counting up the Fibonacci numbers: its lamps show ${f.acc}.`,
+              zhText`正在数斐波那契数：它的灯显示 ${f.acc}。`,
+            );
   return (
     <div className="bh-mind">
-      <div className="bh-lamps" role="img" aria-label={L(`The accumulator shows ${f.acc}`, `累加器显示 ${f.acc}`)}>
+      <div
+        className="bh-lamps"
+        role="img"
+        aria-label={L(`The accumulator shows ${f.acc}`, zhText`累加器显示 ${f.acc}`)}
+      >
         {[3, 2, 1, 0].map((bit) => (
           <span key={bit} className={`bh-lamp${f.lamps[bit] ? " is-on" : ""}`}>
             <i>{1 << bit}</i>
@@ -147,7 +155,7 @@ function BehemothMind({ lang }: { lang: "en" | "zh" }) {
         <dd>
           {L(
             `circuit #${BEHEMOTH_CIRCUIT} on processor "${BEHEMOTH_PROCESSOR_NAME}", BNB Chain`,
-            `BNB Chain 上处理器“${BEHEMOTH_PROCESSOR_NAME}”的 #${BEHEMOTH_CIRCUIT} 号电路`,
+            zhText`BNB Chain 上处理器“${BEHEMOTH_PROCESSOR_NAME}”的 #${BEHEMOTH_CIRCUIT} 号电路`,
           )}{" "}
           <a href={`https://bscscan.com/address/${BEHEMOTH_PROCESSOR}`} target="_blank" rel="noopener noreferrer">
             {BEHEMOTH_PROCESSOR.slice(0, 6)}…{BEHEMOTH_PROCESSOR.slice(-4)}
@@ -157,14 +165,14 @@ function BehemothMind({ lang }: { lang: "en" | "zh" }) {
         <dd>
           {L(
             `${BEHEMOTH_PINS.gates} gates, ${BEHEMOTH_PINS.nState} memory bits, no inputs`,
-            `${BEHEMOTH_PINS.gates} 个门，${BEHEMOTH_PINS.nState} 位记忆，没有输入`,
+            zhText`${BEHEMOTH_PINS.gates} 个门，${BEHEMOTH_PINS.nState} 位记忆，没有输入`,
           )}
         </dd>
         <dt>{L("Right now", "此刻")}</dt>
         <dd>
           {L(
             `step ${(step - loopFrom) % (frames.length - loopFrom)} of ${frames.length - loopFrom}, program counter ${f.pc}`,
-            `一轮 ${frames.length - loopFrom} 步里的第 ${(step - loopFrom) % (frames.length - loopFrom)} 步，程序计数器 ${f.pc}`,
+            zhText`一轮 ${frames.length - loopFrom} 步里的第 ${(step - loopFrom) % (frames.length - loopFrom)} 步，程序计数器 ${f.pc}`,
           )}
         </dd>
       </dl>
@@ -195,7 +203,7 @@ function BehemothMind({ lang }: { lang: "en" | "zh" }) {
         <p className="small bh-ok" role="status">
           {L(
             `BNB Chain ran the same step and gave the same lamps (${behemothAt(checked).acc}) and the same next memory. The circuit here is the chain's, byte for byte.`,
-            `BNB Chain 运行了同一步，得到同样的灯（${behemothAt(checked).acc}）和同样的下一份记忆。这里的电路和链上的逐字节一致。`,
+            zhText`BNB Chain 运行了同一步，得到同样的灯（${behemothAt(checked).acc}）和同样的下一份记忆。这里的电路和链上的逐字节一致。`,
           )}
         </p>
       )}
@@ -244,7 +252,7 @@ function TapeoutsToday({ lang }: { lang: "en" | "zh" }) {
           ? "正在数今天的电路……"
           : "Counting today's circuits…"
         : lang === "zh"
-          ? `今天 X Layer 上已经流片了 ${v.today} 块电路（共 ${v.total} 块，${v.processors} 台处理器；从 ${v.since} UTC 数起）。`
+          ? zhText`今天 X Layer 上已经流片了 ${v.today} 块电路（共 ${v.total} 块，${v.processors} 台处理器；从 ${v.since} UTC 数起）。`
           : `${v.today} ${v.today === 1 ? "circuit has" : "circuits have"} been taped out on X Layer today (${v.total} in all, on ${v.processors} processors; counted since ${v.since} UTC).`}
     </p>
   );
@@ -255,7 +263,7 @@ function Lanterns({ lang }: { lang: "en" | "zh" }) {
     <div className="lanterns">
       <p className="label">
         {lang === "zh"
-          ? `小巷的灯笼 · 每位建设者一盏（${LANE_PROJECTS.length}）`
+          ? zhText`小巷的灯笼 · 每位建设者一盏（${LANE_PROJECTS.length}）`
           : `Lanterns of the lane · one for every builder (${LANE_PROJECTS.length})`}
       </p>
       <p className="small">
@@ -333,7 +341,11 @@ async function postcard(pet: Pet, b: BuilderPet, lang: "en" | "zh"): Promise<Blo
   ctx.fillStyle = "#FFF7E8";
   ctx.font = "800 22px 'Baloo 2 Variable', system-ui, sans-serif";
   ctx.textBaseline = "middle";
-  ctx.fillText(lang === "zh" ? `${pet.name}见到了${b.name.zh}` : `${pet.name} met ${b.name.en}`, 16, 128 * S + 20);
+  ctx.fillText(
+    lang === "zh" ? zhText`${pet.name}见到了${b.name.zh}` : `${pet.name} met ${b.name.en}`,
+    16,
+    128 * S + 20,
+  );
   ctx.font = "600 14px 'Baloo 2 Variable', system-ui, sans-serif";
   ctx.fillStyle = "#FFC83D";
   ctx.fillText(
@@ -381,7 +393,7 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
         <p className="lane-party" role="status">
           {L(
             `Day ${party} since Behemoth first ran. The lane is celebrating: the candles on the cake below are lit by its own lamps.`,
-            `巨兽第一次运行后的第 ${party} 天。小巷在庆祝：下面蛋糕上的蜡烛，是它自己的灯点亮的。`,
+            zhText`巨兽第一次运行后的第 ${party} 天。小巷在庆祝：下面蛋糕上的蜡烛，是它自己的灯点亮的。`,
           )}
         </p>
       )}
@@ -419,7 +431,7 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
           <p className="small">
             {L(
               `A Lingxi pet of the ${b.look.line} line with these lessons on top of what it hatched knowing.`,
-              `一只${{ gentle: "温柔", bold: "勇敢", curious: "好奇" }[b.look.line]}系的灵犀宠物，在天生会的东西之上学了这几课。`,
+              zhText`一只${{ gentle: "温柔", bold: "勇敢", curious: "好奇" }[b.look.line]}系的灵犀宠物，在天生会的东西之上学了这几课。`,
             )}
           </p>
         </div>
@@ -427,14 +439,14 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
       {b.id === "mars" && <TapeoutsToday lang={lang} />}
       {b.id === "tapboy" && (
         <p className="bh-said">
-          {L(`GMGM. Day ${tapboyDay(new Date(now))} of 1000.`, `GMGM。第 ${tapboyDay(new Date(now))}/1000 天。`)}
+          {L(`GMGM. Day ${tapboyDay(new Date(now))} of 1000.`, zhText`GMGM。第 ${tapboyDay(new Date(now))}/1000 天。`)}
         </p>
       )}
       {b.id === "behemoth" && (
         <p className="small">
           {L(
             `Day ${daysSinceBehemoth(new Date(now))} since it first ran, on 15 August 2026.`,
-            `从 2026 年 8 月 15 日第一次运行算起，今天是第 ${daysSinceBehemoth(new Date(now))} 天。`,
+            zhText`从 2026 年 8 月 15 日第一次运行算起，今天是第 ${daysSinceBehemoth(new Date(now))} 天。`,
           )}
         </p>
       )}
@@ -463,7 +475,7 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
       </div>
       {card && (
         <figure className="builder-postcard">
-          <img src={card} alt={L(`${pet.name} with ${b.name.en}`, `${pet.name}和${b.name.zh}`)} />
+          <img src={card} alt={L(`${pet.name} with ${b.name.en}`, zhText`${pet.name}和${b.name.zh}`)} />
           <a className="btn" href={card} download={`lingxi-${b.id}.png`}>
             {L("Save the picture", "保存图片")}
           </a>
@@ -472,13 +484,13 @@ export function BuilderCard({ b, pet, onSpar }: { b: BuilderPet; pet: Pet; onSpa
       <p className="small builder-tribute">
         {L(
           `A fan tribute to @${b.tribute.handle}: ${b.tribute.as.en}. Not affiliated with or endorsed by them.`,
-          `向 @${b.tribute.handle} 致敬：${b.tribute.as.zh}。与本人无关，也未经其背书。`,
+          zhText`向 @${b.tribute.handle} 致敬：${b.tribute.as.zh}。与本人无关，也未经其背书。`,
         )}
       </p>
       <p className="small">
         {L(
           `Builders' Lane · met ${met.length} of ${BUILDER_PETS.length}`,
-          `建设者小巷 · 已见到 ${met.length} / ${BUILDER_PETS.length}`,
+          zhText`建设者小巷 · 已见到 ${met.length} / ${BUILDER_PETS.length}`,
         )}
       </p>
       <ul className="lane-map">

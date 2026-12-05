@@ -29,6 +29,7 @@ import { mindForPet, useGame } from "../game/store";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
 import { saveWrite } from "../game/saveRuntime";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const CLAIMED = "lingxi.away.claimed";
@@ -74,15 +75,15 @@ export function needsText(pet: Pick<Pet, "name" | "meters" | "sick" | "hibernati
     lang === "zh" ? xs.join("、") : xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? "");
   if (n.kind === "hibernating")
     return lang === "zh"
-      ? `${pet.name}的食物吃完了，沉沉睡着了。喂它或摸摸它就会醒。`
+      ? zhText`${pet.name}的食物吃完了，沉沉睡着了。喂它或摸摸它就会醒。`
       : `${pet.name}'s food ran out and it fell into a long sleep. Feed it or give it a pat to wake it.`;
   if (n.kind === "sick")
     return lang === "zh"
-      ? `好几天没人照顾，${pet.name}生病了。吃药就会好。`
+      ? zhText`好几天没人照顾，${pet.name}生病了。吃药就会好。`
       : `After days without care, ${pet.name} fell ill. Medicine makes it well.`;
   if (n.kind === "waiting")
     return lang === "zh"
-      ? `它的需求停在最低处等你回来：现在${join(list)}。`
+      ? zhText`它的需求停在最低处等你回来：现在${join(list)}。`
       : `Its needs waited for you at their lowest: it is ${join(list)} now.`;
   return lang === "zh" ? `它的需求都还好好的。` : `Its needs held up well.`;
 }
@@ -118,7 +119,7 @@ function visitContextOf(pet: Pet, ms: number) {
 
 /** A visitor's keepsake in words (G4). */
 function giftText(g: VisitorGift, lang: Lang): string {
-  if (g.kind === "coins") return lang === "zh" ? `${g.n} 金币` : `${g.n} coins`;
+  if (g.kind === "coins") return lang === "zh" ? zhText`${g.n} 金币` : `${g.n} coins`;
   if (g.kind === "decor") return DECOR_BY_ID[g.id]?.name[lang] ?? g.id;
   const name = ITEM[g.item]?.name[lang] ?? "?";
   return g.n > 1 ? `${name} ×${g.n}` : name;
@@ -182,7 +183,7 @@ function AwayCard({ pet, absence }: { pet: Pet; absence: { petKey: string; from:
       >
         <p className="label">
           {lang === "zh"
-            ? `你不在的这 ${hours} 小时`
+            ? zhText`你不在的这 ${hours} 小时`
             : `While you were away · ${hours} ${hours === 1 ? "hour" : "hours"}`}
         </p>
         {visits.length > 0 && (
@@ -208,7 +209,7 @@ function AwayCard({ pet, absence }: { pet: Pet; absence: { petKey: string; from:
             {kept.map((k, i) => (
               <li key={i} className="small">
                 {lang === "zh"
-                  ? `${k.visitor.name.zh}留下了纪念品：${giftText(k.gift, lang)}。`
+                  ? zhText`${k.visitor.name.zh}留下了纪念品：${giftText(k.gift, lang)}。`
                   : `${k.visitor.name.en} left a keepsake: ${giftText(k.gift, lang)}.`}
               </li>
             ))}
@@ -235,7 +236,7 @@ function AwayCard({ pet, absence }: { pet: Pet; absence: { petKey: string; from:
         ) : (
           <p>
             {lang === "zh"
-              ? `一切都很安静。${pet.name}${story.napped ? "睡了一会儿，" : ""}自己玩了一阵。`
+              ? zhText`一切都很安静。${pet.name}${story.napped ? "睡了一会儿，" : ""}自己玩了一阵。`
               : `All quiet. ${pet.name}${story.napped ? " napped a while and" : ""} kept itself busy.`}
           </p>
         )}
@@ -244,7 +245,7 @@ function AwayCard({ pet, absence }: { pet: Pet; absence: { petKey: string; from:
           <p className="welcome-find">
             <img className="pixel" src={item.art} alt="" width={32} height={32} />
             {lang === "zh"
-              ? `它找到了「${item.name.zh}」，放进了背包。`
+              ? zhText`它找到了「${item.name.zh}」，放进了背包。`
               : `It found something: ${item.name.en}. It is in your bag.`}
           </p>
         )}

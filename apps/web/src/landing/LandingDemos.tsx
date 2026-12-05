@@ -18,6 +18,7 @@ import { Sprite } from "../play/Sprite";
 import { MOVE_WORDS, chipsFor } from "../play/ruleText";
 // the game's stylesheet comes with the demos that draw its parts, not with the landing's first paint
 import "../play/play.css";
+import { zhText } from "../i18n/spaced";
 
 /**
  * The Mind section (row T, BUILD-STATUS 398): the circuit toy on the gentle egg's brain. A visitor flips its senses,
@@ -127,10 +128,10 @@ export function SparDemo({ reduce }: { reduce: boolean }) {
       <div className="sd-head">
         <span>
           {lang === "zh"
-            ? `第 ${Math.min(n, result.rounds.length)} 回合`
+            ? zhText`第 ${Math.min(n, result.rounds.length)} 回合`
             : `Round ${Math.min(n, result.rounds.length)}`}
         </span>
-        <span className="mono">{lang === "zh" ? `回放 ${result.digest}` : `replay ${result.digest}`}</span>
+        <span className="mono">{lang === "zh" ? zhText`回放 ${result.digest}` : `replay ${result.digest}`}</span>
       </div>
       <div className="sd-ring" style={{ backgroundImage: "url(art/rooms/49_clearing/backgrounds/playtest-a.png)" }}>
         {([0, 1] as const).map((side) => (

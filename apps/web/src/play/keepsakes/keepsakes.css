@@ -91,6 +91,7 @@
   display: block;
   width: min(240px, 70vw);
   height: auto;
+  aspect-ratio: 3 / 4;
   border: 2px solid var(--line);
   border-radius: 6px;
   image-rendering: pixelated;
@@ -181,4 +182,13 @@
   .party-confetti {
     animation: none;
   }
+}
+/* the page's place while it is read: the same size, the words in its middle */
+.ks-page-wait {
+  display: grid;
+  place-items: center;
+}
+.ks-page-wait p {
+  margin: 0;
+  padding: 0 12px;
 }

@@ -18,11 +18,12 @@ import { now } from "../../game/gameClock";
 import { explorerTx } from "../../game/network";
 import { useChain } from "../../game/chain";
 import { useWorld } from "../../game/world";
-import { makeOne, pageOf, readDays, useKeepsakes } from "../../game/keepsakes";
+import { chainNameOf, makeOne, pageOf, readDays, useKeepsakes } from "../../game/keepsakes";
 import { keepsakeProblem } from "../../game/paidProblem";
 import { paidText } from "../passes/paidWords";
 import "../family.css";
 import "./keepsakes.css";
+import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -50,7 +51,7 @@ export function KeepsakePage({ id, onClose }: { id: bigint; onClose: () => void 
   return createPortal(
     <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="ks-page-h">
       <div className="fam-card ks-page-card">
-        <h3 id="ks-page-h">{L(`Keepsake #${id}`, `纪念 #${id}`)}</h3>
+        <h3 id="ks-page-h">{L(`Keepsake #${id}`, zhText`纪念 #${id}`)}</h3>
         {svg ? (
           <img
             className="ks-page"
@@ -59,17 +60,22 @@ export function KeepsakePage({ id, onClose }: { id: bigint; onClose: () => void 
             width={240}
             height={320}
           />
-        ) : failed ? (
-          <p className="small" role="status">
-            {L(
-              "The page couldn't be read from X Layer just now. Try again in a moment.",
-              "暂时读不到这一页，请稍后再试。",
-            )}
-          </p>
         ) : (
-          <p className="small thinking-dots" aria-live="polite">
-            {L("Reading the page from X Layer", "正在从 X Layer 读取这一页")}
-          </p>
+          // the page's own place, kept while it is read, so the card does not jump when it arrives (P47-2)
+          <div className="ks-page ks-page-wait">
+            {failed ? (
+              <p className="small" role="status">
+                {L(
+                  "The page couldn't be read from X Layer just now. Try again in a moment.",
+                  "暂时读不到这一页，请稍后再试。",
+                )}
+              </p>
+            ) : (
+              <p className="small thinking-dots" aria-live="polite">
+                {L("Reading the page from X Layer", "正在从 X Layer 读取这一页")}
+              </p>
+            )}
+          </div>
         )}
         <p className="small">
           {L(
@@ -91,6 +97,8 @@ export function KeepsakePage({ id, onClose }: { id: bigint; onClose: () => void 
 /** The confirm before a keepsake is made: what it is, what it costs, that it stays with the raiser for good. */
 function MakeConfirm({
   pet,
+  petId,
+  chainName,
   day,
   price,
   busy,
@@ -99,6 +107,9 @@ function MakeConfirm({
   onNo,
 }: {
   pet: Pet;
+  petId: string;
+  /** the name X Layer holds for the pet: "" for none, null while unknown */
+  chainName: string | null;
   day: KeepsakeDay;
   price: bigint;
   busy: boolean;
@@ -108,17 +119,28 @@ function MakeConfirm({
 }) {
   const lang = useLang((s) => s.lang) === "zh" ? "zh" : "en";
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
-  const name = MILESTONES.find((m) => m.day === day)?.name ?? { en: `day ${day}`, zh: `第 ${day} 天` };
+  const name = MILESTONES.find((m) => m.day === day)?.name ?? { en: `day ${day}`, zh: zhText`第 ${day} 天` };
   return createPortal(
     <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby="ks-make-h" aria-describedby="ks-make-p">
       <div className="fam-card">
-        <h3 id="ks-make-h">{L(`Make ${pet.name}'s ${name.en} keepsake?`, `制作${pet.name}的${name.zh}纪念？`)}</h3>
+        <h3 id="ks-make-h">
+          {L(`Make ${pet.name}'s ${name.en} keepsake?`, zhText`制作${pet.name}的${name.zh}纪念？`)}
+        </h3>
         <p id="ks-make-p">
           {L(
             `X Layer draws ${WHAT[day][0]} from ${pet.name}'s latest save. ${formatEther(price)} OKB plus a small network fee.`,
-            `X Layer 会根据${pet.name}最新的存档画出${WHAT[day][1]}。${formatEther(price)} OKB，另加一点网络费。`,
+            zhText`X Layer 会根据${pet.name}最新的存档画出${WHAT[day][1]}。${formatEther(price)} OKB，另加一点网络费。`,
           )}
         </p>
+        {chainName === "" && (
+          // the page carries the name X Layer holds, for good: say so before it is paid for (P47-3)
+          <p className="small ks-unnamed" role="note">
+            {L(
+              `${pet.name}'s name isn't on X Layer yet, so the page will say “Lingxi #${petId}”. To have “${pet.name}” on it, claim it first under “Name on chain” on this page.`,
+              zhText`${pet.name}的名字还没有存到 X Layer 上，所以纪念页上会写“Lingxi #${petId}”。想让纪念页写上“${pet.name}”，请先在本页「链上名字」里认领。`,
+            )}
+          </p>
+        )}
         <p className="small">
           {L(
             "It is yours for good and cannot be sold or moved, even if the pet later changes hands. Each day is made once.",
@@ -134,7 +156,7 @@ function MakeConfirm({
           <button type="button" className="btn primary" disabled={busy} onClick={onYes}>
             {busy
               ? L("Making…", "制作中……")
-              : L(`Make it · ${formatEther(price)} OKB`, `制作 · ${formatEther(price)} OKB`)}
+              : L(`Make it · ${formatEther(price)} OKB`, zhText`制作 · ${formatEther(price)} OKB`)}
           </button>
           <button type="button" className="btn" disabled={busy} onClick={onNo}>
             {L("Not now", "先不了")}
@@ -160,9 +182,22 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
   const [step, setStep] = useState("");
   const [note, setNote] = useState<{ ok: boolean; text: string; tx?: string } | null>(null);
   const [page, setPage] = useState<bigint | null>(null);
+  // the name the page will carry, as read for the confirm now open: kept with the day it was read for
+  const [named, setNamed] = useState<{ day: KeepsakeDay; name: string | null } | null>(null);
   useEffect(() => {
     if (on) void readDays(pet);
   }, [on, pet, record?.lastDay]);
+  // read each time the confirm opens (a name may have been claimed since); until then nothing more is said
+  const petId = record?.petId;
+  useEffect(() => {
+    if (asking === null || !petId) return;
+    let live = true;
+    void chainNameOf(petId).then((name) => live && setNamed({ day: asking, name }));
+    return () => {
+      live = false;
+    };
+  }, [asking, petId]);
+  const chainName = named !== null && named.day === asking ? named.name : null;
 
   const at = now();
   const make = async (day: KeepsakeDay, price: bigint) => {
@@ -177,20 +212,25 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
             : L("Confirm in your wallet.", "请在钱包里确认。"),
         ),
       );
+      // its page is read while the confirm still says "Making…", so it opens drawn, never as a wait (P47-2)
+      setStep(L("Drawing its page on X Layer…", "正在 X Layer 上画纪念页……"));
+      await pageOf(out.id).catch(() => {});
       play("success");
       setAsking(null);
+      setNamed(null);
       setNote({
         ok: true,
         tx: out.tx,
         text: L(
           `Keepsake #${out.id} is made. Its frame is on the Decorate shelf${day === 100 ? " and the 长命锁 is in the wardrobe" : ""}.`,
-          `纪念 #${out.id} 做好了。相框在「布置」里${day === 100 ? "，长命锁在衣橱里" : ""}。`,
+          zhText`纪念 #${out.id} 做好了。相框在「布置」里${day === 100 ? "，长命锁在衣橱里" : ""}。`,
         ),
       });
       setPage(out.id);
     } catch (e) {
       play("error");
       setAsking(null);
+      setNamed(null);
       setNote({ ok: false, text: paidText(keepsakeProblem(e), lang) });
     }
     setBusy(false);
@@ -213,7 +253,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
             <li key={m.day} className={`ks-day${chain?.made ? " is-made" : ready ? " is-ready" : ""}`}>
               <span className="ks-day-name">
                 <b>{m.name.zh}</b>
-                <span className="small">{L(m.name.en, `第 ${m.day} 天`)}</span>
+                <span className="small">{L(m.name.en, zhText`第 ${m.day} 天`)}</span>
               </span>
               <span className="small ks-free">{freeLine(m, pet.bornAt, flags ?? [], at, lang)}</span>
               {on && (
@@ -222,13 +262,13 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
                     <span className="small thinking-dots">{L("Reading X Layer", "正在读取 X Layer")}</span>
                   ) : chain.made !== null ? (
                     <button type="button" className="btn" onClick={() => (play("tap"), setPage(chain.made))}>
-                      {L(`See keepsake #${chain.made}`, `看纪念 #${chain.made}`)}
+                      {L(`See keepsake #${chain.made}`, zhText`看纪念 #${chain.made}`)}
                     </button>
                   ) : !ready ? (
                     <span className="small">
                       {L(
                         `Keepsake opens on X Layer ${date(chain.readyAt * 1000, lang)}`,
-                        `纪念在 X Layer 上 ${date(chain.readyAt * 1000, lang)} 开放`,
+                        zhText`纪念在 X Layer 上 ${date(chain.readyAt * 1000, lang)} 开放`,
                       )}
                     </span>
                   ) : (
@@ -249,7 +289,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
                       >
                         {L(
                           `Make the keepsake · ${formatEther(chain.price)} OKB`,
-                          `制作纪念 · ${formatEther(chain.price)} OKB`,
+                          zhText`制作纪念 · ${formatEther(chain.price)} OKB`,
                         )}
                       </button>
                     </>
@@ -271,8 +311,8 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
       {!kept && !pet.family && (
         <p className="small">
           {L(
-            `Kept on X Layer, each of ${pet.name}'s days can also be made into a keepsake: a page drawn on chain, a frame for the home, and on 百日 a 长命锁.`,
-            `存在 X Layer 上以后，${pet.name}的每个纪念日都可以做成纪念：链上画出的纪念页、摆在家里的相框，百日还有长命锁。`,
+            zhText`Kept on X Layer, each of ${pet.name}'s days can also be made into a keepsake: a page drawn on chain, a frame for the home, and on 百日 a 长命锁.`,
+            zhText`存在 X Layer 上以后，${pet.name}的每个纪念日都可以做成纪念：链上画出的纪念页、摆在家里的相框，百日还有长命锁。`,
           )}
         </p>
       )}
@@ -289,12 +329,14 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
       {asking !== null && askingPrice !== null && (
         <MakeConfirm
           pet={pet}
+          petId={record?.petId ?? ""}
+          chainName={chainName}
           day={asking}
           price={askingPrice}
           busy={busy}
           step={step}
           onYes={() => void make(asking, askingPrice)}
-          onNo={() => (play("tap"), setAsking(null))}
+          onNo={() => (play("tap"), setAsking(null), setNamed(null))}
         />
       )}
       {page !== null && <KeepsakePage id={page} onClose={() => setPage(null)} />}

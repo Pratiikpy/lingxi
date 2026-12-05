@@ -14,6 +14,7 @@ import { now } from "../game/gameClock";
 import { chainTarget } from "../game/toyChain";
 import { askLive } from "../game/toyLive";
 import { CircuitToy } from "./CircuitToy";
+import { zhText } from "../i18n/spaced";
 
 /** How long the toy stands open at the top of the Mind tab for a new pet. */
 const OPEN_DAYS = 3;
@@ -32,7 +33,7 @@ export function MindToy({ pet }: { pet: Pet }) {
   const at = now();
   const hour = new Date(at).getHours();
   const toy = <CircuitToy pet={pet} brain={brain} target={target} hour={hour} reduceMotion={reduce} ask={askLive} />;
-  const title = zh ? `试试${pet.name}的大脑` : `Try ${pet.name}'s brain`;
+  const title = zh ? zhText`试试${pet.name}的大脑` : `Try ${pet.name}'s brain`;
   if (at - pet.bornAt < OPEN_DAYS * 86_400_000)
     return (
       <div className="mind-toy">

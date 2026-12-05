@@ -125,7 +125,7 @@ test("a diary longer than its pet has lived on chain is refused, and the game sa
     .toBe(1);
   await page.getByRole("button", { name: "发布日记" }).click();
   await expect(page.locator(".publish-diary [role=status]"), "refused by the pet's age, and said so").toHaveText(
-    "这本日记的时刻比Momo在 X Layer 上活过的还多，所以没有收下。",
+    "这本日记的时刻比 Momo 在 X Layer 上活过的还多，所以没有收下。",
     { timeout: 60_000 },
   );
   await page.locator(".publish-diary [role=status]").scrollIntoViewIfNeeded();

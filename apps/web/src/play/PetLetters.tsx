@@ -13,6 +13,7 @@ import { bondsOf, useFriends } from "../game/friends";
 import { useGame } from "../game/store";
 import { playerId } from "../game/live";
 import { play } from "../game/sound";
+import { zhText } from "../i18n/spaced";
 
 const chars = (s: string) => [...s].length;
 
@@ -53,7 +54,7 @@ export function PetLetters() {
         "TapeRelay 没有收下这封信，过一会儿再试。",
       ),
       empty: L("Write something first.", "先写点什么吧。"),
-      tooLong: L(`A letter is at most ${PET_LETTER_MAX} characters.`, `一封信最多 ${PET_LETTER_MAX} 个字。`),
+      tooLong: L(`A letter is at most ${PET_LETTER_MAX} characters.`, zhText`一封信最多 ${PET_LETTER_MAX} 个字。`),
       noAddress: L(
         "That friend's letters address has not reached you yet: meet in a live room once.",
         "还没拿到这位朋友的收信地址：在同一个房间里见一面就有了。",
@@ -69,7 +70,7 @@ export function PetLetters() {
     if (r.ok) {
       play("success");
       setText("");
-      setNote({ ok: true, text: L(`Sent to ${chosen.pet}.`, `已寄给${chosen.pet}。`) });
+      setNote({ ok: true, text: L(`Sent to ${chosen.pet}.`, zhText`已寄给${chosen.pet}。`) });
     } else {
       play("error");
       setNote({ ok: false, text: troubleText(r.reason) });
@@ -104,7 +105,7 @@ export function PetLetters() {
           }}
         >
           <label className="small">
-            {L(`${pet.name} writes to`, `${pet.name}写给`)}{" "}
+            {L(`${pet.name} writes to`, zhText`${pet.name}写给`)}{" "}
             <select value={chosen ? `${chosen.player}:${chosen.pet}` : ""} onChange={(e) => setTo(e.target.value)}>
               {friends.map((f) => (
                 <option key={`${f.player}:${f.pet}`} value={`${f.player}:${f.pet}`}>
@@ -142,7 +143,7 @@ export function PetLetters() {
         <p className="small">
           {L(
             `${pet.name} can write to its friends. A friend's letters address comes with your friendship: meet their pet in a live room, and it is here.`,
-            `${pet.name}可以给朋友写信。朋友的收信地址跟着友谊一起来：在同一个房间里见到对方的宠物，就会出现在这里。`,
+            zhText`${pet.name}可以给朋友写信。朋友的收信地址跟着友谊一起来：在同一个房间里见到对方的宠物，就会出现在这里。`,
           )}
         </p>
       )}
@@ -152,7 +153,7 @@ export function PetLetters() {
           <p className="label">{L("Wants to write to you", "想给你写信")}</p>
           {saved!.strangers.map((s) => (
             <div key={s.address} className="pl-letter is-in">
-              <p className="small">{L(`${s.pet} (not a friend yet) wrote:`, `${s.pet}（还不是朋友）写来：`)}</p>
+              <p className="small">{L(`${s.pet} (not a friend yet) wrote:`, zhText`${s.pet}（还不是朋友）写来：`)}</p>
               <p className="pl-text">{s.text}</p>
               <div className="row">
                 <button type="button" className="btn" onClick={() => (play("tap"), void accept(s.address))}>
@@ -198,8 +199,8 @@ function LetterRow({ l, lang, onRetry }: { l: KeptLetter; lang: "en" | "zh"; onR
     <li className={`pl-letter ${l.dir === "in" ? "is-in" : "is-out"}`}>
       <p className="small">
         {l.dir === "in"
-          ? L(`From ${l.pet} to ${l.myPet}`, `${l.pet}写给${l.myPet}`)
-          : L(`${l.myPet} to ${l.pet}`, `${l.myPet}写给${l.pet}`)}{" "}
+          ? L(`From ${l.pet} to ${l.myPet}`, zhText`${l.pet}写给${l.myPet}`)
+          : L(`${l.myPet} to ${l.pet}`, zhText`${l.myPet}写给${l.pet}`)}{" "}
         · {when}
         {l.dir === "out" && state ? ` · ${state}` : ""}
       </p>

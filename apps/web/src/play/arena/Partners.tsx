@@ -38,6 +38,7 @@ import { rowAct } from "../rowAct";
 import "../arena.css";
 import "../rewind.css";
 import { DEFAULT_PROCESSOR, LINE_ZH, type Lang, PetArt, READ_ERR, STAGE_INDEX, coloursOf, short } from "./shared";
+import { zhText } from "../../i18n/spaced";
 
 /** F27: partners whose brains were evolved by search, one per stage, each shown with how it was made and a way to beat it. */
 export function DesignedPartners({ onPick }: { onPick: (p: Partner) => void }) {
@@ -63,7 +64,7 @@ export function DesignedPartners({ onPick }: { onPick: (p: Partner) => void }) {
               <p className="small sp-designed-facts">
                 {L(
                   `${d.gates} gates · ${d.generations} generations · won ${Math.round(d.test * 100)}% of its test fights`,
-                  `${d.gates} 个门 · 进化 ${d.generations} 代 · 测试对局胜率 ${Math.round(d.test * 100)}%`,
+                  zhText`${d.gates} 个门 · 进化 ${d.generations} 代 · 测试对局胜率 ${Math.round(d.test * 100)}%`,
                 )}{" "}
                 <button
                   type="button"
@@ -84,14 +85,14 @@ export function DesignedPartners({ onPick }: { onPick: (p: Partner) => void }) {
                   <p className="small">
                     {L(
                       `A ${d.counter.line} pet taught ${d.counter.lessons.length === 1 ? "this lesson" : `these ${d.counter.lessons.length} lessons`} won ${Math.round(d.counter.wins * 100)}% of its fights against ${p.name.en}:`,
-                      `学了${d.counter.lessons.length === 1 ? "这一课" : `这 ${d.counter.lessons.length} 课`}的${LINE_ZH[d.counter.line]}宠物，和${p.name.zh}对打赢了 ${Math.round(d.counter.wins * 100)}%：`,
+                      zhText`学了${d.counter.lessons.length === 1 ? "这一课" : zhText`这 ${d.counter.lessons.length} 课`}的${LINE_ZH[d.counter.line]}宠物，和${p.name.zh}对打赢了 ${Math.round(d.counter.wins * 100)}%：`,
                     )}
                   </p>
                   {d.counter.lessons.map((r, i) => {
                     const c = chipsFor(composeProgram(d.counter.line, d.counter.lessons), r, lang, true);
                     return (
                       <div key={i} className="sp-hint-lesson">
-                        <span className="small">{L(`Lesson ${i + 1}`, `第 ${i + 1} 课`)}</span>
+                        <span className="small">{L(`Lesson ${i + 1}`, zhText`第 ${i + 1} 课`)}</span>
                         <Chips when={c.when} then={c.then} want={c.want} />
                       </div>
                     );
@@ -181,7 +182,7 @@ export function FlyBrains({ pet, onFight }: { pet: Pet; onFight: (partner: Partn
               <span className="small sp-fly-gates">
                 {L(
                   `${flyFighter(r.name, programOfChips(r.chips)).gates} gates`,
-                  `${flyFighter(r.name, programOfChips(r.chips)).gates} 个门`,
+                  zhText`${flyFighter(r.name, programOfChips(r.chips)).gates} 个门`,
                 )}
               </span>
             </button>
@@ -261,10 +262,10 @@ export function ChainBrain({ pet, onFight }: { pet: Pet; onFight: (partner: Part
   const [busy, setBusy] = useState(false);
   const [got, setGot] = useState<{ circuit: OutsideCircuit; profile: Profile } | null>(null);
   const [err, setErr] = useState("");
-  const name = (c: OutsideCircuit) => L(`Circuit #${c.id}`, `#${c.id} 号电路`);
+  const name = (c: OutsideCircuit) => L(`Circuit #${c.id}`, zhText`#${c.id} 号电路`);
   const asPartner = (c: OutsideCircuit): Partner => ({
     id: `chain:${c.processor}:${c.id}`,
-    name: { en: `Circuit #${c.id}`, zh: `#${c.id} 号电路` },
+    name: { en: `Circuit #${c.id}`, zh: zhText`#${c.id} 号电路` },
     line: "curious",
     stage: "adult",
     level: 1,
@@ -330,12 +331,14 @@ export function ChainBrain({ pet, onFight }: { pet: Pet; onFight: (partner: Part
           <p className="small">
             <b>{name(got.circuit)}</b> ·{" "}
             {got.profile === "DUEL-12x3/1" ? L("TapeFly brawl pins", "TapeFly 大乱斗引脚") : L("pet pins", "宠物引脚")}{" "}
-            · {L(`${got.circuit.gates} gates`, `${got.circuit.gates} 个门`)}
-            {got.circuit.nState ? L(` · ${got.circuit.nState} memory bits`, ` · ${got.circuit.nState} 位记忆`) : ""}
+            · {L(`${got.circuit.gates} gates`, zhText`${got.circuit.gates} 个门`)}
+            {got.circuit.nState
+              ? L(` · ${got.circuit.nState} memory bits`, zhText` · ${got.circuit.nState} 位记忆`)
+              : ""}
             {got.circuit.parts.length > 1
               ? L(
                   ` · uses ${got.circuit.parts.length - 1} other circuits`,
-                  ` · 引用了 ${got.circuit.parts.length - 1} 个别的电路`,
+                  zhText` · 引用了 ${got.circuit.parts.length - 1} 个别的电路`,
                 )
               : ""}
             <br />
@@ -369,7 +372,7 @@ export function ChainBrain({ pet, onFight }: { pet: Pet; onFight: (partner: Part
                 play("success");
               }}
             >
-              {L(`Adopt as ${pet.name}'s fighting instinct`, `收养为${pet.name}的战斗本能`)}
+              {L(`Adopt as ${pet.name}'s fighting instinct`, zhText`收养为${pet.name}的战斗本能`)}
             </button>
           </div>
         </div>
@@ -390,21 +393,21 @@ export function AdoptedCard({ pet }: { pet: Pet }) {
   return (
     <div className="sp-adopted" role="status">
       <p className="small">
-        <b>{L(`${pet.name}'s fighting instinct: ${a.name}`, `${pet.name}的战斗本能：${a.name}`)}</b>
+        <b>{L(`${pet.name}'s fighting instinct: ${a.name}`, zhText`${pet.name}的战斗本能：${a.name}`)}</b>
         <br />
-        {L(`Made by ${by}`, `作者 ${by}`)}
+        {L(`Made by ${by}`, zhText`作者 ${by}`)}
         {a.source.kind === "chain"
           ? L(
               ` · circuit #${a.source.id} on ${short(a.source.processor)}`,
-              ` · ${short(a.source.processor)} 上的 #${a.source.id} 号电路`,
+              zhText` · ${short(a.source.processor)} 上的 #${a.source.id} 号电路`,
             )
           : ""}{" "}
-        · {L(`${a.gates} gates`, `${a.gates} 个门`)}
+        · {L(`${a.gates} gates`, zhText`${a.gates} 个门`)}
       </p>
       <p className="small">
         {L(
           `While it is on, ${pet.name} fights practice spars with this brain. The daily challenge, seasons and duel links always use ${pet.name}'s own mind, so anyone can replay them.`,
-          `打开时，${pet.name}在练习切磋里用这个大脑。每日挑战、赛季和链接切磋一直用${pet.name}自己的心智，这样谁都能重放。`,
+          zhText`打开时，${pet.name}在练习切磋里用这个大脑。每日挑战、赛季和链接切磋一直用${pet.name}自己的心智，这样谁都能重放。`,
         )}
       </p>
       <div className="row">
@@ -456,7 +459,7 @@ export function PartnerCard({
         </span>
         <span className="sp-who">
           <b>{partner.name[lang]}</b>
-          <span className="sp-stars" aria-label={lang === "zh" ? `难度 ${stars}` : `difficulty ${stars} of 4`}>
+          <span className="sp-stars" aria-label={lang === "zh" ? zhText`难度 ${stars}` : `difficulty ${stars} of 4`}>
             {"★".repeat(stars)}
             <i>{"★".repeat(4 - stars)}</i>
           </span>
@@ -465,7 +468,7 @@ export function PartnerCard({
         <span className="sp-record">
           {record
             ? lang === "zh"
-              ? `${record.w}胜 ${record.l}负`
+              ? zhText`${record.w}胜 ${record.l}负`
               : `${record.w}W ${record.l}L`
             : lang === "zh"
               ? "未交手"
@@ -503,7 +506,7 @@ export function DailyCard({
         <p className="label">
           {lang === "zh" ? "今日挑战 · 所有人同一场" : "Today's challenge · the same fight for everyone"}
         </p>
-        <b>{lang === "zh" ? `${pet.name} 对 ${partner.name.zh}` : `${pet.name} vs ${partner.name.en}`}</b>
+        <b>{lang === "zh" ? zhText`${pet.name} 对 ${partner.name.zh}` : `${pet.name} vs ${partner.name.en}`}</b>
         <span className="small">
           {status === "ready" && block ? (
             <>
@@ -527,7 +530,7 @@ export function DailyCard({
         {best && (
           <span className="small">
             {lang === "zh"
-              ? `今天最好：${best.won ? "赢了" : "没赢"}，血量差 ${best.margin}`
+              ? zhText`今天最好：${best.won ? "赢了" : "没赢"}，血量差 ${best.margin}`
               : `Today's best: ${best.won ? "a win" : "not a win yet"}, health margin ${best.margin}`}
           </span>
         )}

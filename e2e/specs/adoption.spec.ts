@@ -59,7 +59,7 @@ test("a little one offered at the adoption centre is adopted by a third player w
   await form.locator("input").fill("1");
   await form.locator("button[type=submit]").click();
   const said = a.page.locator(".adoption [role=status]");
-  await expect(said, "the offer is made").toHaveText("Bean正在领养中心等待。", { timeout: 300_000 });
+  await expect(said, "the offer is made").toHaveText("Bean 正在领养中心等待。", { timeout: 300_000 });
   await a.page.screenshot({ path: test.info().outputPath("adoption-offered-zh-dark-desktop.png") });
 
   // a third player, with a wallet of their own, finds it with its papers checked against X Layer

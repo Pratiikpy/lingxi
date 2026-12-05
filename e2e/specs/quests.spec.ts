@@ -1,7 +1,8 @@
 /**
  * Quests, as a player does them. The first story quest is the pet's own: it asks, the player takes it, pats the pet
  * three times and hands it in, and the reward lands in the save. Then today's care daily (one of five, picked from the
- * player's seed and the day): done as it asks and handed in from the quest book. The device's zone is set so it is
+ * player's seed and the day): done as it asks and handed in from the quest book. On the village vote's weekend a
+ * fourth daily, the vote, comes with the three (row V), so the three are counted apart from it. The device's zone is set so it is
  * morning, so every care daily, "feed in the morning" included, can be done whenever the test runs.
  */
 import type { Page } from "@playwright/test";
@@ -115,10 +116,19 @@ for (const look of [
     const p = await player({ ...look, timezoneId: zoneWithHour(7, 10) });
     const { page, t } = p;
     await hatch(p, "Pip");
+    // the three (care, social, explore) every day; on the vote's weekend the village's daily comes as a fourth (row V),
+    // so which a run sees depends on the device's local day, and both are checked against it
+    const village = new Set(DAILIES.filter((q) => q.group === "village").map((q) => q.id));
     await expect
-      .poll(async () => (await book(page)).today?.offered.length ?? 0, { message: "today's three are offered" })
+      .poll(async () => (await book(page)).today?.offered.filter((id) => !village.has(id)).length ?? 0, {
+        message: "today's three are offered",
+      })
       .toBe(3);
-    const offered = (await book(page)).today!.offered;
+    const today = (await book(page)).today!;
+    const offered = today.offered;
+    const weekday = new Date(`${today.day}T00:00:00Z`).getUTCDay();
+    for (const id of offered.filter((x) => village.has(x)))
+      expect(DAILIES.find((q) => q.id === id)!.weekdays, `${id} is offered only on its days`).toContain(weekday);
     const care = DAILIES.find((q) => offered.includes(q.id) && q.group === "care");
     expect(care, "one of today's three is a care daily").toBeTruthy();
     const cond = care!.objectives[0]!.cond as { type: string; index?: string };

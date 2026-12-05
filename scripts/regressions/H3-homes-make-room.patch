@@ -1,7 +1,9 @@
+diff --git a/services/api/src/decor.ts b/services/api/src/decor.ts
+index ba5bee0e..7986cde4 100644
 --- a/services/api/src/decor.ts
 +++ b/services/api/src/decor.ts
-@@ -149,14 +149,7 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
-       if (!held && placed.length === 0) return placed;
+@@ -239,14 +239,7 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
+       if (!held && placed.length === 0 && !yard && !yardPacked) return placed;
        if (!held && homes.size >= maxHomes) {
          // the keyed home active least recently makes room; its owner's game sends it again on their next visit
 -        let idle: string | null = null;
@@ -15,4 +17,4 @@
 +        return false;
        }
        homes.delete(owner);
-       homes.set(owner, { key, packed: pack(placed), at: now() });
+       homes.set(owner, {

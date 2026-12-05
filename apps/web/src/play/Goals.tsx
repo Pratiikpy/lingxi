@@ -29,6 +29,7 @@ import { rewardText } from "./rewardText";
 import "./goals.css";
 import { now as gameNow } from "../game/gameClock";
 import { sitePage } from "@lingxi/chain/site";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const LIVE_SITE = sitePage("play.html");
@@ -45,17 +46,17 @@ function timeText(g: GoalDef, r: GoalReport | undefined, now: number, lang: Lang
     const h = Math.max(1, Math.ceil((s % 86_400) / 3_600));
     return d >= 1
       ? zh
-        ? `${d} 天`
+        ? zhText`${d} 天`
         : `${d} day${d > 1 ? "s" : ""}`
       : zh
-        ? `${h} 小时`
+        ? zhText`${h} 小时`
         : `${h} hour${h > 1 ? "s" : ""}`;
   };
   const state = r?.state ?? (now < g.start ? "upcoming" : now >= g.end ? "ended" : "open");
   if (state === "complete") return zh ? "完成了！" : "Complete!";
-  if (state === "upcoming") return zh ? `${span(g.start - now)}后开始` : `Starts in ${span(g.start - now)}`;
+  if (state === "upcoming") return zh ? zhText`${span(g.start - now)}后开始` : `Starts in ${span(g.start - now)}`;
   if (state === "ended") return zh ? "已结束" : "Ended";
-  return zh ? `还剩 ${span(g.end - now)}` : `${span(g.end - now)} left`;
+  return zh ? zhText`还剩 ${span(g.end - now)}` : `${span(g.end - now)} left`;
 }
 
 function RewardList({ rewards, lang }: { rewards: readonly Reward[]; lang: Lang }) {
@@ -122,7 +123,7 @@ function GoalCard({ g }: { g: GoalDef }) {
         <div>
           <b className="gl-title">{g.title[lang]}</b>
           <span className="gl-from">
-            {L(`From ${giver?.name.en ?? g.giver}`, `来自${giver?.name.zh ?? g.giver}`)} ·{" "}
+            {L(`From ${giver?.name.en ?? g.giver}`, zhText`来自${giver?.name.zh ?? g.giver}`)} ·{" "}
             <span className="gl-time">{timeText(g, r, now || Math.floor(gameNow() / 1000), lang)}</span>
           </span>
         </div>
@@ -163,9 +164,11 @@ function GoalCard({ g }: { g: GoalDef }) {
               ? L("Every tier reached. Thank you, everyone.", "每一档都达到了。谢谢大家。")
               : L(
                   `${amountText(g, tierAt(g, next) - total)} more for the ${next}% tier.`,
-                  `再 ${amountText(g, tierAt(g, next) - total)} 就到 ${next}% 档。`,
+                  zhText`再 ${amountText(g, tierAt(g, next) - total)} 就到 ${next}% 档。`,
                 )}
-          {r && r.contributors > 0 ? L(` ${r.contributors} helping so far.`, ` 已有 ${r.contributors} 人出力。`) : ""}
+          {r && r.contributors > 0
+            ? L(` ${r.contributors} helping so far.`, zhText` 已有 ${r.contributors} 人出力。`)
+            : ""}
         </p>
       </div>
 
@@ -182,7 +185,10 @@ function GoalCard({ g }: { g: GoalDef }) {
                     ? mineTaken
                       ? L("Taken", "已领")
                       : L("Reached", "已达到")
-                    : L(`at ${amountText(g, tierAt(g, p as TierPct))}`, `满 ${amountText(g, tierAt(g, p as TierPct))}`)}
+                    : L(
+                        `at ${amountText(g, tierAt(g, p as TierPct))}`,
+                        zhText`满 ${amountText(g, tierAt(g, p as TierPct))}`,
+                      )}
                 </span>
               </span>
               <RewardList rewards={g.tiers[p as TierPct]} lang={lang} />
@@ -215,7 +221,7 @@ function GoalCard({ g }: { g: GoalDef }) {
             {L("You gave ", "你出了 ")}
             <b>{amountText(g, mine)}</b>
             {total > 0
-              ? L(` (${Math.round((mine / total) * 100)}% of it)`, `（占 ${Math.round((mine / total) * 100)}%）`)
+              ? L(` (${Math.round((mine / total) * 100)}% of it)`, zhText`（占 ${Math.round((mine / total) * 100)}%）`)
               : ""}
           </span>
         ) : (
@@ -226,7 +232,7 @@ function GoalCard({ g }: { g: GoalDef }) {
             <button type="button" className="btn primary" onClick={() => (play("tap"), take())}>
               {L(
                 `Take ${waiting.tiers.length > 1 ? `${waiting.tiers.length} tiers` : "it"}`,
-                waiting.tiers.length > 1 ? `领取 ${waiting.tiers.length} 档` : "领取",
+                waiting.tiers.length > 1 ? zhText`领取 ${waiting.tiers.length} 档` : "领取",
               )}
             </button>
           )}
@@ -254,7 +260,7 @@ function GoalCard({ g }: { g: GoalDef }) {
       >
         {L(
           `Who helped${r?.contributors ? ` (${r.contributors})` : ""}`,
-          `谁出了力${r?.contributors ? `（${r.contributors}）` : ""}`,
+          zhText`谁出了力${r?.contributors ? `（${r.contributors}）` : ""}`,
         )}{" "}
         {board ? "▴" : "▾"}
       </button>
@@ -329,7 +335,7 @@ export function TogetherPanel() {
         <p className="small qb-note">
           {L(
             `The next round of goals starts ${new Date(round.next * 1000).toLocaleDateString("en", { month: "long", day: "numeric" })}. A new round begins each month.`,
-            `下一轮目标 ${new Date(round.next * 1000).toLocaleDateString("zh-CN", { month: "long", day: "numeric" })} 开始，每个月都有新的一轮。`,
+            zhText`下一轮目标 ${new Date(round.next * 1000).toLocaleDateString("zh-CN", { month: "long", day: "numeric" })} 开始，每个月都有新的一轮。`,
           )}
         </p>
       )}

@@ -24,6 +24,7 @@ import { paletteOf } from "../scene/palette";
 import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
+import { zhText } from "../i18n/spaced";
 
 const SLOT_NAME: Record<(typeof SLOTS)[number], { en: string; zh: string }> = {
   head: { en: "Head", zh: "头上" },
@@ -99,7 +100,10 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
         <div className="wd-text">
           {title ? (
             <p className="wd-title">
-              {L(`A full ${title.name.en} set: “${title.title.en}”`, `整套${title.name.zh}：「${title.title.zh}」`)}
+              {L(
+                `A full ${title.name.en} set: “${title.title.en}”`,
+                zhText`整套${title.name.zh}：「${title.title.zh}」`,
+              )}
             </p>
           ) : (
             <p className="small">
@@ -169,7 +173,7 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
                 for (const w of SEASON_WEARABLES.filter((x) => x.set === k)) wear(key, w.slot, w.id);
               }}
             >
-              {L(`Wear all of ${SEASON_SETS[k]!.title.en}`, `穿上整套${SEASON_SETS[k]!.title.zh}`)} ⛓
+              {L(`Wear all of ${SEASON_SETS[k]!.title.en}`, zhText`穿上整套${SEASON_SETS[k]!.title.zh}`)} ⛓
             </button>
           ))}
         </div>
@@ -194,7 +198,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
   const full = looks.length >= limit;
 
   const save = () => {
-    const r = saveLook(name.trim() || L(`Look ${looks.length + 1}`, `搭配 ${looks.length + 1}`), petKey);
+    const r = saveLook(name.trim() || L(`Look ${looks.length + 1}`, zhText`搭配 ${looks.length + 1}`), petKey);
     if (r.ok) {
       setName("");
       setNote(L("Saved.", "存好了。"));
@@ -205,7 +209,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
           : r.reason === "full"
             ? L(
                 `All ${limit} looks are used. Delete one, or add more in Extras.`,
-                `${limit} 套都存满了。删掉一套，或者在「小额外」里加几套。`,
+                zhText`${limit} 套都存满了。删掉一套，或者在「小额外」里加几套。`,
               )
             : r.reason === "empty"
               ? L("Put something on first.", "先穿上点什么吧。")
@@ -227,7 +231,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
       r.missing.length
         ? L(
             `On, without ${r.missing.map(pieceName).join(", ")}: you no longer have ${r.missing.length > 1 ? "them" : "it"}.`,
-            `穿上了，少了${r.missing.map(pieceName).join("、")}：你已经没有了。`,
+            zhText`穿上了，少了${r.missing.map(pieceName).join("、")}：你已经没有了。`,
           )
         : "",
     );
@@ -236,7 +240,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
   return (
     <div className="wd-looks">
       <p className="wd-slot-name">
-        {L(`Saved looks · ${looks.length} of ${limit}`, `存的搭配 · ${looks.length}/${limit}`)}
+        {L(`Saved looks · ${looks.length} of ${limit}`, zhText`存的搭配 · ${looks.length}/${limit}`)}
       </p>
       {looks.length > 0 && (
         <ul className="wd-look-list">
@@ -287,7 +291,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
                         type="button"
                         className="btn"
                         onClick={() => setEditing({ id: l.id, name: l.name })}
-                        aria-label={L(`Rename ${l.name}`, `给${l.name}改名`)}
+                        aria-label={L(`Rename ${l.name}`, zhText`给${l.name}改名`)}
                       >
                         {L("Rename", "改名")}
                       </button>
@@ -295,7 +299,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
                         type="button"
                         className="btn"
                         onClick={() => deleteLook(l.id)}
-                        aria-label={L(`Delete ${l.name}`, `删除${l.name}`)}
+                        aria-label={L(`Delete ${l.name}`, zhText`删除${l.name}`)}
                       >
                         {L("Delete", "删除")}
                       </button>
@@ -318,7 +322,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
           <input
             value={name}
             maxLength={16}
-            placeholder={L(`Look ${looks.length + 1}`, `搭配 ${looks.length + 1}`)}
+            placeholder={L(`Look ${looks.length + 1}`, zhText`搭配 ${looks.length + 1}`)}
             onChange={(e) => setName(e.target.value)}
             aria-label={L("Name this look", "给这套起个名字")}
           />
@@ -331,7 +335,7 @@ function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; 
         <p className="small">
           {L(
             `All ${limit} looks are used. Delete one, or add more in Extras.`,
-            `${limit} 套都存满了。删掉一套，或者在「小额外」里加几套。`,
+            zhText`${limit} 套都存满了。删掉一套，或者在「小额外」里加几套。`,
           )}
         </p>
       )}

@@ -10,6 +10,7 @@ import { Icon, type IconName } from "./icons";
 import "./badges.css";
 import { useTrial } from "../game/tryIt";
 import { useDialogOpen } from "./app/useDialogOpen";
+import { zhText } from "../i18n/spaced";
 
 const ICON: Record<Metric, IconName> = {
   care: "heart",
@@ -62,7 +63,7 @@ export function BadgeShelf() {
         <p className="label">{l === "zh" ? "照料徽章" : "Care badges"}</p>
         <span className="small">
           {l === "zh"
-            ? `已得 ${earned} / ${BADGES.length}，所有宠物一起累计`
+            ? zhText`已得 ${earned} / ${BADGES.length}，所有宠物一起累计`
             : `${earned} of ${BADGES.length}, counted across all your pets`}
         </span>
       </div>
@@ -96,7 +97,7 @@ export function BadgeShelf() {
               <span className="medal" aria-hidden="true">
                 <Icon name="star" size={20} />
               </span>
-              <b>{l === "zh" ? `${k.toUpperCase()} 持有人` : `${k.toUpperCase()} holder`}</b>
+              <b>{l === "zh" ? zhText`${k.toUpperCase()} 持有人` : `${k.toUpperCase()} holder`}</b>
               <span className="tier">{l === "zh" ? "持有人标记" : "holder mark"}</span>
             </li>
           ))}

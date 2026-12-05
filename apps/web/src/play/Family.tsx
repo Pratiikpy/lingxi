@@ -40,6 +40,7 @@ import "./family.css";
 import { now } from "../game/gameClock";
 import { bondBlock, familyBlock } from "../game/familyRules";
 import { newbornInherits, proposalInherits } from "./inherits";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const LINES = ["gentle", "bold", "curious"] as const;
@@ -104,14 +105,14 @@ export function ProposalDialog({ pet }: { pet: Pet }) {
         <h3>{lang === "zh" ? "一起养个小宝宝？" : "Raise a little one together?"}</h3>
         <p>
           {lang === "zh"
-            ? `${proposal.name}的主人想让${proposal.name}和${pet.name}一起养一只小宝宝。小宝宝的心智由它们俩完整的心智拼成，会住在对方家里。`
+            ? zhText`${proposal.name}的主人想让${proposal.name}和${pet.name}一起养一只小宝宝。小宝宝的心智由它们俩完整的心智拼成，会住在对方家里。`
             : `${proposal.name}'s owner would like ${proposal.name} and ${pet.name} to raise a little one. Its mind will be built from both of theirs, whole, and it will live with them.`}
         </p>
         {/* which of this pet's lessons go into the little one, said before the player agrees (A27) */}
         <p className="small fam-inherits">{proposalInherits(pet.name, pet.lessons.length, lang)}</p>
         <p className="small">
           {lang === "zh"
-            ? `之后${pet.name}要休息 ${BREED_COOLDOWN_DAYS} 天。`
+            ? zhText`之后${pet.name}要休息 ${BREED_COOLDOWN_DAYS} 天。`
             : `${pet.name} will rest for ${BREED_COOLDOWN_DAYS} days afterwards.`}
         </p>
         {claimsChain && check === null && (
@@ -124,13 +125,13 @@ export function ProposalDialog({ pet }: { pet: Pet }) {
           <div className="fam-consent-to">
             <p className="small">
               {lang === "zh"
-                ? `两只宠物都在链上：同意时会用你的钱包签一次授权。授权给的是 X Layer 上 ${proposal.chain!.petId} 号宠物主人的钱包，不论房间里提问的是谁：`
+                ? zhText`两只宠物都在链上：同意时会用你的钱包签一次授权。授权给的是 X Layer 上 ${proposal.chain!.petId} 号宠物主人的钱包，不论房间里提问的是谁：`
                 : `Both pets live on chain: saying yes signs one consent with your wallet. It goes to the wallet that owns pet #${proposal.chain!.petId} on X Layer, whoever is asking in this room:`}
             </p>
             <code className="fam-address">{proposal.chain!.owner}</code>
             <p className="small">
               {lang === "zh"
-                ? `这个钱包之后可以和${pet.name}在链上养一只小宝宝。授权一直有效，直到用掉、${pet.name}被卖出，或你在宠物页的“家人”里撤回。`
+                ? zhText`这个钱包之后可以和${pet.name}在链上养一只小宝宝。授权一直有效，直到用掉、${pet.name}被卖出，或你在宠物页的“家人”里撤回。`
                 : `That wallet may then raise one little one with ${pet.name} on chain. The consent stands until it is used, ${pet.name} is sold, or you withdraw it (Family, on the pet sheet).`}
             </p>
           </div>
@@ -236,10 +237,10 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
         aria-label={lang === "zh" ? "新生的小宝宝" : "A newborn"}
       >
         <div className="fam-card">
-          <h3>{lang === "zh" ? `${unsaved}在 X Layer 上出生了` : `${unsaved} was born on X Layer`}</h3>
+          <h3>{lang === "zh" ? zhText`${unsaved}在 X Layer 上出生了` : `${unsaved} was born on X Layer`}</h3>
           <p className="small fam-unsaved">
             {lang === "zh"
-              ? `只是它的第一天还没存到链上，所以链上暂时把它显示成一颗蛋，各项数值都是 0。打开${unsaved}的「宠物」页，点「把今天存上链」就好。`
+              ? zhText`只是它的第一天还没存到链上，所以链上暂时把它显示成一颗蛋，各项数值都是 0。打开${unsaved}的「宠物」页，点「把今天存上链」就好。`
               : `Its first day isn't saved there yet, so for now X Layer shows it as an egg with every meter at 0. Open ${unsaved}'s Pet tab and press "Save today on chain" to put that right.`}
           </p>
           <button
@@ -337,7 +338,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
         </div>
         <p className="small">
           {lang === "zh"
-            ? `白天它像${a.name}，心情也随${a.name}；夜里它像${b.name}，小习惯随${b.name}。`
+            ? zhText`白天它像${a.name}，心情也随${a.name}；夜里它像${b.name}，小习惯随${b.name}。`
             : `By day it acts like ${a.name}, with ${a.name}'s moods; by night like ${b.name}, with ${b.name}'s habits.`}
         </p>
         {/* what it inherits, and whether it can learn yet, said before it is welcomed (A27) */}
@@ -359,7 +360,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
               : "It will be born on chain: its circuit is taped out, then the Breeder checks both parents and hatches it. Then your wallet asks once more, to save its first day there, so X Layer shows it as itself rather than an egg."}
             {fee !== null &&
               (lang === "zh"
-                ? ` 链上出生要 ${formatBem(fee)} BEM，这笔钱会被销毁；钱包可能先请你允许取用正好这么多。`
+                ? zhText` 链上出生要 ${formatBem(fee)} BEM，这笔钱会被销毁；钱包可能先请你允许取用正好这么多。`
                 : ` Being born on chain costs ${formatBem(fee)} BEM, which is burned; your wallet may first ask you to allow exactly that much.`)}
           </p>
         )}
@@ -405,10 +406,10 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
                                 ? t("chain.cannotReceive")
                                 : chainError === "notEnoughBem"
                                   ? lang === "zh"
-                                    ? `这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
+                                    ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
                                     : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
                                   : lang === "zh"
-                                    ? `链上出生没成功（${chainError}）。`
+                                    ? zhText`链上出生没成功（${chainError}）。`
                                     : `Being born on chain didn't work (${chainError}).`}
           </p>
         )}
@@ -494,10 +495,12 @@ export function PetsPanel({ onPicked }: { onPicked: () => void }) {
                 <span>
                   <b>{p.name}</b>
                   <small>
-                    {lang === "zh" ? `第 ${p.family?.generation ?? 0} 代` : `Generation ${p.family?.generation ?? 0}`}
+                    {lang === "zh"
+                      ? zhText`第 ${p.family?.generation ?? 0} 代`
+                      : `Generation ${p.family?.generation ?? 0}`}
                     {p.family
                       ? lang === "zh"
-                        ? ` · ${p.family.parents[0].name}和${p.family.parents[1].name}的孩子`
+                        ? zhText` · ${p.family.parents[0].name}和${p.family.parents[1].name}的孩子`
                         : ` · child of ${p.family.parents[0].name} & ${p.family.parents[1].name}`
                       : ""}
                   </small>
@@ -511,7 +514,7 @@ export function PetsPanel({ onPicked }: { onPicked: () => void }) {
       {kept.length > 0 && (
         <p className="fam-kept" role="note">
           {lang === "zh"
-            ? `${kept.join("、")}由更新版本的灵犀保存，这里读不了，所以原样保管着，不会丢。刷新页面换到最新版本，就能和${kept.length === 1 ? "它" : "它们"}一起玩。`
+            ? zhText`${kept.join("、")}由更新版本的灵犀保存，这里读不了，所以原样保管着，不会丢。刷新页面换到最新版本，就能和${kept.length === 1 ? "它" : "它们"}一起玩。`
             : `${kept.join(", ")} ${kept.length === 1 ? "was" : "were"} saved by a newer Lingxi, which this page can't read, so ${kept.length === 1 ? "it is" : "they are"} kept safe exactly as saved. Reload the page for the newest version to play with ${kept.length === 1 ? "it" : "them"}.`}
         </p>
       )}
@@ -562,7 +565,7 @@ function ConsentsOnChain({ pet, lang }: { pet: Pet; lang: Lang }) {
       ) : state.consents.length === 0 ? (
         <p className="small">
           {lang === "zh"
-            ? `没有钱包能不经再次同意就和${pet.name}在链上养小宝宝。`
+            ? zhText`没有钱包能不经再次同意就和${pet.name}在链上养小宝宝。`
             : `No wallet may raise a little one with ${pet.name} on chain without asking again.`}
         </p>
       ) : (
@@ -577,7 +580,7 @@ function ConsentsOnChain({ pet, lang }: { pet: Pet; lang: Lang }) {
                       <code className="fam-address" title={c.partner}>
                         {short(c.partner)}
                       </code>{" "}
-                      可以和{pet.name}养一只小宝宝
+                      {zhText`可以和${pet.name}养一只小宝宝`}
                     </>
                   ) : (
                     <>
@@ -654,7 +657,7 @@ export function FamilyTree({ pet }: { pet: Pet }) {
       ) : (
         <p className="small">
           {lang === "zh"
-            ? `${pet.name}是第一代，从蛋里孵出来的。`
+            ? zhText`${pet.name}是第一代，从蛋里孵出来的。`
             : `${pet.name} is first generation, hatched from an egg.`}
         </p>
       )}
@@ -671,7 +674,7 @@ export function FamilyTree({ pet }: { pet: Pet }) {
             : "Its mind is woven from both parents', so it won't have little ones of its own."
           : rest > 0
             ? lang === "zh"
-              ? `还要休息 ${rest} 天才能再养小宝宝。`
+              ? zhText`还要休息 ${rest} 天才能再养小宝宝。`
               : `Resting for ${rest} more day${rest === 1 ? "" : "s"} before another little one.`
             : lang === "zh"
               ? "长大后，和朋友的宠物在同一个房间时，点它就能问能不能一起养小宝宝。"

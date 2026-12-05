@@ -6,6 +6,7 @@
 
 import type { QuestDef } from "../story";
 import { T, coins, daily, from, obj, say, trust } from "./helpers";
+import { zhText } from "../spaced";
 
 const A = { calm: "wick.png", happy: "wick_happy.png", thinking: "wick_lost_in_thought.png" };
 const M = { flat: "praline_default_1.png", laugh: "praline_laugh_1.png" };
@@ -36,7 +37,7 @@ const request = (who: string, k: number, a: Ask): QuestDef =>
     title: a.title,
     intro: [a.intro],
     outro: [a.outro],
-    objectives: [obj(from("GIVE_TO", `${who}:${a.item}`, a.n), `Give ${a.what.en}`, `送${a.what.zh}`)],
+    objectives: [obj(from("GIVE_TO", `${who}:${a.item}`, a.n), `Give ${a.what.en}`, zhText`送${a.what.zh}`)],
     rewards: [coins(15), trust(who, 2)],
   });
 

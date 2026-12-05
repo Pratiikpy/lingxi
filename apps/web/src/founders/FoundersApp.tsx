@@ -21,6 +21,7 @@ import { sitePage } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
 import { readJson } from "../game/readJson";
 import { type FounderEntry, type FoundersAnswer, foundersFrom } from "./wall";
+import { zhText } from "../i18n/spaced";
 
 const API = API_BASE;
 const TX = (tx: string) => `https://www.oklink.com/xlayer/tx/${tx}`;
@@ -61,9 +62,9 @@ function FounderCard({ f, supply, lang }: { f: FounderEntry; supply: number; lan
       <span className="fw-art">
         <DawnArt line={f.line ?? "gentle"} />
       </span>
-      <Named as="strong" name={f.name || L(`Pet #${f.petId}`, `宠物 #${f.petId}`)} />
+      <Named as="strong" name={f.name || L(`Pet #${f.petId}`, zhText`宠物 #${f.petId}`)} />
       <span className="fw-meta">
-        {L(`Founder #${f.number} / ${supply}`, `创始 #${f.number} / ${supply}`)}
+        {L(`Founder #${f.number} / ${supply}`, zhText`创始 #${f.number} / ${supply}`)}
         <br />
         {f.hatched ? L("Hatched from its egg", "从创始蛋孵出") : L("Crowned with its egg", "用创始蛋加冕")}
         {f.at ? ` · ${dayOf(f.at, lang)}` : ""}
@@ -186,11 +187,11 @@ function FoundersWall({ lang }: { lang: Lang }) {
               {sale.phase === "before"
                 ? L(
                     `The sale opens ${dayOf(sale.opens, lang)}; the first day is for TapeOut holders.`,
-                    `${dayOf(sale.opens, lang)} 开售；第一天只给 TapeOut 持有人。`,
+                    zhText`${dayOf(sale.opens, lang)} 开售；第一天只给 TapeOut 持有人。`,
                   )
                 : L(
                     `On sale until ${dayOf(sale.closes, lang)}, in the game's shop. `,
-                    `在游戏的商店里发售，到 ${dayOf(sale.closes, lang)} 结束。`,
+                    zhText`在游戏的商店里发售，到 ${dayOf(sale.closes, lang)} 结束。`,
                   )}
               <a href="play.html">{L("Open the game", "打开游戏")}</a>
             </p>

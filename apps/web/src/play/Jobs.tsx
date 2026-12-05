@@ -38,6 +38,7 @@ import { Sprite } from "./Sprite";
 import { saveWrite } from "../game/saveRuntime";
 import { now } from "../game/gameClock";
 import { dayAtLeast } from "../game/days";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const KEY = "lingxi.work.v1";
@@ -84,7 +85,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
         <p className="small">
           {L(
             `${pet.name} is still little: play together now. Pet School is open already, and once grown it can take a job.`,
-            `${pet.name}还小，现在就一起玩吧。宠物学堂现在就能去，长大后还能去打工。`,
+            zhText`${pet.name}还小，现在就一起玩吧。宠物学堂现在就能去，长大后还能去打工。`,
           )}
         </p>
         <button type="button" className="btn" onClick={() => (play("tap"), onSchool())}>
@@ -100,7 +101,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
         <p className="small">
           {L(
             `${pet.name} is old enough for Pet School. Each level it passes is something it has really learned: the lesson goes into its brain. Once grown, what it learned decides which jobs suit it.`,
-            `${pet.name}到了上宠物学堂的年纪。每过一关，都是它真正学会的东西：这一课会写进它的大脑。长大后，学过的东西决定它适合做什么工作。`,
+            zhText`${pet.name}到了上宠物学堂的年纪。每过一关，都是它真正学会的东西：这一课会写进它的大脑。长大后，学过的东西决定它适合做什么工作。`,
           )}
         </p>
         <button type="button" className="btn primary" onClick={() => (play("tap"), onSchool())}>
@@ -136,15 +137,17 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
       <p className="small">
         {L(
           `${pet.name} is grown and can take a shift: ${shiftsLeft} of ${SHIFTS_PER_DAY} left today. Each right answer pays a coin, each wrong or missed one takes one back. Coins are for the shops, never crypto. A pet whose mind suits the job earns up to half again as much.`,
-          `${pet.name}长大了，可以去打工：今天还能上 ${shiftsLeft} / ${SHIFTS_PER_DAY} 班。每做对一次得 1 金币，做错或错过一次扣 1 个。金币是商店用的，不是加密货币。心智适合这份工作的宠物，最多能多赚一半。`,
+          zhText`${pet.name}长大了，可以去打工：今天还能上 ${shiftsLeft} / ${SHIFTS_PER_DAY} 班。每做对一次得 1 金币，做错或错过一次扣 1 个。金币是商店用的，不是加密货币。心智适合这份工作的宠物，最多能多赚一半。`,
         )}
-        {log?.earned ? L(` Earned at work so far: ${log.earned} coins.`, ` 打工累计赚了 ${log.earned} 金币。`) : ""}
+        {log?.earned
+          ? L(` Earned at work so far: ${log.earned} coins.`, zhText` 打工累计赚了 ${log.earned} 金币。`)
+          : ""}
       </p>
       {done && (
         <p className="life-done" role="status">
           {L(
             `${done.job.name.en}: ${done.right} right, ${done.wrong} missed or wrong, ${done.pay} coins.`,
-            `${done.job.name.zh}：做对 ${done.right} 次，错过或做错 ${done.wrong} 次，赚了 ${done.pay} 金币。`,
+            zhText`${done.job.name.zh}：做对 ${done.right} 次，错过或做错 ${done.wrong} 次，赚了 ${done.pay} 金币。`,
           )}
         </p>
       )}
@@ -165,7 +168,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
                 <small>
                   {L(
                     `Suits a pet that wants to ${j.suits.map((w) => WANT_NAMES.en[w]).join(" or ")} at work: teach it that, and it earns more.`,
-                    `适合在工作中想要${j.suits.map((w) => WANT_NAMES.zh[w]).join("或")}的宠物：教会它，就能多赚。`,
+                    zhText`适合在工作中想要${j.suits.map((w) => WANT_NAMES.zh[w]).join("或")}的宠物：教会它，就能多赚。`,
                   )}
                 </small>
                 <span className="job-fit">
@@ -174,7 +177,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
                   </span>
                   {L(
                     `Suits ${pet.name}: ${Math.round(fit * 100)}% · pay ×${fitBonus(fit)}`,
-                    `适合${pet.name}：${Math.round(fit * 100)}% · 工钱 ×${fitBonus(fit)}`,
+                    zhText`适合${pet.name}：${Math.round(fit * 100)}% · 工钱 ×${fitBonus(fit)}`,
                   )}
                 </span>
               </button>
@@ -186,7 +189,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
         <p className="small">
           {L(
             `That's all the shifts for today. ${pet.name} can work again tomorrow.`,
-            `今天的班都上完了，${pet.name}明天还能再来。`,
+            zhText`今天的班都上完了，${pet.name}明天还能再来。`,
           )}
         </p>
       )}
@@ -257,7 +260,7 @@ function Shift({ pet, job, onEnd }: { pet: Pet; job: Job; onEnd: (right: number,
     <section className={`shift shift-${job.id}${flash ? ` is-${flash}` : ""}`} aria-label={job.name[lang]}>
       <div className="shift-top">
         <b>{job.name[lang]}</b>
-        <span>{L(`${right} right · ${wrong} missed`, `做对 ${right} · 错过 ${wrong}`)}</span>
+        <span>{L(`${right} right · ${wrong} missed`, zhText`做对 ${right} · 错过 ${wrong}`)}</span>
         <span className="shift-time" aria-live="off">
           {left}s
         </span>
@@ -287,7 +290,7 @@ function Shift({ pet, job, onEnd }: { pet: Pet; job: Job; onEnd: (right: number,
             <span
               className="shift-parcel"
               style={{ background: HOUSES[answer]!.color }}
-              aria-label={L(`${HOUSES[answer]!.en} parcel`, `${HOUSES[answer]!.zh}色包裹`)}
+              aria-label={L(`${HOUSES[answer]!.en} parcel`, zhText`${HOUSES[answer]!.zh}色包裹`)}
             >
               <Icon name="gift" size={28} />
             </span>
@@ -317,7 +320,7 @@ function Shift({ pet, job, onEnd }: { pet: Pet; job: Job; onEnd: (right: number,
               <span className="shift-house" style={{ background: h.color }}>
                 <Icon name="home" size={24} />
               </span>
-              <span>{L(`The ${h.en} house`, `${h.zh}色的房子`)}</span>
+              <span>{L(`The ${h.en} house`, zhText`${h.zh}色的房子`)}</span>
             </button>
           ))}
         {job.id === "watch" && (

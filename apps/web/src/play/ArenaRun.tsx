@@ -70,6 +70,7 @@ import "./arenarun.css";
 import { noteEvent, noteTally } from "../game/tally";
 import { now } from "../game/gameClock";
 import { MOVE_WORDS } from "./ruleText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const PALETTE: Record<CompanionDef["look"]["palette"], Palette> = {
@@ -221,18 +222,18 @@ export function RunCard({ onOpen }: { onOpen: () => void }) {
         <p className="label">{lang === "zh" ? "竞技场闯关 · 带上伙伴" : "Arena run · bring companions"}</p>
         <b>
           {lang === "zh"
-            ? `赢 ${TROPHIES_TO_WIN} 座奖杯，别丢光 ${START_HEARTS} 颗心`
+            ? zhText`赢 ${TROPHIES_TO_WIN} 座奖杯，别丢光 ${START_HEARTS} 颗心`
             : `Win ${TROPHIES_TO_WIN} trophies before you lose ${START_HEARTS} hearts`}
         </b>
         <span className="small">
           {going
             ? lang === "zh"
-              ? `进行中：第 ${run.round + 1} 场，${run.trophies} 🏆，${run.hearts} ❤`
-              : `In progress: battle ${run.round + 1}, ${run.trophies} 🏆, ${run.hearts} ❤`
+              ? zhText`进行中：第 ${run.round + 1} 场，${run.trophies} 🏆，${run.hearts} ❤`
+              : zhText`In progress: battle ${run.round + 1}, ${run.trophies} 🏆, ${run.hearts} ❤`
             : best > 0
               ? lang === "zh"
-                ? `最好成绩 ${best} 🏆 · 通关 ${won} 次`
-                : `Best ${best} 🏆 · ${won} run${won === 1 ? "" : "s"} won`
+                ? zhText`最好成绩 ${best} 🏆 · 通关 ${won} 次`
+                : zhText`Best ${best} 🏆 · ${won} run${won === 1 ? "" : "s"} won`
               : lang === "zh"
                 ? "每个伙伴都有自己的小电路大脑。"
                 : "Every companion has its own small circuit brain."}
@@ -249,7 +250,7 @@ const WHY: Record<string, [string, string]> = {
   coins: ["Not enough coins.", "金币不够。"],
   full: [
     `Your line is full (${MAX_COMPANIONS} companions). Sell one first.`,
-    `队伍满了（最多 ${MAX_COMPANIONS} 个伙伴），先卖掉一个。`,
+    zhText`队伍满了（最多 ${MAX_COMPANIONS} 个伙伴），先卖掉一个。`,
   ],
   empty: ["That slot is empty.", "这一格是空的。"],
   over: ["This run is over.", "这一局已经结束。"],
@@ -355,7 +356,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
         <motion.div className="ar-end" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <h3>
             {state === "won"
-              ? L(`${pet.name}'s team won the run!`, `${pet.name}的队伍通关了！`)
+              ? L(`${pet.name}'s team won the run!`, zhText`${pet.name}的队伍通关了！`)
               : L("The run is over", "这一局结束了")}
           </h3>
           <p className="ar-grid" aria-label={L("Battle by battle", "每一场的结果")}>
@@ -364,10 +365,12 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
           <p>
             {L(
               `${run.trophies} trophies in ${run.history.length} battles.`,
-              `${run.history.length} 场里拿了 ${run.trophies} 座奖杯。`,
+              zhText`${run.history.length} 场里拿了 ${run.trophies} 座奖杯。`,
             )}
           </p>
-          {state === "won" && <p className="sp-coins">{L(`+${RUN_WIN_COINS} coins`, `+${RUN_WIN_COINS} 金币`)}</p>}
+          {state === "won" && (
+            <p className="sp-coins">{L(`+${RUN_WIN_COINS} coins`, zhText`+${RUN_WIN_COINS} 金币`)}</p>
+          )}
           {state === "lost" && (
             <p className="small">
               {L("Teach your pet, try a different line-up, and go again.", "教教你的宠物，换个阵容，再来一局。")}
@@ -381,7 +384,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
               type="button"
               className="btn"
               onClick={async () => {
-                const text = `Lingxi arena: ${run.trophies}🏆 ${runGrid(run)}`;
+                const text = zhText`Lingxi arena: ${run.trophies}🏆 ${runGrid(run)}`;
                 try {
                   if (navigator.share) await navigator.share({ text });
                   else await navigator.clipboard.writeText(text);
@@ -410,20 +413,26 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
         </button>
         <span
           className="ar-stat"
-          aria-label={L(`${run.trophies} of ${TROPHIES_TO_WIN} trophies`, `${run.trophies}/${TROPHIES_TO_WIN} 座奖杯`)}
+          aria-label={L(
+            `${run.trophies} of ${TROPHIES_TO_WIN} trophies`,
+            zhText`${run.trophies}/${TROPHIES_TO_WIN} 座奖杯`,
+          )}
         >
           🏆 {run.trophies}/{TROPHIES_TO_WIN}
         </span>
-        <span className="ar-stat" aria-label={L(`${run.hearts} hearts left`, `剩 ${run.hearts} 颗心`)}>
+        <span className="ar-stat" aria-label={L(`${run.hearts} hearts left`, zhText`剩 ${run.hearts} 颗心`)}>
           {"❤".repeat(run.hearts)}
           <i>{"❤".repeat(Math.max(0, START_HEARTS - run.hearts))}</i>
         </span>
-        <span className="ar-stat ar-coins" aria-label={L(`${run.coins} coins to spend`, `可花 ${run.coins} 金币`)}>
+        <span
+          className="ar-stat ar-coins"
+          aria-label={L(`${run.coins} coins to spend`, zhText`可花 ${run.coins} 金币`)}
+        >
           ● {run.coins}
         </span>
       </div>
       <p className="label">
-        {L(`Battle ${run.round + 1}: your line, front first`, `第 ${run.round + 1} 场：你的队伍，最前面先上`)}
+        {L(`Battle ${run.round + 1}: your line, front first`, zhText`第 ${run.round + 1} 场：你的队伍，最前面先上`)}
       </p>
       <ol className="ar-line">
         <li className="ar-slot is-pet">
@@ -437,11 +446,11 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
             <motion.li key={`${id}-${i}`} layout className="ar-slot">
               <CompanionArt id={id} scale={3} label={c.name[lang]} />
               <b title={c.role[lang]}>{c.name[lang]}</b>
-              <span className="small ar-hp">{lang === "zh" ? `${c.hp} 体力` : `${c.hp} hp`}</span>
+              <span className="small ar-hp">{lang === "zh" ? zhText`${c.hp} 体力` : `${c.hp} hp`}</span>
               <span className="ar-slot-acts">
                 <button
                   type="button"
-                  aria-label={L(`Move ${c.name.en} forward`, `把${c.name.zh}往前挪`)}
+                  aria-label={L(`Move ${c.name.en} forward`, zhText`把${c.name.zh}往前挪`)}
                   disabled={i === 0}
                   onClick={() => act(shift(run, i, -1))}
                 >
@@ -450,7 +459,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
 
                 <button
                   type="button"
-                  aria-label={L(`Move ${c.name.en} back`, `把${c.name.zh}往后挪`)}
+                  aria-label={L(`Move ${c.name.en} back`, zhText`把${c.name.zh}往后挪`)}
                   disabled={i === run.team.length - 1}
                   onClick={() => act(shift(run, i, 1))}
                 >
@@ -459,7 +468,10 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
                 <button
                   type="button"
                   className="ar-sell"
-                  aria-label={L(`Sell ${c.name.en} for ${SELL_BACK} coin`, `卖掉${c.name.zh}，退 ${SELL_BACK} 金币`)}
+                  aria-label={L(
+                    `Sell ${c.name.en} for ${SELL_BACK} coin`,
+                    zhText`卖掉${c.name.zh}，退 ${SELL_BACK} 金币`,
+                  )}
                   onClick={() => act(sell(run, i), "pop")}
                 >
                   {L("Sell", "卖")}
@@ -490,14 +502,14 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
               <CompanionArt id={id} scale={3} label={c.name[lang]} />
               <b>{c.name[lang]}</b>
               <span className="small">{c.role[lang]}</span>
-              <span className="small ar-hp">{L(`${c.hp} hp`, `${c.hp} 体力`)}</span>
+              <span className="small ar-hp">{L(`${c.hp} hp`, zhText`${c.hp} 体力`)}</span>
               <button
                 type="button"
                 className="btn primary"
                 disabled={run.coins < c.cost || run.team.length >= MAX_COMPANIONS}
                 onClick={() => act(buy(run, i), "success")}
               >
-                {L(`Buy · ${c.cost}`, `买 · ${c.cost}`)}
+                {L(`Buy · ${c.cost}`, zhText`买 · ${c.cost}`)}
               </button>
               <button
                 type="button"
@@ -513,7 +525,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
       </ul>
       <div className="row ar-go">
         <button type="button" className="btn" disabled={run.coins < ROLL_COST} onClick={() => act(roll(run))}>
-          {L(`Roll · ${ROLL_COST}`, `换一批 · ${ROLL_COST}`)}
+          {L(`Roll · ${ROLL_COST}`, zhText`换一批 · ${ROLL_COST}`)}
         </button>
         <button type="button" className="btn primary" disabled={finding} onClick={() => void fight()}>
           {finding ? L("Finding a rival…", "正在找对手……") : L("Battle!", "开战！")}
@@ -658,15 +670,18 @@ function TeamFight({
     <div className="ar-fight">
       <div className="sp-head">
         <span>
-          {L(`Battle ${round + 1} · round ${Math.max(1, shown)}`, `第 ${round + 1} 场 · 第 ${Math.max(1, shown)} 回合`)}
+          {L(
+            `Battle ${round + 1} · round ${Math.max(1, shown)}`,
+            zhText`第 ${round + 1} 场 · 第 ${Math.max(1, shown)} 回合`,
+          )}
         </span>
         <span className="small ar-foe">
           {rival
-            ? L(`vs ${rival.name}'s team · a real player's line`, `对手：${rival.name}的队伍 · 真实玩家的阵容`)
+            ? L(`vs ${rival.name}'s team · a real player's line`, zhText`对手：${rival.name}的队伍 · 真实玩家的阵容`)
             : edge > 0
               ? L(
                   `Ghost team, veterans (+${edge} levels): a team the game builds when no player's team is free`,
-                  `幽灵队伍，老练（高 ${edge} 级）：没有玩家队伍可打时，由游戏组的队伍`,
+                  zhText`幽灵队伍，老练（高 ${edge} 级）：没有玩家队伍可打时，由游戏组的队伍`,
                 )
               : L(
                   "Ghost team: a team the game builds when no player's team is free",
@@ -716,7 +731,10 @@ function TeamFight({
             </button>
           </div>
           <p className="small sp-fp">
-            {L(`Replay ${result.digest} · seed ${result.seed}`, `回放指纹 ${result.digest} · 种子 ${result.seed}`)}
+            {L(
+              `Replay ${result.digest} · seed ${result.seed}`,
+              zhText`回放指纹 ${result.digest} · 种子 ${result.seed}`,
+            )}
           </p>
           <ChainCheck
             pet={pet}

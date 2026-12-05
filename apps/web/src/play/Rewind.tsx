@@ -13,6 +13,7 @@ import { mindForPet } from "../game/store";
 import { Chips } from "./parts";
 import { MOOD_NAMES, VALUE_NAMES, WANT_COLORS, WANT_NAMES, decidingChips } from "./ruleText";
 import "./rewind.css";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const DAY = 24 * 60;
@@ -109,7 +110,7 @@ export function RewindPanel({ pet }: { pet: Pet }) {
             ? "倒带：最近一天它为什么这么做"
             : "Rewind: why it did what it did, the last 24 hours"
           : lang === "zh"
-            ? `倒带：${day} 天前`
+            ? zhText`倒带：${day} 天前`
             : `Rewind: ${day} ${day === 1 ? "day" : "days"} earlier`}
       </p>
       {days > 1 && (
@@ -182,7 +183,7 @@ export function RewindPanel({ pet }: { pet: Pet }) {
       </div>
       <p className="small">
         {lang === "zh"
-          ? `共 ${frames.length} 个时刻，全部用它当时的电路重放得出。`
+          ? zhText`共 ${frames.length} 个时刻，全部用它当时的电路重放得出。`
           : frames.length === 1
             ? "1 moment, replayed through the circuit it had at the time."
             : `${frames.length} moments, each replayed through the circuit it had at the time.`}

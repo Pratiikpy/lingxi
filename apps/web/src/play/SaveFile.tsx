@@ -29,6 +29,7 @@ const MAX_FILE_BYTES = 12 * 1024 * 1024;
 
 export { useSaveFileUi } from "./saveFileUi";
 import { useSaveFileUi } from "./saveFileUi";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const L = (lang: Lang, en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -85,7 +86,7 @@ function MakeFile({ lang }: { lang: Lang }) {
         text: L(
           lang,
           `Saved as ${name}. Keep it, and its passphrase, somewhere safe.`,
-          `已保存为 ${name}。请把它和密码一起放在安全的地方。`,
+          zhText`已保存为 ${name}。请把它和密码一起放在安全的地方。`,
         ),
       });
     } catch {
@@ -114,7 +115,7 @@ function MakeFile({ lang }: { lang: Lang }) {
       </p>
       <label className="sf-field">
         <span>
-          {L(lang, `Passphrase (at least ${MIN_PASSPHRASE} characters)`, `密码（至少 ${MIN_PASSPHRASE} 个字符）`)}
+          {L(lang, `Passphrase (at least ${MIN_PASSPHRASE} characters)`, zhText`密码（至少 ${MIN_PASSPHRASE} 个字符）`)}
         </span>
         <input
           type={shown ? "text" : "password"}
@@ -156,7 +157,7 @@ function MakeFile({ lang }: { lang: Lang }) {
           {L(
             lang,
             `${MIN_PASSPHRASE - [...pass.normalize("NFKC").trim()].length} more characters to go.`,
-            `还差 ${MIN_PASSPHRASE - [...pass.normalize("NFKC").trim()].length} 个字符。`,
+            zhText`还差 ${MIN_PASSPHRASE - [...pass.normalize("NFKC").trim()].length} 个字符。`,
           )}
         </p>
       )}
@@ -238,7 +239,7 @@ function OpenFile({ lang, here }: { lang: Lang; here: string[] }) {
               ? L(
                   lang,
                   `${s.pets.length === 1 ? "1 pet" : `${s.pets.length} pets`}: ${names}`,
-                  `${s.pets.length} 只宠物：${names}`,
+                  zhText`${s.pets.length} 只宠物：${names}`,
                 )
               : L(lang, "no pets", "没有宠物")}
             {s.hasKeys ? L(lang, ", and the keys that save them", "，还有保存它们的密钥") : ""}

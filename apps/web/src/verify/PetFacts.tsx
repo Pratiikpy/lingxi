@@ -10,6 +10,7 @@ import { T, short, viaText } from "./verifyText";
 import type { FounderProof } from "./founderProof";
 import type { KeepsakeProof } from "./keepsakeProof";
 import { explorerTx } from "../game/network";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -119,7 +120,7 @@ export function PetFacts({
             <>
               <span className="v-tag v-tag-reported">{t.reported}</span>{" "}
               {lang === "zh"
-                ? `饱腹 ${state.meters.food} · 开心 ${state.meters.joy} · 精神 ${state.meters.energy} · 干净 ${state.meters.clean} · 经验 ${state.xp}`
+                ? zhText`饱腹 ${state.meters.food} · 开心 ${state.meters.joy} · 精神 ${state.meters.energy} · 干净 ${state.meters.clean} · 经验 ${state.xp}`
                 : `food ${state.meters.food} · joy ${state.meters.joy} · energy ${state.meters.energy} · clean ${state.meters.clean} · xp ${state.xp}`}
               <span className="v-note v-block">{t.reportedNote}</span>
             </>
@@ -199,7 +200,7 @@ function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
       <dt>{L("Founder", "创始")}</dt>
       <dd data-testid="founder-number">
         <b className="v-founder">
-          {L(`Founder #${f.number}`, `创始 #${f.number}`)}
+          {L(`Founder #${f.number}`, zhText`创始 #${f.number}`)}
           {f.supply ? ` / ${f.supply}` : ""}
         </b>
         <span className="v-note v-block">
@@ -235,10 +236,10 @@ function KeepsakeFacts({ lang, list }: { lang: Lang; list: KeepsakeProof[] }) {
       <dd data-testid="keepsakes">
         {list.map((k) => {
           const href = explorerTx(k.tx);
-          const day = KEEPSAKE_DAY[k.day] ?? [`Day ${k.day}`, `第 ${k.day} 天`];
+          const day = KEEPSAKE_DAY[k.day] ?? [`Day ${k.day}`, zhText`第 ${k.day} 天`];
           return (
             <span key={String(k.id)} className="v-block">
-              <b>{L(day[0], day[1])}</b> · {L(`keepsake #${k.id}, made by`, `纪念 #${k.id}，制作者`)}{" "}
+              <b>{L(day[0], day[1])}</b> · {L(`keepsake #${k.id}, made by`, zhText`纪念 #${k.id}，制作者`)}{" "}
               <span className="mono">{short(k.raiser)}</span>{" "}
               {href ? (
                 <a href={href} target="_blank" rel="noopener noreferrer" className="mono">

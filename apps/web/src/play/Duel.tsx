@@ -16,6 +16,7 @@ import { partnerOfDuel } from "../game/arenaFight";
 import { Sprite } from "./Sprite";
 import { tokenCode } from "../game/duelLinks";
 import { watchLinks } from "../game/linkWatch";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const drawn = (s: string): PetStage => (s === "elder" ? "adult" : (s as PetStage));
@@ -182,7 +183,9 @@ export function DuelArrival({
       >
         <div className="fam-card duel-replay">
           <p className="label">
-            {lang === "zh" ? `${reply.name} 对 ${challenge.from.name}` : `${reply.name} vs ${challenge.from.name}`}
+            {lang === "zh"
+              ? zhText`${reply.name} 对 ${challenge.from.name}`
+              : `${reply.name} vs ${challenge.from.name}`}
           </p>
           <FightView
             self={{ name: reply.name, line: reply.line, stage: drawn(reply.stage) }}
@@ -200,9 +203,9 @@ export function DuelArrival({
   const c = (arrival as { challenge: Challenge }).challenge;
   const story = c.from.story;
   const facts = [
-    lang === "zh" ? `${story.days} 天大` : `${story.days} ${story.days === 1 ? "day" : "days"} old`,
+    lang === "zh" ? zhText`${story.days} 天大` : `${story.days} ${story.days === 1 ? "day" : "days"} old`,
     lang === "zh"
-      ? `学过 ${story.lessons} 课`
+      ? zhText`学过 ${story.lessons} 课`
       : `taught ${story.lessons} ${story.lessons === 1 ? "lesson" : "lessons"}`,
     ...story.nature.map((n) => NATURE[n]?.[lang] ?? n),
   ];
@@ -229,11 +232,13 @@ export function DuelArrival({
             />
           )}
         </motion.div>
-        <h3>{lang === "zh" ? `${c.from.name}想和你的宠物切磋！` : `${c.from.name} wants a spar with your pet!`}</h3>
+        <h3>
+          {lang === "zh" ? zhText`${c.from.name}想和你的宠物切磋！` : `${c.from.name} wants a spar with your pet!`}
+        </h3>
         <p className="duel-facts">{facts.join(" · ")}</p>
         <p className="small">
           {lang === "zh"
-            ? `${c.from.name}会用它自己真实的大脑出招。你的宠物也一样。`
+            ? zhText`${c.from.name}会用它自己真实的大脑出招。你的宠物也一样。`
             : `${c.from.name} will fight with its own real brain, and so will your pet.`}
         </p>
         {hasPet ? (
@@ -247,7 +252,7 @@ export function DuelArrival({
                 onAccept?.(c);
               }}
             >
-              {lang === "zh" ? `让${petName ?? "它"}应战` : `Let ${petName ?? "my pet"} accept`}
+              {lang === "zh" ? zhText`让${petName ?? "它"}应战` : `Let ${petName ?? "my pet"} accept`}
             </button>
             <button type="button" className="btn" onClick={close}>
               {lang === "zh" ? "以后再说" : "Not now"}

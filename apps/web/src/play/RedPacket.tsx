@@ -30,6 +30,7 @@ import { Sprite } from "./Sprite";
 import "./redpacket.css";
 import { now } from "../game/gameClock";
 import { watchLinks } from "../game/linkWatch";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -64,7 +65,7 @@ function ClaimsNote({
             ? "红包结束 30 天后，就不再列出谁领了多少。"
             : "The list of who opened a packet is kept for 30 days after it closes."
           : zh
-            ? `谁领了多少还在从 X Layer 读取（已读到区块 ${read.asOf.toLocaleString("zh-CN")}）。`
+            ? zhText`谁领了多少还在从 X Layer 读取（已读到区块 ${read.asOf.toLocaleString("zh-CN")}）。`
             : `The list of who opened it is still being read from X Layer (up to block ${read.asOf.toLocaleString("en")}).`;
   return <p className="small rp-claims-note">{text}</p>;
 }
@@ -102,7 +103,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
       <p className="label">{lang === "zh" ? "红包" : "Red packet"}</p>
       <p className="small">
         {lang === "zh"
-          ? `${pet.name}可以替你送一个红包。钱存在链上的托管合约里，不经过我们；没人领的部分到期后自动可退回给你。`
+          ? zhText`${pet.name}可以替你送一个红包。钱存在链上的托管合约里，不经过我们；没人领的部分到期后自动可退回给你。`
           : `${pet.name} can carry a red packet for you. The money sits in an escrow contract on chain, never with us; whatever nobody opens can go back to you when it expires.`}
       </p>
       {link ? (
@@ -122,7 +123,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
                 try {
                   if (navigator.share)
                     await navigator.share({
-                      title: lang === "zh" ? `${pet.name}送来的红包` : `A red packet from ${pet.name}`,
+                      title: lang === "zh" ? zhText`${pet.name}送来的红包` : `A red packet from ${pet.name}`,
                       url: link,
                     });
                   else {
@@ -216,7 +217,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
           </label>
           {bal !== null && (
             <p className="small">
-              {lang === "zh" ? `钱包里有 ${usdt(bal)} USDT` : `Your wallet holds ${usdt(bal)} USDT`}
+              {lang === "zh" ? zhText`钱包里有 ${usdt(bal)} USDT` : `Your wallet holds ${usdt(bal)} USDT`}
             </p>
           )}
           {tooMuch && (
@@ -237,7 +238,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
           ) : (
             error && (
               <p className="err" role="alert">
-                {lang === "zh" ? `没发出去：${error}` : `Didn't send: ${error}`}
+                {lang === "zh" ? zhText`没发出去：${error}` : `Didn't send: ${error}`}
               </p>
             )
           )}
@@ -268,7 +269,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
                 ? "正在存入托管合约……"
                 : "Putting it in escrow…"
               : lang === "zh"
-                ? `塞进红包：${amount || 0} USDT`
+                ? zhText`塞进红包：${amount || 0} USDT`
                 : `Fill the packet: ${amount || 0} USDT`}
           </button>
         </>
@@ -282,7 +283,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
                 <b>{p.total} USDT</b>
                 <span className="small">
                   {lang === "zh"
-                    ? ` · ${p.count} 份 · 链接会在确认后出现`
+                    ? zhText` · ${p.count} 份 · 链接会在确认后出现`
                     : ` · ${p.count} shares · its link appears once confirmed`}
                 </span>
                 {p.tx && explorerTx(p.tx) && (
@@ -337,7 +338,7 @@ export function SentList() {
               {v && (
                 <span className="small">
                   {lang === "zh"
-                    ? ` · 已领 ${v.paid}/${v.count} · 剩 ${usdt(v.remaining)}`
+                    ? zhText` · 已领 ${v.paid}/${v.count} · 剩 ${usdt(v.remaining)}`
                     : ` · ${v.paid}/${v.count} opened · ${usdt(v.remaining)} left`}
                 </span>
               )}
@@ -445,7 +446,7 @@ export function PacketArrival() {
     ],
   };
   const text = (k: string) =>
-    reasonText[k]?.[lang === "zh" ? 1 : 0] ?? (lang === "zh" ? `没领成：${k}` : `Couldn't open it: ${k}`);
+    reasonText[k]?.[lang === "zh" ? 1 : 0] ?? (lang === "zh" ? zhText`没领成：${k}` : `Couldn't open it: ${k}`);
   const left = view ? view.count - view.paid : 0;
   // by X Layer's clock, read with the packet (a claim past expiry is refused by the contract itself)
   const expired = view ? (chainNow ?? Math.floor(now() / 1000)) >= view.expiry : false;
@@ -460,7 +461,9 @@ export function PacketArrival() {
       <motion.div className="fam-card rp-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         {link && (
           <>
-            <h3>{lang === "zh" ? `${link.from.name}送来一个红包` : `${link.from.name} brought you a red packet`}</h3>
+            <h3>
+              {lang === "zh" ? zhText`${link.from.name}送来一个红包` : `${link.from.name} brought you a red packet`}
+            </h3>
             <div className="rp-stage">
               <motion.div
                 className="gift-carrier"
@@ -488,7 +491,7 @@ export function PacketArrival() {
             {view && (
               <p className="small">
                 {lang === "zh"
-                  ? `${view.lucky ? "拼手气" : "平均分"} · 共 ${view.count} 份 · 还剩 ${left} 份 ${usdt(view.remaining)} USDT${view.petOwnersOnly ? " · 仅限灵犀宠物主人" : ""}`
+                  ? zhText`${view.lucky ? "拼手气" : "平均分"} · 共 ${view.count} 份 · 还剩 ${left} 份 ${usdt(view.remaining)} USDT${view.petOwnersOnly ? " · 仅限灵犀宠物主人" : ""}`
                   : `${view.lucky ? "Lucky split" : "Even split"} · ${view.count} shares · ${left} left with ${usdt(view.remaining)} USDT${view.petOwnersOnly ? " · Lingxi pet owners only" : ""}`}
               </p>
             )}
@@ -575,7 +578,7 @@ export function PacketArrival() {
                 }}
               >
                 {lang === "zh"
-                  ? `大家都领完了：再收 ${usdt(owed)} USDT`
+                  ? zhText`大家都领完了：再收 ${usdt(owed)} USDT`
                   : `Everyone has opened: collect ${usdt(owed)} USDT more`}
               </button>
             )}
@@ -589,7 +592,7 @@ export function PacketArrival() {
             {claims.length > 0 && (
               <details className="rp-claims">
                 <summary>
-                  {lang === "zh" ? `谁领了多少（${claims.length}）` : `Who got what (${claims.length})`}
+                  {lang === "zh" ? zhText`谁领了多少（${claims.length}）` : `Who got what (${claims.length})`}
                 </summary>
                 <ul>
                   {claims.map((c) => (
@@ -610,7 +613,7 @@ export function PacketArrival() {
                 </ul>
                 <p className="small">
                   {lang === "zh"
-                    ? `每一份都由 TapeOut 上的封印电路 #${deployment?.seal} 决定。拼手气的随机数来自领取之后的下一个区块的哈希，X Layer 的排序器理论上能影响它。`
+                    ? zhText`每一份都由 TapeOut 上的封印电路 #${deployment?.seal} 决定。拼手气的随机数来自领取之后的下一个区块的哈希，X Layer 的排序器理论上能影响它。`
                     : `Every share is decided by seal circuit #${deployment?.seal} on TapeOut. A lucky share's seed comes from the hash of the block after the claim; X Layer's sequencer could in principle influence it.`}
                 </p>
               </details>

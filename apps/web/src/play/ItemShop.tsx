@@ -43,6 +43,7 @@ import { DecorIcon } from "./DecorBar";
 import "./itemshop.css";
 import { errorText } from "../game/errorText";
 import { API_BASE } from "../game/apiBase";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const BASE = API_BASE;
@@ -149,7 +150,7 @@ export function ItemShopPanel() {
                       "This wallet didn't add to that goal, so there is no keepsake for it.",
                       "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
                     )
-                  : L(`That didn't go through: ${m.split("\n")[0]}`, `没有成功：${m.split("\n")[0]}`),
+                  : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
       );
     }
     setBusy(null);
@@ -173,12 +174,12 @@ export function ItemShopPanel() {
       if (wearable && isChainWear(it.piece))
         return L(
           `${wearable.name.en} is yours, and ${formatBem(it.price)} BEM was burned. Put it on from the wardrobe.`,
-          `${wearable.name.zh}归你了，${formatBem(it.price)} BEM 已销毁。去衣橱穿上吧。`,
+          zhText`${wearable.name.zh}归你了，${formatBem(it.price)} BEM 已销毁。去衣橱穿上吧。`,
         );
       const name = pieceName(it.piece);
       return L(
         `${name.en} is yours, and ${formatBem(it.price)} BEM was burned. Place it from Decorate at home.`,
-        `${name.zh}归你了，${formatBem(it.price)} BEM 已销毁。回家点「布置」就能摆上。`,
+        zhText`${name.zh}归你了，${formatBem(it.price)} BEM 已销毁。回家点「布置」就能摆上。`,
       );
     });
 
@@ -205,7 +206,7 @@ export function ItemShopPanel() {
       const name = pieceName(piece);
       return L(
         `${name.en} is in your wallet. Place it from Decorate at home.`,
-        `${name.zh}已经在你的钱包里了。回家点「布置」就能摆上。`,
+        zhText`${name.zh}已经在你的钱包里了。回家点「布置」就能摆上。`,
       );
     });
 
@@ -228,7 +229,7 @@ export function ItemShopPanel() {
       setResell(null);
       return L(
         `Listed one for ${formatBem(each)} BEM, for 30 days, in the fashion market's resales.`,
-        `已挂出一份，${formatBem(each)} BEM，挂 30 天，在时装市场的转卖里。`,
+        zhText`已挂出一份，${formatBem(each)} BEM，挂 30 天，在时装市场的转卖里。`,
       );
     });
   };
@@ -248,7 +249,7 @@ export function ItemShopPanel() {
       </p>
       {burned !== null && burned > 0n && (
         <p className="small fashion-burned">
-          {L(`BEM burned by the shop so far: ${formatBem(burned)}`, `道具店至今已销毁 BEM：${formatBem(burned)}`)}
+          {L(`BEM burned by the shop so far: ${formatBem(burned)}`, zhText`道具店至今已销毁 BEM：${formatBem(burned)}`)}
         </p>
       )}
       <ul className="itemshop-grid">
@@ -333,7 +334,7 @@ export function ItemShopPanel() {
           ) : null;
         })}
       </ul>
-      {wallet && <p className="small">{L(`Wallet ${short(wallet)}`, `钱包 ${short(wallet)}`)}</p>}
+      {wallet && <p className="small">{L(`Wallet ${short(wallet)}`, zhText`钱包 ${short(wallet)}`)}</p>}
       {step && (
         <p className="small" role="status">
           {step}
@@ -399,13 +400,13 @@ export function KeepsakeCard({
             )
           : L(
               `Opens when everyone together finishes the goal: ${goalAmountText(goal, report.total)} of ${goalAmountText(goal, goal.target)} ${goal.unit.en} so far.`,
-              `大家一起完成这个目标后才能领取：目前 ${goalAmountText(goal, report.total)}/${goalAmountText(goal, goal.target)} ${goal.unit.zh}。`,
+              zhText`大家一起完成这个目标后才能领取：目前 ${goalAmountText(goal, report.total)}/${goalAmountText(goal, goal.target)} ${goal.unit.zh}。`,
             );
   return (
     <li className="itemshop-card">
       <DecorIcon rows={piece.rows} colors={piece.colors} />
       <b>{piece.name[lang]}</b>
-      <span className="small">{L(`for “${goal.title.en}”`, `纪念「${goal.title.zh}」`)}</span>
+      <span className="small">{L(`for “${goal.title.en}”`, zhText`纪念「${goal.title.zh}」`)}</span>
       {have ? (
         <span className="small fashion-have">{L("In your wallet", "在你的钱包里")}</span>
       ) : (
@@ -482,13 +483,13 @@ function ShopCard({
       <span className="small">
         {it
           ? it.price > 0n
-            ? L(`${formatBem(it.price)} BEM, burned`, `${formatBem(it.price)} BEM，全部销毁`)
+            ? L(`${formatBem(it.price)} BEM, burned`, zhText`${formatBem(it.price)} BEM，全部销毁`)
             : L("not on sale", "暂不出售")
           : L("reading…", "读取中……")}
       </span>
       {it && (
         <span className="small">
-          {L(`${it.available.toString()} of ${supply} left`, `还剩 ${it.available.toString()}/${supply}`)}
+          {L(`${it.available.toString()} of ${supply} left`, zhText`还剩 ${it.available.toString()}/${supply}`)}
         </span>
       )}
       {have && <span className="small fashion-have">{heldNote}</span>}

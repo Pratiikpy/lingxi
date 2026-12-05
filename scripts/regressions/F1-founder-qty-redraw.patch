@@ -1,5 +1,4 @@
 diff --git a/apps/web/src/play/founders/FounderEggCard.tsx b/apps/web/src/play/founders/FounderEggCard.tsx
-index a06d8086..61330c64 100644
 --- a/apps/web/src/play/founders/FounderEggCard.tsx
 +++ b/apps/web/src/play/founders/FounderEggCard.tsx
 @@ -5,7 +5,7 @@
@@ -11,10 +10,10 @@ index a06d8086..61330c64 100644
  import { create } from "zustand";
  import { formatEther } from "viem";
  import { FOUNDER_SHELL, boundingBox, drawEgg } from "@lingxi/art";
-@@ -63,8 +63,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
-   const wallet = useFounders((s) => s.wallet);
-   const held = useFounders((s) => (s.wallet ? (s.eggs[s.wallet] ?? null) : null));
-   const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
+@@ -67,8 +67,7 @@
+   // F4: a wallet known here (kept from an earlier visit) whose purchases are still being read is offered nothing yet,
+   // so a wallet that has bought its eggs never sees them offered again for a moment after a reload
+   const walletPending = useFounders((s) => !!s.wallet && !(s.wallet in s.bought) && !s.unread?.[s.wallet]);
 -  const quantity = useCardWork((s) => s.quantity);
 -  const setQuantity = (n: number) => useCardWork.setState({ quantity: n });
 +  const [quantity, setQuantity] = useState(1);

@@ -12,6 +12,7 @@ import { useLamp } from "../game/lamp";
 import { explorerTx } from "../game/network";
 import { play } from "../game/sound";
 import { useWorld } from "../game/world";
+import { zhText } from "../i18n/spaced";
 
 const LEVEL_WORDS = {
   en: ["dark", "a dim glow", "a steady glow", "bright, with rays", "blazing, with a halo"],
@@ -81,14 +82,14 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
               <b>
                 {L(
                   `${mine.fab} FAB mined: ${LEVEL_WORDS.en[mine.level]}`,
-                  `已挖 ${mine.fab} FAB：${LEVEL_WORDS.zh[mine.level]}`,
+                  zhText`已挖 ${mine.fab} FAB：${LEVEL_WORDS.zh[mine.level]}`,
                 )}
               </b>
               <span className="small">
                 {mine.level < 4 &&
                   L(
                     `${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB more brightens it (lines at ${LAMP_STEPS.map((n) => n.toLocaleString("en-US")).join(", ")} FAB).`,
-                    `再挖 ${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB 会更亮（分界：${LAMP_STEPS.map((n) => n.toLocaleString("en-US")).join("、")} FAB）。`,
+                    zhText`再挖 ${fabText(toNextLevel(BigInt(mine.claimed)) ?? 0n)} FAB 会更亮（分界：${LAMP_STEPS.map((n) => n.toLocaleString("en-US")).join("、")} FAB）。`,
                   )}
               </span>
             </p>
@@ -100,22 +101,22 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
           )}
           {mine.level > 0 && owned && !worn && (
             <button type="button" className="btn" onClick={putOn}>
-              {L(`Put it on ${pet.name}`, `给${pet.name}戴上`)}
+              {L(`Put it on ${pet.name}`, zhText`给${pet.name}戴上`)}
             </button>
           )}
-          {owned && worn && <p className="small">{L(`${pet.name} is wearing it.`, `${pet.name}正戴着它。`)}</p>}
+          {owned && worn && <p className="small">{L(`${pet.name} is wearing it.`, zhText`${pet.name}正戴着它。`)}</p>}
           {!mine.caughtUp && (
             <p className="small" role="status">
               {L(
                 `Lingxi is still reading X Layer (block ${mine.readTo.toLocaleString("en-US")}); the figure may rise.`,
-                `灵犀还在读取 X Layer（第 ${mine.readTo.toLocaleString("en-US")} 个区块），这个数字可能还会变大。`,
+                zhText`灵犀还在读取 X Layer（第 ${mine.readTo.toLocaleString("en-US")} 个区块），这个数字可能还会变大。`,
               )}
             </p>
           )}
           <p className="small miner-lamp-source">
             {L(
               `Read from FabX's PoD contract ${mine.contract.slice(0, 6)}…${mine.contract.slice(-4)} on X Layer, up to block ${mine.readTo.toLocaleString("en-US")}, ${new Date(mine.at).toLocaleString("en")}: ${mine.claims} claim${mine.claims === 1 ? "" : "s"}.`,
-              `读自 X Layer 上 FabX 的 PoD 合约 ${mine.contract.slice(0, 6)}…${mine.contract.slice(-4)}，读到第 ${mine.readTo.toLocaleString("en-US")} 个区块，${new Date(mine.at).toLocaleString("zh-CN")}：共 ${mine.claims} 次领取。`,
+              zhText`读自 X Layer 上 FabX 的 PoD 合约 ${mine.contract.slice(0, 6)}…${mine.contract.slice(-4)}，读到第 ${mine.readTo.toLocaleString("en-US")} 个区块，${new Date(mine.at).toLocaleString("zh-CN")}：共 ${mine.claims} 次领取。`,
             )}{" "}
             {mine.last
               // one link a transaction: a claim of several miners at once (claimMany) is one transaction
@@ -125,7 +126,7 @@ export function MinerLampPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
               .slice(0, 3)
               .map(({ c, href }) => (
                 <a key={c.tx} href={href} target="_blank" rel="noreferrer" className="tap">
-                  {L(`claim at block ${c.block}`, `第 ${c.block} 区块的领取`)}
+                  {L(`claim at block ${c.block}`, zhText`第 ${c.block} 区块的领取`)}
                 </a>
               ))}
           </p>

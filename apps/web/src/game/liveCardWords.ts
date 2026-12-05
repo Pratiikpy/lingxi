@@ -4,6 +4,8 @@
  */
 
 /** When a friend's card has come and the pet cannot spar against it. */
+import { zhText } from "../i18n/spaced";
+
 export function cannotSparText(card: { unavailable?: boolean }, lang: string): string {
   if (card.unavailable)
     return lang === "zh"
@@ -19,14 +21,14 @@ export function noFamilyText(
   lang: string,
 ): string {
   const zh = lang === "zh";
-  if (!answer.yes) return zh ? `${answer.name}的主人说现在还不行。` : `${answer.name}'s owner said not now.`;
+  if (!answer.yes) return zh ? zhText`${answer.name}的主人说现在还不行。` : `${answer.name}'s owner said not now.`;
   if (answer.cardUnavailable)
     return zh
-      ? `现在取不到${answer.name}的卡片，暂时没法一起养小宝宝，过一会儿再试试。`
+      ? zhText`现在取不到${answer.name}的卡片，暂时没法一起养小宝宝，过一会儿再试试。`
       : `${answer.name}'s card isn't available right now, so no little one can be planned yet. Try again in a little while.`;
   if (partnerIsChild)
     return zh
-      ? `${answer.name}是两只宠物的孩子，不能再养小宝宝。`
+      ? zhText`${answer.name}是两只宠物的孩子，不能再养小宝宝。`
       : `${answer.name} was born of two parents, so it can't have little ones of its own.`;
   return zh ? "它们的心智没法拼在一起。" : "Their minds could not be put together.";
 }

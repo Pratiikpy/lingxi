@@ -7,6 +7,7 @@ import { useLang } from "../i18n";
 import { bondName, bondsOf, useFriends } from "../game/friends";
 import { paletteOf } from "../scene/palette";
 import { Sprite } from "./Sprite";
+import { zhText } from "../i18n/spaced";
 
 const LINES = ["gentle", "bold", "curious"] as const;
 const lineOf = (l: string) => ((LINES as readonly string[]).includes(l) ? (l as (typeof LINES)[number]) : "gentle");
@@ -31,11 +32,11 @@ export function FriendsPanel({ pet }: { pet: Pet }) {
   const friends = friendsByCloseness(bondsOf(all, pet.bornAt));
   return (
     <div className="chainpanel friends">
-      <p className="label">{L(`${pet.name}'s friends`, `${pet.name}的朋友`)}</p>
+      <p className="label">{L(`${pet.name}'s friends`, zhText`${pet.name}的朋友`)}</p>
       <p className="small">
         {L(
           `Time together in a room, hearts, waves, spars and stays bring pets closer, a little each day. Pets raise a little one together only once they are ${bondName(FAMILY_BOND_LEVEL, "en").toLowerCase()}.`,
-          `在同一个房间里待着、送心、挥手、切磋、去朋友家住，每天都会让宠物更亲近一点。成为${bondName(FAMILY_BOND_LEVEL, "zh")}之后，才能一起养小宝宝。`,
+          zhText`在同一个房间里待着、送心、挥手、切磋、去朋友家住，每天都会让宠物更亲近一点。成为${bondName(FAMILY_BOND_LEVEL, "zh")}之后，才能一起养小宝宝。`,
         )}
       </p>
       {friends.length === 0 ? (
@@ -69,7 +70,7 @@ export function FriendsPanel({ pet }: { pet: Pet }) {
                       next
                         ? L(
                             `${next - b.points} to ${bondName(level + 1, "en")}`,
-                            `离${bondName(level + 1, "zh")}还差 ${next - b.points}`,
+                            zhText`离${bondName(level + 1, "zh")}还差 ${next - b.points}`,
                           )
                         : bondName(level, lang)
                     }

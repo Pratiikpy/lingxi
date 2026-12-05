@@ -1,3 +1,5 @@
+diff --git a/README.md b/README.md
+index 515d9518..6ce8ab58 100644
 --- a/README.md
 +++ b/README.md
 @@ -107,7 +107,7 @@ The game does not run its rules as code: it reads the answers of compiled circui
@@ -7,5 +9,5 @@
 -The core game is free and has no token of its own. The extras that cost something are paid in BEM, and the contracts burn the fee in the same transaction. Lingxi takes no share of any BEM payment.
 +The core game is free and has no token of its own. The extras that cost something are paid in BEM, and the contracts burn the fee in the same transaction. Lingxi keeps no BEM.
  
- There is one other rail, in OKB: a creator may price a design in OKB instead, and it sells on the first outfit market, which pays a 3% fee on each sale to the project wallet (`feeBps` 300 and `treasury` read from [the contract](https://www.oklink.com/xlayer/address/0xb9f6b18edd21933582ec69fb1e718d9629e684cd)). Both rails are counted on the live-numbers page.
+ There are two OKB rails. The founder eggs: 0.1 OKB each, sent to the project's income wallet (`price` and `treasury` read from [FounderEggs](https://www.oklink.com/xlayer/address/0x29d608470c8893da8b1982757a5110604f556116)); an egg hatches, keeps or crowns a pet as founder #n, and the number and the dawn colours are its only difference: a founder plays exactly like any pet. And a creator may price a design in OKB instead, and it sells on the first outfit market, which pays a 3% fee on each sale to the project wallet (`feeBps` 300 and `treasury` read from [the contract](https://www.oklink.com/xlayer/address/0xb9f6b18edd21933582ec69fb1e718d9629e684cd)). Both rails are counted on the live-numbers page.
  

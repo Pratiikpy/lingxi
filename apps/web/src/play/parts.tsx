@@ -55,6 +55,7 @@ import { ruleKindOf } from "../game/ruleKind";
 import { PetName } from "./PetName";
 import { recordOf } from "../game/chain";
 import { now as gameNow } from "../game/gameClock";
+import { zhText } from "../i18n/spaced";
 
 /**
  * A rule as chips for the eye, and as one sentence for a screen reader (R8). The chips are apart on screen by their
@@ -201,7 +202,7 @@ export function TopBar({
           aria-label={
             unread
               ? t("lang") === "EN"
-                ? `邮件，${unread} 封未读`
+                ? zhText`邮件，${unread} 封未读`
                 : `Mail, ${unread} unread`
               : t("lang") === "EN"
                 ? "邮件"
@@ -351,19 +352,25 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
   const have = met + badges + owned;
   const all = VISITORS.length + BADGES.length + pieces;
   const parts = zh
-    ? `访客 ${met}/${VISITORS.length}、徽章 ${badges}/${BADGES.length}、家具 ${owned}/${pieces}`
+    ? zhText`访客 ${met}/${VISITORS.length}、徽章 ${badges}/${BADGES.length}、家具 ${owned}/${pieces}`
     : `visitors ${met}/${VISITORS.length}, badges ${badges}/${BADGES.length}, home pieces ${owned}/${pieces}`;
   return (
     <div className="today-card">
       <button type="button" className="tcard-errands" onClick={() => (play("tap"), onToday())}>
         {/* CR6: no count until the day's errands are dealt: it said 0/3 and then 0/2 once a closed part left a slot empty */}
         <b>
-          {today ? (zh ? `今天 ${done}/${offered.length}` : `Today ${done}/${offered.length}`) : zh ? "今天" : "Today"}
+          {today
+            ? zh
+              ? zhText`今天 ${done}/${offered.length}`
+              : `Today ${done}/${offered.length}`
+            : zh
+              ? "今天"
+              : "Today"}
         </b>
         <span className={ready ? "tcard-ready" : undefined}>
           {ready
             ? zh
-              ? `可以交了：${ready.title.zh}`
+              ? zhText`可以交了：${ready.title.zh}`
               : `Ready: ${ready.title.en}`
             : next
               ? next.title[zh ? "zh" : "en"]
@@ -380,7 +387,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
         type="button"
         className="tcard-collect"
         onClick={() => (play("tap"), onCollection())}
-        aria-label={zh ? `收藏 ${have}/${all}` : `Collection ${have} of ${all}`}
+        aria-label={zh ? zhText`收藏 ${have}/${all}` : `Collection ${have} of ${all}`}
         title={parts}
       >
         <b>{zh ? "收藏" : "Collection"}</b>
@@ -419,8 +426,8 @@ function TodayChoices({ pet }: { pet: Pet }) {
     .sort((a, b) => b.n - a.n)
     .slice(0, 3);
   return (
-    <p className="today-choices" aria-label={zh ? `${pet.name}今天的选择` : `What ${pet.name} chose today`}>
-      <b>{zh ? `${pet.name}今天选了：` : `Today ${pet.name} chose:`}</b>{" "}
+    <p className="today-choices" aria-label={zh ? zhText`${pet.name}今天的选择` : `What ${pet.name} chose today`}>
+      <b>{zh ? zhText`${pet.name}今天选了：` : `Today ${pet.name} chose:`}</b>{" "}
       {kinds.map((x) => (
         <span key={x.k} className="tc-kind" style={{ background: WANT_COLORS[x.i] }}>
           {x.k === "idle" && habit ? HABIT_REST[habit][zh ? "zh" : "en"] : WANT_NAMES[zh ? "zh" : "en"][x.i]} ×{x.n}
@@ -428,7 +435,7 @@ function TodayChoices({ pet }: { pet: Pet }) {
       ))}
       {day.taught > 0 && (
         <span className="tc-taught">
-          {zh ? `其中 ${day.taught} 次是因为你教过` : `${day.taught} because you taught it`}
+          {zh ? zhText`其中 ${day.taught} 次是因为你教过` : `${day.taught} because you taught it`}
         </span>
       )}
     </p>
@@ -461,7 +468,7 @@ function VillageLine({ pet }: { pet: Pet }) {
     : evening
       ? h.kind === "market"
         ? zh
-          ? `傍晚了，最后一个半价：${marketPrice(world, at)} 金币。`
+          ? zhText`傍晚了，最后一个半价：${marketPrice(world, at)} 金币。`
           : ` It is evening: the last one is half price, ${marketPrice(world, at)} coins.`
         : h.kind === "lucky"
           ? zh
@@ -476,14 +483,14 @@ function VillageLine({ pet }: { pet: Pet }) {
   const text =
     h.kind === "market"
       ? zh
-        ? `集市日：街角小店今天卖${name(h.item)}，${h.price} 金币。`
+        ? zhText`集市日：街角小店今天卖${name(h.item)}，${h.price} 金币。`
         : `Market day: the Corner Shop sells ${name(h.item)} today, ${h.price} coins.`
       : h.kind === "lucky"
         ? zh
-          ? `${ROOMS[h.room]?.name.zh ?? ""}的幸运日：今天第一次在那里四处找找会多找到一样。`
+          ? zhText`${ROOMS[h.room]?.name.zh ?? ""}的幸运日：今天第一次在那里四处找找会多找到一样。`
           : `Lucky day at the ${ROOMS[h.room]?.name.en ?? ""}: your first look around there today finds one more thing.`
         : zh
-          ? `${CHARACTERS.find((c) => c.id === h.who)?.name.zh ?? ""}今天给你准备了小礼物，去说说话吧。`
+          ? zhText`${CHARACTERS.find((c) => c.id === h.who)?.name.zh ?? ""}今天给你准备了小礼物，去说说话吧。`
           : `${CHARACTERS.find((c) => c.id === h.who)?.name.en ?? ""} has a little gift for you today. Go and say hello.`;
   return (
     <p className={`village-line${done ? " done" : ""}`}>
@@ -512,7 +519,7 @@ function SeasonLine() {
       <b>{season.name[zh ? "zh" : "en"]}</b> · {season.air[zh ? "zh" : "en"]}{" "}
       <span>
         {zh
-          ? `${days} 天后是${next.season.name.zh}`
+          ? zhText`${days} 天后是${next.season.name.zh}`
           : `${next.season.name.en} in ${days} ${days === 1 ? "day" : "days"}`}
       </span>
     </>
@@ -713,8 +720,8 @@ function LevelBadge({ pet }: { pet: Pet }) {
       aria-label={
         zh
           ? ready
-            ? `${g.level} 级 · 升级`
-            : `${g.level} 级 · 技能`
+            ? zhText`${g.level} 级 · 升级`
+            : zhText`${g.level} 级 · 技能`
           : ready
             ? `Lv ${g.level} · level up`
             : `Lv ${g.level} · skills`

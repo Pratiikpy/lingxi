@@ -39,6 +39,7 @@ import { PetName } from "./PetName";
 import { type SourceState, sourcifyPage, sourcifyState } from "../game/sourcify";
 import "./extras.css";
 import { errorText } from "../game/errorText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -70,7 +71,7 @@ function ContractSource({ address, lang }: { address: `0x${string}`; lang: Lang 
   };
   return (
     <p className="small">
-      {L(`Contract ${short(address)} on X Layer, `, `X Layer 上的合约 ${short(address)}，`)}
+      {L(`Contract ${short(address)} on X Layer, `, zhText`X Layer 上的合约 ${short(address)}，`)}
       {state ? (
         <a href={sourcifyPage(address)} target="_blank" rel="noopener noreferrer">
           {said[state]}
@@ -136,7 +137,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
             : m === "notOwner" || /NotPetOwner/.test(m)
               ? L(
                   `${pet.name} belongs to wallet ${short(record?.owner ?? "")}. Connect that wallet to colour its name.`,
-                  `${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
+                  zhText`${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
                 )
               : /\bFull\(\)/.test(m)
                 ? L("This wallet already has all three.", "这个钱包三份都已经有了。")
@@ -147,7 +148,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
                     )
                   : /User rejected|denied/i.test(m)
                     ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
-                    : L(`That didn't go through: ${m.split("\n")[0]}`, `没有成功：${m.split("\n")[0]}`),
+                    : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
       );
     }
     setBusy(null);
@@ -172,11 +173,11 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
       return kind === "room"
         ? L(
             `Your home now holds ${roomCapacity(useWorld.getState().world)} pieces, and ${formatBem(price)} BEM was burned.`,
-            `你的家现在能摆 ${roomCapacity(useWorld.getState().world)} 件，${formatBem(price)} BEM 已销毁。`,
+            zhText`你的家现在能摆 ${roomCapacity(useWorld.getState().world)} 件，${formatBem(price)} BEM 已销毁。`,
           )
         : L(
             `You can now keep ${lookLimit(useWorld.getState().world)} looks, and ${formatBem(price)} BEM was burned.`,
-            `你现在能存 ${lookLimit(useWorld.getState().world)} 套搭配，${formatBem(price)} BEM 已销毁。`,
+            zhText`你现在能存 ${lookLimit(useWorld.getState().world)} 套搭配，${formatBem(price)} BEM 已销毁。`,
           );
     });
 
@@ -190,10 +191,10 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
       await setNameColour(w, petId, c, price);
       const name = NAME_COLOURS.find((x) => x.id === c)?.name ?? { en: "its new colour", zh: "新的颜色" };
       return c === 0
-        ? L(`${pet.name}'s name is plain again.`, `${pet.name}的名字恢复成普通颜色了。`)
+        ? L(`${pet.name}'s name is plain again.`, zhText`${pet.name}的名字恢复成普通颜色了。`)
         : L(
             `${pet.name}'s name is ${name.en} now, and ${formatBem(price)} BEM was burned.`,
-            `${pet.name}的名字现在是${name.zh}，${formatBem(price)} BEM 已销毁。`,
+            zhText`${pet.name}的名字现在是${name.zh}，${formatBem(price)} BEM 已销毁。`,
           );
     });
 
@@ -228,7 +229,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
       }
       return L(
         `Linked ${short(accountOf(w).address)}. Visitors now see what it holds.`,
-        `已连接 ${short(accountOf(w).address)}。访客现在能看到它持有的东西了。`,
+        zhText`已连接 ${short(accountOf(w).address)}。访客现在能看到它持有的东西了。`,
       );
     });
 
@@ -237,7 +238,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
     const r = await unlinkWallet(a);
     setNote(
       r.ok
-        ? L(`Unlinked ${short(a)}.`, `已解除 ${short(a)}。`)
+        ? L(`Unlinked ${short(a)}.`, zhText`已解除 ${short(a)}。`)
         : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
     );
     setBusy(null);
@@ -246,7 +247,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
   const price = (k: "room" | "looks" | "colour") =>
     terms
       ? terms.price[k] > 0n
-        ? L(`${formatBem(terms.price[k])} BEM, burned`, `${formatBem(terms.price[k])} BEM，全部销毁`)
+        ? L(`${formatBem(terms.price[k])} BEM, burned`, zhText`${formatBem(terms.price[k])} BEM，全部销毁`)
         : L("not on sale", "暂不出售")
       : L("reading…", "读取中……");
   const placed = world.decor?.placed.length ?? 0;
@@ -268,11 +269,11 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
           <p className="small">
             {L(
               `${placed} of ${roomCapacity(world)} pieces placed at home. Each pack adds 4, up to ${ROOM_MAX}.`,
-              `家里已摆 ${placed}/${roomCapacity(world)} 件。每份多 4 件，最多 ${ROOM_MAX} 件。`,
+              zhText`家里已摆 ${placed}/${roomCapacity(world)} 件。每份多 4 件，最多 ${ROOM_MAX} 件。`,
             )}
           </p>
           <p className="small">{price("room")}</p>
-          <Packs n={packs.room} label={L(`${packs.room} of 3 bought`, `已买 ${packs.room}/3 份`)} />
+          <Packs n={packs.room} label={L(`${packs.room} of 3 bought`, zhText`已买 ${packs.room}/3 份`)} />
         </div>
         {packs.room < MAX_PACKS && terms && terms.price.room > 0n && (
           <button type="button" className="btn primary" disabled={busy !== null} onClick={() => void buy("room")}>
@@ -287,11 +288,11 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
           <p className="small">
             {L(
               `${looks} of ${lookLimit(world)} looks kept in the wardrobe. Each pack adds 3, up to ${LOOKS_MAX}.`,
-              `衣橱里存了 ${looks}/${lookLimit(world)} 套。每份多 3 套，最多 ${LOOKS_MAX} 套。`,
+              zhText`衣橱里存了 ${looks}/${lookLimit(world)} 套。每份多 3 套，最多 ${LOOKS_MAX} 套。`,
             )}
           </p>
           <p className="small">{price("looks")}</p>
-          <Packs n={packs.looks} label={L(`${packs.looks} of 3 bought`, `已买 ${packs.looks}/3 份`)} />
+          <Packs n={packs.looks} label={L(`${packs.looks} of 3 bought`, zhText`已买 ${packs.looks}/3 份`)} />
         </div>
         {packs.looks < MAX_PACKS && terms && terms.price.looks > 0n && (
           <button type="button" className="btn primary" disabled={busy !== null} onClick={() => void buy("looks")}>
@@ -400,7 +401,7 @@ function NameColourRow({
           <p className="small">
             {L(
               `Save ${pet.name} on X Layer first: the colour is kept with the pet on chain, and stays if it ever changes hands.`,
-              `请先把${pet.name}存上 X Layer：颜色跟着链上的宠物，换主人也会留着。`,
+              zhText`请先把${pet.name}存上 X Layer：颜色跟着链上的宠物，换主人也会留着。`,
             )}
           </p>
         ) : (
@@ -450,7 +451,7 @@ function NameColourRow({
                     ? L("Back to plain, free", "改回普通，免费")
                     : L(
                         `Colour it · ${colourPrice !== undefined ? formatBem(colourPrice) : ""} BEM`,
-                        `上色 · ${colourPrice !== undefined ? formatBem(colourPrice) : ""} BEM`,
+                        zhText`上色 · ${colourPrice !== undefined ? formatBem(colourPrice) : ""} BEM`,
                       )}
               </button>
             )}

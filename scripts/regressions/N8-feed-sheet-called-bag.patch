@@ -1,21 +1,21 @@
-diff --git b/apps/web/src/play/PlayApp.tsx a/apps/web/src/play/PlayApp.tsx
-index e6d3b00c..b678ab5b 100644
---- b/apps/web/src/play/PlayApp.tsx
-+++ a/apps/web/src/play/PlayApp.tsx
-@@ -406,7 +406,7 @@ export function PlayApp() {
+diff --git a/apps/web/src/play/PlayApp.tsx b/apps/web/src/play/PlayApp.tsx
+index dfe81ea6..885fb701 100644
+--- a/apps/web/src/play/PlayApp.tsx
++++ b/apps/web/src/play/PlayApp.tsx
+@@ -447,7 +447,7 @@ export function PlayApp() {
+         </Suspense>
        )}
-       <RoomDialogs pet={pet} onDuel={() => setTab("spar")} />
  
 -      <TabSheets tab={tab} close={close} pick={pick} pet={pet} bagLocked={lockedTabs.includes("bag")} />
 +      <TabSheets tab={tab} close={close} pick={pick} pet={pet} />
  
        <PetNotices
          pet={pet}
-diff --git b/apps/web/src/play/app/TabSheets.tsx a/apps/web/src/play/app/TabSheets.tsx
-index cdda159d..d793a656 100644
---- b/apps/web/src/play/app/TabSheets.tsx
-+++ a/apps/web/src/play/app/TabSheets.tsx
-@@ -60,24 +60,17 @@ export function TabSheets({
+diff --git a/apps/web/src/play/app/TabSheets.tsx b/apps/web/src/play/app/TabSheets.tsx
+index 33199d73..542d3b7a 100644
+--- a/apps/web/src/play/app/TabSheets.tsx
++++ b/apps/web/src/play/app/TabSheets.tsx
+@@ -76,24 +76,17 @@ export function TabSheets({
    close,
    pick,
    pet,

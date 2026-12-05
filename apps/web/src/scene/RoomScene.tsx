@@ -26,6 +26,7 @@ import { createPetLife } from "./petLife";
 import { placeResident } from "./residentSpot";
 import { makeBg } from "./roomArt";
 import { createVisitors } from "./visitors";
+import { PIXI_BASE } from "./pixiOptions";
 
 export type { DayPhase } from "./dayPhase";
 import type { DayPhase } from "./dayPhase";
@@ -107,6 +108,7 @@ export interface SceneProps {
 }
 
 const APP_OPTIONS = (resizeTo?: HTMLElement) => ({
+  ...PIXI_BASE,
   backgroundAlpha: 0,
   antialias: false,
   autoDensity: true,

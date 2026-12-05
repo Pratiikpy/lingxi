@@ -21,6 +21,7 @@ import { paletteOf } from "../../scene/palette";
 import { Sprite } from "../Sprite";
 import "../arena.css";
 import "../rewind.css";
+import { zhText } from "../../i18n/spaced";
 
 /** A pet in a replay, or with nothing on: one shared empty outfit, so its drawing is not redone each round. */
 export const NO_OUTFIT: Outfit = {};
@@ -82,12 +83,12 @@ export function why(key: CoachNote["key"], name: string, other: string, lang: La
     wellDone: `${name} fought well.`,
   };
   const zh: Record<CoachNote["key"], string> = {
-    tooPassive: `${other}好几次露出破绽，${name}都没抓住。`,
-    noDefence: `${name}挨了重击却没有防守。`,
-    ranOut: `${name}没力气了，只能在最糟的时候休息。`,
-    noHealing: `${name}受伤了也没吃东西恢复。`,
-    outmatched: `这次${other}就是更强。`,
-    wellDone: `${name}打得很好。`,
+    tooPassive: zhText`${other}好几次露出破绽，${name}都没抓住。`,
+    noDefence: zhText`${name}挨了重击却没有防守。`,
+    ranOut: zhText`${name}没力气了，只能在最糟的时候休息。`,
+    noHealing: zhText`${name}受伤了也没吃东西恢复。`,
+    outmatched: zhText`这次${other}就是更强。`,
+    wellDone: zhText`${name}打得很好。`,
   };
   return (lang === "zh" ? zh : en)[key];
 }

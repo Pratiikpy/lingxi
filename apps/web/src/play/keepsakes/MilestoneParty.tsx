@@ -19,6 +19,7 @@ import { BuilderArt } from "../BuilderArt";
 import { Sprite } from "../Sprite";
 import "../family.css";
 import "./keepsakes.css";
+import { zhText } from "../../i18n/spaced";
 
 /** the lane's neighbours who come to a pet's 百日, one on each side (Behemoth stays to run) */
 const GUESTS = BUILDER_PETS.filter((b) => b.mind.kind === "pet").slice(0, 2);
@@ -87,18 +88,18 @@ export function MilestoneParty() {
         </div>
         <h3 id="party-h">
           {hundred
-            ? L(`${party.name}'s hundred days · 百日`, `${party.name}百日啦`)
-            : L(`${party.name}'s full month · 满月`, `${party.name}满月啦`)}
+            ? L(zhText`${party.name}'s hundred days · 百日`, zhText`${party.name}百日啦`)
+            : L(zhText`${party.name}'s full month · 满月`, zhText`${party.name}满月啦`)}
         </h3>
         <p id="party-p">
           {hundred
             ? L(
                 `A hundred days since ${party.name} hatched. The neighbours from the Builders' Lane came round, as the lane does for its own hundred days, and every candle is lit.`,
-                `${party.name}出壳一百天了。建设者小巷的邻居们都来了，就像小巷过自己的百日那样，每根蜡烛都点亮了。`,
+                zhText`${party.name}出壳一百天了。建设者小巷的邻居们都来了，就像小巷过自己的百日那样，每根蜡烛都点亮了。`,
               )
             : L(
                 `Thirty days since ${party.name} hatched. Red eggs for everyone, as a family hands them round for a baby's first month: two are in your bag.`,
-                `${party.name}出壳整整三十天了。像家里给满月的孩子分红鸡蛋那样，给大家都分了：背包里有两个。`,
+                zhText`${party.name}出壳整整三十天了。像家里给满月的孩子分红鸡蛋那样，给大家都分了：背包里有两个。`,
               )}
         </p>
         <p className="small">

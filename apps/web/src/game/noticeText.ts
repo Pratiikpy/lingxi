@@ -6,6 +6,7 @@ import { DECOR_BY_ID, ITEM } from "@lingxi/world";
 import { wearableOf } from "@lingxi/art";
 import type { Key, useT } from "../i18n";
 import type { WorldNotice } from "./world";
+import { zhText } from "../i18n/spaced";
 
 export function itemList(items: Array<{ item: number; n: number }> | undefined, lang: "en" | "zh"): string {
   return (items ?? [])
@@ -18,7 +19,7 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
     // Wanderer and Rich Finds (G6): the first entry today into this room picked something up
     const picked = nt.items?.length
       ? lang === "zh"
-        ? `进门时捡到了${itemList(nt.items, lang)}。`
+        ? zhText`进门时捡到了${itemList(nt.items, lang)}。`
         : `Picked up ${itemList(nt.items, lang)} on the way in.`
       : "";
     const first = nt.coins ? t("world.firstVisit", { n: nt.coins }) : "";
@@ -26,25 +27,25 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
   }
   if (nt.kind === "found" && nt.secret)
     return lang === "zh"
-      ? `找到了 ${itemList(nt.items, lang)}。这里越来越熟悉了，还发现了一样藏着的东西！`
+      ? zhText`找到了 ${itemList(nt.items, lang)}。这里越来越熟悉了，还发现了一样藏着的东西！`
       : `Found ${itemList(nt.items, lang)}. This place knows you now, and showed you something hidden!`;
   if (nt.kind === "found" && nt.text === "lucky")
     return lang === "zh"
-      ? `找到了 ${itemList(nt.items, lang)}。今天是这里的幸运日，多找到了一样！`
+      ? zhText`找到了 ${itemList(nt.items, lang)}。今天是这里的幸运日，多找到了一样！`
       : `Found ${itemList(nt.items, lang)}. It's this room's lucky day: one more find!`;
   // D24: in the evening the lucky room's luck drifts home
   if (nt.kind === "found" && nt.text === "luckyHome")
     return lang === "zh"
-      ? `找到了 ${itemList(nt.items, lang)}。今天的好运飘回了家，多找到了一样！`
+      ? zhText`找到了 ${itemList(nt.items, lang)}。今天的好运飘回了家，多找到了一样！`
       : `Found ${itemList(nt.items, lang)}. Today's luck drifted home: one more find!`;
   if (nt.kind === "found") return t("world.found", { items: itemList(nt.items, lang) });
   if (nt.kind === "readied")
     return lang === "zh"
-      ? `${itemList(nt.items, lang)}准备好了，下次会用上。`
+      ? zhText`${itemList(nt.items, lang)}准备好了，下次会用上。`
       : `${itemList(nt.items, lang)} is ready for next time.`;
   if (nt.kind === "made" && nt.xp)
     return lang === "zh"
-      ? `做好了 ${itemList(nt.items, lang)}。经验 +${nt.xp}。`
+      ? zhText`做好了 ${itemList(nt.items, lang)}。经验 +${nt.xp}。`
       : `Made ${itemList(nt.items, lang)}. +${nt.xp} experience.`;
   if (nt.kind === "bought") return t("world.bought", { items: itemList(nt.items, lang) });
   if (nt.kind === "made") return t("world.made", { items: itemList(nt.items, lang) });
@@ -54,11 +55,11 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
   if (nt.kind === "compost") return t("world.compost");
   if (nt.kind === "sewn")
     return lang === "zh"
-      ? `新衣服：${wearableOf(nt.text ?? "")?.name.zh ?? ""}。去宠物页穿上吧。`
+      ? zhText`新衣服：${wearableOf(nt.text ?? "")?.name.zh ?? ""}。去宠物页穿上吧。`
       : `New outfit: ${wearableOf(nt.text ?? "")?.name.en ?? ""}. Put it on from the pet page.`;
   if (nt.kind === "built")
     return lang === "zh"
-      ? `做好了${DECOR_BY_ID[nt.text ?? ""]?.name.zh ?? ""}，可以摆在家里了。`
+      ? zhText`做好了${DECOR_BY_ID[nt.text ?? ""]?.name.zh ?? ""}，可以摆在家里了。`
       : `Built a ${DECOR_BY_ID[nt.text ?? ""]?.name.en.toLowerCase() ?? ""} for the home.`;
   if (nt.kind === "claimed")
     return t("world.claimed", {

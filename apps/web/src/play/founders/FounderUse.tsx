@@ -30,7 +30,7 @@ import { FounderEggArt } from "./FounderEggCard";
 import { problemText } from "./founderWords";
 import "../family.css";
 import "./founders.css";
-import { zh } from "../../i18n/spaced";
+import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 const SUPPLY_FALLBACK = 419;
@@ -90,7 +90,7 @@ export function FounderConfirm({
   return createPortal(
     <div className="fam-modal" role="dialog" aria-modal="true" aria-labelledby={`${id}-h ${id}-p`}>
       <div className="fam-card founder-confirm">
-        <h3 id={`${id}-h`}>{L(`Use founder egg #${egg}?`, `用掉创始蛋 #${egg}？`)}</h3>
+        <h3 id={`${id}-h`}>{L(`Use founder egg #${egg}?`, zhText`用掉创始蛋 #${egg}？`)}</h3>
         <div className="founder-preview" aria-hidden="true">
           <FounderEggArt scale={2} />
           <DawnPet who={pet} />
@@ -99,16 +99,16 @@ export function FounderConfirm({
           {how === "crown"
             ? L(
                 `${pet.name} becomes founder #${egg} / ${supply} on X Layer and wears its dawn colours for life, wherever it is drawn and whoever keeps it.`,
-                zh`${pet.name}会成为 X Layer 上的创始 #${egg} / ${supply}，一辈子穿着晨曦配色，无论在哪里出现、由谁照顾。`,
+                zhText`${pet.name}会成为 X Layer 上的创始 #${egg} / ${supply}，一辈子穿着晨曦配色，无论在哪里出现、由谁照顾。`,
               )
             : how === "hatch"
               ? L(
                   `${pet.name} hatches from egg #${egg} and is kept on X Layer as founder #${egg} / ${supply}, wearing its line's dawn colours for life. Your wallet opens once the egg has cracked.`,
-                  zh`${pet.name}会从蛋 #${egg} 孵出来，存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着本系的晨曦配色。蛋破壳后钱包会打开。`,
+                  zhText`${pet.name}会从蛋 #${egg} 孵出来，存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着本系的晨曦配色。蛋破壳后钱包会打开。`,
                 )
               : L(
                   `${pet.name} is kept on X Layer from egg #${egg}, as founder #${egg} / ${supply}, and wears its dawn colours for life. Its mind, meters and days are the same as an ordinary keep's.`,
-                  zh`${pet.name}会从蛋 #${egg} 存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着晨曦配色。它的大脑、数值和天数和普通保存完全一样。`,
+                  zhText`${pet.name}会从蛋 #${egg} 存上 X Layer，成为创始 #${egg} / ${supply}，一辈子穿着晨曦配色。它的大脑、数值和天数和普通保存完全一样。`,
                 )}
         </p>
         <p className="founder-final">
@@ -131,8 +131,8 @@ export function FounderConfirm({
             {busy
               ? L("Waiting for the wallet…", "等待钱包……")
               : how === "crown"
-                ? L(`Give ${pet.name} the mark`, zh`给${pet.name}戴上`)
-                : L(`Use egg #${egg}`, `用蛋 #${egg}`)}
+                ? L(`Give ${pet.name} the mark`, zhText`给${pet.name}戴上`)
+                : L(`Use egg #${egg}`, zhText`用蛋 #${egg}`)}
           </button>
         </div>
       </div>
@@ -201,11 +201,11 @@ export function FounderKeep({ pet }: { pet: Pet }) {
   const refused = error?.startsWith("founder.") ? (error.slice(8) as FounderProblem) : null;
   return (
     <div className="founder-row">
-      <b>{L(`Founder egg #${use.egg}`, `创始蛋 #${use.egg}`)}</b>
+      <b>{L(`Founder egg #${use.egg}`, zhText`创始蛋 #${use.egg}`)}</b>
       <p className="small">
         {L(
           `Keep ${pet.name} on X Layer from this egg instead, and it becomes a founder: its line's dawn colours for life.`,
-          zh`也可以用这颗蛋把${pet.name}存上 X Layer，它就成了创始宠物：一辈子穿着本系的晨曦配色。`,
+          zhText`也可以用这颗蛋把${pet.name}存上 X Layer，它就成了创始宠物：一辈子穿着本系的晨曦配色。`,
         )}
       </p>
       <button
@@ -251,7 +251,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
   if (record.founder)
     return (
       <div className="founder-row">
-        <b>{L(`Founder #${record.founder} / ${supply}`, `创始 #${record.founder} / ${supply}`)}</b>
+        <b>{L(`Founder #${record.founder} / ${supply}`, zhText`创始 #${record.founder} / ${supply}`)}</b>
         <a href={`verify.html#${record.petId}`}>{L("See its proof", "查看它的证明")}</a>
         <a href="founders.html">{L("The founders' wall", "创始者名录")}</a>
       </div>
@@ -260,7 +260,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
   if (record.device)
     return (
       <div className="founder-row">
-        <b>{L(`Founder egg #${use.egg}`, `创始蛋 #${use.egg}`)}</b>
+        <b>{L(`Founder egg #${use.egg}`, zhText`创始蛋 #${use.egg}`)}</b>
         <p className="small">{problemText("deviceKept", lang)}</p>
       </div>
     );
@@ -278,7 +278,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
       play("success");
       setNote({
         ok: true,
-        text: L(`${pet.name} is founder #${use.egg} now.`, zh`${pet.name}现在是创始 #${use.egg} 了。`),
+        text: L(`${pet.name} is founder #${use.egg} now.`, zhText`${pet.name}现在是创始 #${use.egg} 了。`),
       });
     } catch (e) {
       play("error");
@@ -290,9 +290,9 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
   };
   return (
     <div className="founder-row">
-      <b>{L(`Founder egg #${use.egg}`, `创始蛋 #${use.egg}`)}</b>
+      <b>{L(`Founder egg #${use.egg}`, zhText`创始蛋 #${use.egg}`)}</b>
       <button type="button" className="btn primary" disabled={busy} onClick={() => (play("tap"), setAsking(true))}>
-        {L(`Give ${pet.name} the founder's mark`, zh`给${pet.name}戴上创始印记`)}
+        {L(`Give ${pet.name} the founder's mark`, zhText`给${pet.name}戴上创始印记`)}
       </button>
       {step && (
         <p className="small" role="status">

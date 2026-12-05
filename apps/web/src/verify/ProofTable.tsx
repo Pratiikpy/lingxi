@@ -9,6 +9,7 @@ import { keccak256, type Hex } from "viem";
 import { processorAbi } from "@lingxi/chain";
 import { deployment } from "../game/network";
 import { proofClient } from "../game/proofRpc";
+import { zhText } from "../i18n/spaced";
 
 const CIRCUITS: ReadonlyArray<{
   id: number;
@@ -93,7 +94,7 @@ export function ProofTable({ lang }: { lang: "en" | "zh" }) {
       <h2 id="proof-table-h">{lang === "zh" ? "证明表" : "Proof table"}</h2>
       <p className="v-note">
         {lang === "zh"
-          ? `处理器 ${deployment?.processor ?? ""}（TapeOut 第 419 号）。每个电路的网表哈希都在你的浏览器里从链上重新读取核对。`
+          ? zhText`处理器 ${deployment?.processor ?? ""}（TapeOut 第 419 号）。每个电路的网表哈希都在你的浏览器里从链上重新读取核对。`
           : `Processor ${deployment?.processor ?? ""} (TapeOut #419). Each circuit's netlist hash is read again from the chain in your browser.`}
       </p>
       {/* P5: a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}

@@ -13,6 +13,7 @@ import { play } from "../../game/sound";
 import { useGame } from "../../game/store";
 import { useWorld } from "../../game/world";
 import { useWorldMessage } from "./worldMessage";
+import { zhText } from "../../i18n/spaced";
 
 export function useWorldNotices(): void {
   const t = useT();
@@ -37,7 +38,7 @@ export function useWorldNotices(): void {
         id: `births:${found.map((f) => f.child.bornAt).join(",")}`,
         text:
           lang === "zh"
-            ? `${found.map((f) => f.child.name).join("、")}在 X Layer 上出生了，已经回到你的宠物里。`
+            ? zhText`${found.map((f) => f.child.name).join("、")}在 X Layer 上出生了，已经回到你的宠物里。`
             : `${found.map((f) => f.child.name).join(" and ")} was born on X Layer and has joined your pets.`,
         ms: 6000,
       });

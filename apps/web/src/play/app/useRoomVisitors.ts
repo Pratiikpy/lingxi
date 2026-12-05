@@ -11,6 +11,7 @@ import { now } from "../../game/gameClock";
 import type { DayPhase } from "../../scene/dayPhase";
 import { SHY_ONE } from "../Album";
 import { useWorldMessage } from "./worldMessage";
+import { zhText } from "../../i18n/spaced";
 
 /** where Flit's shy visitor lives (room 56) */
 export const BUTTERFLY_FOREST = 56;
@@ -58,7 +59,7 @@ export function useRoomVisitors({
   const sayKin = useEffectEvent((visit: string, who: string, name: string) => {
     setWorldMsg({
       id: visit,
-      text: lang === "zh" ? `${who}来看${name}了。` : `${who} dropped by to see ${name}.`,
+      text: lang === "zh" ? zhText`${who}来看${name}了。` : `${who} dropped by to see ${name}.`,
       ms: 4500,
     });
   });
@@ -78,11 +79,11 @@ export function useRoomVisitors({
         mood: 2,
         who:
           lang === "zh"
-            ? `${pet.name}的${KIN_WORD[k.kin].zh}，从你的宠物里过来串门。`
+            ? zhText`${pet.name}的${KIN_WORD[k.kin].zh}，从你的宠物里过来串门。`
             : `${pet.name}'s ${KIN_WORD[k.kin].en}, dropping by from your other pets.`,
         // a hello when they arrive this hour
         say: {
-          text: lang === "zh" ? `来看看${pet.name}！` : `Came to see ${pet.name}!`,
+          text: lang === "zh" ? zhText`来看看${pet.name}！` : `Came to see ${pet.name}!`,
           at: (KIN_HELLO[`${hourNow}:${k.pet.bornAt}`] ??= performance.now() + i * 400),
         },
       }))

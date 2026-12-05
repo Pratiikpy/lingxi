@@ -41,6 +41,7 @@ import { questSlots } from "../../game/tally";
 import { linkToken } from "../../game/duelLinks";
 import { FightRewind, otherSide } from "./Rewind";
 import { type Lang, why } from "./shared";
+import { zhText } from "../../i18n/spaced";
 
 export function Result({
   pet,
@@ -109,11 +110,11 @@ export function Result({
   const title =
     result.winner === 0
       ? lang === "zh"
-        ? `${pet.name}赢了！`
+        ? zhText`${pet.name}赢了！`
         : `${pet.name} won!`
       : result.winner === 1
         ? lang === "zh"
-          ? `${partner.name.zh}赢了`
+          ? zhText`${partner.name.zh}赢了`
           : `${partner.name.en} won`
         : lang === "zh"
           ? "平手"
@@ -133,18 +134,18 @@ export function Result({
           {lang === "zh" ? "和朋友的友谊赛，不发金币。" : "A friendly match with a friend's pet: no coins."}
         </p>
       )}
-      {reward > 0 && <p className="sp-coins">{lang === "zh" ? `+${reward} 金币` : `+${reward} coins`}</p>}
+      {reward > 0 && <p className="sp-coins">{lang === "zh" ? zhText`+${reward} 金币` : `+${reward} coins`}</p>}
       {practice && (
         <p className="small sp-practice">
           {lang === "zh"
-            ? `今天 ${PAID_SPARS_PER_DAY} 场有奖切磋已经用完，这场算练习：不发金币，但任务、徽章和战绩照样记。明天再来。`
+            ? zhText`今天 ${PAID_SPARS_PER_DAY} 场有奖切磋已经用完，这场算练习：不发金币，但任务、徽章和战绩照样记。明天再来。`
             : `Today's ${PAID_SPARS_PER_DAY} paid spars are used, so this one was practice: no coins, but it still counts for quests, badges and the record. More pay tomorrow.`}
         </p>
       )}
       {instinct && (
         <p className="small">
           {lang === "zh"
-            ? `${pet.name}这一场用的是收养的本能「${instinct}」，所以不计战绩、不发金币。教练的建议是针对它自己的心智的，收养的大脑不会因为上课而改变。`
+            ? zhText`${pet.name}这一场用的是收养的本能「${instinct}」，所以不计战绩、不发金币。教练的建议是针对它自己的心智的，收养的大脑不会因为上课而改变。`
             : `${pet.name} fought this one with its adopted instinct, ${instinct}, so it doesn't count toward its record or earn coins. The coach's advice is for its own mind; lessons don't change an adopted brain.`}
         </p>
       )}
@@ -181,7 +182,7 @@ export function Result({
               )}
               <p className="small">
                 {lang === "zh"
-                  ? `在 ${PRACTICE_SEEDS} 场练习里，这样能赢 ${note.after} 场（现在是 ${note.before} 场）。`
+                  ? zhText`在 ${PRACTICE_SEEDS} 场练习里，这样能赢 ${note.after} 场（现在是 ${note.before} 场）。`
                   : `In ${PRACTICE_SEEDS} practice spars this wins ${note.after} (it wins ${note.before} now).`}
               </p>
               {taught === "done" ? (
@@ -222,7 +223,7 @@ export function Result({
           {note && !note.lesson && (
             <p className="small">
               {lang === "zh"
-                ? `教练的切磋课，不管是新教还是换掉一课，在 ${PRACTICE_SEEDS} 场练习里都赢不了更多。可以在心智里亲手教它一条规则。`
+                ? zhText`教练的切磋课，不管是新教还是换掉一课，在 ${PRACTICE_SEEDS} 场练习里都赢不了更多。可以在心智里亲手教它一条规则。`
                 : `None of the coach's fight lessons, taught new or swapped in, wins more of ${PRACTICE_SEEDS} practice spars here. You can teach it a rule of your own in Mind.`}
             </p>
           )}
@@ -246,7 +247,7 @@ export function Result({
             }}
           >
             {lang === "zh"
-              ? `把结果发回给${partner.name.zh}的主人`
+              ? zhText`把结果发回给${partner.name.zh}的主人`
               : `Send the result back to ${partner.name.en}'s owner`}
           </button>
           {backLink && (
@@ -266,7 +267,7 @@ export function Result({
             {/* after the daily, a rematch is a practice spar (a seed of its own, not counted): it says so (B7) */}
             {daily
               ? lang === "zh"
-                ? `和${partner.name.zh}练习一场`
+                ? zhText`和${partner.name.zh}练习一场`
                 : `Practise against ${partner.name.en}`
               : lang === "zh"
                 ? "再来一场"
@@ -284,7 +285,7 @@ export function Result({
       </div>
       <p className="small sp-fp">
         {lang === "zh"
-          ? `回放指纹 ${result.digest} · 种子 ${result.seed}`
+          ? zhText`回放指纹 ${result.digest} · 种子 ${result.seed}`
           : `Replay ${result.digest} · seed ${result.seed}`}
       </p>
       {/* both replay the pet's own mind, which did not fight this one */}

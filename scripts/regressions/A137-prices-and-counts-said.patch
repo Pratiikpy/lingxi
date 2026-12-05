@@ -1,8 +1,10 @@
+diff --git a/README.md b/README.md
+index 515d9518..9eec6fd3 100644
 --- a/README.md
 +++ b/README.md
-@@ -94,7 +94,7 @@ There is one other rail, in OKB: designs listed on the first outfit market, befo
- | A colour for a pet's name, shown wherever its name is (back to plain is free) | 0.05 BEM | the whole price burned |
+@@ -126,7 +126,7 @@ There are two OKB rails. The founder eggs: 0.1 OKB each, sent to the project's i
  | Holder outfit for TapeCode-Test1 and Rig holders (each token once), and BEM and FAB holders at the snapshot block | free | nothing |
+ | Founder eggs: 419 numbered eggs, 19 kept back for gifts, two per wallet; holders first from 5 December 12:00 UTC, everyone from 6 December, closing 19 December | 0.1 OKB each | to the project's income wallet |
  
 -The prices above are checked against the contracts by the claims sheet (`docs/claims.md`); the game's counts are read from X Layer by Lingxi's server, at most a minute old, on the [live-numbers page](https://lingxi.knole.me/numbers.html), which refreshes each minute: pets hatched and born, days kept on X Layer, outfits sold, BEM burned by each contract and in total, with the contract each figure comes from. `pnpm --filter @lingxi/chain recount` recomputes them independently from the chain's logs and reports any difference.
 +Every one of these numbers is read from X Layer by Lingxi's server, at most a minute old, on the [live-numbers page](https://lingxi.knole.me/numbers.html), which refreshes each minute: pets hatched and born, days kept on X Layer, outfits sold, BEM burned by each contract and in total, with the contract each figure comes from. `pnpm --filter @lingxi/chain recount` recomputes them independently from the chain's logs and reports any difference.

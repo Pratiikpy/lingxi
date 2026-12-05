@@ -26,6 +26,7 @@ import {
 import { CardputerProblem, cardputerAvailable, cardputerWords, fromCardputer, toCardputer } from "../game/cardputer";
 import "./handheld.css";
 import { saveRemove } from "../game/saveRuntime";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const HANDHELD_PAGE = "handheld.html";
@@ -39,7 +40,7 @@ const TAKE_REFUSAL: Record<TakeRefusal, [string, string]> = {
   noSnacks: ["Those snacks are no longer in your bag.", "包里已经没有这些零食了。"],
   tooMany: [
     `Up to ${MAX_SNACK_KINDS} kinds, ${MAX_SNACKS_EACH} of each.`,
-    `最多 ${MAX_SNACK_KINDS} 种，每种 ${MAX_SNACKS_EACH} 个。`,
+    zhText`最多 ${MAX_SNACK_KINDS} 种，每种 ${MAX_SNACKS_EACH} 个。`,
   ],
   different: [
     "The handheld's circuit did not think exactly as your pet does, so it stays home. Nothing was taken.",
@@ -120,7 +121,7 @@ export function HandheldPanel({ pet }: { pet: Pet }) {
       <p className="small">
         {L(
           `${pet.name} can go out on the handheld: the Cardputer's own firmware, here in your browser. It lives there on the same circuit it runs here, and you care for it with the keys. When it comes home the game replays every beat of the trip itself and keeps it only if it arrives at the very same pet.`,
-          `${pet.name}可以跟着掌机出门：Cardputer 的固件，就在你的浏览器里。它在那里用和这里同一块电路生活，你用按键照顾它。回家时，游戏会自己把旅程的每一拍重放一遍，只有得到一模一样的宠物才让它回来。`,
+          zhText`${pet.name}可以跟着掌机出门：Cardputer 的固件，就在你的浏览器里。它在那里用和这里同一块电路生活，你用按键照顾它。回家时，游戏会自己把旅程的每一拍重放一遍，只有得到一模一样的宠物才让它回来。`,
         )}
       </p>
       {out && !atHandheld(pet) ? (
@@ -132,7 +133,7 @@ export function HandheldPanel({ pet }: { pet: Pet }) {
           <p className="small handheld-step">
             {L(
               `Pack snacks for the road (up to ${MAX_SNACK_KINDS} kinds):`,
-              `带上路上吃的零食（最多 ${MAX_SNACK_KINDS} 种）：`,
+              zhText`带上路上吃的零食（最多 ${MAX_SNACK_KINDS} 种）：`,
             )}
           </p>
           {foods.length === 0 ? (
@@ -154,7 +155,7 @@ export function HandheldPanel({ pet }: { pet: Pet }) {
                     <img className="pixel" src={def.art} alt="" width={32} height={32} />
                     <span className="handheld-snack-name">
                       {def.name[lang]}
-                      <span className="small">{L(`${n} in bag`, `包里 ${n} 个`)}</span>
+                      <span className="small">{L(`${n} in bag`, zhText`包里 ${n} 个`)}</span>
                     </span>
                     <span className="handheld-stepper" role="group" aria-label={def.name[lang]}>
                       <button
@@ -237,7 +238,7 @@ export function HandheldAwayCard({ pet }: { pet: Pet }) {
       setProblem(
         e instanceof CardputerProblem
           ? cardputerWords(e.message, lang)
-          : L(`The Cardputer stopped answering: ${String(e)}`, `Cardputer 不再回应：${String(e)}`),
+          : L(`The Cardputer stopped answering: ${String(e)}`, zhText`Cardputer 不再回应：${String(e)}`),
       );
     } finally {
       setLinking(false);
@@ -271,11 +272,11 @@ export function HandheldAwayCard({ pet }: { pet: Pet }) {
         {onCardputer
           ? L(
               `${pet.name} went out on the Cardputer ${since ? `on ${since}` : ""}. It is paused here; there it lives on, on its own circuit. Plug the Cardputer in to bring it home.`,
-              `${pet.name}${since ? `在${since}` : ""}跟着 Cardputer 出门了。它在家里暂停；在 Cardputer 上，它用自己的电路继续生活。把 Cardputer 插上电脑就能带它回家。`,
+              zhText`${pet.name}${since ? zhText`在${since}` : ""}跟着 Cardputer 出门了。它在家里暂停；在 Cardputer 上，它用自己的电路继续生活。把 Cardputer 插上电脑就能带它回家。`,
             )
           : L(
               `${pet.name} went out on the handheld ${since ? `on ${since}` : ""}. It is paused here; on the handheld it lives on, on its own circuit.`,
-              `${pet.name}${since ? `在${since}` : ""}跟着掌机出门了。它在家里暂停；在掌机上，它用自己的电路继续生活。`,
+              zhText`${pet.name}${since ? zhText`在${since}` : ""}跟着掌机出门了。它在家里暂停；在掌机上，它用自己的电路继续生活。`,
             )}
       </p>
       {trip && (
@@ -416,10 +417,10 @@ export function HandheldReturn() {
   const span = (lang: Lang) =>
     m < 120
       ? lang === "zh"
-        ? `${m} 分钟`
+        ? zhText`${m} 分钟`
         : `${m} minute${m === 1 ? "" : "s"}`
       : lang === "zh"
-        ? `${Math.round(m / 6) / 10} 小时`
+        ? zhText`${Math.round(m / 6) / 10} 小时`
         : `${Math.round(m / 6) / 10} hours`;
   return (
     <div className="fam-modal" role="dialog" aria-modal="true" aria-label={L("Home from the handheld", "从掌机回来了")}>
@@ -430,7 +431,7 @@ export function HandheldReturn() {
             <p>
               {L(
                 `${m === 0 ? "It came straight back. The game replayed " : `The game replayed ${m === 1 ? "its one minute out" : `every minute of its ${span("en")} out`} and `}${result.words === 1 ? "its one thought" : `its ${result.words} thoughts`}, and arrived at exactly the pet the handheld sent back.${result.cares ? ` Cared for ${result.cares === 1 ? "once" : `${result.cares} times`}; it all counts.` : ""}`,
-                `${m === 0 ? "它一出门就回来了。游戏重放了" : m === 1 ? "游戏重放了它在外面的这 1 分钟，还有" : `游戏重放了它在外面的 ${span("zh")}，每一分钟都没落下，还有`}它的 ${result.words} 个念头，得到的正是掌机送回来的宠物。${result.cares ? `照顾了 ${result.cares} 次，全部算数。` : ""}`,
+                zhText`${m === 0 ? "它一出门就回来了。游戏重放了" : m === 1 ? "游戏重放了它在外面的这 1 分钟，还有" : zhText`游戏重放了它在外面的 ${span("zh")}，每一分钟都没落下，还有`}它的 ${result.words} 个念头，得到的正是掌机送回来的宠物。${result.cares ? zhText`照顾了 ${result.cares} 次，全部算数。` : ""}`,
               )}
             </p>
           </>

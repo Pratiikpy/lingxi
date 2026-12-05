@@ -4,6 +4,7 @@
  */
 
 import { SEND_LIMITS, readableSize, utf8Bytes } from "@lingxi/chain/limits";
+import { zhText } from "../i18n/spaced";
 
 export { SEND_LIMITS };
 
@@ -36,7 +37,9 @@ export function sizeNote(e: TooBig, lang: "en" | "zh"): string {
     e.unit === "bytes"
       ? readableSize(n)
       : lang === "zh"
-        ? `${n.toLocaleString("zh-CN")} 个词`
+        ? zhText`${n.toLocaleString("zh-CN")} 个词`
         : `${n.toLocaleString("en")} words`;
-  return lang === "zh" ? `（${show(e.have)}，最多 ${show(e.most)}）` : `(${show(e.have)}; the most is ${show(e.most)})`;
+  return lang === "zh"
+    ? zhText`（${show(e.have)}，最多 ${show(e.most)}）`
+    : `(${show(e.have)}; the most is ${show(e.most)})`;
 }

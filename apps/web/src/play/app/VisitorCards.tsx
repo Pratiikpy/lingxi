@@ -13,6 +13,7 @@ import { play } from "../../game/sound";
 import { useGame } from "../../game/store";
 import { Icon } from "../icons";
 import { useWorldMessage } from "./worldMessage";
+import { zhText } from "../../i18n/spaced";
 
 interface VisitorCardsProps {
   pet: Pet;
@@ -45,10 +46,10 @@ export function VisitorCards({ pet, lang, picked, setPicked, shyOne, forestFlags
           <span className="small">
             {forestFlags.includes("shy-friend")
               ? lang === "zh"
-                ? `它现在敢待在${pet.name}身边了。白天你见不到它。`
+                ? zhText`它现在敢待在${pet.name}身边了。白天你见不到它。`
                 : `It stays near ${pet.name} now. You will never see it by day.`
               : lang === "zh"
-                ? `在树影边上看着${pet.name}，从不靠近。`
+                ? zhText`在树影边上看着${pet.name}，从不靠近。`
                 : `At the edge of the trees, watching ${pet.name}. It never comes close.`}
           </span>
           <button
@@ -140,7 +141,7 @@ export function VisitorCards({ pet, lang, picked, setPicked, shyOne, forestFlags
                 id: now(),
                 text:
                   lang === "zh"
-                    ? `问过${other.name}的主人了，等回复……`
+                    ? zhText`问过${other.name}的主人了，等回复……`
                     : `Asked ${other.name}'s owner. Waiting for an answer…`,
                 ms: 4000,
               });

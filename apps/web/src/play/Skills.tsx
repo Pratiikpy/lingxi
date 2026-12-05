@@ -28,6 +28,7 @@ import { play } from "../game/sound";
 import { useGame } from "../game/store";
 import { useWorld } from "../game/world";
 import "./skills.css";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 /** The Fresh Start Tea (respec) in the bag. */
@@ -90,11 +91,11 @@ function refusalText(g: Growth, s: SkillDef, lang: Lang): string | null {
       return zh ? "已经学满了。" : "Learned in full.";
     case "tier":
       return zh
-        ? `${tree}树里要先有 ${no.need} 点（现在 ${no.have}）。`
+        ? zhText`${tree}树里要先有 ${no.need} 点（现在 ${no.have}）。`
         : `Needs ${no.need} points in the ${tree} tree first (now ${no.have}).`;
     case "excluded":
       return zh
-        ? `和「${SKILL_BY_ID[no.by!]!.name.zh}」二选一，已经选了那个。`
+        ? zhText`和「${SKILL_BY_ID[no.by!]!.name.zh}」二选一，已经选了那个。`
         : `One or the other with ${SKILL_BY_ID[no.by!]!.name.en}, which it already has.`;
     case "points":
       return zh ? "没有技能点了。升级就会得到一点。" : "No skill points left. Each level gives one.";
@@ -158,7 +159,7 @@ export function SkillsPanel() {
     <div className="skills">
       <div className="sk-head">
         <div className="sk-level">
-          <b>{L(`Level ${g.level}`, `${g.level} 级`)}</b>
+          <b>{L(`Level ${g.level}`, zhText`${g.level} 级`)}</b>
           <span
             className="sk-xp"
             role="meter"
@@ -172,7 +173,10 @@ export function SkillsPanel() {
           <span className="small">
             {ready
               ? L("Ready to level up!", "可以升级了！")
-              : L(`${pet.xp} / ${need} XP to level ${g.level + 1}`, `${pet.xp} / ${need} 经验升到 ${g.level + 1} 级`)}
+              : L(
+                  `${pet.xp} / ${need} XP to level ${g.level + 1}`,
+                  zhText`${pet.xp} / ${need} 经验升到 ${g.level + 1} 级`,
+                )}
           </span>
         </div>
         <div className="sk-points">
@@ -210,7 +214,7 @@ export function SkillsPanel() {
             <li key={tier} className={`sk-row${open ? "" : " closed"}${tier === 3 || tier === 6 ? " caps" : ""}`}>
               <span className="sk-tier">
                 {tier}
-                {!open && <small>{L(`${tierNeed(tier)} pts`, `${tierNeed(tier)} 点`)}</small>}
+                {!open && <small>{L(`${tierNeed(tier)} pts`, zhText`${tierNeed(tier)} 点`)}</small>}
               </span>
               {SKILLS.filter((x) => x.tree === tree && x.tier === tier).map((x) => (
                 <Node key={x.id} s={x} g={g} picked={pick === x.id} onPick={() => setPick(x.id)} />
@@ -264,7 +268,7 @@ export function SkillsPanel() {
             {teas
               ? L(
                   `${teas} in the bag. Drinking one forgets every skill; all ${spent} points come back.`,
-                  `包里有 ${teas} 杯。喝一杯就会忘掉所有技能，${spent} 点全部回来。`,
+                  zhText`包里有 ${teas} 杯。喝一杯就会忘掉所有技能，${spent} 点全部回来。`,
                 )
               : L(
                   "Brew one at the workbench (an old bottle and mint leaves) to choose again.",
@@ -280,7 +284,7 @@ export function SkillsPanel() {
         {confirm && teas > 0 && spent > 0 && (
           <div className="sk-confirm" role="alertdialog" aria-label={L("Forget every skill?", "忘掉所有技能？")}>
             <span>
-              {L(`Forget every skill? All ${spent} points come back.`, `忘掉所有技能？${spent} 点全部回来。`)}
+              {L(`Forget every skill? All ${spent} points come back.`, zhText`忘掉所有技能？${spent} 点全部回来。`)}
             </span>
             <button
               type="button"
@@ -319,7 +323,7 @@ export function LevelUpMoment() {
           className="fam-modal sk-moment"
           role="dialog"
           aria-modal="true"
-          aria-label={L(`Level ${celebrate}`, `${celebrate} 级`)}
+          aria-label={L(`Level ${celebrate}`, zhText`${celebrate} 级`)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -335,8 +339,8 @@ export function LevelUpMoment() {
                 <i key={i} style={{ ["--a" as string]: `${i * 36}deg` }} />
               ))}
             </div>
-            <p className="sk-moment-level">{L(`Level ${celebrate}!`, `${celebrate} 级！`)}</p>
-            <p>{L(`${pet.name} grew. One skill point to spend.`, `${pet.name}长大了一点。多了 1 个技能点。`)}</p>
+            <p className="sk-moment-level">{L(`Level ${celebrate}!`, zhText`${celebrate} 级！`)}</p>
+            <p>{L(`${pet.name} grew. One skill point to spend.`, zhText`${pet.name}长大了一点。多了 1 个技能点。`)}</p>
             <div className="row">
               <button type="button" className="btn primary" onClick={() => (play("tap"), setCelebrate(null), show())}>
                 {L("Choose a skill", "选一个技能")}

@@ -35,6 +35,7 @@ import "./games.css";
 import { now } from "../game/gameClock";
 import { phaseNow } from "../scene/dayPhase";
 import { COVER_H, COVER_W, SEEK_COVERS } from "./seekCovers";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const drawn = (s: string): PetStage => (s === "elder" ? "adult" : (s as PetStage));
@@ -50,15 +51,15 @@ export function GamesPanel({ pet, onDone, onSchool }: { pet: Pet; onDone: () => 
   const seasonal = SEASONAL[season];
   const block = pet.asleep
     ? lang === "zh"
-      ? `${pet.name}在睡觉。`
+      ? zhText`${pet.name}在睡觉。`
       : `${pet.name} is asleep.`
     : pet.sick
       ? lang === "zh"
-        ? `${pet.name}生病了，先吃药吧。`
+        ? zhText`${pet.name}生病了，先吃药吧。`
         : `${pet.name} is ill. Medicine first.`
       : toVisible(pet.meters.energy) < 120
         ? lang === "zh"
-          ? `${pet.name}太累了，让它歇一会儿。`
+          ? zhText`${pet.name}太累了，让它歇一会儿。`
           : `${pet.name} is too tired. Let it rest.`
         : null;
 
@@ -96,7 +97,7 @@ export function GamesPanel({ pet, onDone, onSchool }: { pet: Pet; onDone: () => 
       { en: seasonal.en, zh: seasonal.zh },
       {
         en: `Watch which of the ${seasonal.hideIn.en} it hides in. Changes with the season.`,
-        zh: `看它躲进哪个${seasonal.hideIn.zh}里。随季节变换。`,
+        zh: zhText`看它躲进哪个${seasonal.hideIn.zh}里。随季节变换。`,
       },
     ],
   ];
@@ -243,8 +244,8 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => 
   return (
     <div className="game">
       <div className="game-hud">
-        <span>{lang === "zh" ? `接到 ${score}` : `Caught ${score}`}</span>
-        <span>{lang === "zh" ? `${left} 秒` : `${left}s`}</span>
+        <span>{lang === "zh" ? zhText`接到 ${score}` : `Caught ${score}`}</span>
+        <span>{lang === "zh" ? zhText`${left} 秒` : `${left}s`}</span>
       </div>
       <p className="game-how small">
         {lang === "zh"
@@ -353,7 +354,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
   return (
     <div className="game">
       <div className="game-hud">
-        <span>{lang === "zh" ? `长度 ${seq.length}` : `Length ${seq.length}`}</span>
+        <span>{lang === "zh" ? zhText`长度 ${seq.length}` : `Length ${seq.length}`}</span>
         <span>
           {phase === "show" ? (lang === "zh" ? "看好……" : "Watch…") : lang === "zh" ? "轮到你了" : "Your turn"}
         </span>
@@ -480,7 +481,7 @@ function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASO
     <div className="game">
       <div className="game-hud">
         <span>
-          {lang === "zh" ? `第 ${round + 1} / 3 轮 · 找到 ${score}` : `Round ${round + 1} of 3 · found ${score}`}
+          {lang === "zh" ? zhText`第 ${round + 1} / 3 轮 · 找到 ${score}` : `Round ${round + 1} of 3 · found ${score}`}
         </span>
         <span>
           {phase === "pick"
@@ -510,7 +511,7 @@ function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASO
               disabled={phase !== "pick"}
               aria-label={
                 lang === "zh"
-                  ? `第 ${position + 1} 个${SEASONAL[season].hideIn.zh}`
+                  ? zhText`第 ${position + 1} 个${SEASONAL[season].hideIn.zh}`
                   : `${SEASONAL[season].hideIn.en} ${position + 1}`
               }
               initial={false}
@@ -527,7 +528,7 @@ function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASO
       </div>
       <p className="small">
         {lang === "zh"
-          ? `${SEASONAL[season].zh}：看准它躲进哪个${SEASONAL[season].hideIn.zh}。`
+          ? zhText`${SEASONAL[season].zh}：看准它躲进哪个${SEASONAL[season].hideIn.zh}。`
           : `${SEASONAL[season].en}: keep your eye on its hiding place.`}
       </p>
     </div>

@@ -4,6 +4,7 @@
  */
 import type { Milestone } from "@lingxi/world";
 import { milestoneAt, partyFlag } from "@lingxi/world";
+import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -16,10 +17,10 @@ export function freeLine(m: Milestone, bornAt: number, flags: readonly string[],
   const freeAt = milestoneAt(bornAt, m.day);
   if (m.later)
     return L(
-      `抓周 on ${dayText(freeAt, lang)}: the scene is still being made, ready before the first pet turns one`,
-      `${dayText(freeAt, lang)} 抓周：场景还在准备，会在第一只宠物周岁前做好`,
+      zhText`抓周 on ${dayText(freeAt, lang)}: the scene is still being made, ready before the first pet turns one`,
+      zhText`${dayText(freeAt, lang)} 抓周：场景还在准备，会在第一只宠物周岁前做好`,
     );
   if (flags.includes(partyFlag(bornAt, m.day))) return L("Celebrated at home", "已经在家里庆祝过");
   if (freeAt <= at) return L("Party today at home", "今天在家里开派对");
-  return L(`Party at home on ${dayText(freeAt, lang)}`, `${dayText(freeAt, lang)} 在家里开派对`);
+  return L(`Party at home on ${dayText(freeAt, lang)}`, zhText`${dayText(freeAt, lang)} 在家里开派对`);
 }

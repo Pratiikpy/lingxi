@@ -27,6 +27,7 @@ import { play } from "../game/sound";
 import { OnPet } from "./FashionMarket";
 import { firstLine } from "../game/errorText";
 import { test1Lookup } from "../game/test1Lookup";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const WAY_NAME: Record<GiftWay["label"], { en: string; zh: string }> = {
@@ -115,13 +116,13 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
       setNote(
         L(
           `The holder pin is yours, claimed through ${WAY_NAME[way.label].en}. Wear it from the wardrobe.`,
-          `持有人徽章归你了（${zhAround("凭", WAY_NAME[way.label].zh, "领取")}）。去衣橱里穿上它吧。`,
+          zhText`持有人徽章归你了（${zhAround("凭", WAY_NAME[way.label].zh, "领取")}）。去衣橱里穿上它吧。`,
         ),
       );
       play("success");
     } catch (e) {
       play("error");
-      setNote(L(`That didn't go through: ${firstLine(e)}`, `没有成功：${firstLine(e)}`));
+      setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));
     }
     setBusy(false);
   };
@@ -146,10 +147,13 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
     play("error");
     setNote(
       r === "notYours"
-        ? L(`TapeCode-Test1 #${number} belongs to another wallet.`, `TapeCode-Test1 #${number} 属于另一个钱包。`)
+        ? L(`TapeCode-Test1 #${number} belongs to another wallet.`, zhText`TapeCode-Test1 #${number} 属于另一个钱包。`)
         : r === "used"
-          ? L(`TapeCode-Test1 #${number} has already given its pin.`, `TapeCode-Test1 #${number} 已经领过徽章了。`)
-          : L(`There is no TapeCode-Test1 #${number}.`, `没有 TapeCode-Test1 #${number}。`),
+          ? L(
+              `TapeCode-Test1 #${number} has already given its pin.`,
+              zhText`TapeCode-Test1 #${number} 已经领过徽章了。`,
+            )
+          : L(`There is no TapeCode-Test1 #${number}.`, zhText`没有 TapeCode-Test1 #${number}。`),
     );
   };
 
@@ -165,7 +169,7 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
         <p className="small">
           {L(
             `A free pin for people who hold TapeOut things on X Layer: a TapeCode-Test1, a TapeOut Rig, or at least ${formatBem(terms.bemMin)} BEM or ${formatBem(terms.fabMin)} FAB on ${when} (a snapshot anyone can check). One per wallet, and each NFT gives it only once. It costs only gas.`,
-            `送给在 X Layer 上持有 TapeOut 资产的人：一枚 TapeCode-Test1、一台 TapeOut 矿机，或在 ${when} 持有至少 ${formatBem(terms.bemMin)} BEM 或 ${formatBem(terms.fabMin)} FAB（快照，任何人都能核对）。每个钱包一枚，每个 NFT 只能领一次。只需要网络手续费。`,
+            zhText`送给在 X Layer 上持有 TapeOut 资产的人：一枚 TapeCode-Test1、一台 TapeOut 矿机，或在 ${when} 持有至少 ${formatBem(terms.bemMin)} BEM 或 ${formatBem(terms.fabMin)} FAB（快照，任何人都能核对）。每个钱包一枚，每个 NFT 只能领一次。只需要网络手续费。`,
           )}
         </p>
       </div>
@@ -200,7 +204,7 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
                 : ways[0].kind === "nft" && ways[0].label === "test1"
                   ? L(
                       `Claim it with your TapeCode-Test1 #${ways[0].tokenId}`,
-                      `凭你的 TapeCode-Test1 #${ways[0].tokenId} 领取`,
+                      zhText`凭你的 TapeCode-Test1 #${ways[0].tokenId} 领取`,
                     )
                   : L(
                       `Claim it with ${WAY_NAME[ways[0].label].en}`,

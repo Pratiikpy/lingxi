@@ -1,3 +1,5 @@
+diff --git a/apps/web/src/landing/copy.ts b/apps/web/src/landing/copy.ts
+index 111d6b5e..fa29b368 100644
 --- a/apps/web/src/landing/copy.ts
 +++ b/apps/web/src/landing/copy.ts
 @@ -86,7 +86,7 @@ export const COPY = {
@@ -7,5 +9,5 @@
 -        "a child is born with its parents' minds composed together, on chain when both parents are kept there",
 +        "a child is born with its parents' minds wired together on chain",
        ],
-     ],
-     sparLabel: "Spars and seasons",
+       [
+         "The village pet",

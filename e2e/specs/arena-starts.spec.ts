@@ -36,7 +36,7 @@ test("a friend's duel link opens straight onto the fight, and leaving ends it (e
   const b = await player({ lang: "zh", scheme: "dark", size: "desktop" });
   await hatch(b, "Bo");
   await b.page.goto(link.replace(/^https?:\/\/[^/]+\//, `${b.web}/`));
-  const accept = b.page.getByRole("button", { name: "让Bo应战" });
+  const accept = b.page.getByRole("button", { name: "让 Bo 应战" });
   await accept.waitFor({ timeout: 20_000 });
   await b.page.screenshot({ path: test.info().outputPath("duel-arrival-zh-dark-desktop.png") });
   await accept.click();
@@ -62,7 +62,7 @@ test("a duel's result comes back by a short link; a link the server does not kee
   const b = await player({ lang: "zh", scheme: "dark", size: "phone" });
   await hatch(b, "Bo");
   await b.page.goto(link.replace(/^https?:\/\/[^/]+\//, `${b.web}/`));
-  await b.page.getByRole("button", { name: "让Bo应战" }).click();
+  await b.page.getByRole("button", { name: "让 Bo 应战" }).click();
   await b.page.getByRole("button", { name: "跳到结果" }).click();
   await b.page.getByRole("button", { name: /把结果发回给/ }).click();
   const back = await b.page.getByRole("textbox", { name: "结果链接" }).inputValue();

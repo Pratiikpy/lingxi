@@ -28,6 +28,7 @@ import { NOT_ON_OFFER, REASON_KEY, useSpec } from "./shared";
 import { DECOR_BY_ID } from "@lingxi/world";
 import { DecorIcon } from "../DecorBar";
 import { bringIntoView } from "../bringIntoView";
+import { zhText } from "../../i18n/spaced";
 
 /** Pet School as eight levels with three goals each, scored by running the pet's own brain (PRD F8). */
 export function SchoolLevels({
@@ -382,7 +383,7 @@ export function Mentor({ pet }: { pet: Pet }) {
       <p className="small">
         {L(
           `${pet.name} is an elder now. It can teach one of its lessons to its child, the way it learned them.`,
-          `${pet.name}已经是长者了，可以把自己的一课教给它的孩子，就像当初它学会时那样。`,
+          zhText`${pet.name}已经是长者了，可以把自己的一课教给它的孩子，就像当初它学会时那样。`,
         )}
       </p>
       {children.length > 1 && (
@@ -418,21 +419,27 @@ export function Mentor({ pet }: { pet: Pet }) {
                   play(r.ok ? "success" : "error");
                   setSaid(
                     r.ok
-                      ? L(`${picked.p.name} learned it from ${pet.name}.`, `${picked.p.name}跟着${pet.name}学会了。`)
+                      ? L(
+                          `${picked.p.name} learned it from ${pet.name}.`,
+                          zhText`${picked.p.name}跟着${pet.name}学会了。`,
+                        )
                       : r.reason === "full"
-                        ? L(`${picked.p.name} has no room for another lesson.`, `${picked.p.name}装不下更多课了。`)
+                        ? L(
+                            `${picked.p.name} has no room for another lesson.`,
+                            zhText`${picked.p.name}装不下更多课了。`,
+                          )
                         : r.reason === "tooBig"
                           ? L(
                               `That lesson is too big for ${picked.p.name}'s budget.`,
-                              `这一课超出了${picked.p.name}的预算。`,
+                              zhText`这一课超出了${picked.p.name}的预算。`,
                             )
                           : L("That lesson cannot be passed on now.", "这一课现在传不了。"),
                   );
                 }}
               >
                 {known
-                  ? L(`${picked.p.name} knows it`, `${picked.p.name}会了`)
-                  : L(`Teach ${picked.p.name}`, `教给${picked.p.name}`)}
+                  ? L(`${picked.p.name} knows it`, zhText`${picked.p.name}会了`)
+                  : L(`Teach ${picked.p.name}`, zhText`教给${picked.p.name}`)}
               </button>
             </li>
           );

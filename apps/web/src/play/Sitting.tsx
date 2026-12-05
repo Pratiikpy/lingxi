@@ -29,6 +29,7 @@ import { paletteOf, type PetStage } from "../scene/palette";
 import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
 import { watchLinks } from "../game/linkWatch";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const drawn = (s: string): PetStage => (s === "elder" ? "adult" : s === "egg" ? "baby" : (s as PetStage));
@@ -58,7 +59,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
         <p className="label">{lang === "zh" ? "代人照看" : "Looking after a friend's pet"}</p>
         <p className="small">
           {lang === "zh"
-            ? `${s.name}在你这里住到 ${day(s.until, lang)}。你可以照顾它、陪它玩、帮它存档，但只有它的主人能教它。`
+            ? zhText`${s.name}在你这里住到 ${day(s.until, lang)}。你可以照顾它、陪它玩、帮它存档，但只有它的主人能教它。`
             : `${s.name} is staying with you until ${day(s.until, lang)}. You can care for it, play and save it, but only its owner teaches it.`}
         </p>
         <button
@@ -78,7 +79,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
                 ? null
                 : big
                   ? lang === "zh"
-                    ? `${s.name}这次带回家的东西太多，发不出去${sizeNote(big, lang)}。什么都没有丢，它会留在你这里。`
+                    ? zhText`${s.name}这次带回家的东西太多，发不出去${sizeNote(big, lang)}。什么都没有丢，它会留在你这里。`
                     : `${s.name} has too much to carry home this way ${sizeNote(big, lang)}. Nothing is lost; it stays with you for now.`
                   : lang === "zh"
                     ? "没送出去，请再试一次。"
@@ -87,7 +88,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
             if (ok) play("success");
           }}
         >
-          {lang === "zh" ? `送${s.name}回家` : `Send ${s.name} home`}
+          {lang === "zh" ? zhText`送${s.name}回家` : `Send ${s.name} home`}
         </button>
         {msg && <p className="small sp-warn">{msg}</p>}
       </div>
@@ -98,7 +99,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
       <p className="label">{lang === "zh" ? "托朋友照看" : "Leave it with a friend"}</p>
       <p className="small">
         {lang === "zh"
-          ? `要出门？把${pet.name}送去朋友那里住几天。朋友照顾它的每个念头都会带回来，你的游戏会逐一核对后才接它回家。`
+          ? zhText`要出门？把${pet.name}送去朋友那里住几天。朋友照顾它的每个念头都会带回来，你的游戏会逐一核对后才接它回家。`
           : `Going away? Send ${pet.name} to stay with a friend. Every thought it has there comes back with it, and your game checks them all before taking it home.`}
       </p>
       <div className="row">
@@ -110,7 +111,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
         >
           {[1, 2, 3, 5, 7, 14, 30].map((d) => (
             <option key={d} value={d}>
-              {lang === "zh" ? `${d} 天` : `${d} ${d === 1 ? "day" : "days"}`}
+              {lang === "zh" ? zhText`${d} 天` : `${d} ${d === 1 ? "day" : "days"}`}
             </option>
           ))}
         </select>
@@ -123,13 +124,13 @@ export function SitPanel({ pet }: { pet: Pet }) {
             setBusy(true);
             try {
               const url = await sendToSitter(pet, days);
-              await share(url, lang === "zh" ? `来照看${pet.name}` : `Look after ${pet.name}`);
+              await share(url, lang === "zh" ? zhText`来照看${pet.name}` : `Look after ${pet.name}`);
               play("success");
             } catch (e) {
               setMsg(
                 e instanceof TooBig
                   ? lang === "zh"
-                    ? `${pet.name}的存档太大，送不到朋友那里${sizeNote(e, lang)}。什么都没有发出去，它还在你身边。`
+                    ? zhText`${pet.name}的存档太大，送不到朋友那里${sizeNote(e, lang)}。什么都没有发出去，它还在你身边。`
                     : `${pet.name}'s save is too large to send to a friend ${sizeNote(e, lang)}. Nothing was sent; it is still with you.`
                   : // the server's own refusals, each said for what it is: trying again would not help (A50)
                     firstLine(e) === "tooMany"
@@ -209,7 +210,7 @@ function FriendAwayCard({ pet }: { pet: Pet }) {
       <p className="label">{lang === "zh" ? "在朋友家" : "Staying with a friend"}</p>
       <p>
         {lang === "zh"
-          ? `${pet.name}在朋友家住到 ${day(away.until, lang)}。它回来时，你的游戏会核对它在那里的每个念头。`
+          ? zhText`${pet.name}在朋友家住到 ${day(away.until, lang)}。它回来时，你的游戏会核对它在那里的每个念头。`
           : `${pet.name} is staying with a friend until ${day(away.until, lang)}. When it comes home, your game checks every thought it had there.`}
       </p>
       {state === "waiting" && <p className="small">{lang === "zh" ? "还没回来。" : "Not home yet."}</p>}
@@ -322,7 +323,7 @@ export function SitArrival() {
         )}
         <h3>
           {lang === "zh"
-            ? `${pack.pet.name}来你家住到 ${day(pack.until, lang)}`
+            ? zhText`${pack.pet.name}来你家住到 ${day(pack.until, lang)}`
             : `${pack.pet.name} is coming to stay until ${day(pack.until, lang)}`}
         </h3>
         <p className="small">

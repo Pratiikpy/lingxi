@@ -38,6 +38,7 @@ import { Sprite } from "./Sprite";
 import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { retiredOkbListings } from "../game/marketRetired";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -154,7 +155,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
               ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
               : refusesTokens(e)
                 ? t("chain.cannotReceive")
-                : L(`That didn't go through: ${m.split("\n")[0]}`, `没有成功：${m.split("\n")[0]}`),
+                : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
       );
     }
     setBusy(null);
@@ -182,7 +183,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
       await buyDesign(publicClient, w, marketAt(m.market), m.id, 1, m.price);
       return L(
         `Bought a copy of “${m.name}” for ${priceText(m.market, m.price)}.`,
-        `用 ${priceText(m.market, m.price)} 买了一份「${m.name}」。`,
+        zhText`用 ${priceText(m.market, m.price)} 买了一份「${m.name}」。`,
       );
     });
 
@@ -197,7 +198,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
       await buyListing(publicClient, w, marketAt(l.market), l.id, 1, l.priceEach);
       return L(
         `Bought one “${nameOf(l)}” from ${short(l.seller)}.`,
-        `从 ${short(l.seller)} 那里买了一份「${nameOf(l)}」。`,
+        zhText`从 ${short(l.seller)} 那里买了一份「${nameOf(l)}」。`,
       );
     });
 
@@ -220,7 +221,10 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
       </p>
       {burned !== null && burned > 0n && (
         <p className="small fashion-burned">
-          {L(`BEM burned by this market so far: ${formatBem(burned)}`, `这个市场至今已销毁 BEM：${formatBem(burned)}`)}
+          {L(
+            `BEM burned by this market so far: ${formatBem(burned)}`,
+            zhText`这个市场至今已销毁 BEM：${formatBem(burned)}`,
+          )}
         </p>
       )}
       <div className="row">
@@ -239,7 +243,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
               ? L("Refresh", "刷新")
               : L("Connect a wallet", "连接钱包")}
         </button>
-        {wallet && <span className="small">{L(`Wallet ${short(wallet)}`, `钱包 ${short(wallet)}`)}</span>}
+        {wallet && <span className="small">{L(`Wallet ${short(wallet)}`, zhText`钱包 ${short(wallet)}`)}</span>}
       </div>
       {error && <p className="small sp-warn">{L("The market couldn't be read just now.", "暂时读不到市场。")}</p>}
       {!loading && !pieces.length && !error && (
@@ -282,11 +286,11 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
                     <span className="small">
                       {L(
                         ` · ${l.quantity} from ${short(l.seller)} · ${priceText(l.market, l.priceEach)} each`,
-                        ` · ${short(l.seller)} 的 ${l.quantity} 份 · 每份 ${priceText(l.market, l.priceEach)}`,
+                        zhText` · ${short(l.seller)} 的 ${l.quantity} 份 · 每份 ${priceText(l.market, l.priceEach)}`,
                       )}
                       {l.expiresAt !== null &&
-                        L(` · ${daysLeft(l.expiresAt)} days left`, ` · 还剩 ${daysLeft(l.expiresAt)} 天`)}
-                      {l.buyer !== null && L(` · for ${short(l.buyer)} only`, ` · 只卖给 ${short(l.buyer)}`)}
+                        L(` · ${daysLeft(l.expiresAt)} days left`, zhText` · 还剩 ${daysLeft(l.expiresAt)} 天`)}
+                      {l.buyer !== null && L(` · for ${short(l.buyer)} only`, zhText` · 只卖给 ${short(l.buyer)}`)}
                     </span>
                   </span>
                   {wallet?.toLowerCase() !== l.seller.toLowerCase() && !reserved && (
@@ -311,7 +315,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
             <span>
               {L(
                 `Waiting for you: ${priceText(2, owed.v2)} from your sales.`,
-                `市场里有你的卖出收入：${priceText(2, owed.v2)}。`,
+                zhText`市场里有你的卖出收入：${priceText(2, owed.v2)}。`,
               )}
               <button
                 type="button"
@@ -322,7 +326,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
                     "withdraw2",
                     async (w) => (
                       await withdrawProceeds(publicClient, w, marketAt(2)),
-                      L(`Collected ${priceText(2, owed.v2)}.`, `已领取 ${priceText(2, owed.v2)}。`)
+                      L(`Collected ${priceText(2, owed.v2)}.`, zhText`已领取 ${priceText(2, owed.v2)}。`)
                     ),
                   )
                 }
@@ -335,7 +339,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
             <span>
               {L(
                 `Waiting for you: ${priceText(1, owed.v1)} from your sales.`,
-                `市场里有你的卖出收入：${priceText(1, owed.v1)}。`,
+                zhText`市场里有你的卖出收入：${priceText(1, owed.v1)}。`,
               )}
               <button
                 type="button"
@@ -346,7 +350,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
                     "withdraw1",
                     async (w) => (
                       await withdrawProceeds(publicClient, w, marketAt(1)),
-                      L(`Collected ${priceText(1, owed.v1)}.`, `已领取 ${priceText(1, owed.v1)}。`)
+                      L(`Collected ${priceText(1, owed.v1)}.`, zhText`已领取 ${priceText(1, owed.v1)}。`)
                     ),
                   )
                 }
@@ -413,7 +417,7 @@ function DesignCard({
       <span className="small">
         {L(
           `by ${short(m.creator)} · ${m.minted}/${m.maxSupply}`,
-          `作者 ${short(m.creator)} · ${m.minted}/${m.maxSupply}`,
+          zhText`作者 ${short(m.creator)} · ${m.minted}/${m.maxSupply}`,
         )}
       </span>
       <span className="small">
@@ -426,7 +430,7 @@ function DesignCard({
               )
             : L("not for sale by its creator", "作者暂不出售")}
       </span>
-      {mine > 0 && <span className="small fashion-have">{L(`You have ${mine}`, `你有 ${mine} 份`)}</span>}
+      {mine > 0 && <span className="small fashion-have">{L(`You have ${mine}`, zhText`你有 ${mine} 份`)}</span>}
       <div className="fashion-actions">
         {open && (
           <button type="button" className="btn primary" disabled={busy !== null} onClick={() => void buy(m)}>
@@ -486,9 +490,12 @@ function DesignCard({
               return m.market === 2
                 ? L(
                     `Listed ${qty} for ${priceText(2, each)} each, for 30 days.`,
-                    `已挂出 ${qty} 份，每份 ${priceText(2, each)}，挂 30 天。`,
+                    zhText`已挂出 ${qty} 份，每份 ${priceText(2, each)}，挂 30 天。`,
                   )
-                : L(`Listed ${qty} for ${priceText(1, each)} each.`, `已挂出 ${qty} 份，每份 ${priceText(1, each)}。`);
+                : L(
+                    `Listed ${qty} for ${priceText(1, each)} each.`,
+                    zhText`已挂出 ${qty} 份，每份 ${priceText(1, each)}。`,
+                  );
             });
           }}
         >

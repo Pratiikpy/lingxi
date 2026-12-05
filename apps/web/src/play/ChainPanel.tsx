@@ -18,6 +18,7 @@ import { useWorld } from "../game/world";
 import { DeviceKept } from "./DeviceKept";
 import { API_BASE } from "../game/apiBase";
 import { deferredPanel } from "./Lazy";
+import { zhText } from "../i18n/spaced";
 
 // founder eggs (plan 47 A3): their code arrives only for a deployment that has them
 const FounderKeep = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderKeep), { warm: false });
@@ -388,7 +389,7 @@ function PublishDiary({ pet, petId, log }: { pet: Pet; petId: string; log: strin
       <p className="small">
         {L(
           `Put ${pet.name}'s diary on its public page, so anyone can read what its saved days were like. It is accepted only if it matches the log fingerprint saved on X Layer.`,
-          `把${pet.name}的日记放到它的公开页面上，谁都能读到它保存过的日子。只有和 X Layer 上保存的日志指纹一致才会被接受。`,
+          zhText`把${pet.name}的日记放到它的公开页面上，谁都能读到它保存过的日子。只有和 X Layer 上保存的日志指纹一致才会被接受。`,
         )}
       </p>
       <button
@@ -413,7 +414,7 @@ function PublishDiary({ pet, petId, log }: { pet: Pet; petId: string; log: strin
               j.ok
                 ? L(
                     `Published: ${j.beats} moments, checked against the chain. Its page shows them now.`,
-                    `已发布：${j.beats} 个时刻，已对照链上核对。它的页面现在会显示。`,
+                    zhText`已发布：${j.beats} 个时刻，已对照链上核对。它的页面现在会显示。`,
                   )
                 : j.reason === "mismatch"
                   ? L(
@@ -425,7 +426,7 @@ function PublishDiary({ pet, petId, log }: { pet: Pet; petId: string; log: strin
                     : j.reason === "tooLong"
                       ? L(
                           `This diary has more moments than ${pet.name} has lived on X Layer, so it wasn't kept.`,
-                          `这本日记的时刻比${pet.name}在 X Layer 上活过的还多，所以没有收下。`,
+                          zhText`这本日记的时刻比${pet.name}在 X Layer 上活过的还多，所以没有收下。`,
                         )
                       : j.reason === "busy"
                         ? L(
@@ -445,7 +446,7 @@ function PublishDiary({ pet, petId, log }: { pet: Pet; petId: string; log: strin
               e instanceof TooBig
                 ? L(
                     `The diary is too long to publish in one go ${sizeNote(e, lang)}. Nothing was sent.`,
-                    `日记太长，一次发布不了${sizeNote(e, lang)}。什么都没有发出去。`,
+                    zhText`日记太长，一次发布不了${sizeNote(e, lang)}。什么都没有发出去。`,
                   )
                 : L("That didn't go through. Try again later.", "没有成功，请稍后再试。"),
             );

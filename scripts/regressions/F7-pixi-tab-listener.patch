@@ -1,0 +1,10 @@
+diff --git a/apps/web/src/scene/pixiOptions.ts b/apps/web/src/scene/pixiOptions.ts
+--- a/apps/web/src/scene/pixiOptions.ts
++++ b/apps/web/src/scene/pixiOptions.ts
+@@ -10,5 +10,5 @@
+  * journey hit it on every run (CI 47494341573, keyboard.spec.ts).
+  */
+ export const PIXI_BASE = {
+-  accessibilityOptions: { activateOnTab: false, enabledByDefault: false },
++  accessibilityOptions: {},
+ } as const;

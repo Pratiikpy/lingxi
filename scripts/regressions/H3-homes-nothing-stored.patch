@@ -1,10 +1,12 @@
+diff --git a/services/api/src/decor.ts b/services/api/src/decor.ts
+index ba5bee0e..3040d6bd 100644
 --- a/services/api/src/decor.ts
 +++ b/services/api/src/decor.ts
-@@ -113,7 +113,6 @@
-       if (held && held.key !== key) return false;
-       if (!held && owner !== playerIdFor(secret)) return false;
-       // a new home is kept only once it holds something, and only while there is room
--      if (!held && placed.length === 0) return placed;
+@@ -236,7 +236,6 @@ export function createDecorStore(file?: string, maxHomes = MAX_HOMES, now: () =>
+       const yardPacked = yardPlaced === undefined ? held?.yardPacked : pack(yardPlaced);
+       // a new home is kept only once it holds something (pieces, a courtyard's dress or its pieces), and only while
+       // there is room
+-      if (!held && placed.length === 0 && !yard && !yardPacked) return placed;
        if (!held && homes.size >= maxHomes) {
          // the keyed home active least recently makes room; its owner's game sends it again on their next visit
          let idle: string | null = null;

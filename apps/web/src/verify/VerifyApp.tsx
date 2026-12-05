@@ -37,6 +37,7 @@ import { SiteFoot } from "../SiteFoot";
 import { usePageMeta } from "../i18n/pageMeta";
 import "./verify.css";
 import { markProofChecked } from "../game/proofMark";
+import { zhText } from "../i18n/spaced";
 
 const note = (hosts: Set<string>) => (h: string, fallback: boolean) => hosts.add(fallback ? `${h} (fallback)` : h);
 
@@ -150,7 +151,7 @@ export function VerifyApp() {
       const beats = lang === "zh" ? String(out.beats) : `${out.beats} ${out.beats === 1 ? "beat" : "beats"}`;
       const where =
         lang === "zh"
-          ? `孵化交易 ${short(out.hatchTx)}，之后 ${out.changes} 次换大脑`
+          ? zhText`孵化交易 ${short(out.hatchTx)}，之后 ${out.changes} 次换大脑`
           : `hatched in ${short(out.hatchTx)}, then ${out.changes} new ${out.changes === 1 ? "brain" : "brains"}`;
       setLogPassed(true);
       setLogBirth(false);

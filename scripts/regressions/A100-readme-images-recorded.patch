@@ -1,9 +1,11 @@
+diff --git a/docs/readme/shots.json b/docs/readme/shots.json
+index b4e2e7d3..bbf9dc09 100644
 --- a/docs/readme/shots.json
 +++ b/docs/readme/shots.json
 @@ -18,9 +18,5 @@
    "tree.png": {
-     "commit": "0e3ee29dcbce377caf8c927cc330dfe670eeeb92",
-     "at": "2026-11-29"
+     "commit": "3c40d8f9dd56f546b1aa155a1e2c5b9f84690d60",
+     "at": "2026-12-04"
 -  },
 -  "world.png": {
 -    "commit": "0e3ee29dcbce377caf8c927cc330dfe670eeeb92",

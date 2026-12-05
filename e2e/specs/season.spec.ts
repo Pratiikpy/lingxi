@@ -95,7 +95,7 @@ test("a pet kept only in the browser enters the season openly (zh, light, phone)
   await hatch(p, "Mo");
   const prize = await (await openSeason(page)).innerText();
   expect(prize, "the season tells a browser-only pet to go on X Layer to be in line").toContain("放上 X Layer");
-  await expect(page.locator(".ss-card .ss-head .btn.primary")).toHaveText("让Mo参赛");
+  await expect(page.locator(".ss-card .ss-head .btn.primary")).toHaveText("让 Mo 参赛");
   const note = await enter(page);
   expect(note, "the pet is in this week's season").toContain("参加本周赛季");
   const weeks = stored(run.dir);

@@ -11,6 +11,7 @@ import { decodeSenses } from "@lingxi/brain";
 import type { Rule } from "@lingxi/brain";
 import { ACTION, type Brain, type Pet, WANT } from "./sim";
 import { logSegments } from "./lessons";
+import { zhText } from "@lingxi/world";
 
 export type DiaryKey =
   | "fed"
@@ -164,8 +165,8 @@ export function beatsOutrunChain(words: number, bornSec: number, savedSec: numbe
 export function diaryText(l: DiaryLine, lang: "en" | "zh", opts: { untimed?: boolean } = {}): string {
   const n = l.n ?? 0;
   const span = opts.untimed
-    ? { en: `for a while (${n} beats of my log)`, zh: `一阵（日志里的 ${n} 拍）` }
-    : { en: `for ${n} minutes`, zh: `${n} 分钟` };
+    ? { en: `for a while (${n} beats of my log)`, zh: zhText`一阵（日志里的 ${n} 拍）` }
+    : { en: `for ${n} minutes`, zh: zhText`${n} 分钟` };
   const why = {
     hungry: ["my tummy was rumbling", "肚子饿得咕咕叫"],
     dirty: ["I felt grubby", "身上脏兮兮的"],
@@ -192,15 +193,15 @@ export function diaryText(l: DiaryLine, lang: "en" | "zh", opts: { untimed?: boo
     quiet: "A quiet day. I mostly thought about snacks.",
   };
   const zh: Record<DiaryKey, string> = {
-    fed: n > 1 ? `你喂了我 ${n} 次，好吃！` : "你喂我吃东西了，好吃！",
-    played: n > 1 ? `我们一起玩了 ${n} 次！` : "我们一起玩啦！",
-    petted: n > 1 ? `你过来摸了我 ${n} 回。` : "你过来摸了摸我。",
+    fed: n > 1 ? zhText`你喂了我 ${n} 次，好吃！` : "你喂我吃东西了，好吃！",
+    played: n > 1 ? zhText`我们一起玩了 ${n} 次！` : "我们一起玩啦！",
+    petted: n > 1 ? zhText`你过来摸了我 ${n} 回。` : "你过来摸了摸我。",
     cleaned: "洗了个澡，打了个喷嚏。",
     medicine: "吃了药，好苦，但舒服多了。",
     talked: "你教了我东西，我认真听了。",
-    napped: `大概 ${l.hour} 点的时候我睡了一觉。`,
-    wandered: `我跑出去探险了${opts.untimed ? span.zh : ` ${span.zh}`}。`,
-    sulked: `我闹了${opts.untimed ? span.zh : ` ${span.zh}`}别扭${l.why ? `，因为${why[l.why][1]}` : ""}。`,
+    napped: zhText`大概 ${l.hour} 点的时候我睡了一觉。`,
+    wandered: zhText`我跑出去探险了${opts.untimed ? span.zh : ` ${span.zh}`}。`,
+    sulked: zhText`我闹了${opts.untimed ? span.zh : ` ${span.zh}`}别扭${l.why ? zhText`，因为${why[l.why][1]}` : ""}。`,
     cuddled: "我跑过来要抱抱。",
     shared: "我把东西分给了朋友。",
     excited: "今天有几个时刻开心得不得了！",

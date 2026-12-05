@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import { Application, Assets, Container, Sprite, type Texture } from "pixi.js";
 // the site sends a script policy without eval; this module gives Pixi the code paths that never need it
 import "pixi.js/unsafe-eval";
+import { PIXI_BASE } from "../scene/pixiOptions";
 import {
   BG,
   GROUND,
@@ -55,6 +56,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
       );
       if (disposed) return;
       await app.init({
+        ...PIXI_BASE,
         backgroundAlpha: 0,
         antialias: false,
         resizeTo: el,

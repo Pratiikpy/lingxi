@@ -31,6 +31,7 @@ import { Sprite } from "./Sprite";
 import "./adoption.css";
 import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -153,7 +154,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
             ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
             : refusesTokens(e)
               ? t("chain.cannotReceive")
-              : L(`That didn't go through: ${m.split("\n")[0]}`, `没有成功：${m.split("\n")[0]}`),
+              : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
       );
     }
     setBusy(null);
@@ -178,7 +179,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
       );
       if (!r.ok) throw new Error(OFFER_REFUSED[r.reason]?.[lang === "zh" ? 1 : 0] ?? r.reason);
       await read();
-      return L(`${pet.name} is waiting at the adoption centre.`, `${pet.name}正在领养中心等待。`);
+      return L(`${pet.name} is waiting at the adoption centre.`, zhText`${pet.name}正在领养中心等待。`);
     });
 
   const adopt = (c: CheckedOffer) =>
@@ -193,7 +194,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
               : r.reason,
         );
       await read();
-      return L(`${r.pet.name} came home with you.`, `${r.pet.name}跟你回家了。`);
+      return L(`${r.pet.name} came home with you.`, zhText`${r.pet.name}跟你回家了。`);
     });
 
   const live = (offers ?? []).filter((c) => c.offer.live);
@@ -223,11 +224,11 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
             if (priceOk) void offer();
           }}
         >
-          <b>{L(`Offer ${pet.name} for adoption`, `把${pet.name}送去领养`)}</b>
+          <b>{L(`Offer ${pet.name} for adoption`, zhText`把${pet.name}送去领养`)}</b>
           <span className="small">
             {L(
               `It can wait at the centre for ${Math.max(1, Math.floor(youngLeft / 3600))} more hours, while it is still young. It stays frozen there; if nobody adopts it, it comes back to you.`,
-              `趁它还小，它还能在领养中心等 ${Math.max(1, Math.floor(youngLeft / 3600))} 个小时。它在那里会暂停；如果没人领养，它会回到你身边。`,
+              zhText`趁它还小，它还能在领养中心等 ${Math.max(1, Math.floor(youngLeft / 3600))} 个小时。它在那里会暂停；如果没人领养，它会回到你身边。`,
             )}
           </span>
           <label className="adoption-price">
@@ -242,7 +243,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
             <span className="small">
               {L(
                 `${formatBem(split(units!).burned)} burned · up to ${formatBem(split(units!).share)} to the other parent's owner · the rest to you`,
-                `销毁 ${formatBem(split(units!).burned)} · 最多 ${formatBem(split(units!).share)} 给另一位父母的主人 · 其余归你`,
+                zhText`销毁 ${formatBem(split(units!).burned)} · 最多 ${formatBem(split(units!).share)} 给另一位父母的主人 · 其余归你`,
               )}
             </span>
           )}
@@ -250,7 +251,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
             <span className="small sp-warn">
               {L(
                 `Between ${formatBem(terms.minPrice)} and ${formatBem(terms.maxPrice)} BEM.`,
-                `在 ${formatBem(terms.minPrice)} 到 ${formatBem(terms.maxPrice)} BEM 之间。`,
+                zhText`在 ${formatBem(terms.minPrice)} 到 ${formatBem(terms.maxPrice)} BEM 之间。`,
               )}
             </span>
           )}
@@ -279,13 +280,13 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
                 />
                 <b>{p?.name ?? `#${c.offer.petId}`}</b>
                 <span className="small">
-                  {L(`${age} hours old · pet #${c.offer.petId}`, `出生 ${age} 小时 · 宠物 #${c.offer.petId}`)}
+                  {L(`${age} hours old · pet #${c.offer.petId}`, zhText`出生 ${age} 小时 · 宠物 #${c.offer.petId}`)}
                 </span>
                 {p?.family && (
                   <span className="small">
                     {L(
                       `child of ${p.family.parents[0].name} and ${p.family.parents[1].name}`,
-                      `${p.family.parents[0].name}和${p.family.parents[1].name}的孩子`,
+                      zhText`${p.family.parents[0].name}和${p.family.parents[1].name}的孩子`,
                     )}
                   </span>
                 )}
@@ -293,7 +294,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
                 <span className="small">
                   {L(
                     `${formatBem(s.burned)} burned · ${c.offer.coParent ? `${formatBem(s.share)} to ${short(c.offer.coParent)}` : "no co-parent share"} · from ${short(c.offer.seller)}`,
-                    `销毁 ${formatBem(s.burned)} · ${c.offer.coParent ? `${formatBem(s.share)} 给 ${short(c.offer.coParent)}` : "没有另一位父母的分成"} · 来自 ${short(c.offer.seller)}`,
+                    zhText`销毁 ${formatBem(s.burned)} · ${c.offer.coParent ? zhText`${formatBem(s.share)} 给 ${short(c.offer.coParent)}` : "没有另一位父母的分成"} · 来自 ${short(c.offer.seller)}`,
                   )}
                 </span>
                 {c.problem === null ? (
@@ -364,7 +365,7 @@ export function CentreCard({ pet }: { pet: Pet }) {
       <p>
         {L(
           `${pet.name} is waiting to be adopted until ${until}. It is paused while it waits. If nobody adopts it, it comes back to you.`,
-          `${pet.name}在领养中心等待领养，直到 ${until}。等待期间它会暂停。如果没人领养，它会回到你身边。`,
+          zhText`${pet.name}在领养中心等待领养，直到 ${until}。等待期间它会暂停。如果没人领养，它会回到你身边。`,
         )}
       </p>
       {state === "waiting" && <p className="small">{L("Still waiting.", "还在等待。")}</p>}
@@ -425,10 +426,10 @@ export function FarewellNote() {
       aria-label={lang === "zh" ? "去了新家" : "Gone to a new home"}
     >
       <div className="fam-card">
-        <h3>{lang === "zh" ? `${f.name}去了新家` : `${f.name} has a new home`}</h3>
+        <h3>{lang === "zh" ? zhText`${f.name}去了新家` : `${f.name} has a new home`}</h3>
         <p>
           {lang === "zh"
-            ? `${f.name}（宠物 #${f.petId}）在领养中心被 ${short(f.to)} 领养了。它带着自己的全部记忆去了新家，你的那份收入已经在钱包里。`
+            ? zhText`${f.name}（宠物 #${f.petId}）在领养中心被 ${short(f.to)} 领养了。它带着自己的全部记忆去了新家，你的那份收入已经在钱包里。`
             : `${f.name} (pet #${f.petId}) was adopted at the centre by ${short(f.to)}. It took all its memories with it, and your share is already in your wallet.`}
         </p>
         <button

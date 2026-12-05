@@ -61,7 +61,7 @@ test("a pet kept free is owned by this browser's key, and the next on the same n
   await firstLessonHandedIn(q.page);
   await sheet(q.page, "me");
   const second = await reach(q.page, "[data-hint=keep]");
-  await expect(second).toHaveText("免费把Lulu放上 X Layer");
+  await expect(second).toHaveText("免费把 Lulu 放上 X Layer");
   await second.click();
   await expect(q.page.locator(".chainpanel .err")).toContainText("你的网络今天已经领过免费宠物了", { timeout: 60_000 });
   expect(await chainRecord(q.page), "nothing was kept, and nothing paid").toBeNull();

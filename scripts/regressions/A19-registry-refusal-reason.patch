@@ -1,9 +1,11 @@
+diff --git a/apps/web/src/game/chainRefusals.ts b/apps/web/src/game/chainRefusals.ts
+index 45698298..5dbb094e 100644
 --- a/apps/web/src/game/chainRefusals.ts
 +++ b/apps/web/src/game/chainRefusals.ts
-@@ -22,8 +22,7 @@ export function chainReason(e: unknown): string {
-   if (e instanceof LineMismatchError) return "notThisPet";
-   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
-   if (e instanceof RevertedOnChain) return "revertedOnChain";
+@@ -32,8 +32,7 @@ export function chainReason(e: unknown): string {
+   // a founder egg's own refusal (plan 47 A3): the founder screens say it in their words (founderWords.ts)
+   const founder = founderRefusal(e);
+   if (founder) return `founder.${founder}`;
 -  const refused = revertName(e, petRegistryAbi);
 -  return (refused && REGISTRY_REFUSALS[refused]) || firstLine(e);
 +  return firstLine(e);

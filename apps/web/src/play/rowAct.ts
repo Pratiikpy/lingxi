@@ -3,6 +3,8 @@
  * button reading "Feed" is three buttons called "Feed" to someone tabbing through them; "Feed: Rice ball" says which.
  * The words on the button come first, so a voice command that reads the button still finds it.
  */
+import { zhText } from "../i18n/spaced";
+
 export const rowAct = (action: string, what: string, lang: string): string =>
   lang === "zh" ? `${action}：${what}` : `${action}: ${what}`;
 
@@ -12,7 +14,7 @@ export const rowAct = (action: string, what: string, lang: string): string =>
  */
 export function ruleSpoken(when: readonly string[], then: string, lang: string, lead?: string): string {
   const zh = lang === "zh";
-  const body = zh ? `${when.join("且")}，就${then}。` : `${when.join(" and ")}, then ${then}.`;
+  const body = zh ? zhText`${when.join("且")}，就${then}。` : `${when.join(" and ")}, then ${then}.`;
   if (!lead) return body;
   return zh ? `${lead}：${body}` : `${lead}: ${body}`;
 }

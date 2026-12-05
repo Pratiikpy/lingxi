@@ -1,0 +1,36 @@
+diff --git a/apps/web/src/play/keepsakes/KeepsakeChain.tsx b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+--- a/apps/web/src/play/keepsakes/KeepsakeChain.tsx
++++ b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+@@ -60,22 +60,17 @@
+             width={240}
+             height={320}
+           />
+-        ) : (
+-          // the page's own place, kept while it is read, so the card does not jump when it arrives (P47-2)
+-          <div className="ks-page ks-page-wait">
+-            {failed ? (
+-              <p className="small" role="status">
+-                {L(
+-                  "The page couldn't be read from X Layer just now. Try again in a moment.",
+-                  "暂时读不到这一页，请稍后再试。",
+-                )}
+-              </p>
+-            ) : (
+-              <p className="small thinking-dots" aria-live="polite">
+-                {L("Reading the page from X Layer", "正在从 X Layer 读取这一页")}
+-              </p>
++        ) : failed ? (
++          <p className="small" role="status">
++            {L(
++              "The page couldn't be read from X Layer just now. Try again in a moment.",
++              "暂时读不到这一页，请稍后再试。",
+             )}
+-          </div>
++          </p>
++        ) : (
++          <p className="small thinking-dots" aria-live="polite">
++            {L("Reading the page from X Layer", "正在从 X Layer 读取这一页")}
++          </p>
+         )}
+         <p className="small">
+           {L(

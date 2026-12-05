@@ -18,6 +18,7 @@ import {
   keepsakePage,
   keepsakesAbi,
   makeKeepsake,
+  readName,
 } from "@lingxi/chain";
 import type { Pet } from "@lingxi/game";
 import { accountOf, connectWallet } from "./chainHelpers";
@@ -62,6 +63,19 @@ export async function readDays(pet: Pet): Promise<KeepsakeDayState[] | null> {
     return days;
   } catch {
     useKeepsakes.setState((s) => ({ reading: { ...s.reading, [r.petId]: "error" } }));
+    return null;
+  }
+}
+
+/**
+ * The pet's name as X Layer holds it (PetLook), which a keepsake's page carries for good: "" when none was claimed (the
+ * page then says "Lingxi #<id>"), null when X Layer cannot answer or the deployment has no names (P47-3).
+ */
+export async function chainNameOf(petId: string): Promise<string | null> {
+  if (!deployment?.look) return null;
+  try {
+    return await readName(publicClient, deployment, BigInt(petId));
+  } catch {
     return null;
   }
 }

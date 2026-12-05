@@ -22,6 +22,7 @@ import { MindPanel, mindListIds } from "../Sheets";
 /** R52: the room card's lists of rules, by which its region is described */
 const MIND_LISTS = "mindcard-rules";
 import { useWorldMessage } from "./worldMessage";
+import { zhText } from "../../i18n/spaced";
 
 const AwayCard = deferred(() => import("../Sitting").then((x) => x.AwayCard));
 
@@ -96,7 +97,7 @@ export function CareColumn({
             <i />
             <i />
             <i />
-            {lang === "zh" ? `${pet.name}的心智` : `${pet.name.toLowerCase()}.mind`}
+            {lang === "zh" ? zhText`${pet.name}的心智` : `${pet.name.toLowerCase()}.mind`}
           </div>
           {/* P5: on a desktop this card scrolls on its own; the keyboard reaches it, named by its heading. R52: and
             described by its rules, so a screen reader in focus mode says them on the Tab, not the card's name alone */}
@@ -129,7 +130,7 @@ export function RoomNotes({ pet, lang, pick }: { pet: Pet; lang: Lang; pick: (t:
         <div className="trip-note" role="status">
           <p>
             {lang === "zh"
-              ? `${pet.name}出门旅行了，在${DESTINATION[trip.to]?.name.zh ?? ""}。`
+              ? zhText`${pet.name}出门旅行了，在${DESTINATION[trip.to]?.name.zh ?? ""}。`
               : `${pet.name} is away at ${DESTINATION[trip.to]?.name.en.toLowerCase() ?? ""}.`}
           </p>
           <button type="button" className="btn" onClick={() => pick("map")}>

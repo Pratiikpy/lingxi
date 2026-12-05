@@ -45,8 +45,14 @@ function deploy(script: string, args: string[]): string {
   return out.stdout;
 }
 
-/** Deploys the season pass and the keepsakes on the fork and starts a server (unless serverless) and the games. */
-export async function startPasses(run: Run, opts: { wallets?: number[]; serverless?: boolean } = {}): Promise<Passes> {
+/**
+ * Deploys the season pass and the keepsakes on the fork and starts a server (unless serverless) and the games; `origins`
+ * are further games the server answers, which the caller serves itself.
+ */
+export async function startPasses(
+  run: Run,
+  opts: { wallets?: number[]; serverless?: boolean; origins?: string[] } = {},
+): Promise<Passes> {
   const wallets = opts.wallets ?? [0, 1];
   const dir = join(run.dir, opts.serverless ? "passes-serverless" : "passes");
   mkdirSync(join(dir, "stores", "diaries"), { recursive: true });
@@ -106,7 +112,8 @@ export async function startPasses(run: Run, opts: { wallets?: number[]; serverle
       LINGXI_HOST: "127.0.0.1",
       LINGXI_RPC: run.fork.rpc,
       LINGXI_DEPLOYMENT: file,
-      LINGXI_ORIGINS: webPorts.map((p) => `http://localhost:${p}`).join(","),
+      // the games started here, and any the caller serves itself (a wallet game with no built-in key)
+      LINGXI_ORIGINS: [...webPorts.map((p) => `http://localhost:${p}`), ...(opts.origins ?? [])].join(","),
       LINGXI_REGISTRY_FROM: String(run.fork.block),
       LINGXI_PACKETS_FROM: String(run.fork.block),
       LINGXI_MARKET_OKB_FROM: String(run.fork.block),

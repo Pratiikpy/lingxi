@@ -54,6 +54,7 @@ import type { PetStage } from "../../scene/palette";
 import { Familiar } from "../Familiar";
 import { Icon, type IconName } from "../icons";
 import type { Tab } from "../parts";
+import { zhText } from "../../i18n/spaced";
 
 /**
  * The courtyard the home shows (plan 47 A4): the player's own while a pass is held (its chosen dress), or, visiting a
@@ -294,12 +295,12 @@ export function RoomPill({
       </span>
       {who && !talking && (
         <RoomAct icon="talk" onClick={startTalk}>
-          {lang === "zh" ? `和${who.name.zh}说话` : `Talk to ${who.name.en}`}
+          {lang === "zh" ? zhText`和${who.name.zh}说话` : `Talk to ${who.name.en}`}
         </RoomAct>
       )}
       {resident && (
         <RoomAct icon="hand" onClick={() => (play("tap"), setPicked(`builder:${resident.id}`))}>
-          {lang === "zh" ? `见见${resident.name.zh}` : `Meet ${resident.name.en}`}
+          {lang === "zh" ? zhText`见见${resident.name.zh}` : `Meet ${resident.name.en}`}
         </RoomAct>
       )}
       {room.drops.length > 0 && (
@@ -339,7 +340,7 @@ export function RoomPill({
         decorating === null &&
         YARD_SEASONS.filter((s) => s !== courtyard && yardHeld.includes(s) && courtyardBgs(s)).map((s) => (
           <RoomAct key={s} icon="sparkle" onClick={() => dressYard(s)}>
-            {zh ? `换成${YARD_NAMES[s][1]}` : `Dress for ${YARD_NAMES[s][0]}`}
+            {zh ? zhText`换成${YARD_NAMES[s][1]}` : `Dress for ${YARD_NAMES[s][0]}`}
           </RoomAct>
         ))}
       {room.index !== HOME && neighbours(room.index).includes(HOME) && (
@@ -401,14 +402,14 @@ function SproutCare({ lang }: { lang: Lang }) {
         text:
           r.reason === "already"
             ? lang === "zh"
-              ? `今天你已经${what === "feed" ? "喂过" : "摸过"}${name}了，明天再来。`
+              ? zhText`今天你已经${what === "feed" ? "喂过" : "摸过"}${name}了，明天再来。`
               : `You have ${what === "feed" ? "fed" : "petted"} ${name} today. Come back tomorrow.`
             : r.reason === "offline"
               ? lang === "zh"
                 ? "连不上灵犀的服务器，稍后再试。"
                 : "Lingxi's server could not be reached. Try again in a moment."
               : lang === "zh"
-                ? `${name}这会儿没顾上，稍后再试。`
+                ? zhText`${name}这会儿没顾上，稍后再试。`
                 : `${name} could not be reached just now. Try again in a moment.`,
       });
       return;
@@ -423,12 +424,12 @@ function SproutCare({ lang }: { lang: Lang }) {
     <>
       {!cared.includes("feed") && (
         <RoomAct icon="bowl" onClick={() => void act("feed")}>
-          {lang === "zh" ? `喂${name}` : `Feed ${name}`}
+          {lang === "zh" ? zhText`喂${name}` : `Feed ${name}`}
         </RoomAct>
       )}
       {!cared.includes("pet") && (
         <RoomAct icon="paw" onClick={() => void act("pet")}>
-          {lang === "zh" ? `摸摸${name}` : `Pet ${name}`}
+          {lang === "zh" ? zhText`摸摸${name}` : `Pet ${name}`}
         </RoomAct>
       )}
     </>

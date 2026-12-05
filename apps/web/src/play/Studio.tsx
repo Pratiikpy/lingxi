@@ -40,6 +40,7 @@ import { useOwnFounder } from "../game/founderMarks";
 import { Sprite } from "./Sprite";
 import { errorText, firstLine } from "../game/errorText";
 import { SWATCHES, inkLabel, wellLabel } from "./studioColours";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const SLOT_NAME: Record<Slot, { en: string; zh: string }> = {
@@ -144,7 +145,9 @@ export function StudioPanel({ pet }: { pet: Pet }) {
       encodeDesign(design);
     } catch (e) {
       setNote(
-        e instanceof DesignError ? L(`It can't be kept yet: ${e.message}.`, `还不能保存：${e.message}。`) : String(e),
+        e instanceof DesignError
+          ? L(`It can't be kept yet: ${e.message}.`, zhText`还不能保存：${e.message}。`)
+          : String(e),
       );
       return null;
     }
@@ -196,7 +199,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
       setNote(
         L(
           `Published as market piece #${r.id}. Anyone can now buy a copy.`,
-          `已发布为市场作品 #${r.id}。现在谁都能买一份。`,
+          zhText`已发布为市场作品 #${r.id}。现在谁都能买一份。`,
         ),
       );
       play("success");
@@ -204,7 +207,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
       setNote(
         errorText(e) === "noWallet"
           ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
-          : L(`Publishing didn't go through: ${firstLine(e)}`, `发布没有成功：${firstLine(e)}`),
+          : L(`Publishing didn't go through: ${firstLine(e)}`, zhText`发布没有成功：${firstLine(e)}`),
       );
     }
     setBusy(false);

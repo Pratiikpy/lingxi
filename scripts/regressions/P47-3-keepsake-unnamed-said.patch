@@ -1,0 +1,19 @@
+diff --git a/apps/web/src/play/keepsakes/KeepsakeChain.tsx b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+--- a/apps/web/src/play/keepsakes/KeepsakeChain.tsx
++++ b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+@@ -132,15 +132,6 @@
+             zhText`X Layer 会根据${pet.name}最新的存档画出${WHAT[day][1]}。${formatEther(price)} OKB，另加一点网络费。`,
+           )}
+         </p>
+-        {chainName === "" && (
+-          // the page carries the name X Layer holds, for good: say so before it is paid for (P47-3)
+-          <p className="small ks-unnamed" role="note">
+-            {L(
+-              `${pet.name}'s name isn't on X Layer yet, so the page will say “Lingxi #${petId}”. To have “${pet.name}” on it, claim it first under “Name on chain” on this page.`,
+-              zhText`${pet.name}的名字还没有存到 X Layer 上，所以纪念页上会写“Lingxi #${petId}”。想让纪念页写上“${pet.name}”，请先在本页「链上名字」里认领。`,
+-            )}
+-          </p>
+-        )}
+         <p className="small">
+           {L(
+             "It is yours for good and cannot be sold or moved, even if the pet later changes hands. Each day is made once.",

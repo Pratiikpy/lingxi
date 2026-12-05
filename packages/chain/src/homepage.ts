@@ -24,6 +24,7 @@ import {
   sha256,
   stringToBytes,
 } from "viem";
+import { zhText } from "@lingxi/world";
 import { FACTORY } from "./tapeout";
 
 export const SITES: Address = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6";
@@ -96,6 +97,8 @@ export function homePageHtml(p: HomePageInput): string {
   const image = p.image && /^data:image\/(svg\+xml|png);base64,[A-Za-z0-9+/=]+$/.test(p.image) ? p.image : "";
   const call = encodeFunctionData({ abi: registryRead, functionName: "pet", args: [p.petId] });
   const owner = encodeFunctionData({ abi: registryRead, functionName: "ownerOf", args: [p.petId] });
+  // F9: the pet’s name sits in a Chinese sentence, so it is spaced from the characters beside it
+  const noteZh = zhText`这个页面就在${name}位于 X Layer 上的家里。上面的数字是你打开页面时从链上读到的。`;
   const proof = /^https:\/\/[^\s"'<>]+$/.test(p.proofUrl) ? p.proofUrl : "";
   return `<!doctype html>
 <html lang="en">
@@ -128,7 +131,7 @@ ${image ? `<img class="pic" src="${image}" alt="${name}" width="160" height="160
 <dt data-en="Log fingerprint" data-zh="日志指纹">Log fingerprint</dt><dd id="log" class="mono">…</dd>
 </dl>
 ${proof ? `<a class="btn" href="${proof}" data-en="Check its mind on X Layer" data-zh="在 X Layer 上核对它的心智">Check its mind on X Layer</a>` : ""}
-<p class="note" data-en="This page lives in ${name}'s home on X Layer. The numbers above are read from the chain as you open it." data-zh="这个页面就在${name}位于 X Layer 上的家里。上面的数字是你打开页面时从链上读到的。">This page lives in ${name}'s home on X Layer. The numbers above are read from the chain as you open it.</p>
+<p class="note" data-en="This page lives in ${name}'s home on X Layer. The numbers above are read from the chain as you open it." data-zh="${noteZh}">This page lives in ${name}'s home on X Layer. The numbers above are read from the chain as you open it.</p>
 </main>
 <script>
 (function(){

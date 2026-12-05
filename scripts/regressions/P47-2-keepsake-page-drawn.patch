@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/keepsakes/KeepsakeChain.tsx b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+--- a/apps/web/src/play/keepsakes/KeepsakeChain.tsx
++++ b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
+@@ -212,9 +212,6 @@
+             : L("Confirm in your wallet.", "请在钱包里确认。"),
+         ),
+       );
+-      // its page is read while the confirm still says "Making…", so it opens drawn, never as a wait (P47-2)
+-      setStep(L("Drawing its page on X Layer…", "正在 X Layer 上画纪念页……"));
+-      await pageOf(out.id).catch(() => {});
+       play("success");
+       setAsking(null);
+       setNamed(null);

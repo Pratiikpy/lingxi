@@ -25,6 +25,7 @@ import { useLang } from "../i18n";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
 import { now as gameNow } from "../game/gameClock";
+import { zhText } from "../i18n/spaced";
 
 const CROP_COLORS: Record<string, [string, string]> = {
   apple: ["#E8C14A", "#C98A00"],
@@ -57,7 +58,7 @@ function PlotArt({ stage, crop, label }: { stage: 0 | 1 | 2 | 3; crop?: string; 
 function left(ms: number, lang: string): string {
   const m = Math.max(1, Math.ceil(ms / 60_000));
   const h = Math.floor(m / 60);
-  return lang === "zh" ? (h ? `${h} 小时 ${m % 60} 分` : `${m} 分钟`) : h ? `${h}h ${m % 60}m` : `${m}m`;
+  return lang === "zh" ? (h ? zhText`${h} 小时 ${m % 60} 分` : zhText`${m} 分钟`) : h ? `${h}h ${m % 60}m` : `${m}m`;
 }
 
 export function GardenPanel() {
@@ -85,7 +86,7 @@ export function GardenPanel() {
       <p className="small garden-away">
         {L(
           `Your garden in the ${ROOMS[GARDEN_ROOM]!.name.en}: ${ripe} ripe, ${growing} growing. Walk there to tend it.`,
-          `你在${ROOMS[GARDEN_ROOM]!.name.zh}的园子：${ripe} 块成熟，${growing} 块在长。走过去照料吧。`,
+          zhText`你在${ROOMS[GARDEN_ROOM]!.name.zh}的园子：${ripe} 块成熟，${growing} 块在长。走过去照料吧。`,
         )}
       </p>
     );
@@ -105,7 +106,7 @@ export function GardenPanel() {
               <b>{name}</b>
               {p && st.stage < 3 && (
                 <span className="small">
-                  {L(`ripe in ${left(st.readyAt! - now, lang)}`, `${left(st.readyAt! - now, lang)}后成熟`)}
+                  {L(`ripe in ${left(st.readyAt! - now, lang)}`, zhText`${left(st.readyAt! - now, lang)}后成熟`)}
                   {p.compost ? L(" · composted", " · 加了堆肥") : ""}
                 </span>
               )}
@@ -152,7 +153,7 @@ export function GardenPanel() {
               {compost > 0
                 ? L(
                     `Use compost (${compost} in the bag): half the wait, one more to harvest`,
-                    `用堆肥（包里有 ${compost} 袋）：时间减半，多收一份`,
+                    zhText`用堆肥（包里有 ${compost} 袋）：时间减半，多收一份`,
                   )
                 : L("No compost yet: cleaning a messy pet makes some", "还没有堆肥：给脏兮兮的宠物洗澡就会有")}
             </span>
@@ -174,7 +175,7 @@ export function GardenPanel() {
                     <span className="small">
                       {L(
                         `×${world.bag[c.seed]} · ${c.hours}h · gives ${ITEM[c.yields]!.name.en} ×${c.amount}`,
-                        `×${world.bag[c.seed]} · ${c.hours} 小时 · 收 ${ITEM[c.yields]!.name.zh} ×${c.amount}`,
+                        zhText`×${world.bag[c.seed]} · ${c.hours} 小时 · 收 ${ITEM[c.yields]!.name.zh} ×${c.amount}`,
                       )}
                     </span>
                   </span>
@@ -218,15 +219,15 @@ function DigPlot({
       <p className="small">
         {open
           ? zh
-            ? `园丁可以再开一块地：${next.price} 金币。`
+            ? zhText`园丁可以再开一块地：${next.price} 金币。`
             : `The gardener can dig one more plot for ${next.price} coins.`
           : zh
-            ? `宠物长到${label[1]}，园丁就能再开一块地（${next.price} 金币）。`
+            ? zhText`宠物长到${label[1]}，园丁就能再开一块地（${next.price} 金币）。`
             : `When your pet is ${label[0]}, the gardener can dig one more plot (${next.price} coins).`}
       </p>
       {open && (
         <button type="button" className="btn" disabled={coins < next.price} onClick={onDig}>
-          {zh ? `开地 · ${next.price}` : `Dig · ${next.price}`}
+          {zh ? zhText`开地 · ${next.price}` : `Dig · ${next.price}`}
         </button>
       )}
     </div>

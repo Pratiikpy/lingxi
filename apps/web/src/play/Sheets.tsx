@@ -34,6 +34,7 @@ import { Chips } from "./parts";
 import { chipsFor, MOOD_NAMES } from "./ruleText";
 import { now as gameNow } from "../game/gameClock";
 import { onBack } from "../game/backStack";
+import { zhText } from "../i18n/spaced";
 
 /** Open sheets, newest last: Escape closes only the one on top when two are stacked. */
 const openSheets: object[] = [];
@@ -193,10 +194,10 @@ function MindPartView({ pet, part, firing, listId }: { pet: Pet; part: MindPart;
         <p className="half-head">
           {part.from.when === "day"
             ? lang === "zh"
-              ? `白天和心情：像${part.from.name}`
+              ? zhText`白天和心情：像${part.from.name}`
               : `By day, and its moods: like ${part.from.name}`
             : lang === "zh"
-              ? `夜里和小习惯：像${part.from.name}`
+              ? zhText`夜里和小习惯：像${part.from.name}`
               : `By night, and its habits: like ${part.from.name}`}
         </p>
       )}
@@ -269,10 +270,10 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
         : "just now"
       : h < 48
         ? lang === "zh"
-          ? `${h} 小时前`
+          ? zhText`${h} 小时前`
           : `${h} h ago`
         : lang === "zh"
-          ? `${Math.round(h / 24)} 天前`
+          ? zhText`${Math.round(h / 24)} 天前`
           : `${Math.round(h / 24)} days ago`;
   };
   return (
@@ -290,7 +291,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
       <dt>{lang === "zh" ? "等级" : "Level"}</dt>
       <dd>
         <span className="lv">
-          {lang === "zh" ? `${lv.level} 级` : `Lv ${lv.level}`}
+          {lang === "zh" ? zhText`${lv.level} 级` : `Lv ${lv.level}`}
           <i
             className="lv-bar"
             role="meter"
@@ -304,7 +305,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
           </i>
           <button type="button" className="btn small-btn lv-skills" onClick={() => useSkillsUi.getState().show()}>
             {lang === "zh"
-              ? `技能${g.points ? ` · ${g.points} 点可用` : ""}`
+              ? zhText`技能${g.points ? zhText` · ${g.points} 点可用` : ""}`
               : `Skills${g.points ? ` · ${g.points} to spend` : ""}`}
           </button>
         </span>
@@ -312,7 +313,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
       {/* R30: the word sits level with its hearts, not between them and the note under them */}
       <dt className="kin-dt">{t("me.friendship")}</dt>
       <dd className="kin-dd">
-        <div className="hearts" role="img" aria-label={lang === "zh" ? `亲密度 ${kin}` : `Friendship ${kin}`}>
+        <div className="hearts" role="img" aria-label={lang === "zh" ? zhText`亲密度 ${kin}` : `Friendship ${kin}`}>
           {/* R30: every heart has its edge, so one not yet earned still reads as a heart; an earned one is filled */}
           {Array.from({ length: 10 }, (_, i) => (
             <span key={i} className={i < friendship ? "f" : ""}>
@@ -411,17 +412,17 @@ export function EvolutionChart({ pet }: { pet: Pet }) {
     stalledHours < 1
       ? ""
       : lang === "zh"
-        ? `它有 ${stalledHours} 小时某样需要见底，那段时间不算长大。`
+        ? zhText`它有 ${stalledHours} 小时某样需要见底，那段时间不算长大。`
         : ` It spent ${stalledHours} ${stalledHours === 1 ? "hour" : "hours"} with a need at zero, which doesn't count towards growing up.`;
   return (
     <div className="evo">
       <p className="small">
         {grown
           ? lang === "zh"
-            ? `${pet.name}长成了「${FORM_NAMES[e.form].zh}」。`
+            ? zhText`${pet.name}长成了「${FORM_NAMES[e.form].zh}」。`
             : `${pet.name} grew into a ${FORM_NAMES[e.form].en}.`
           : lang === "zh"
-            ? `照现在这样，${pet.name}会长成「${FORM_NAMES[e.form].zh}」。长大时揭晓：第 ${revealDay} 天。${why}`
+            ? zhText`照现在这样，${pet.name}会长成「${FORM_NAMES[e.form].zh}」。长大时揭晓：第 ${revealDay} 天。${why}`
             : `Raised like this, ${pet.name} will grow into a ${FORM_NAMES[e.form].en}. Revealed when it grows up, on day ${revealDay}.${why}`}
       </p>
       <ul className="evo-list">

@@ -38,6 +38,7 @@ import { markLoss } from "../../game/comfort";
 import { Result } from "./Result";
 import { ReplayResult } from "./Rewind";
 import { type Lang, MOVE_NAMES, NO_OUTFIT, PetArt, coloursOf } from "./shared";
+import { zhText } from "../../i18n/spaced";
 
 export function FightView({
   pet,
@@ -191,12 +192,12 @@ export function FightView({
   return (
     <div className="sp-fight">
       <div className="sp-head">
-        <span>{lang === "zh" ? `第 ${Math.max(1, shown)} / 16 回合` : `Round ${Math.max(1, shown)} of 16`}</span>
+        <span>{lang === "zh" ? zhText`第 ${Math.max(1, shown)} / 16 回合` : `Round ${Math.max(1, shown)} of 16`}</span>
         {/* B7: the daily is marked as the daily while it is fought */}
         {daily && <span className="sp-cheering">{lang === "zh" ? "今日挑战" : "Today's challenge"}</span>}
         {cheer && <span className="sp-cheering">{lang === "zh" ? "你在加油" : "You're cheering"}</span>}
         {instinct && (
-          <span className="sp-cheering">{lang === "zh" ? `本能：${instinct}` : `Instinct: ${instinct}`}</span>
+          <span className="sp-cheering">{lang === "zh" ? zhText`本能：${instinct}` : `Instinct: ${instinct}`}</span>
         )}
         {boosted && !replay && (
           <span className="sp-cheering">{lang === "zh" ? "用上了备好的加成" : "Bonus from the bag"}</span>

@@ -5,6 +5,8 @@
  * quests and their arcs, the dailies, the wardrobe, the residents, Builders' Lane and the market's royalty cap), so a
  * change to the game that changes a count fails the test before the page can say the old one.
  */
+import { zhText } from "../i18n/spaced";
+
 export const FACTS = {
   rooms: 70,
   quests: 81,
@@ -207,10 +209,10 @@ export const COPY = {
       ["pet", "grow", "养大它", "三颗蛋任选，一周长大，成年后的样子由你怎么养来决定。"],
       ["mind", "mind", "读懂它", "一块由与非门和记忆组成的电路，它一想事情，就一门一门亮起来。"],
       ["talk", "teach", "教它", "用中文或英文说一条规则，或者去宠物学堂上课。"],
-      ["map", "world", "逛一个世界", `${F.rooms} 个地方，${F.quests} 个剧情任务，每天 ${F.dailies} 个日常。`],
+      ["map", "world", "逛一个世界", zhText`${F.rooms} 个地方，${F.quests} 个剧情任务，每天 ${F.dailies} 个日常。`],
       ["heart", "friends", "交朋友", "实时串门，用链接送礼、发红包，还能组成一家人。"],
       ["star", "spars", "每周切磋", "它自己的心智来打，每周赛季给每只参赛宠物排名。"],
-      ["sparkle", "style", "打扮它", `${F.pieces} 件可以穿戴的东西。自己画一件，卖给其他玩家。`],
+      ["sparkle", "style", "打扮它", zhText`${F.pieces} 件可以穿戴的东西。自己画一件，卖给其他玩家。`],
       ["look", "proof", "自己验证", "把它留在 X Layer 上，任何人都能逐门读到它的大脑。"],
     ],
     growLabel: "陪你长大",
@@ -238,8 +240,8 @@ export const COPY = {
     worldP:
       "七十个地方可以逛，从森林到莲池，都跟着你的时钟从早到晚变化。到处采集零食和材料，动手制作，照料花园，按你走的步数去散步，认识住在这里的人。",
     worldFacts: [
-      [String(F.quests), `个剧情任务，分 ${F.arcs} 段故事，开头和结尾都是委托人自己的口吻`],
-      [String(F.dailies), `个日常任务，每天从 ${F.dailyPool} 个里抽`],
+      [String(F.quests), zhText`个剧情任务，分 ${F.arcs} 段故事，开头和结尾都是委托人自己的口吻`],
+      [String(F.dailies), zhText`个日常任务，每天从 ${F.dailyPool} 个里抽`],
       [String(F.residents), "位居民会记得你：送礼、跑腿，信任慢慢长起来"],
     ],
     residents: "居民",
@@ -266,10 +268,10 @@ export const COPY = {
     ],
     styleLabel: "打扮它，也为别人画",
     styleH: "它的样子，由你来做。",
-    styleP: `${F.pieces} 件可以穿戴的东西：帽子、脸上的小物件、手里拿的东西，每一件都画得合得上每个品种、每个阶段和每种成年模样。集齐一整套，还能得到一个称号。也可以在设计工作室里自己画一件，放到时装市场上卖。`,
+    styleP: zhText`${F.pieces} 件可以穿戴的东西：帽子、脸上的小物件、手里拿的东西，每一件都画得合得上每个品种、每个阶段和每种成年模样。集齐一整套，还能得到一个称号。也可以在设计工作室里自己画一件，放到时装市场上卖。`,
     styleCards: [
       ["设计工作室", "在像素格子上画一件，起个名字，发布出去"],
-      ["时装市场", `用 BEM 或 OKB 定价；创作者可以给每一次成交设最多 ${F.royaltyPct}% 的分成`],
+      ["时装市场", zhText`用 BEM 或 OKB 定价；创作者可以给每一次成交设最多 ${F.royaltyPct}% 的分成`],
     ],
     anyLabel: "在哪儿都能玩",
     anyH: "一天来看一次，就够了。",
@@ -320,7 +322,7 @@ export const COPY = {
     ],
     holdCta: "在游戏里查看你的钱包",
     laneH: "建设者小巷",
-    laneP: `一条街，住着${ZH_WORDS[F.lane]}只致敬 TapeOut 建设者的宠物。Behemoth 用创始人自己的 4 位 CPU 思考，从 BNB Chain 上逐门读来：点一下，BNB Chain 就跑同一步。另外${ZH_WORDS[F.lane - 1]}只是灵犀宠物，每只都学了两课，配得上它致敬的那位建设者。`,
+    laneP: zhText`一条街，住着${ZH_WORDS[F.lane]}只致敬 TapeOut 建设者的宠物。Behemoth 用创始人自己的 4 位 CPU 思考，从 BNB Chain 上逐门读来：点一下，BNB Chain 就跑同一步。另外${ZH_WORDS[F.lane - 1]}只是灵犀宠物，每只都学了两课，配得上它致敬的那位建设者。`,
     startH: "你的蛋在等你。",
     startP: "不用注册就能开始。宠物先住在你的浏览器里，想上链时再放到 X Layer。",
     foot: "一只心智可验证的宠物，基于 TapeOut 与 X Layer。",

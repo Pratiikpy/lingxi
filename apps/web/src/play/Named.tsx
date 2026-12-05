@@ -5,6 +5,7 @@ import { revealHidden } from "@lingxi/game";
 import { NAME_COLOUR_BY_ID } from "@lingxi/world";
 import { useLang } from "../i18n";
 import "./extras.css";
+import { zhText } from "../i18n/spaced";
 
 export function Named({
   name,
@@ -24,7 +25,7 @@ export function Named({
   const { text, hidden } = revealHidden(name);
   const said = hidden
     ? lang === "zh"
-      ? `这个名字里有 ${hidden} 个看不见的字符，显示为 \ufffd`
+      ? zhText`这个名字里有 ${hidden} 个看不见的字符，显示为 \ufffd`
       : `This name carries ${hidden} invisible character${hidden === 1 ? "" : "s"}, shown as \ufffd`
     : undefined;
   return (

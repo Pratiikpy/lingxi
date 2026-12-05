@@ -21,6 +21,7 @@ import { LINGXI_SITE } from "@lingxi/chain/site";
 import { AnywhereSection, Cards, FairSection, LandingFoot, Near, StyleSection, Tour } from "./LandingSections";
 import "../play/controls.css";
 import "./landing.css";
+import { zhText } from "../i18n/spaced";
 
 /** The sections the header links, in the order of its words (copy.ts, nav). */
 const NAV = ["grow", "mind", "teach", "world", "friends", "proof"] as const;
@@ -352,7 +353,7 @@ function VillageLine({ lang }: { lang: "en" | "zh" }) {
     <p className="l-village" aria-live="polite">
       {week &&
         (zh
-          ? `本周全镇一起在教村宠小苗：${week.proposals} 条提议，${week.votes} 票。`
+          ? zhText`本周全镇一起在教村宠小苗：${week.proposals} 条提议，${week.votes} 票。`
           : `This week the whole town is teaching Sprout, the village pet: ${week.proposals} proposal${week.proposals === 1 ? "" : "s"}, ${week.votes} vote${week.votes === 1 ? "" : "s"}.`)}
       {week && " "}
       {week && <a href="play.html">{zh ? "去村子绿地出一份力" : "Have your say on the green"}</a>}

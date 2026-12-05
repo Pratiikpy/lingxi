@@ -11,6 +11,7 @@ import { DECOR_BY_ID, ITEM, MAKE_RECIPES, has, ownedPieces } from "@lingxi/world
 import { useLang } from "../i18n";
 import { useWorld } from "../game/world";
 import { rowAct } from "./rowAct";
+import { zhText } from "../i18n/spaced";
 
 type Pattern = (typeof MAKE_RECIPES)[number];
 
@@ -69,10 +70,10 @@ export function MakePatterns() {
           <summary>
             {ready.length
               ? zh
-                ? `更多图样（${later.length}）`
+                ? zhText`更多图样（${later.length}）`
                 : `More patterns (${later.length})`
               : zh
-                ? `全部图样（${later.length}）`
+                ? zhText`全部图样（${later.length}）`
                 : `All patterns (${later.length})`}
           </summary>
           <ul className="bag-list">

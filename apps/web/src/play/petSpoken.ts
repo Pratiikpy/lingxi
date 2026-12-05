@@ -5,6 +5,7 @@
 import type { Pet } from "@lingxi/game";
 import { needsOf } from "../game/badge";
 import { WANT_NAMES } from "./ruleText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 type Need = ReturnType<typeof needsOf>[number];
@@ -19,7 +20,7 @@ export function petDoing(pet: Pet, lang: Lang): string {
   if (pet.asleep) return lang === "zh" ? "在睡觉" : "asleep";
   const want = WANT_NAMES[lang][pet.last.want];
   if (!want) return lang === "zh" ? "在发呆" : "resting";
-  return lang === "zh" ? `想${want}` : `wants to ${want}`;
+  return lang === "zh" ? zhText`想${want}` : `wants to ${want}`;
 }
 
 /** The pet's needs, in words, or "" when it needs nothing. */

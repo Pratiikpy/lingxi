@@ -6,6 +6,7 @@
 
 import { INPUT_FIELDS, type Out, type Program, type Rule } from "@lingxi/brain";
 import type { Lang } from "../i18n";
+import { zhText } from "../i18n/spaced";
 
 type Names = { en: readonly string[]; zh: readonly string[] };
 
@@ -166,7 +167,7 @@ function memoryChip(p: Program, name: string, values: number[], lang: Lang): str
   const m = p.memory.find((x) => x.name === name);
   const label = MEMORY_NAMES[name]?.[lang] ?? m?.label ?? name;
   if (!m) return label;
-  if (m.kind === "flag") return values.includes(1) ? label : lang === "zh" ? `不${label}` : `not ${label}`;
+  if (m.kind === "flag") return values.includes(1) ? label : lang === "zh" ? zhText`不${label}` : `not ${label}`;
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const max = 2 ** m.bits - 1;
@@ -174,8 +175,8 @@ function memoryChip(p: Program, name: string, values: number[], lang: Lang): str
   // trust reads in words when the rule takes a third of its scale; any other count says what it is out of.
   if (m.kind === "timer") {
     const range = lo === hi ? `${lo}` : `${lo}–${hi}`;
-    if (hi === max) return lang === "zh" ? `${label} ${lo} 分钟以上` : `${label} ${lo}+ min`;
-    return lang === "zh" ? `${label} ${range} 分钟` : `${label} ${range} min`;
+    if (hi === max) return lang === "zh" ? zhText`${label} ${lo} 分钟以上` : `${label} ${lo}+ min`;
+    return lang === "zh" ? zhText`${label} ${range} 分钟` : `${label} ${range} min`;
   }
   if (name === "trust") {
     const third = (v: number) => Math.min(2, Math.floor((3 * v) / (max + 1)));
@@ -185,7 +186,7 @@ function memoryChip(p: Program, name: string, values: number[], lang: Lang): str
     }
   }
   const range = lo === hi ? `${lo}` : `${lo}–${hi}`;
-  return lang === "zh" ? `${label} ${range}（满 ${max}）` : `${label} ${range} of ${max}`;
+  return lang === "zh" ? zhText`${label} ${range}（满 ${max}）` : `${label} ${range} of ${max}`;
 }
 
 export function chipsFor(
@@ -200,7 +201,7 @@ export function chipsFor(
       const all = names[lang];
       if (values.length === all.length - 1 && all.length > 2) {
         const missing = all.findIndex((_, i) => !values.includes(i));
-        return lang === "zh" ? `不${all[missing]}` : `not ${all[missing]}`;
+        return lang === "zh" ? zhText`不${all[missing]}` : `not ${all[missing]}`;
       }
       return values.map((v) => all[v] ?? String(v)).join(lang === "zh" ? "/" : " or ");
     }

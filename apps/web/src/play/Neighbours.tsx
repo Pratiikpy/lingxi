@@ -36,6 +36,7 @@ import { now as gameNow } from "../game/gameClock";
 import { BuilderArt } from "./BuilderArt";
 import { rewardText } from "./rewardText";
 import "./neighbours.css";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -56,17 +57,17 @@ export function unlockText(u: Unlock, who: string, lang: Lang): string {
   const name = neighbourName(who, lang);
   switch (u.kind) {
     case "topic":
-      return zh ? `新话题：${u.topic.ask.zh}` : `New to ask about: ${u.topic.ask.en}`;
+      return zh ? zhText`新话题：${u.topic.ask.zh}` : `New to ask about: ${u.topic.ask.en}`;
     case "shelf":
       return zh
-        ? `${name}以后会卖你${ITEM[u.item]?.name.zh}（${u.price} 金币）`
+        ? zhText`${name}以后会卖你${ITEM[u.item]?.name.zh}（${u.price} 金币）`
         : `${name} will sell you ${ITEM[u.item]?.name.en} (${u.price} coins)`;
     case "recipe": {
       const r = TRAVEL_RECIPES.find((t) => t.index === u.index);
-      return zh ? `学会了：${r?.name.zh}` : `Learned: ${r?.name.en}`;
+      return zh ? zhText`学会了：${r?.name.zh}` : `Learned: ${r?.name.en}`;
     }
     case "visit":
-      return zh ? `${name}要来你家了，回家就能见到` : `${name} is on the way to your home; go home to meet them`;
+      return zh ? zhText`${name}要来你家了，回家就能见到` : `${name} is on the way to your home; go home to meet them`;
     case "gift":
       return (
         (zh ? "你得到了：" : "You got: ") +
@@ -89,7 +90,7 @@ export function TrustStrip({ who }: { who: string }) {
   return (
     <div
       className="nb-trust"
-      aria-label={lang === "zh" ? `信任：${LEVEL_NAMES[lvl - 1]!.zh}` : `Trust: ${LEVEL_NAMES[lvl - 1]!.en}`}
+      aria-label={lang === "zh" ? zhText`信任：${LEVEL_NAMES[lvl - 1]!.zh}` : `Trust: ${LEVEL_NAMES[lvl - 1]!.en}`}
     >
       <span className="nb-level">
         <b>{lvl}</b> {LEVEL_NAMES[lvl - 1]![lang]}
@@ -124,10 +125,10 @@ export function NeighbourNoteLine({ who }: { who: string }) {
           : "Turned down; it's still in your bag."
         : note.trust
           ? zh
-            ? `${cn} · 信任 +${note.trust}`
+            ? zhText`${cn} · 信任 +${note.trust}`
             : `${en[0]!.toUpperCase()}${en.slice(1)} · +${note.trust} trust`
           : zh
-            ? `${cn} · 今天的信任已经加过了（每天只有第一份礼物加信任）`
+            ? zhText`${cn} · 今天的信任已经加过了（每天只有第一份礼物加信任）`
             : `${en[0]!.toUpperCase()}${en.slice(1)} · trust already rose today (only the day's first gift counts)`;
   } else if (note.kind === "step" && note.unlock) text = unlockText(note.unlock, who, lang);
   else if (note.kind === "visit")
@@ -337,7 +338,7 @@ export function NeighboursPanel() {
                 <span className="small nb-next">
                   {nx
                     ? zh
-                      ? `${nx.at} 信任时：${nx.opens.length > 1 ? "二选一" : nx.opens[0] ? unlockShort(nx.opens[0].unlock, lang) : "继续交往"}`
+                      ? zhText`${nx.at} 信任时：${nx.opens.length > 1 ? "二选一" : nx.opens[0] ? unlockShort(nx.opens[0].unlock, lang) : "继续交往"}`
                       : `At ${nx.at} trust: ${nx.opens.length > 1 ? "a choice of two" : nx.opens[0] ? unlockShort(nx.opens[0].unlock, lang) : "keep going"}`
                     : zh
                       ? "知己。"

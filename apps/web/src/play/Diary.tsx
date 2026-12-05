@@ -21,6 +21,7 @@ import { localDayOf, readVillageDays } from "../game/villageDays";
 import { API_BASE } from "../game/apiBase";
 import { chipsFor } from "./ruleText";
 import { ruleSpoken } from "./rowAct";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const drawn = (s: string): PetStage => (s === "elder" ? "adult" : (s as PetStage));
@@ -64,7 +65,7 @@ export function DiaryPanel({ pet }: { pet: Pet }) {
       const file = new File([blob], `${pet.name}-diary.png`, { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
       if (nav.share && nav.canShare?.({ files: [file] }))
-        await nav.share({ files: [file], title: lang === "zh" ? `${pet.name}的日记` : `${pet.name}'s diary` });
+        await nav.share({ files: [file], title: lang === "zh" ? zhText`${pet.name}的日记` : `${pet.name}'s diary` });
       else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -98,7 +99,7 @@ export function DiaryPanel({ pet }: { pet: Pet }) {
   }, []);
   return (
     <div ref={box} className="chainpanel diary">
-      <p className="label">{lang === "zh" ? `${pet.name}的日记 · ${date}` : `${pet.name}'s diary · ${date}`}</p>
+      <p className="label">{lang === "zh" ? zhText`${pet.name}的日记 · ${date}` : `${pet.name}'s diary · ${date}`}</p>
       <ul className="diary-lines">
         {lines.map((l, i) => (
           <li key={i}>{diaryText(l, lang)}</li>
@@ -168,7 +169,7 @@ async function card(pet: Pet, lines: string[], date: string, lang: Lang, backdro
   g.fillStyle = "#2B2140";
   g.font = `700 64px "Pixelify Sans Variable", "Baloo 2 Variable", sans-serif`;
   g.textAlign = "left";
-  g.fillText(lang === "zh" ? `${pet.name}的日记` : `${pet.name}'s diary`, 80, 720);
+  g.fillText(lang === "zh" ? zhText`${pet.name}的日记` : `${pet.name}'s diary`, 80, 720);
   g.font = `600 34px "Baloo 2 Variable", "Noto Sans SC", sans-serif`;
   g.fillStyle = "#5B4E73";
   g.fillText(date, 80, 772);
@@ -236,17 +237,20 @@ function GreenLines({ lang, name }: { lang: Lang; name: string }) {
   };
   const lines: string[] = [];
   if (learned)
-    lines.push(zh ? `${sprout}这周学会了：${said(learned)}` : `This week ${sprout} learned: ${said(learned)}`);
+    lines.push(zh ? zhText`${sprout}这周学会了：${said(learned)}` : `This week ${sprout} learned: ${said(learned)}`);
   if (page.fed && page.petted)
     lines.push(
-      zh ? `我们去绿地喂了${sprout}，还摸了摸它。` : `${name} and I fed ${sprout} on the green, and petted it too.`,
+      zh
+        ? zhText`我们去绿地喂了${sprout}，还摸了摸它。`
+        : `${name} and I fed ${sprout} on the green, and petted it too.`,
     );
-  else if (page.fed) lines.push(zh ? `我们去绿地喂了${sprout}。` : `${name} and I fed ${sprout} on the green.`);
-  else if (page.petted) lines.push(zh ? `我们去绿地摸了摸${sprout}。` : `${name} and I petted ${sprout} on the green.`);
+  else if (page.fed) lines.push(zh ? zhText`我们去绿地喂了${sprout}。` : `${name} and I fed ${sprout} on the green.`);
+  else if (page.petted)
+    lines.push(zh ? zhText`我们去绿地摸了摸${sprout}。` : `${name} and I petted ${sprout} on the green.`);
   for (const r of page.proposed ?? [])
-    lines.push(zh ? `我们给${sprout}提了一课：${said(r)}` : `We proposed a lesson for ${sprout}: ${said(r)}`);
+    lines.push(zh ? zhText`我们给${sprout}提了一课：${said(r)}` : `We proposed a lesson for ${sprout}: ${said(r)}`);
   if (page.voted)
-    lines.push(zh ? `我们投票给了这一课：${said(page.voted)}` : `We voted for this lesson: ${said(page.voted)}`);
+    lines.push(zh ? zhText`我们投票给了这一课：${said(page.voted)}` : `We voted for this lesson: ${said(page.voted)}`);
   if (!lines.length) return null;
   return (
     <>

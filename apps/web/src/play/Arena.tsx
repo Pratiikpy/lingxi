@@ -25,6 +25,7 @@ import { linkToken } from "../game/duelLinks";
 import { FightView } from "./arena/FightView";
 import { DailyCard, DesignedPartners, FlyBrains, PartnerCard } from "./arena/Partners";
 import { type Lang } from "./arena/shared";
+import { zhText } from "../i18n/spaced";
 
 export { FightView } from "./arena/FightView";
 
@@ -71,7 +72,7 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
     try {
       if (navigator.share)
         await navigator.share({
-          title: lang === "zh" ? `${pet.name}向你发起切磋` : `${pet.name} challenges your pet`,
+          title: lang === "zh" ? zhText`${pet.name}向你发起切磋` : `${pet.name} challenges your pet`,
           url,
         });
       else await navigator.clipboard.writeText(url);
@@ -84,7 +85,7 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
     <div className="sp-arena">
       <p className="small">
         {lang === "zh"
-          ? `${pet.name}的每一招都由它自己的大脑电路决定。你教它的东西，会改变它怎么切磋。`
+          ? zhText`${pet.name}的每一招都由它自己的大脑电路决定。你教它的东西，会改变它怎么切磋。`
           : `Every move ${pet.name} makes comes from its own brain circuit. What you teach changes how it spars.`}
       </p>
       <label className="sp-cheer">
@@ -108,7 +109,7 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
             />
             <p className="small">
               {lang === "zh"
-                ? `链接里带着${pet.name}现在的大脑和故事。朋友用自己的宠物应战，结果谁都能重放验证。`
+                ? zhText`链接里带着${pet.name}现在的大脑和故事。朋友用自己的宠物应战，结果谁都能重放验证。`
                 : `The link carries ${pet.name}'s brain and story as they are now. Your friend answers with their own pet, and anyone can replay the result.`}
             </p>
           </>
@@ -137,10 +138,10 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
       <p className="small sp-purse" role="status">
         {paidLeft > 0
           ? lang === "zh"
-            ? `今天还有 ${paidLeft}/${PAID_SPARS_PER_DAY} 场有奖切磋：赢了（或技能保底的输）就发金币。之后的切磋是练习，不限次数，照样算任务和徽章。`
+            ? zhText`今天还有 ${paidLeft}/${PAID_SPARS_PER_DAY} 场有奖切磋：赢了（或技能保底的输）就发金币。之后的切磋是练习，不限次数，照样算任务和徽章。`
             : `${paidLeft} of ${PAID_SPARS_PER_DAY} paid spars left today: a win (or a loss a skill pays for) earns coins. After that, spars are free practice, as many as you like, and still count for quests and badges.`
           : lang === "zh"
-            ? `今天 ${PAID_SPARS_PER_DAY} 场有奖切磋已经用完。现在切磋是练习：不发金币，任务、徽章和战绩照样算。明天再发。`
+            ? zhText`今天 ${PAID_SPARS_PER_DAY} 场有奖切磋已经用完。现在切磋是练习：不发金币，任务、徽章和战绩照样算。明天再发。`
             : `Today's ${PAID_SPARS_PER_DAY} paid spars are used. Spars now are practice: no coins, but quests, badges and the record still count. More pay tomorrow.`}
       </p>
       <ul className="sp-partners">

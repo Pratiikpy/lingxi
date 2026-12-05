@@ -1,11 +1,12 @@
+diff --git a/services/api/src/homes.ts b/services/api/src/homes.ts
+index 42634fa0..952e681a 100644
 --- a/services/api/src/homes.ts
 +++ b/services/api/src/homes.ts
-@@ -245,7 +245,7 @@ export function createHomes(
-       const t = now();
-       const asked = askedBy.get(owner);
-       const window = asked && t - asked.since < 3_600_000 ? asked : { since: t, pets: new Set<string>() };
--      if (!window.pets.has(petId) && window.pets.size >= COLOUR_PETS_PER_HOUR) return cached?.colour ?? 0;
-+
-       window.pets.add(petId);
-       remember(askedBy, owner, window, cacheEntries);
-       const read = (async () => {
+@@ -227,7 +227,6 @@ export function createHomes(
+     const t = now();
+     const asked = askedBy.get(owner);
+     const window = asked && t - asked.since < 3_600_000 ? asked : { since: t, pets: new Set<string>() };
+-    if (!window.pets.has(petId) && window.pets.size >= COLOUR_PETS_PER_HOUR) return cached?.marks ?? PLAIN;
+     window.pets.add(petId);
+     remember(askedBy, owner, window, cacheEntries);
+     const read = (async (): Promise<Marks> => {

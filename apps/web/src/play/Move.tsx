@@ -12,6 +12,7 @@ import { play } from "../game/sound";
 import { TooBig, sizeNote } from "../game/sendSize";
 import { Sheet } from "./Sheets";
 import { useSaveFileUi } from "./SaveFile";
+import { zhText } from "../i18n/spaced";
 
 /** A code is fetched when the sheet opens and renewed before it expires, so the tap can open the link at once. */
 const RENEW_MS = 10 * 60_000;
@@ -60,7 +61,7 @@ function MoveButton({
       <>
         <p className="small">
           {zh
-            ? `你的存档太大，没法这样搬${size}。可以改用存档文件：在这里下载，然后在 Telegram 里打开灵犀，从“宠物 ▸ 存档文件”恢复。`
+            ? zhText`你的存档太大，没法这样搬${size}。可以改用存档文件：在这里下载，然后在 Telegram 里打开灵犀，从“宠物 ▸ 存档文件”恢复。`
             : `Your save is too large to move this way ${size}. Use a save file instead: download it here, then open Lingxi in Telegram and restore it from Pet ▸ Save file.`}
         </p>
         <button type="button" className="btn primary" onClick={() => (play("tap"), useSaveFileUi.getState().show())}>
@@ -70,7 +71,7 @@ function MoveButton({
     ) : (
       <p className="small">
         {zh
-          ? `你的存档太大，没法这样搬${size}。什么都没有发出去，宠物都还在这里。`
+          ? zhText`你的存档太大，没法这样搬${size}。什么都没有发出去，宠物都还在这里。`
           : `Your save is too large to move this way ${size}. Nothing was sent; your pets are all still here.`}
       </p>
     );
@@ -230,7 +231,7 @@ export function MoveNotes() {
     <div className="move-note" role="status">
       <p>
         {zh
-          ? `这些宠物已经搬到${where}了。在这里做的改动不会跟过去。`
+          ? zhText`这些宠物已经搬到${where}了。在这里做的改动不会跟过去。`
           : `These pets moved to ${where}. Changes made here won't follow them.`}
       </p>
       <div className="row">

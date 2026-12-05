@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { useLang } from "../i18n";
 import { play } from "../game/sound";
+import { zhText } from "../i18n/spaced";
 
 /** How long the explanation stays up after a tap. */
 const WHY_MS = 6000;
@@ -45,7 +46,7 @@ export function Familiar({ known, size }: { known: number; size: number }) {
         className={`familiar${full ? " is-full" : ""}`}
         aria-expanded={!!open}
         aria-controls={open ? WHY_ID : undefined}
-        aria-label={zh ? `对这里的熟悉程度：${n}/${size}` : `How well your pet knows this place: ${n} of ${size}`}
+        aria-label={zh ? zhText`对这里的熟悉程度：${n}/${size}` : `How well your pet knows this place: ${n} of ${size}`}
         onClick={() => (play("tap"), open ? hide() : show(full))}
       >
         <span

@@ -7,6 +7,7 @@ import { allLetters, datedAt, isUnread, useMail } from "../game/mail";
 import { play } from "../game/sound";
 import { useYardUi } from "../game/passesHere";
 import { CuteState } from "./CuteState";
+import { zhText } from "../i18n/spaced";
 
 export function MailboxPanel() {
   const lang = useLang((s) => s.lang) as "en" | "zh";
@@ -113,7 +114,7 @@ function MailList() {
                       ? L("Taken", "已领取")
                       : L(
                           `Take ${ITEM[l.gift.item]?.name.en ?? "the gift"} ×${l.gift.n}`,
-                          `领取 ${ITEM[l.gift.item]?.name.zh ?? "礼物"} ×${l.gift.n}`,
+                          zhText`领取 ${ITEM[l.gift.item]?.name.zh ?? "礼物"} ×${l.gift.n}`,
                         )}
                   </button>
                 )}

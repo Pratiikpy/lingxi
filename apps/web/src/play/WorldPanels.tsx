@@ -42,6 +42,7 @@ import { giverRoom, useQuestStatuses } from "../game/quests";
 import "./world.css";
 import { GardenPanel } from "./Garden";
 import { now } from "../game/gameClock";
+import { zhText } from "../i18n/spaced";
 
 export function MapPanel({ onGone }: { onGone: () => void }) {
   const t = useT();
@@ -209,7 +210,7 @@ function BagRow({
         <span>{e.item.desc[lang]}</span>
         {e.item.limit !== undefined && (
           <span className="small">
-            {lang === "zh" ? `已用 ${used}/${e.item.limit}` : `Used ${used} of ${e.item.limit}`}
+            {lang === "zh" ? zhText`已用 ${used}/${e.item.limit}` : `Used ${used} of ${e.item.limit}`}
           </span>
         )}
       </div>
@@ -247,10 +248,11 @@ export function BagPanel({ onFed }: { onFed: () => void }) {
   const energy = useGame((s) => (s.pet ? Math.floor(s.pet.meters.energy / 60) : 0));
   const blockText = (r: Recipe): string | null => {
     const b = craftBlocker(world, r, energy);
-    if (b === "tool") return lang === "zh" ? `需要${ITEM[r.tool!]!.name.zh}` : `Needs a ${ITEM[r.tool!]!.name.en}`;
+    if (b === "tool")
+      return lang === "zh" ? zhText`需要${ITEM[r.tool!]!.name.zh}` : `Needs a ${ITEM[r.tool!]!.name.en}`;
     if (b === "room")
       return lang === "zh"
-        ? `只能在${ROOMS[r.room!]?.name.zh ?? "那里"}做`
+        ? zhText`只能在${ROOMS[r.room!]?.name.zh ?? "那里"}做`
         : `Only at the ${ROOMS[r.room!]?.name.en ?? "right place"}`;
     if (b === "tired") return lang === "zh" ? "宠物太累了" : "Your pet is too tired";
     return null;
@@ -423,11 +425,11 @@ export function BagPanel({ onFed }: { onFed: () => void }) {
                       {[
                         r.tool !== undefined
                           ? lang === "zh"
-                            ? `工具：${ITEM[r.tool]!.name.zh}`
+                            ? zhText`工具：${ITEM[r.tool]!.name.zh}`
                             : `Tool: ${ITEM[r.tool]!.name.en}`
                           : null,
-                        r.energy ? (lang === "zh" ? `精神 −${r.energy}` : `Energy −${r.energy}`) : null,
-                        r.xp ? (lang === "zh" ? `经验 +${r.xp}` : `+${r.xp} XP`) : null,
+                        r.energy ? (lang === "zh" ? zhText`精神 −${r.energy}` : `Energy −${r.energy}`) : null,
+                        r.xp ? (lang === "zh" ? zhText`经验 +${r.xp}` : `+${r.xp} XP`) : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -465,14 +467,18 @@ function WaitingBonuses({ buffs, lang }: { buffs: Buff | undefined; lang: "en" |
   const lines = [
     b.forageExtra
       ? lang === "zh"
-        ? `下次四处找找多找到 ${b.forageExtra} 样`
+        ? zhText`下次四处找找多找到 ${b.forageExtra} 样`
         : `${b.forageExtra} more find${b.forageExtra > 1 ? "s" : ""} next time you look around`
       : null,
-    b.sparPower ? (lang === "zh" ? `下一场切磋力量 +${b.sparPower}` : `+${b.sparPower} power in the next spar`) : null,
-    b.sparHp ? (lang === "zh" ? `下一场切磋体力 +${b.sparHp}` : `+${b.sparHp} health in the next spar`) : null,
+    b.sparPower
+      ? lang === "zh"
+        ? zhText`下一场切磋力量 +${b.sparPower}`
+        : `+${b.sparPower} power in the next spar`
+      : null,
+    b.sparHp ? (lang === "zh" ? zhText`下一场切磋体力 +${b.sparHp}` : `+${b.sparHp} health in the next spar`) : null,
     b.sparLossCoins
       ? lang === "zh"
-        ? `下一场切磋输了也有 ${b.sparLossCoins} 金币`
+        ? zhText`下一场切磋输了也有 ${b.sparLossCoins} 金币`
         : `${b.sparLossCoins} coins even if the next spar is lost`
       : null,
   ].filter((x): x is string => !!x);

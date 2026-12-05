@@ -15,6 +15,7 @@ import { cannotSparText } from "../../game/liveCardWords";
 import { play } from "../../game/sound";
 import { useGame } from "../../game/store";
 import { useWorldMessage } from "./worldMessage";
+import { zhText } from "../../i18n/spaced";
 
 /** `space` is the room's live address; `openSpar` brings the spar screen up when a friend's card starts a fight. */
 export function useLiveRoom(space: string, openSpar: () => void): void {
@@ -33,7 +34,7 @@ export function useLiveRoom(space: string, openSpar: () => void): void {
       id: up.at,
       text:
         lang === "zh"
-          ? `${useGame.getState().pet?.name ?? ""}和${up.name}成了${bondName(up.level, "zh")}！`
+          ? zhText`${useGame.getState().pet?.name ?? ""}和${up.name}成了${bondName(up.level, "zh")}！`
           : `${useGame.getState().pet?.name ?? "Your pet"} and ${up.name} are now ${bondName(up.level, "en").toLowerCase()}!`,
       ms: 4500,
     });
@@ -73,7 +74,7 @@ export function useLiveRoom(space: string, openSpar: () => void): void {
       id: Math.round(by.at),
       text:
         lang === "zh"
-          ? `${by.name}和${useGame.getState().pet?.name ?? ""}切磋了一场`
+          ? zhText`${by.name}和${useGame.getState().pet?.name ?? ""}切磋了一场`
           : `${by.name} sparred with ${useGame.getState().pet?.name ?? "your pet"}`,
       ms: 4000,
     }),

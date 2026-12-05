@@ -15,6 +15,7 @@ import {
 import { MAX_PETS, useGame } from "./store";
 import { bondName } from "./friends";
 import { now } from "./gameClock";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const today = (p: Pet) => dayOf(p, now());
@@ -24,7 +25,7 @@ export function familyBlock(pet: Pet, partnerStage: string, lang: Lang): string 
   // families belong to owners: a pet staying with a friend, or away at one, waits
   if (pet.sitting || pet.away)
     return lang === "zh"
-      ? `${pet.name}正在朋友家做客，回家后才能养小宝宝。`
+      ? zhText`${pet.name}正在朋友家做客，回家后才能养小宝宝。`
       : `${pet.name} is staying away from home; little ones wait until it is back with its owner.`;
   const r = canBreed(
     {
@@ -37,19 +38,19 @@ export function familyBlock(pet: Pet, partnerStage: string, lang: Lang): string 
   );
   if (r.ok) {
     if (useGame.getState().pets.length >= MAX_PETS)
-      return lang === "zh" ? `你已经有 ${MAX_PETS} 只宠物了。` : `You already look after ${MAX_PETS} pets.`;
+      return lang === "zh" ? zhText`你已经有 ${MAX_PETS} 只宠物了。` : `You already look after ${MAX_PETS} pets.`;
     return null;
   }
   if (r.reason === "secondGeneration")
     return lang === "zh"
-      ? `${pet.name}是两只宠物的孩子，它的心智已经由两颗心智织成，不能再养小宝宝了。`
+      ? zhText`${pet.name}是两只宠物的孩子，它的心智已经由两颗心智织成，不能再养小宝宝了。`
       : `${pet.name} was born of two parents. Its mind is already two minds woven together, so it can't have little ones of its own.`;
   if (r.reason === "notAdult")
     return lang === "zh"
       ? "两只宠物都要长大成年，才能一起养小宝宝。"
       : "Both pets need to be grown up before they can raise a little one.";
   return lang === "zh"
-    ? `上次之后要休息 ${BREED_COOLDOWN_DAYS} 天。`
+    ? zhText`上次之后要休息 ${BREED_COOLDOWN_DAYS} 天。`
     : `Pets rest ${BREED_COOLDOWN_DAYS} days after having a little one.`;
 }
 
@@ -59,6 +60,6 @@ export function bondBlock(pet: Pet, points: number, other: string, lang: Lang): 
   if (level >= FAMILY_BOND_LEVEL) return null;
   const need = BOND_LEVELS[FAMILY_BOND_LEVEL]! - points;
   return lang === "zh"
-    ? `${pet.name}和${other}要先成为${bondName(FAMILY_BOND_LEVEL, "zh")}（现在是${bondName(level, "zh")}，还差 ${need} 点）。多在一起玩、送心、切磋吧。`
+    ? zhText`${pet.name}和${other}要先成为${bondName(FAMILY_BOND_LEVEL, "zh")}（现在是${bondName(level, "zh")}，还差 ${need} 点）。多在一起玩、送心、切磋吧。`
     : `${pet.name} and ${other} need to be ${bondName(FAMILY_BOND_LEVEL, "en").toLowerCase()} first (now ${bondName(level, "en").toLowerCase()}, ${need} to go). Spend time together, send hearts, spar.`;
 }

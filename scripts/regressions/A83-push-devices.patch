@@ -1,11 +1,13 @@
+diff --git a/services/api/src/push.ts b/services/api/src/push.ts
+index fd1c0541..d80979c5 100644
 --- a/services/api/src/push.ts
 +++ b/services/api/src/push.ts
-@@ -285,8 +285,6 @@ export function createPusher(opts: {
-       const prev = slots.get(id);
-       if (!prev && slots.size >= MAX_SUBS) return { ok: false, reason: "full" };
-       const who = from !== undefined ? codeOf(from) : undefined;
--      if (!prev && who && heldOverCoded([...slots.values()].flatMap(plannerOf), who, MAX_DEVICES_PER_ADDRESS))
--        return { ok: false, reason: "tooMany" };
-       const reminders = p.reminders
-         .filter((r) => r.at >= now - 60_000 && r.at <= now + HORIZON_MS)
-         .map((r) => ({ kind: r.kind, at: outOfQuietHours(Math.max(r.at, now), p.tz) }))
+@@ -300,8 +300,6 @@ export function createPusher(opts: {
+     const prev = slots.get(id);
+     if (!prev && slots.size >= MAX_SUBS) return { ok: false, reason: "full" };
+     const who = from !== undefined ? codeOf(from) : undefined;
+-    if (!prev && who && heldOverCoded([...slots.values()].flatMap(plannerOf), who, MAX_DEVICES_PER_ADDRESS))
+-      return { ok: false, reason: "tooMany" };
+     const reminders = p.reminders
+       .filter((r) => r.at >= now - 60_000 && r.at <= now + HORIZON_MS)
+       .map((r) => ({ kind: r.kind, at: outOfQuietHours(Math.max(r.at, now), p.tz) }))

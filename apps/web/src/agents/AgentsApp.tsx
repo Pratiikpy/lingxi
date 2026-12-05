@@ -15,6 +15,7 @@ import "./agents.css";
 import { LINGXI_SITE } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
 import { CodeBlock } from "./CodeBlock";
+import { zhText } from "../i18n/spaced";
 
 const API = API_BASE;
 const PUBLIC = LINGXI_SITE;
@@ -143,7 +144,7 @@ export function AgentsApp() {
             <span className="small">
               {L(
                 `A TapeFly brain against Pip: ${tried.winner === "you" ? "the TapeFly brain won" : tried.winner === "them" ? "Pip won" : "a draw"} in ${tried.rounds} rounds, fingerprint ${tried.digest}. Run it again: the same seed is the same fight.`,
-                `一个 TapeFly 大脑对皮皮：${tried.winner === "you" ? "TapeFly 大脑赢了" : tried.winner === "them" ? "皮皮赢了" : "平手"}，${tried.rounds} 回合，指纹 ${tried.digest}。再运行一次：同一个种子就是同一场。`,
+                zhText`一个 TapeFly 大脑对皮皮：${tried.winner === "you" ? "TapeFly 大脑赢了" : tried.winner === "them" ? "皮皮赢了" : "平手"}，${tried.rounds} 回合，指纹 ${tried.digest}。再运行一次：同一个种子就是同一场。`,
               )}
             </span>
           )}

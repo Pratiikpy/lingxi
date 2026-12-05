@@ -27,6 +27,7 @@ import {
 import { logSegments } from "./lessons";
 import { BEAT_MS } from "./pet";
 import { ACTION, EVENT, type Pet, WANT } from "./sim";
+import { zhText } from "@lingxi/world";
 
 /** One brain the log ran on: a single program, or a child's two halves. */
 export type Mind = ({ program: Program } | { halves: [Program, Program] }) & { outside?: OutsideInstinct };
@@ -211,7 +212,7 @@ export function tellMoments(
       : [momentText(f, lang, null)];
     const taught = ruleSource(f) === "taught";
     for (const w of ways) {
-      const line = taught ? (lang === "zh" ? `因为你教过我，${w}` : `Because you taught me, ${w}`) : w;
+      const line = taught ? (lang === "zh" ? zhText`因为你教过我，${w}` : `Because you taught me, ${w}`) : w;
       if (!said.has(line)) {
         said.add(line);
         return line;
@@ -225,7 +226,7 @@ export function tellMoment(f: Frame, lang: "en" | "zh", habit: Trait | null = nu
   const line = momentText(f, lang, habit, moment);
   if (ruleSource(f) !== "taught") return line;
   // every line is the pet speaking ("I ..."), so it follows the clause as it stands
-  return lang === "zh" ? `因为你教过我，${line}` : `Because you taught me, ${line}`;
+  return lang === "zh" ? zhText`因为你教过我，${line}` : `Because you taught me, ${line}`;
 }
 
 /**

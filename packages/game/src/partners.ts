@@ -11,6 +11,7 @@ import { gateBudget, skillRules } from "./skills";
 import { halvesOf, mindExtra, parseCard } from "./family";
 import type { Family } from "./pet";
 import type { SparVersion } from "./spar";
+import { zhText } from "@lingxi/world";
 
 export interface Partner {
   id: string;
@@ -175,7 +176,7 @@ export function friendPartner(card: {
       level: card.stage === "elder" ? 2 : stage === "teen" || stage === "adult" ? 1 : 0,
       blurb: {
         en: `${name}'s real brain, with everything it has been taught.`,
-        zh: `${name}真实的大脑，带着它学过的一切。`,
+        zh: zhText`${name}真实的大脑，带着它学过的一切。`,
       },
       program,
       lessons: parsed.lessons,

@@ -15,6 +15,7 @@ import { accountOf, connectWallet, deployment, publicClient } from "../game/chai
 import { brainOf, useGame } from "../game/store";
 import { play } from "../game/sound";
 import { errorText } from "../game/errorText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -93,7 +94,7 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
         setNote(
           L(
             `Only the first ${SCAN_LIMIT} circuits on this processor were checked.`,
-            `只检查了这个处理器上的前 ${SCAN_LIMIT} 个电路。`,
+            zhText`只检查了这个处理器上的前 ${SCAN_LIMIT} 个电路。`,
           ),
         );
     } catch {
@@ -111,7 +112,7 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
   const tooManyGates = (gates: number) =>
     L(
       `That circuit runs ${gates.toLocaleString("en")} gates each beat, more than an instinct may (${limit}): every friend who meets ${pet.name} would have to run it too.`,
-      `那个电路每一拍要跑 ${gates.toLocaleString("zh-CN")} 个门，超过本能的上限（${limit} 个）：每个遇到${pet.name}的朋友也都得跑它。`,
+      zhText`那个电路每一拍要跑 ${gates.toLocaleString("zh-CN")} 个门，超过本能的上限（${limit} 个）：每个遇到${pet.name}的朋友也都得跑它。`,
     );
 
   const teachIt = async (o: Owned) => {
@@ -139,15 +140,15 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
             r.reason === "tooBig"
               ? L(
                   `Its memory doesn't fit beside ${pet.name}'s: there is room for ${room} more bits.`,
-                  `它的记忆放不进${pet.name}的大脑：只剩 ${room} 位的空间。`,
+                  zhText`它的记忆放不进${pet.name}的大脑：只剩 ${room} 位的空间。`,
                 )
               : r.reason === "tooLong"
                 ? L(
                     `That circuit is too big to travel with ${pet.name}: friends, seasons and duels could not read ${pet.name}'s card. An instinct can take up to 12,000 bytes of circuit.`,
-                    `那个电路太大，没法跟着${pet.name}走：朋友、赛季和切磋都读不了${pet.name}的卡片。本能的电路最多 12,000 字节。`,
+                    zhText`那个电路太大，没法跟着${pet.name}走：朋友、赛季和切磋都读不了${pet.name}的卡片。本能的电路最多 12,000 字节。`,
                   )
                 : r.reason === "notYours"
-                  ? L(`${pet.name} is away or is a friend's pet.`, `${pet.name}不在家，或是朋友托你照看的。`)
+                  ? L(`${pet.name} is away or is a friend's pet.`, zhText`${pet.name}不在家，或是朋友托你照看的。`)
                   : L("That circuit can't be read as a pet's brain.", "那个电路读不成宠物的大脑。"),
           );
       }
@@ -169,22 +170,24 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
       <p className="small">
         {L(
           `A circuit you own on X Layer can become ${pet.name}'s instinct when its pins fit a pet's brain (16 in, 8 out), it runs in at most ${INSTINCT_MAX_GATES.toLocaleString("en")} gates and its memory fits beside ${pet.name}'s: whenever it wants something, it answers; otherwise ${pet.name}'s own brain does. On chain, a new circuit points at both, so the chain shows which circuits it thinks with.`,
-          `你在 X Layer 上拥有的电路，只要引脚接得上宠物大脑（16 进 8 出）、运行不超过 ${INSTINCT_MAX_GATES.toLocaleString("zh-CN")} 个门、记忆放得进${pet.name}的大脑，就能成为${pet.name}的本能：它想做什么时由它回答，否则由${pet.name}自己的大脑回答。在链上，会有一个新电路同时指向两者，链上能看出它用哪些电路思考。`,
+          zhText`你在 X Layer 上拥有的电路，只要引脚接得上宠物大脑（16 进 8 出）、运行不超过 ${INSTINCT_MAX_GATES.toLocaleString("zh-CN")} 个门、记忆放得进${pet.name}的大脑，就能成为${pet.name}的本能：它想做什么时由它回答，否则由${pet.name}自己的大脑回答。在链上，会有一个新电路同时指向两者，链上能看出它用哪些电路思考。`,
         )}
       </p>
       {current && (
         <div className="owned-current" role="status">
           <p className="small">
-            <b>{L(`${pet.name}'s instinct: circuit #${current.id}`, `${pet.name}的本能：#${current.id} 号电路`)}</b>
+            <b>
+              {L(`${pet.name}'s instinct: circuit #${current.id}`, zhText`${pet.name}的本能：#${current.id} 号电路`)}
+            </b>
             <br />
             {L(
               `on ${short(current.processor)} · made and owned by ${current.owner ? short(current.owner) : "unknown"}`,
-              `在 ${short(current.processor)} 上 · 作者和拥有者 ${current.owner ? short(current.owner) : "未知"}`,
+              zhText`在 ${short(current.processor)} 上 · 作者和拥有者 ${current.owner ? short(current.owner) : "未知"}`,
             )}
             {currentInfo
               ? L(
                   ` · ${currentInfo.gates} gates · ${currentInfo.nState} memory bits`,
-                  ` · ${currentInfo.gates} 个门 · ${currentInfo.nState} 位记忆`,
+                  zhText` · ${currentInfo.gates} 个门 · ${currentInfo.nState} 位记忆`,
                 )
               : ""}
           </p>
@@ -199,7 +202,7 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
         </button>
       ) : (
         <>
-          <p className="small">{L(`Wallet ${short(address)}`, `钱包 ${short(address)}`)}</p>
+          <p className="small">{L(`Wallet ${short(address)}`, zhText`钱包 ${short(address)}`)}</p>
           <form
             className="sp-chain-form owned-form"
             onSubmit={(e) => {
@@ -236,11 +239,11 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
                 return (
                   <li key={`${o.processor}:${o.id}`}>
                     <span>
-                      <b>{L(`Circuit #${o.id}`, `#${o.id} 号电路`)}</b>
+                      <b>{L(`Circuit #${o.id}`, zhText`#${o.id} 号电路`)}</b>
                       <span className="small">
                         {L(
                           ` · ${o.gates.toLocaleString("en")} gates · ${o.nState} memory bits`,
-                          ` · ${o.gates.toLocaleString("zh-CN")} 个门 · ${o.nState} 位记忆`,
+                          zhText` · ${o.gates.toLocaleString("zh-CN")} 个门 · ${o.nState} 位记忆`,
                         )}
                       </span>
                       {/* said on the page, not only in a tooltip a phone never shows (A38) */}

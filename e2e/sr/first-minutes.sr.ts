@@ -225,7 +225,7 @@ for (const look of [
       // each control on the way is read by its purpose, in the page's language
       for (const words of [
         t("Hatch", "孵化"),
-        t("Pat Kiko", "摸摸Kiko"),
+        t("Pat Kiko", "摸摸 Kiko"),
         t("Feed", "喂食"),
         t("Clean", "洗澡"),
         t("Sleep", "睡觉"),
@@ -233,7 +233,7 @@ for (const look of [
         expect(heard, `NVDA said "${words}"`).toContain(bare(words));
       // after hatching, what is said next is the pet: its button, its age and what it is doing
       expect(bare(afterHatch), `the words after hatching are the pet: ${afterHatch}`).toContain(
-        bare(t("Pat Kiko", "摸摸Kiko")),
+        bare(t("Pat Kiko", "摸摸 Kiko")),
       );
       // what each care did is heard, in the words the screen showed
       for (const [care, note] of Object.entries(notes)) {

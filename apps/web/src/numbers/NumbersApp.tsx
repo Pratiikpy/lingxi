@@ -18,6 +18,7 @@ import { LINGXI_SITE } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
 import { type VillageNumbers, villageRows } from "./village";
 import { readJson } from "../game/readJson";
+import { zhText } from "../i18n/spaced";
 
 /** An address short enough to wrap on a phone; the market's own link beside it leads to the full record. */
 const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -125,7 +126,7 @@ const teamLine = (n: number | undefined, total: number): [string, string] | unde
       ? ["All of it the team's own testing", "全部是团队自己的测试"]
       : [
           `The team's own: ${fmt(n)} · everyone else: ${fmt(Math.max(0, total - n))}`,
-          `团队自己的：${fmt(n)} · 其他人：${fmt(Math.max(0, total - n))}`,
+          zhText`团队自己的：${fmt(n)} · 其他人：${fmt(Math.max(0, total - n))}`,
         ];
 
 const fmt = (n: number) => n.toLocaleString("en");
@@ -156,7 +157,7 @@ function goalRows(g: GoalsBody, lang: Lang): { title: [string, string]; readTo: 
         value: `${goalAmountText(d, r?.total ?? 0)} / ${goalAmountText(d, d.target)} ${d.unit[lang]}`,
         counts: [
           `${GOAL_METHOD[d.metric].en} From ${when}; ${r?.contributors ?? 0} wallet${r?.contributors === 1 ? "" : "s"} so far.`,
-          `${GOAL_METHOD[d.metric].zh} 时间：${when}；目前 ${r?.contributors ?? 0} 个钱包。`,
+          zhText`${GOAL_METHOD[d.metric].zh} 时间：${when}；目前 ${r?.contributors ?? 0} 个钱包。`,
         ] as [string, string],
         source: d.metric === "burned" ? "breeder" : "registry",
       };
@@ -209,7 +210,7 @@ function passesSection(n: Numbers): Section[] {
                 value: fmt(p.sold),
                 counts: [
                   `Passes bought in OKB, each once per wallet per season, as SeasonPass counts them: ${p.seasons.map((s) => `${PASS_SEASON[s.season]?.[0] ?? s.season} ${fmt(s.sold)}`).join(", ")}.`,
-                  `用 OKB 买下的季票，每个钱包每季一张，按 SeasonPass 自己的计数：${p.seasons.map((s) => `${PASS_SEASON[s.season]?.[1] ?? s.season} ${fmt(s.sold)}`).join("、")}。`,
+                  zhText`用 OKB 买下的季票，每个钱包每季一张，按 SeasonPass 自己的计数：${p.seasons.map((s) => `${PASS_SEASON[s.season]?.[1] ?? s.season} ${fmt(s.sold)}`).join("、")}。`,
                 ] as [string, string],
               },
               {
@@ -231,8 +232,8 @@ function passesSection(n: Numbers): Section[] {
                 label: ["Keepsakes made", "做好的成长纪念"] as [string, string],
                 value: fmt(k.total),
                 counts: [
-                  `Pages drawn on chain for a pet's growing-up days, each once per pet per day: 满月 ${fmt(k.made["30"] ?? 0)}, 百日 ${fmt(k.made["100"] ?? 0)}, 周岁 ${fmt(k.made["365"] ?? 0)}.`,
-                  `为宠物的成长日在链上画出的纪念页，每只宠物每天一份：满月 ${fmt(k.made["30"] ?? 0)}、百日 ${fmt(k.made["100"] ?? 0)}、周岁 ${fmt(k.made["365"] ?? 0)}。`,
+                  zhText`Pages drawn on chain for a pet's growing-up days, each once per pet per day: 满月 ${fmt(k.made["30"] ?? 0)}, 百日 ${fmt(k.made["100"] ?? 0)}, 周岁 ${fmt(k.made["365"] ?? 0)}.`,
+                  zhText`为宠物的成长日在链上画出的纪念页，每只宠物每天一份：满月 ${fmt(k.made["30"] ?? 0)}、百日 ${fmt(k.made["100"] ?? 0)}、周岁 ${fmt(k.made["365"] ?? 0)}。`,
                 ] as [string, string],
               },
               {
@@ -442,7 +443,7 @@ function petsSection(n: Numbers): Section[] {
                   : {}),
                 counts: [
                   `Pets hatched by Lingxi's relayer${k.sponsors[0] ? ` (${shortAddr(k.sponsors[0])})` : ""} for a player with no wallet, paid by Lingxi.`,
-                  `由灵犀的中继${k.sponsors[0] ? `（${shortAddr(k.sponsors[0])}）` : ""}为没有钱包的玩家孵化上链，费用由灵犀支付。`,
+                  zhText`由灵犀的中继${k.sponsors[0] ? `（${shortAddr(k.sponsors[0])}）` : ""}为没有钱包的玩家孵化上链，费用由灵犀支付。`,
                 ] as [string, string],
                 source: "registry",
               },
@@ -477,9 +478,7 @@ function circuitsSection(n: Numbers, lang: Lang): Section[] {
                 "The processor's own count (nextId, the number of its latest circuit): every circuit taped out on it, the pet minds, children, instincts and rules Lingxi's relayer puts there and any a player tapes out with their own wallet. A pet whose mind is already there reuses it, so this grows with new minds, not with pets. The mints walked so far: " +
                   fmt(c.minted) +
                   ".",
-                "处理器自己的计数（nextId，即最新一个电路的编号）：在它上面流片的每个电路，包括灵犀中继放上去的宠物心智、孩子、本能和规则，以及玩家用自己钱包流片的电路。心智已经在链上的宠物会直接复用，所以这个数随新心智增长，而不是随宠物增长。目前读到的铸造：" +
-                  fmt(c.minted) +
-                  "。",
+                zhText`处理器自己的计数（nextId，即最新一个电路的编号）：在它上面流片的每个电路，包括灵犀中继放上去的宠物心智、孩子、本能和规则，以及玩家用自己钱包流片的电路。心智已经在链上的宠物会直接复用，所以这个数随新心智增长，而不是随宠物增长。目前读到的铸造：${fmt(c.minted)}。`,
               ] as [string, string],
               source: "processor",
             },
@@ -569,7 +568,7 @@ function circuitsOthersSection(n: Numbers): Section[] {
               value: `${fmt(n.usedByOthers.circuits)} · ${fmt(n.usedByOthers.processors)} ${n.usedByOthers.processors === 1 ? "processor" : "processors"}`,
               counts: [
                 `Circuits on other TapeOut processors whose netlists REF a Lingxi circuit, read from chain (every processor TapeOut's factory made; ${n.usedByOthers.complete ? "all read" : `still reading: ${fmt(n.usedByOthers.scannedProcessors)} of ${fmt(Math.max(0, n.usedByOthers.cpuCount - 1))} so far`}). The catalogue of circuits anyone can call is at circuits.html.`,
-                `别的 TapeOut 处理器上，网表里 REF 了灵犀电路的电路，从链上读出（TapeOut 工厂造出的每一个处理器；${n.usedByOthers.complete ? "已全部读完" : `还在读：已读 ${fmt(n.usedByOthers.scannedProcessors)} / ${fmt(Math.max(0, n.usedByOthers.cpuCount - 1))}`}）。任何人都能调用的电路目录在 circuits.html。`,
+                zhText`别的 TapeOut 处理器上，网表里 REF 了灵犀电路的电路，从链上读出（TapeOut 工厂造出的每一个处理器；${n.usedByOthers.complete ? "已全部读完" : zhText`还在读：已读 ${fmt(n.usedByOthers.scannedProcessors)} / ${fmt(Math.max(0, n.usedByOthers.cpuCount - 1))}`}）。任何人都能调用的电路目录在 circuits.html。`,
               ] as [string, string],
             },
           ],
@@ -634,7 +633,7 @@ function bemSection(n: Numbers): Section[] {
                 value: `${formatBem(BigInt(n.burned.extras))} BEM`,
                 counts: [
                   `The whole price of every extra, sent to the dead address in the same transaction: ${fmt(n.extras.room)} room pack${n.extras.room === 1 ? "" : "s"}, ${fmt(n.extras.looks)} look pack${n.extras.looks === 1 ? "" : "s"} and ${fmt(n.extras.colours)} name colour${n.extras.colours === 1 ? "" : "s"} bought (the extras contract's own totals).`,
-                  `每样小额外的全部售价，在购买的同一笔交易里送到销毁地址：已买 ${fmt(n.extras.room)} 份房间空间、${fmt(n.extras.looks)} 份存搭配、${fmt(n.extras.colours)} 次名字颜色（小额外合约自己的累计）。`,
+                  zhText`每样小额外的全部售价，在购买的同一笔交易里送到销毁地址：已买 ${fmt(n.extras.room)} 份房间空间、${fmt(n.extras.looks)} 份存搭配、${fmt(n.extras.colours)} 次名字颜色（小额外合约自己的累计）。`,
                 ] as [string, string],
                 source: "extras",
               },
@@ -665,7 +664,7 @@ function earnedSection(n: Numbers): Section[] {
               value: `${formatEther(BigInt(n.earned.okb))} OKB`,
               counts: [
                 `The OKB market's fee, ${n.earned.feeBps / 100}% of every sale, paid to the project wallet ${shortAddr(n.earned.treasury)} to fund the game; counted sale by sale at the rate in force (the market keeps no fee total), out of ${formatEther(BigInt(okb.paid))} OKB in sales.${n.earned.toProject ? "" : " The fee now goes to another wallet, so sales from now on add nothing here."} BEM fees are never earned: they are burned.`,
-                `OKB 市场的手续费：每笔交易的 ${n.earned.feeBps / 100}%，付给项目钱包 ${shortAddr(n.earned.treasury)}，用来维持游戏；按每笔交易当时的费率逐笔计算（市场合约不记手续费总额），来自共 ${formatEther(BigInt(okb.paid))} OKB 的交易。${n.earned.toProject ? "" : "手续费现在付给另一个钱包，之后的交易不再计入这里。"}BEM 的费用从不是收入：全部销毁。`,
+                zhText`OKB 市场的手续费：每笔交易的 ${n.earned.feeBps / 100}%，付给项目钱包 ${shortAddr(n.earned.treasury)}，用来维持游戏；按每笔交易当时的费率逐笔计算（市场合约不记手续费总额），来自共 ${formatEther(BigInt(okb.paid))} OKB 的交易。${n.earned.toProject ? "" : "手续费现在付给另一个钱包，之后的交易不再计入这里。"}BEM 的费用从不是收入：全部销毁。`,
               ] as [string, string],
               source: "marketOkb",
               ...(n.earned.fromTeam !== undefined
@@ -678,7 +677,7 @@ function earnedSection(n: Numbers): Section[] {
                           ] as [string, string])
                         : ([
                             `From players: ${formatEther(BigInt(n.earned.okb) - BigInt(n.earned.fromTeam))} OKB · from the team's own test purchases: ${formatEther(BigInt(n.earned.fromTeam))} OKB`,
-                            `来自玩家：${formatEther(BigInt(n.earned.okb) - BigInt(n.earned.fromTeam))} OKB · 来自团队自己的测试购买：${formatEther(BigInt(n.earned.fromTeam))} OKB`,
+                            zhText`来自玩家：${formatEther(BigInt(n.earned.okb) - BigInt(n.earned.fromTeam))} OKB · 来自团队自己的测试购买：${formatEther(BigInt(n.earned.fromTeam))} OKB`,
                           ] as [string, string]),
                   }
                 : {}),
@@ -696,7 +695,7 @@ function buyersLine(m: Market, coin: "OKB" | "BEM"): [string, string] | undefine
   const p = m.byPlayers;
   return [
     `Bought by ${fmt(p.buyers)} player wallet${p.buyers === 1 ? "" : "s"} outside the team: ${fmt(p.copies)} (${paid(p.paid)} ${coin}) · by the team's own wallets: ${fmt(m.byTeam.copies)} · creators or sellers buying their own: ${fmt(m.selfBuys.copies)}`,
-    `团队以外的 ${fmt(p.buyers)} 个玩家钱包买走：${fmt(p.copies)} 份（${paid(p.paid)} ${coin}）· 团队自己的钱包：${fmt(m.byTeam.copies)} 份 · 作者或卖家买自己的：${fmt(m.selfBuys.copies)} 份`,
+    zhText`团队以外的 ${fmt(p.buyers)} 个玩家钱包买走：${fmt(p.copies)} 份（${paid(p.paid)} ${coin}）· 团队自己的钱包：${fmt(m.byTeam.copies)} 份 · 作者或卖家买自己的：${fmt(m.selfBuys.copies)} 份`,
   ];
 }
 
@@ -722,7 +721,7 @@ function TeamCard({ data, team: t, lang }: { data: Numbers; team: NonNullable<Nu
             )
           : L(
               `Players outside the team have hatched ${fmt(playerPets)} pet${playerPets === 1 ? "" : "s"} and bought ${fmt(playerCopies)} outfit cop${playerCopies === 1 ? "y" : "ies"}; each figure below shows the team's own share apart.`,
-              `团队以外的玩家已经孵化了 ${fmt(playerPets)} 只宠物，买了 ${fmt(playerCopies)} 份衣服；下面每个数字都把团队自己的部分分开列出。`,
+              zhText`团队以外的玩家已经孵化了 ${fmt(playerPets)} 只宠物，买了 ${fmt(playerCopies)} 份衣服；下面每个数字都把团队自己的部分分开列出。`,
             )}
       </p>
       <p className="small">
@@ -734,7 +733,10 @@ function TeamCard({ data, team: t, lang }: { data: Numbers; team: NonNullable<Nu
           </span>
         ))}
         {t.hidden > 0
-          ? L(`, and ${t.hidden} more kept private, counted with them.`, `，另有 ${t.hidden} 个不公开，同样计入团队。`)
+          ? L(
+              `, and ${t.hidden} more kept private, counted with them.`,
+              zhText`，另有 ${t.hidden} 个不公开，同样计入团队。`,
+            )
           : "."}
       </p>
     </section>
@@ -845,7 +847,7 @@ export function NumbersApp() {
               <p className="small nb-behind" role="status">
                 {L(
                   `Still reading the chain: up to block ${fmt(group.readTo)} of ${fmt(data.head)}. These counts will rise as it catches up.`,
-                  `还在读取链上记录：已读到第 ${fmt(group.readTo)} 个区块，共 ${fmt(data.head)} 个。读完之前，这些数字还会变大。`,
+                  zhText`还在读取链上记录：已读到第 ${fmt(group.readTo)} 个区块，共 ${fmt(data.head)} 个。读完之前，这些数字还会变大。`,
                 )}
               </p>
             )}
@@ -875,7 +877,7 @@ export function NumbersApp() {
         <p className="small tl-indexed">
           {L(
             `Pets read up to X Layer block ${fmt(data.pets.indexedTo)}; contract totals read ${new Date(data.at).toLocaleString("en", { timeZoneName: "short" })}. Refreshed every minute.`,
-            `宠物记录读到 X Layer 第 ${fmt(data.pets.indexedTo)} 个区块；合约累计读取于 ${new Date(data.at).toLocaleString("zh-CN", { timeZoneName: "short" })}。每分钟刷新。`,
+            zhText`宠物记录读到 X Layer 第 ${fmt(data.pets.indexedTo)} 个区块；合约累计读取于 ${new Date(data.at).toLocaleString("zh-CN", { timeZoneName: "short" })}。每分钟刷新。`,
           )}{" "}
           <a href="verify.html" className="tap">
             {L("Check a pet's days on the proof page", "在证明页核对宠物的每一天")}

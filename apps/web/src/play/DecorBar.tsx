@@ -23,6 +23,7 @@ import { type Key, useLang, useT } from "../i18n";
 import { useWorld } from "../game/world";
 import { play } from "../game/sound";
 import "./decor.css";
+import { zhText } from "../i18n/spaced";
 
 export function DecorIcon({ rows, colors }: { rows: readonly string[]; colors: Record<string, string> }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -75,7 +76,7 @@ export function DecorBar({
     <span className="decor-count">
       {inYard
         ? zh
-          ? `小院 ${yard.placed.length}/${YARD_SPACES}`
+          ? zhText`小院 ${yard.placed.length}/${YARD_SPACES}`
           : `Courtyard ${yard.placed.length} of ${YARD_SPACES}`
         : t("decor.count" as Key, { n: d.placed.length, cap: roomCapacity(world) })}
     </span>
@@ -209,10 +210,10 @@ function Commissions({ onSelect }: { onSelect: (id: string | null) => void }) {
               : ""
             : !open
               ? zh
-                ? `${STAGE_NAME[c.stage]![1]}起`
+                ? zhText`${STAGE_NAME[c.stage]![1]}起`
                 : `from ${STAGE_NAME[c.stage]![0]}`
               : zh
-                ? `${p.price} 金币 + ${mats}`
+                ? zhText`${p.price} 金币 + ${mats}`
                 : `${p.price} coins + ${mats}`;
           return (
             <li key={p.id}>

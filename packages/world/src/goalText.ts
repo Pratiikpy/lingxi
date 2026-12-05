@@ -5,6 +5,7 @@
  */
 
 import type { Text } from "./story";
+import { zhText } from "./spaced";
 
 /**
  * What a goal counts, each from X Layer events. Only what a real player does counts: a save is one pet's day (a day
@@ -37,11 +38,11 @@ export const SAVES_PER_WALLET_DAY = 8;
 export const GOAL_METHOD: Readonly<Record<GoalMetric, Text>> = {
   saves: {
     en: `Counts each day of a pet's life saved on X Layer (PetRegistry's Checkpoint, each day once), for the pet's owner, at most ${SAVES_PER_WALLET_DAY} a day for one wallet (the most pets a player keeps). One wallet counts for at most a fifth of the goal.`,
-    zh: `统计 X Layer 上保存的宠物的每一天（PetRegistry 的 Checkpoint，同一天只算一次），算在宠物主人名下，一个钱包一天最多算 ${SAVES_PER_WALLET_DAY} 次（一个玩家最多养的宠物数）。一个钱包最多算目标的五分之一。`,
+    zh: zhText`统计 X Layer 上保存的宠物的每一天（PetRegistry 的 Checkpoint，同一天只算一次），算在宠物主人名下，一个钱包一天最多算 ${SAVES_PER_WALLET_DAY} 次（一个玩家最多养的宠物数）。一个钱包最多算目标的五分之一。`,
   },
   hatched: {
     en: `Counts each new pet on X Layer, children included, once it has been saved on ${SETTLED_DAYS} different days (PetRegistry's Hatched and Checkpoint), for the wallet it was hatched for. One wallet counts for at most a fifth of the goal.`,
-    zh: `统计 X Layer 上的每一只新宠物（包括孩子），在它保存满 ${SETTLED_DAYS} 个不同的日子后才算（PetRegistry 的 Hatched 和 Checkpoint），算在它所属的钱包名下。一个钱包最多算目标的五分之一。`,
+    zh: zhText`统计 X Layer 上的每一只新宠物（包括孩子），在它保存满 ${SETTLED_DAYS} 个不同的日子后才算（PetRegistry 的 Hatched 和 Checkpoint），算在它所属的钱包名下。一个钱包最多算目标的五分之一。`,
   },
   children: {
     en: "Counts every child born on X Layer (PetRegistry's Bred; the birth burns BEM), for the child's owner. One wallet counts for at most a fifth of the goal.",

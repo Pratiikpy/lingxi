@@ -99,6 +99,7 @@ import { ElsewhereOverlay, SaveBanner } from "./SaveScreens";
 import { SaveFileSheet, useSaveFileUi } from "./SaveFile";
 import { now } from "../game/gameClock";
 import { useLamp } from "../game/lamp";
+import { zhText } from "../i18n/spaced";
 
 // P3: the room scene and its engine (PIXI) load beside the game, not before it: the screens paint first
 
@@ -595,7 +596,7 @@ function SkillsSheet({ pet, lang }: { pet: Pet; lang: "en" | "zh" }) {
   return (
     <Sheet
       open={skillsOpen}
-      title={lang === "zh" ? `${pet.name}的技能` : `${pet.name}'s skills`}
+      title={lang === "zh" ? zhText`${pet.name}的技能` : `${pet.name}'s skills`}
       onClose={() => useSkillsUi.getState().hide()}
     >
       {skillsOpen && <SkillsPanel />}

@@ -11,6 +11,7 @@ import { useBadges } from "../game/badges";
 import { AlbumPanel, useAlbum } from "./Album";
 import { BadgeShelf } from "./Badges";
 import { DecorIcon } from "./DecorBar";
+import { zhText } from "../i18n/spaced";
 
 const STAGE: Record<string, [string, string]> = {
   child: ["child", "幼年"],
@@ -28,14 +29,14 @@ function HomePieces() {
   const where = (d: (typeof DECOR)[number]): string =>
     d.commission
       ? zh
-        ? `建设者定做 · ${STAGE[d.commission.stage]![1]}起`
+        ? zhText`建设者定做 · ${STAGE[d.commission.stage]![1]}起`
         : `Builder's commission · from ${STAGE[d.commission.stage]![0]}`
       : d.gift
         ? zh
           ? "纪念品：故事或访客留下的"
           : "A keepsake: from a story or a visitor"
         : zh
-          ? `布置里买 · ${d.price} 金币`
+          ? zhText`布置里买 · ${d.price} 金币`
           : `Bought in Decorate · ${d.price} coins`;
   const list = [...DECOR].sort((a, b) => Number(owned.has(b.id)) - Number(owned.has(a.id)));
   return (
@@ -43,7 +44,7 @@ function HomePieces() {
       <div className="badges-head">
         <p className="label">{zh ? "家具" : "Home pieces"}</p>
         <span className="small">
-          {zh ? `已有 ${owned.size} / ${DECOR.length}` : `${owned.size} of ${DECOR.length}`}
+          {zh ? zhText`已有 ${owned.size} / ${DECOR.length}` : `${owned.size} of ${DECOR.length}`}
         </span>
       </div>
       <ul className="collection-pieces">
@@ -73,7 +74,7 @@ export function CollectionPanel() {
     <div className="collection">
       <p className="small collection-sum">
         {zh
-          ? `一共收集了 ${have} / ${all}：访客 ${met}、徽章 ${badges}、家具 ${owned}。`
+          ? zhText`一共收集了 ${have} / ${all}：访客 ${met}、徽章 ${badges}、家具 ${owned}。`
           : `${have} of ${all} collected: ${met} visitors, ${badges} badges, ${owned} home pieces.`}
       </p>
       <AlbumPanel />

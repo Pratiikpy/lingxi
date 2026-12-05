@@ -37,6 +37,7 @@ import {
   takeNeighbourStep,
 } from "../game/neighbours";
 import { GiftPicker, NeighbourNoteLine, TrustStrip } from "./Neighbours";
+import { zhText } from "../i18n/spaced";
 
 /** What an errand still wants handed to this resident: the item, how many are still owed, and how many are in the bag. */
 function owed(
@@ -246,7 +247,7 @@ export function Talk({
       {villageGift !== null && (
         <p className="talk-gift" role="status">
           {lang === "zh"
-            ? `${who.name.zh}送了你今天的小礼物：${ITEM[villageGift]?.name.zh ?? ""}。`
+            ? zhText`${who.name.zh}送了你今天的小礼物：${ITEM[villageGift]?.name.zh ?? ""}。`
             : `${who.name.en} gave you today's little gift: ${ITEM[villageGift]?.name.en ?? ""}.`}
         </p>
       )}
@@ -272,7 +273,7 @@ export function Talk({
               <span className="tq-mark" aria-hidden="true">
                 ✓
               </span>
-              {lang === "zh" ? `交任务：${q.title.zh}` : `Hand in: ${q.title.en}`}
+              {lang === "zh" ? zhText`交任务：${q.title.zh}` : `Hand in: ${q.title.en}`}
             </button>
           ))}
           {quests.active.flatMap((q) =>
@@ -285,7 +286,7 @@ export function Talk({
                 onClick={() => hand(q, o.item, Math.min(o.left, o.have))}
               >
                 {lang === "zh"
-                  ? `交给${who.name.zh} ${Math.min(o.left, Math.max(1, o.have))} 个${ITEM[o.item]?.name.zh}（还差 ${o.left}，你有 ${o.have}）`
+                  ? zhText`交给${who.name.zh} ${Math.min(o.left, Math.max(1, o.have))} 个${ITEM[o.item]?.name.zh}（还差 ${o.left}，你有 ${o.have}）`
                   : `Give ${Math.min(o.left, Math.max(1, o.have))} × ${ITEM[o.item]?.name.en} (${o.left} still wanted, you have ${o.have})`}
               </button>
             )),
@@ -297,7 +298,7 @@ export function Talk({
               onClick={() => useWorld.getState().giveTo(who.id, spare, 1) && play("success")}
             >
               {lang === "zh"
-                ? `送${who.name.zh}一个${ITEM[spare]?.name.zh}`
+                ? zhText`送${who.name.zh}一个${ITEM[spare]?.name.zh}`
                 : `Give ${who.name.en} a ${ITEM[spare]?.name.en}`}
             </button>
           )}
@@ -331,7 +332,7 @@ export function Talk({
               onClick={() => buyFromNeighbour(who.id, o.item)}
             >
               {lang === "zh"
-                ? `买${ITEM[o.item]?.name.zh} · ${o.price} 金币`
+                ? zhText`买${ITEM[o.item]?.name.zh} · ${o.price} 金币`
                 : `Buy ${ITEM[o.item]?.name.en} · ${o.price} coins`}
             </button>
           ))}

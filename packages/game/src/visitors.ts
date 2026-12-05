@@ -13,6 +13,7 @@ import { PET_SCHOOL } from "./lessons";
 import type { Stage, Trait } from "./pet";
 import { EVENT } from "./sim";
 import { type WorldSeasonId, worldSeasonAt } from "./worldSeason";
+import { zhText } from "@lingxi/world";
 
 export interface Visitor {
   id: string;
@@ -608,24 +609,26 @@ export function visitorHint(v: Visitor, lang: "en" | "zh", names: HintNames): st
   const parts: string[] = [];
   if (n.lesson) {
     const say = PET_SCHOOL.find((s) => s.id === n.lesson)?.say[lang] ?? n.lesson;
-    parts.push(lang === "zh" ? `学过“${say}”的宠物` : `a pet taught “${say}”`);
+    parts.push(lang === "zh" ? zhText`学过“${say}”的宠物` : `a pet taught “${say}”`);
   }
-  if (n.trait) parts.push(lang === "zh" ? `很${names.trait(n.trait)}的宠物` : `a very ${names.trait(n.trait)} pet`);
-  if (n.line) parts.push(lang === "zh" ? `${names.line(n.line)}的宠物` : `a ${names.line(n.line)} pet`);
+  if (n.trait)
+    parts.push(lang === "zh" ? zhText`很${names.trait(n.trait)}的宠物` : `a very ${names.trait(n.trait)} pet`);
+  if (n.line) parts.push(lang === "zh" ? zhText`${names.line(n.line)}的宠物` : `a ${names.line(n.line)} pet`);
   if (n.stage)
-    parts.push(lang === "zh" ? `长到${names.stage(n.stage)}的宠物` : `a pet grown to ${names.stage(n.stage)}`);
-  if (n.form) parts.push(lang === "zh" ? `${names.form(n.form)}形态的宠物` : `a pet in its ${names.form(n.form)} form`);
+    parts.push(lang === "zh" ? zhText`长到${names.stage(n.stage)}的宠物` : `a pet grown to ${names.stage(n.stage)}`);
+  if (n.form)
+    parts.push(lang === "zh" ? zhText`${names.form(n.form)}形态的宠物` : `a pet in its ${names.form(n.form)} form`);
   const who = parts.join(lang === "zh" ? "、" : " and ");
   if (n.season) {
     const when = names.season(n.season);
-    if (lang === "zh") return who ? `${when}来看${who}。` : `只在${when}来。`;
+    if (lang === "zh") return who ? zhText`${when}来看${who}。` : zhText`只在${when}来。`;
     return who ? `Comes to ${who} in ${when}.` : `Comes only in ${when}.`;
   }
   if (n.night) {
-    if (lang === "zh") return who ? `夜里来看${who}。` : "只在夜里来（晚上 9 点到早上 6 点）。";
+    if (lang === "zh") return who ? zhText`夜里来看${who}。` : "只在夜里来（晚上 9 点到早上 6 点）。";
     return who ? `Comes to ${who} at night.` : "Comes only at night (9 pm to 6 am).";
   }
-  return lang === "zh" ? `会来看${who}。` : `Comes to ${who}.`;
+  return lang === "zh" ? zhText`会来看${who}。` : `Comes to ${who}.`;
 }
 
 export interface AlbumEntry {

@@ -11,6 +11,7 @@ import type { Deployment, FounderDeployment, KeepsakeDeployment, PassDeployment 
 import { deployment } from "../game/network";
 import { type SourceState, sourcifyPage, sourcifyState } from "../game/sourcify";
 import { API_BASE } from "../game/apiBase";
+import { zhText } from "../i18n/spaced";
 
 type Key =
   | "registry"
@@ -171,7 +172,7 @@ export function ContractTable({ lang }: { lang: "en" | "zh" }) {
       <h2 id="contracts-h">{lang === "zh" ? "合约与源码" : "Contracts and their source"}</h2>
       <p className="v-note">
         {lang === "zh"
-          ? `灵犀在 X Layer 上的每个合约都把 Solidity 源码公开在 Sourcify：任何人都能看到链上运行的代码就是这份源码。${VIA_SERVER ? "这一栏经由灵犀的服务器询问 Sourcify，服务器会把每个答复保留最多十分钟；每一行都链接到 Sourcify 自己的页面，可以当场核对。" : "这一栏每次打开都会直接询问 Sourcify。"}`
+          ? zhText`灵犀在 X Layer 上的每个合约都把 Solidity 源码公开在 Sourcify：任何人都能看到链上运行的代码就是这份源码。${VIA_SERVER ? "这一栏经由灵犀的服务器询问 Sourcify，服务器会把每个答复保留最多十分钟；每一行都链接到 Sourcify 自己的页面，可以当场核对。" : "这一栏每次打开都会直接询问 Sourcify。"}`
           : `Every Lingxi contract on X Layer has its Solidity source published on Sourcify, so anyone can see that the code running on chain is this source. ${VIA_SERVER ? "This column asks Sourcify through Lingxi's server, which keeps each answer for up to ten minutes; each row links to Sourcify's own page to check it there and then." : "This column asks Sourcify directly each time the page opens."}`}
       </p>
       {rows.length === 0 ? (
@@ -190,7 +191,7 @@ export function ContractTable({ lang }: { lang: "en" | "zh" }) {
                   ? "现在连不上 Sourcify，所以暂时核对不了这些合约的源码。过一会儿再打开这一页。"
                   : "Sourcify can't be reached just now, so the contracts' source can't be checked. Open this page again in a little while."
                 : lang === "zh"
-                  ? `${rows.length} 个合约中 ${verified} 个源码完全匹配（创建码和运行码都一致）${unreached ? `；${unreached} 个暂时连不上 Sourcify，没能核对` : ""}。`
+                  ? zhText`${rows.length} 个合约中 ${verified} 个源码完全匹配（创建码和运行码都一致）${unreached ? zhText`；${unreached} 个暂时连不上 Sourcify，没能核对` : ""}。`
                   : `${verified} of ${rows.length} contracts are an exact match (both creation and runtime bytecode)${unreached ? `; ${unreached} could not be checked, as Sourcify could not be reached` : ""}.`}
           </p>
           {/* P5: a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}

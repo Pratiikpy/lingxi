@@ -16,6 +16,7 @@ import { gameIsOpen, handheldIsMine } from "../game/handheldLock";
 import { startHandheldClock, wallBeat } from "./clock";
 import { PrerenderAboard, petComingAboard } from "./aboard";
 import "./handheld.css";
+import { zhText } from "../i18n/spaced";
 
 interface HH {
   memory: WebAssembly.Memory;
@@ -156,7 +157,7 @@ export function HandheldApp() {
       if (e !== 0)
         setProblem({
           en: `The trip kept here could not be read (${e}). Bring the pet back from the game.`,
-          zh: `这里保存的旅程读不出来（${e}）。请在游戏里把宠物叫回来。`,
+          zh: zhText`这里保存的旅程读不出来（${e}）。请在游戏里把宠物叫回来。`,
         });
     }
     const inbox = localStorage.getItem(INBOX_KEY);
@@ -167,7 +168,7 @@ export function HandheldApp() {
       if (e === 0) {
         localStorage.setItem(DEVICE_KEY, JSON.stringify({ packet: inbox, log: "" }));
         localStorage.removeItem(INBOX_KEY);
-      } else setProblem({ en: `The pet's packet was refused (${e}).`, zh: `宠物的数据被拒收了（${e}）。` });
+      } else setProblem({ en: `The pet's packet was refused (${e}).`, zh: zhText`宠物的数据被拒收了（${e}）。` });
     }
     setReady(!!x.hh_ready());
   }, []);

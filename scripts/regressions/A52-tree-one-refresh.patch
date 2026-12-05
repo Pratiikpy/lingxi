@@ -1,7 +1,9 @@
+diff --git a/services/api/src/routes/chainReads.ts b/services/api/src/routes/chainReads.ts
+index 3d78992a..f5ca201e 100644
 --- a/services/api/src/routes/chainReads.ts
 +++ b/services/api/src/routes/chainReads.ts
-@@ -99,8 +99,7 @@
-     pets.map((p) => `${names.get(p.id)?.name ?? ""}:${colours.get(p.id)?.colour ?? 0}`).join("|");
+@@ -124,8 +124,7 @@ export function withTree(
+     pets.map((p) => `${names.get(p.id)?.name ?? ""}:${colours.get(p.id)?.colour ?? 0}:${founderOf(p.id)}`).join("|");
    app.get("/api/tree", async (c) => {
      const pets = indexer.pets();
 -    refreshing ??= refresh(pets).finally(() => (refreshing = null));

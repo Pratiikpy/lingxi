@@ -18,6 +18,7 @@ import { buyEggs, checkWallet, founderProblem, foundersOn, readEggs, readSale, u
 import { Sprite } from "../Sprite";
 import { problemText } from "./founderWords";
 import "./founders.css";
+import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -109,7 +110,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
         text: got.eggs.length
           ? L(
               `This wallet holds founder egg${got.eggs.length > 1 ? "s" : ""} ${got.eggs.map((n) => `#${n}`).join(", ")}.`,
-              `这个钱包里有创始蛋 ${got.eggs.map((n) => `#${n}`).join("、")}。`,
+              zhText`这个钱包里有创始蛋 ${got.eggs.map((n) => `#${n}`).join("、")}。`,
             )
           : L("This wallet holds no unused founder egg.", "这个钱包里没有未用的创始蛋。"),
       });
@@ -133,7 +134,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
               ? L("Finding your holder proof (nothing to sign)…", "正在找你的持有人证明（不用签名）……")
               : L(
                   `Confirm in your wallet: ${okb(sale.price * BigInt(q))} OKB plus a small network fee.`,
-                  `请在钱包里确认：${okb(sale.price * BigInt(q))} OKB，另加一点网络费。`,
+                  zhText`请在钱包里确认：${okb(sale.price * BigInt(q))} OKB，另加一点网络费。`,
                 ),
         ),
       );
@@ -143,7 +144,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
         tx: out.tx,
         text: L(
           `Founder egg${out.eggs.length > 1 ? "s" : ""} ${out.eggs.map((n) => `#${n}`).join(" and ")} ${out.eggs.length > 1 ? "are" : "is"} yours${out.holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
-          `创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
+          zhText`创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
         ),
       });
     } catch (e) {
@@ -159,15 +160,18 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
     : sale.phase === "before"
       ? L(
           `Opens ${when(sale.opens, lang)}. The first day is for TapeOut holders; everyone from ${when(sale.holderEnds, lang)}.`,
-          `${when(sale.opens, lang)} 开售。第一天只给 TapeOut 持有人；${when(sale.holderEnds, lang)} 起人人都能买。`,
+          zhText`${when(sale.opens, lang)} 开售。第一天只给 TapeOut 持有人；${when(sale.holderEnds, lang)} 起人人都能买。`,
         )
       : sale.phase === "holders"
         ? L(
             `Holders' day: until ${when(sale.holderEnds, lang)}, for TapeOut holders (a Test1, a Rig, or BEM or FAB at the snapshot). Then everyone, until ${when(sale.closes, lang)}.`,
-            `持有人首日：到 ${when(sale.holderEnds, lang)} 为止，只给 TapeOut 持有人（Test1、矿机，或快照时的 BEM、FAB）。之后人人都能买，到 ${when(sale.closes, lang)}。`,
+            zhText`持有人首日：到 ${when(sale.holderEnds, lang)} 为止，只给 TapeOut 持有人（Test1、矿机，或快照时的 BEM、FAB）。之后人人都能买，到 ${when(sale.closes, lang)}。`,
           )
         : sale.phase === "open"
-          ? L(`Open to everyone until ${when(sale.closes, lang)}.`, `人人都能买，到 ${when(sale.closes, lang)} 结束。`)
+          ? L(
+              `Open to everyone until ${when(sale.closes, lang)}.`,
+              zhText`人人都能买，到 ${when(sale.closes, lang)} 结束。`,
+            )
           : L("The sale has closed. Eggs never sold were never made.", "发售已经结束。没卖出的蛋从来没有造出来。");
   const soldOut = !!sale && sale.left === 0 && sale.phase !== "closed";
   // a wallet known here that has bought its cap is not offered another egg (F3): it is told so instead
@@ -185,7 +189,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
             {L("Founder egg", "创始蛋")}
             {sale && (
               <span className="founder-left">
-                {L(` · ${sale.left} of ${sale.supply} left`, ` · 还剩 ${sale.left} / ${sale.supply}`)}
+                {L(` · ${sale.left} of ${sale.supply} left`, zhText` · 还剩 ${sale.left} / ${sale.supply}`)}
               </span>
             )}
           </p>
@@ -211,8 +215,8 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
       ) : (
         <>
           <p className="founder-terms">
-            <b>{L(`${okb(sale.price)} OKB each`, `每颗 ${okb(sale.price)} OKB`)}</b>
-            <span>{L(` · at most ${sale.perWallet} per wallet`, ` · 每个钱包最多 ${sale.perWallet} 颗`)}</span>
+            <b>{L(`${okb(sale.price)} OKB each`, zhText`每颗 ${okb(sale.price)} OKB`)}</b>
+            <span>{L(` · at most ${sale.perWallet} per wallet`, zhText` · 每个钱包最多 ${sale.perWallet} 颗`)}</span>
           </p>
           <p className={`small founder-phase phase-${sale.phase}`}>
             {soldOut ? problemText("soldOut", lang) : phaseLine}
@@ -237,7 +241,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
             <p className="small founder-full" role="status">
               {L(
                 `This wallet has bought its ${sale.perWallet} founder eggs, as many as one wallet may buy.`,
-                `这个钱包已经买了 ${sale.perWallet} 颗创始蛋，到了每个钱包的上限。`,
+                zhText`这个钱包已经买了 ${sale.perWallet} 颗创始蛋，到了每个钱包的上限。`,
               )}
             </p>
           ) : (
@@ -265,11 +269,11 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
                     : sale.phase === "holders"
                       ? L(
                           `Buy as a holder · ${okb(sale.price * BigInt(q))} OKB`,
-                          `持有人购买 · ${okb(sale.price * BigInt(q))} OKB`,
+                          zhText`持有人购买 · ${okb(sale.price * BigInt(q))} OKB`,
                         )
                       : L(
                           `Buy ${q} egg${q > 1 ? "s" : ""} · ${okb(sale.price * BigInt(q))} OKB`,
-                          `买 ${q} 颗 · ${okb(sale.price * BigInt(q))} OKB`,
+                          zhText`买 ${q} 颗 · ${okb(sale.price * BigInt(q))} OKB`,
                         )}
                 </button>
               </div>
@@ -281,11 +285,11 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
                 <>
                   {L(
                     `Your wallet holds egg${held.length > 1 ? "s" : ""} ${held.map((n) => `#${n}`).join(", ")}.`,
-                    `你的钱包里有蛋 ${held.map((n) => `#${n}`).join("、")}。`,
+                    zhText`你的钱包里有蛋 ${held.map((n) => `#${n}`).join("、")}。`,
                   )}{" "}
                   {onUse && first !== undefined && (
                     <button type="button" className="link" onClick={() => (play("tap"), onUse(first))}>
-                      {L(`Hatch from egg #${first}`, `从创始蛋 #${first} 孵化`)}
+                      {L(`Hatch from egg #${first}`, zhText`从创始蛋 #${first} 孵化`)}
                     </button>
                   )}
                 </>

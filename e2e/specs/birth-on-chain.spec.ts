@@ -389,12 +389,12 @@ test("a consent given in a room is listed from X Layer and can be withdrawn (en 
   await dismiss(b.page);
   const panel = await consentsPanel(b.page);
   await expect(panel.locator(".fam-consent-list li")).toHaveCount(1);
-  await expect(panel).toContainText("可以和Tofu养一只小宝宝");
+  await expect(panel).toContainText("可以和 Tofu 养一只小宝宝");
   await b.page.screenshot({ path: test.info().outputPath("consent-listed-zh-dark-desktop.png") });
 
   // withdrawn with Tofu's owner's wallet: gone from X Layer and from the list
   await panel.getByRole("button", { name: "撤回" }).click();
-  await expect(panel, "withdrawn, none stands").toContainText("没有钱包能不经再次同意就和Tofu在链上养小宝宝。", {
+  await expect(panel, "withdrawn, none stands").toContainText("没有钱包能不经再次同意就和 Tofu 在链上养小宝宝。", {
     timeout: 240_000,
   });
   expect(await consentOnChain(fork, petB, walletOf(run, a)), "withdrawn on chain").toBe(false);

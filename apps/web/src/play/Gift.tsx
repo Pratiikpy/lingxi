@@ -38,6 +38,7 @@ import { saveWrite } from "../game/saveRuntime";
 import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { watchLinks } from "../game/linkWatch";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 const OPENED_KEY = "lingxi.gifts.opened.v1";
@@ -103,7 +104,7 @@ export function SendGiftPanel({ pet }: { pet: Pet }) {
         <p className="label">{lang === "zh" ? "礼物包好了" : "Gift wrapped"}</p>
         <p className="small">
           {lang === "zh"
-            ? `把这个链接发给朋友，${pet.name}会把礼物送过去。`
+            ? zhText`把这个链接发给朋友，${pet.name}会把礼物送过去。`
             : `Send this link to a friend and ${pet.name} will carry the gift to them.`}
         </p>
         <div className="row">
@@ -121,7 +122,7 @@ export function SendGiftPanel({ pet }: { pet: Pet }) {
               try {
                 if (navigator.share)
                   await navigator.share({
-                    title: lang === "zh" ? `${pet.name}送来的礼物` : `A gift from ${pet.name}`,
+                    title: lang === "zh" ? zhText`${pet.name}送来的礼物` : `A gift from ${pet.name}`,
                     url: link,
                   });
                 else {
@@ -170,14 +171,14 @@ export function SendGiftPanel({ pet }: { pet: Pet }) {
         <span>
           {carried === 0
             ? lang === "zh"
-              ? `放一颗蛋：${pet.name}的弟弟妹妹`
+              ? zhText`放一颗蛋：${pet.name}的弟弟妹妹`
               : `Add an egg: a little sibling of ${pet.name}`
             : carried < pet.lessons.length
               ? lang === "zh"
-                ? `放一颗蛋：${pet.name}的弟弟妹妹，带着你教过${pet.name}的前${carried}课（一颗蛋最多装这么多）`
+                ? zhText`放一颗蛋：${pet.name}的弟弟妹妹，带着你教过${pet.name}的前${carried}课（一颗蛋最多装这么多）`
                 : `Add an egg: a little sibling of ${pet.name}, carrying the first ${carried} of the ${pet.lessons.length} lessons you taught it (as many as an egg holds)`
               : lang === "zh"
-                ? `放一颗蛋：${pet.name}的弟弟妹妹，带着你教过${pet.name}的${carried}课`
+                ? zhText`放一颗蛋：${pet.name}的弟弟妹妹，带着你教过${pet.name}的${carried}课`
                 : `Add an egg: a little sibling of ${pet.name}, carrying the ${carried} lesson${carried === 1 ? "" : "s"} you taught it`}
         </span>
       </label>
@@ -326,7 +327,7 @@ export function GiftArrival() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <h3>{lang === "zh" ? `${gift.from.name}送来一份礼物` : `${gift.from.name} brought you a gift`}</h3>
+        <h3>{lang === "zh" ? zhText`${gift.from.name}送来一份礼物` : `${gift.from.name} brought you a gift`}</h3>
         <div className="gift-stage">
           <motion.div
             className="gift-carrier"
@@ -366,7 +367,7 @@ export function GiftArrival() {
                 {gift.egg && (
                   <li>
                     {lang === "zh"
-                      ? `一颗蛋：${gift.from.name}的弟弟妹妹`
+                      ? zhText`一颗蛋：${gift.from.name}的弟弟妹妹`
                       : `An egg: a little sibling of ${gift.from.name}`}
                   </li>
                 )}
@@ -435,7 +436,7 @@ export function GiftArrival() {
               <p className="small">
                 {gift.egg!.lessons.length
                   ? lang === "zh"
-                    ? `它已经会${gift.egg!.lessons.length}课，是${gift.from.name}的主人教的。`
+                    ? zhText`它已经会${gift.egg!.lessons.length}课，是${gift.from.name}的主人教的。`
                     : `It already knows ${gift.egg!.lessons.length} lesson${gift.egg!.lessons.length === 1 ? "" : "s"}, taught by ${gift.from.name}'s owner.`
                   : lang === "zh"
                     ? "它什么都还没学，等你来教。"

@@ -5,6 +5,7 @@ import { useLang } from "../i18n";
 import { liveAvailable, playerId, useLive } from "../game/live";
 import { play } from "../game/sound";
 import { Icon, type IconName } from "./icons";
+import { zhText } from "../i18n/spaced";
 
 const EMOTES: Array<[string, IconName, string]> = [
   ["wave", "hand", "wave"],
@@ -65,7 +66,7 @@ export function SocialBar({ here, onPick }: { here: HereOne[]; onPick: (id: stri
         aria-haspopup="dialog"
         onClick={() => (play("tap"), setOpen(!open))}
       >
-        {lang === "zh" ? `${here.length} 位朋友在这里` : `${here.length} here`}
+        {lang === "zh" ? zhText`${here.length} 位朋友在这里` : `${here.length} here`}
       </button>
       {open && (
         <div ref={list} className="here-list" role="dialog" aria-label={title}>

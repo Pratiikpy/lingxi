@@ -19,6 +19,7 @@ import "./tree.css";
 import { sitePage } from "@lingxi/chain/site";
 import { API_BASE } from "../game/apiBase";
 import { readJson } from "../game/readJson";
+import { zhText } from "../i18n/spaced";
 
 const API = API_BASE;
 const TX = (tx: string) => `https://www.oklink.com/xlayer/tx/${tx}`;
@@ -197,7 +198,7 @@ export function TreeApp() {
           <p className="small tl-indexed">
             {L(
               `Read up to X Layer block ${data.indexedTo.toLocaleString("en")}.`,
-              `已读到 X Layer 第 ${data.indexedTo.toLocaleString("en")} 个区块。`,
+              zhText`已读到 X Layer 第 ${data.indexedTo.toLocaleString("en")} 个区块。`,
             )}
           </p>
 
@@ -223,7 +224,7 @@ export function TreeApp() {
               </button>
             </div>
             {picked && !chosen && (
-              <p className="small">{L(`No pet #${picked} on chain yet.`, `链上还没有 #${picked} 号宠物。`)}</p>
+              <p className="small">{L(`No pet #${picked} on chain yet.`, zhText`链上还没有 #${picked} 号宠物。`)}</p>
             )}
             {chosen && (
               <div className="tl-chosen">
@@ -255,22 +256,22 @@ export function TreeApp() {
                     {chosen.parents
                       ? L(
                           `Generation ${chosen.generation + 1}, the little one of ${nameOf(chosen.parents[0])} and ${nameOf(chosen.parents[1])}.`,
-                          `第 ${chosen.generation + 1} 代，是${nameOf(chosen.parents[0])}和${nameOf(chosen.parents[1])}的小宝宝。`,
+                          zhText`第 ${chosen.generation + 1} 代，是${nameOf(chosen.parents[0])}和${nameOf(chosen.parents[1])}的小宝宝。`,
                         )
                       : L(
                           `Generation 1, hatched from a ${LINES[chosen.line] ?? "gentle"} egg.`,
-                          `始祖：第 1 代，从${["温柔", "勇敢", "好奇"][chosen.line] ?? "温柔"}的蛋里孵出来。`,
+                          zhText`始祖：第 1 代，从${["温柔", "勇敢", "好奇"][chosen.line] ?? "温柔"}的蛋里孵出来。`,
                         )}
                     {chosen.ancestors.length > 2
                       ? L(
                           ` Descended from ${chosen.ancestors.map(nameOf).join(", ")}.`,
-                          ` 祖先：${chosen.ancestors.map(nameOf).join("、")}。`,
+                          zhText` 祖先：${chosen.ancestors.map(nameOf).join("、")}。`,
                         )
                       : ""}
                     {chosen.children.length
                       ? L(
                           ` Parent of ${chosen.children.map(nameOf).join(", ")}.`,
-                          ` 孩子：${chosen.children.map(nameOf).join("、")}。`,
+                          zhText` 孩子：${chosen.children.map(nameOf).join("、")}。`,
                         )
                       : ""}
                   </p>
@@ -372,5 +373,5 @@ export function TreeApp() {
 /** A founder's mark beside its name (plan 47 A3): its number, in the dawn shell's rose. */
 function FounderTag({ n }: { n: number }) {
   const lang = useLang((s) => s.lang);
-  return <span className="tl-founder">{lang === "zh" ? `创始 #${n}` : `Founder #${n}`}</span>;
+  return <span className="tl-founder">{lang === "zh" ? zhText`创始 #${n}` : `Founder #${n}`}</span>;
 }

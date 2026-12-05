@@ -40,11 +40,12 @@ import { play } from "../../game/sound";
 import "../arena.css";
 import "../rewind.css";
 import { type Lang, OPEN, RULE_SOURCE } from "./shared";
+import { zhText } from "../../i18n/spaced";
 
 /** Why a move made differs from the move the brain chose: not enough stamina, or a pounce slipped into a tap. */
 export function changedNote(chose: number, made: Move, lang: Lang): string {
   return lang === "zh"
-    ? `大脑选了${MOVE_LABEL.zh[chose]}，但${made === "rest" ? "力气不够出这一招，只能休息" : "扑空了，变成轻拍"}。`
+    ? zhText`大脑选了${MOVE_LABEL.zh[chose]}，但${made === "rest" ? "力气不够出这一招，只能休息" : "扑空了，变成轻拍"}。`
     : `Its brain chose ${MOVE_LABEL.en[chose]}, but ${made === "rest" ? "it did not have the stamina for that, so it rested" : "the pounce slipped into a tap"}.`;
 }
 
@@ -71,21 +72,23 @@ export function exchangeLine(e: Exchange, names: [string, string], lang: Lang): 
   switch (e.kind) {
     case "guarded":
       return zh
-        ? `${oth}扑进了${fav}${e.timed ? "及时的" : ""}防守：${oth}一个踉跄，被反弹了 ${e.back} 点。`
+        ? zhText`${oth}扑进了${fav}${e.timed ? "及时的" : ""}防守：${oth}一个踉跄，被反弹了 ${e.back} 点。`
         : `${oth} pounced into ${fav}'s ${e.timed ? "well-timed " : ""}guard: ${oth} staggered and took ${e.back} back.`;
     case "dodged":
       return zh
-        ? `${fav}干净利落地躲开了${oth}的扑击，反击 ${e.back} 点。`
+        ? zhText`${fav}干净利落地躲开了${oth}的扑击，反击 ${e.back} 点。`
         : `${fav} dodged ${oth}'s pounce cleanly and hit back for ${e.back}.`;
     case "caught":
-      return zh ? `${oth}想躲开${fav}的扑击，却被扑个正着。` : `${oth} tried to dodge ${fav}'s pounce and was caught.`;
+      return zh
+        ? zhText`${oth}想躲开${fav}的扑击，却被扑个正着。`
+        : `${oth} tried to dodge ${fav}'s pounce and was caught.`;
     case "punished":
       return zh
-        ? `${fav}趁${oth}${OPEN[e.open].zh}时扑过去，多造成 ${SPAR_PUNISH} 点。`
+        ? zhText`${fav}趁${oth}${OPEN[e.open].zh}时扑过去，多造成 ${SPAR_PUNISH} 点。`
         : `${fav} pounced while ${oth} was ${OPEN[e.open].en}: ${SPAR_PUNISH} extra damage.`;
     case "feint":
       return zh
-        ? `${fav}的卖萌绕过了${oth}的防守，造成 ${e.hit} 点。`
+        ? zhText`${fav}的卖萌绕过了${oth}的防守，造成 ${e.hit} 点。`
         : `${fav}'s charm slipped past ${oth}'s guard for ${e.hit}.`;
   }
 }
@@ -155,7 +158,7 @@ export function FightRewind({
   return (
     <div className="sp-why">
       <p className="label">
-        {lang === "zh" ? `回看：${pet.name}每一招为什么这么出` : `Rewind: why ${pet.name} made each move`}
+        {lang === "zh" ? zhText`回看：${pet.name}每一招为什么这么出` : `Rewind: why ${pet.name} made each move`}
       </p>
       <div className="sp-why-rounds" role="radiogroup" aria-label={lang === "zh" ? "回合" : "Rounds"}>
         {why.map((wi, i) => (
@@ -175,7 +178,7 @@ export function FightRewind({
       <div className="rw-card">
         <p className="rw-say" style={{ borderColor: WANT_COLORS[w.want] }}>
           {lang === "zh"
-            ? `第 ${k + 1} 回合：${MOVE_LABEL.zh[MOVES.indexOf(round.moves[0])]}`
+            ? zhText`第 ${k + 1} 回合：${MOVE_LABEL.zh[MOVES.indexOf(round.moves[0])]}`
             : `Round ${k + 1}: ${MOVE_LABEL.en[MOVES.indexOf(round.moves[0])]}`}
           {changed && <span>{changedNote(w.want, round.moves[0], lang)}</span>}
         </p>
@@ -229,11 +232,11 @@ export function ReplayResult({
   const title =
     result.winner === 0
       ? lang === "zh"
-        ? `${self.name}赢了`
+        ? zhText`${self.name}赢了`
         : `${self.name} won`
       : result.winner === 1
         ? lang === "zh"
-          ? `${partner.name.zh}赢了`
+          ? zhText`${partner.name.zh}赢了`
           : `${partner.name.en} won`
         : lang === "zh"
           ? "平手"
@@ -253,7 +256,7 @@ export function ReplayResult({
       </p>
       <p className="small sp-fp">
         {lang === "zh"
-          ? `回放指纹 ${result.digest} · 种子 ${result.seed}`
+          ? zhText`回放指纹 ${result.digest} · 种子 ${result.seed}`
           : `Replay ${result.digest} · seed ${result.seed}`}
       </p>
       <div className="row">

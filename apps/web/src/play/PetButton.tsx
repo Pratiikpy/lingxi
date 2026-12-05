@@ -13,6 +13,7 @@ import { useLang, useT, type Key } from "../i18n";
 import { now } from "../game/gameClock";
 import { takeHatched } from "./afterHatch";
 import { petSpoken } from "./petSpoken";
+import { zhText } from "../i18n/spaced";
 
 /** The quietest a change is read out: one announcement in this many milliseconds at most. */
 export const SPEAK_EVERY_MS = 8_000;
@@ -96,7 +97,7 @@ export function PetButton({ pet, stage, onPat }: { pet: Pet; stage: DrawnStage; 
         type="button"
         className="pet-button"
         style={place ?? undefined}
-        aria-label={zh ? `摸摸${pet.name}` : `Pat ${pet.name}`}
+        aria-label={zh ? zhText`摸摸${pet.name}` : `Pat ${pet.name}`}
         aria-describedby="pet-words"
         onClick={onPat}
       >

@@ -36,6 +36,7 @@ import { Chips } from "./parts";
 import { chipsFor } from "./ruleText";
 import { Builder } from "./teach/Ways";
 import "./village.css";
+import { zhText } from "../i18n/spaced";
 
 /** The village pet's name in each language. */
 export const SPROUT = { en: "Sprout", zh: "小苗" } as const;
@@ -50,7 +51,7 @@ function until(ms: number, zh: boolean): string {
   const d = Math.floor(m / 1440);
   const h = Math.floor((m % 1440) / 60);
   const min = m % 60;
-  if (zh) return d > 0 ? `${d} 天 ${h} 小时` : h > 0 ? `${h} 小时 ${min} 分` : `${min} 分钟`;
+  if (zh) return d > 0 ? zhText`${d} 天 ${h} 小时` : h > 0 ? zhText`${h} 小时 ${min} 分` : zhText`${min} 分钟`;
   return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${min}m` : `${min}m`;
 }
 
@@ -84,9 +85,9 @@ const REFUSAL: Record<VillageRefusal, { en: string; zh: string }> = {
   full: { en: "The board is full this week: 40 proposals.", zh: "本周公告板满了：40 条提议。" },
   duplicate: {
     en: `${SPROUT.en} already knows that, or someone proposed it this week. Vote for theirs.`,
-    zh: `${SPROUT.zh}已经会了，或本周有人提过了。给那条投票吧。`,
+    zh: zhText`${SPROUT.zh}已经会了，或本周有人提过了。给那条投票吧。`,
   },
-  tooBig: { en: `That would make ${SPROUT.en}'s brain too big.`, zh: `这会让${SPROUT.zh}的大脑太大。` },
+  tooBig: { en: `That would make ${SPROUT.en}'s brain too big.`, zh: zhText`这会让${SPROUT.zh}的大脑太大。` },
   tooNew: {
     en: "Your vote counts two days after you first open the board.",
     zh: "第一次打开公告板两天后，你的票才算数。",
@@ -201,7 +202,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
       say(
         r,
         r.ok && r.verified
-          ? L(`Voted, marked verified as ${pet.name}'s keeper.`, `已投票，并以${pet.name}照顾者的身份认证。`)
+          ? L(`Voted, marked verified as ${pet.name}'s keeper.`, zhText`已投票，并以${pet.name}照顾者的身份认证。`)
           : L("Voted. Thank you.", "已投票，谢谢。"),
       );
     } catch (e) {
@@ -252,26 +253,26 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   return (
     <div className="village">
       <header className="village-week">
-        <p className="eyebrow">{L(`Week ${view.label}`, `${view.label} 周`)}</p>
+        <p className="eyebrow">{L(`Week ${view.label}`, zhText`${view.label} 周`)}</p>
         <p className="village-phase">
           {view.phase === "propose"
             ? L(
                 `Proposals close in ${until(view.votes - view.now, false)}. Then everyone votes.`,
-                `提议还有 ${until(view.votes - view.now, true)} 截止，然后大家投票。`,
+                zhText`提议还有 ${until(view.votes - view.now, true)} 截止，然后大家投票。`,
               )
             : view.phase === "vote"
               ? L(
                   `Voting closes in ${until(view.closes - view.now, false)}.`,
-                  `投票还有 ${until(view.closes - view.now, true)} 截止。`,
+                  zhText`投票还有 ${until(view.closes - view.now, true)} 截止。`,
                 )
               : view.learned
                 ? L(
                     `Voting has closed and ${name} has learned this week's winner. A new week opens on Monday.`,
-                    `投票已截止，${name}已经学会了这周的第一名。周一开始新的一周。`,
+                    zhText`投票已截止，${name}已经学会了这周的第一名。周一开始新的一周。`,
                   )
                 : L(
                     `Voting has closed. ${name} is learning this week's winner now.`,
-                    `投票已截止，${name}正在学这周的第一名。`,
+                    zhText`投票已截止，${name}正在学这周的第一名。`,
                   )}
         </p>
       </header>
@@ -280,7 +281,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
         <p className="village-msg">
           {L(
             `This is the on-chain copy of the game, so the board is read only here. Open lingxi.knole.me to propose and vote for what ${SPROUT.en} learns.`,
-            `这是游戏的链上副本，公告板在这里只能看。打开 lingxi.knole.me 来提议和投票，决定${SPROUT.zh}学什么。`,
+            zhText`这是游戏的链上副本，公告板在这里只能看。打开 lingxi.knole.me 来提议和投票，决定${SPROUT.zh}学什么。`,
           )}
         </p>
       )}
@@ -299,7 +300,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             <p className="small">{REFUSAL.tooMany[zh ? "zh" : "en"]}</p>
           ) : draft ? (
             <div className="village-draft">
-              <p className="label">{L(`Teach ${name}:`, `教${name}：`)}</p>
+              <p className="label">{L(`Teach ${name}:`, zhText`教${name}：`)}</p>
               <div className="rule-preview">
                 <Chips {...chipsFor(sprout.program, draft, zh ? "zh" : "en")} />
               </div>
@@ -316,7 +317,10 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             <Builder name={name} onPropose={setDraft} submit={L("Look at it", "看一看")} />
           ) : (
             <button type="button" className="btn primary" onClick={() => setBuilding(true)}>
-              {L(`Propose a lesson for ${name} (${left} left this week)`, `给${name}提一条课（本周还能提 ${left} 条）`)}
+              {L(
+                `Propose a lesson for ${name} (${left} left this week)`,
+                zhText`给${name}提一条课（本周还能提 ${left} 条）`,
+              )}
             </button>
           )}
         </section>
@@ -328,7 +332,10 @@ export function VillageBoard({ pet }: { pet: Pet }) {
           <p className="small">
             {view.phase === "propose"
               ? L("No proposals yet. Be the first.", "还没有提议，来提第一条吧。")
-              : L(`No one proposed this week, so ${name} keeps its brain.`, `本周没有人提议，${name}的大脑不变。`)}
+              : L(
+                  `No one proposed this week, so ${name} keeps its brain.`,
+                  zhText`本周没有人提议，${name}的大脑不变。`,
+                )}
           </p>
         ) : (
           <ol className="village-list">
@@ -342,7 +349,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                   <p className="small village-count">
                     {L(
                       `${p.votes} vote${p.votes === 1 ? "" : "s"}, ${p.verified} verified`,
-                      `${p.votes} 票，其中 ${p.verified} 张认证`,
+                      zhText`${p.votes} 票，其中 ${p.verified} 张认证`,
                     )}
                     {mine(p.id) && L(" · yours", " · 你提的")}
                     {votedThis && L(" · your vote", " · 你投的")}
@@ -361,7 +368,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
           <p className="small">
             {L(
               `Your vote counts in ${until(canVoteAt - view.now, false)}: a new voter waits two days, so one person cannot make many voters.`,
-              `你的票 ${until(canVoteAt - view.now, true)} 后才算数：新投票人要等两天，免得一个人变出很多投票人。`,
+              zhText`你的票 ${until(canVoteAt - view.now, true)} 后才算数：新投票人要等两天，免得一个人变出很多投票人。`,
             )}
           </p>
         )}
@@ -370,24 +377,24 @@ export function VillageBoard({ pet }: { pet: Pet }) {
             <input type="checkbox" checked={verify} onChange={(e) => setVerify(e.target.checked)} />
             {L(
               `Mark my vote verified: ${pet.name} is kept on X Layer, and its keeper signs too (free, no transaction).`,
-              `认证我的票：${pet.name}在 X Layer 上，它的照顾者也签名（免费，不发交易）。`,
+              zhText`认证我的票：${pet.name}在 X Layer 上，它的照顾者也签名（免费，不发交易）。`,
             )}
           </label>
         )}
       </section>
 
-      <section aria-label={L(`What ${name} knows`, `${name}会的`)}>
+      <section aria-label={L(`What ${name} knows`, zhText`${name}会的`)}>
         <h3 className="village-h">
           {L(
             `${name} knows ${view.lessons.length} of ${VILLAGE_LESSONS} lessons`,
-            `${name}会 ${view.lessons.length} 条课（最多 ${VILLAGE_LESSONS} 条）`,
+            zhText`${name}会 ${view.lessons.length} 条课（最多 ${VILLAGE_LESSONS} 条）`,
           )}
         </h3>
         {view.lessons.length === 0 ? (
           <p className="small">
             {L(
               `${name} still has only the gentle starter brain. The first winner will be its first lesson.`,
-              `${name}现在只有温柔系的初始大脑。第一个获胜的提议会是它的第一课。`,
+              zhText`${name}现在只有温柔系的初始大脑。第一个获胜的提议会是它的第一课。`,
             )}
           </p>
         ) : (
@@ -429,7 +436,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                 <p>
                   <b>{w.label}</b>{" "}
                   {w.winner
-                    ? L(`${w.votes} votes from ${w.voters} voters.`, `${w.voters} 人投了 ${w.votes} 票。`)
+                    ? L(`${w.votes} votes from ${w.voters} voters.`, zhText`${w.voters} 人投了 ${w.votes} 票。`)
                     : L("No winner; the brain stayed.", "没有获胜者，大脑不变。")}
                 </p>
                 {w.winner && w.lessons[0] && (
@@ -457,7 +464,7 @@ function WeekProofs({ w, L }: { w: VillageWeek; L: (en: string, zh: string) => s
   links.push({ href: `${API_BASE}/api/village/tally/${w.week}`, text: L("tally file", "计票文件") });
   return (
     <p className="small village-proofs">
-      {w.circuitId && <span>{L(`circuit #${w.circuitId}`, `#${w.circuitId} 号电路`)} · </span>}
+      {w.circuitId && <span>{L(`circuit #${w.circuitId}`, zhText`#${w.circuitId} 号电路`)} · </span>}
       {links.map((l, i) => (
         <span key={l.href}>
           {i > 0 && " · "}

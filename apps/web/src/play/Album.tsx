@@ -37,6 +37,7 @@ import { Sprite } from "./Sprite";
 import { noteTally } from "../game/tally";
 import { useWorld } from "../game/world";
 import { saveWrite } from "../game/saveRuntime";
+import { zhText } from "../i18n/spaced";
 
 const KEY = "lingxi.album.v1";
 const PALETTES: Record<Visitor["look"]["palette"], Palette> = {
@@ -216,7 +217,7 @@ export function AlbumPanel() {
   return (
     <div className="chainpanel album">
       <p className="label">
-        {L(`Visitor album · ${met} of ${VISITORS.length}`, `访客相册 · ${met} / ${VISITORS.length}`)}
+        {L(`Visitor album · ${met} of ${VISITORS.length}`, zhText`访客相册 · ${met} / ${VISITORS.length}`)}
       </p>
       <p className="small">
         {L(
@@ -237,7 +238,7 @@ export function AlbumPanel() {
                 {e
                   ? L(
                       `${e.count} ${e.count === 1 ? "visit" : "visits"} · first ${new Date(e.first).toLocaleDateString("en", { month: "short", day: "numeric" })}`,
-                      `来过 ${e.count} 次 · 第一次 ${new Date(e.first).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}`,
+                      zhText`来过 ${e.count} 次 · 第一次 ${new Date(e.first).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })}`,
                     )
                   : v.rarity === "epic"
                     ? L("once a season", "一季一遇")
@@ -258,7 +259,7 @@ export function AlbumPanel() {
                     ? e.count < 3
                       ? L(`keepsake at visit 3`, `第 3 次来时留纪念品`)
                       : L(`another at visit 10`, `第 10 次来时再留一件`)
-                    : L(`old friends at visit ${FRIENDSHIP_VISITS}`, `第 ${FRIENDSHIP_VISITS} 次来就是老朋友了`)}
+                    : L(`old friends at visit ${FRIENDSHIP_VISITS}`, zhText`第 ${FRIENDSHIP_VISITS} 次来就是老朋友了`)}
                 </span>
               )}
             </li>

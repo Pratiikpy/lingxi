@@ -11,6 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLang } from "../i18n";
 import { useRulesCheck } from "../game/rulesCheck";
 import "./rules-mark.css";
+import { zhText } from "../i18n/spaced";
 
 const SHOW_MS = 5000;
 /** The set of rules whose mark the player has already seen, by their circuit ids. */
@@ -90,7 +91,7 @@ export function RulesMark() {
   const proof = "verify.html#rules";
   const verified = L(
     `Rules verified on X Layer · ${checks.length} circuits`,
-    `规则已在 X Layer 上核对 · ${checks.length} 个电路`,
+    zhText`规则已在 X Layer 上核对 · ${checks.length} 个电路`,
   );
   return (
     <>
@@ -118,7 +119,9 @@ export function RulesMark() {
             {/* R21: where the lane is narrow the mark keeps to one line: the count steps out of sight, not out of its name */}
             <span>
               {L("Rules verified on X Layer", "规则已在 X Layer 上核对")}
-              <span className="rules-count">{L(` · ${checks.length} circuits`, ` · ${checks.length} 个电路`)}</span>
+              <span className="rules-count">
+                {L(` · ${checks.length} circuits`, zhText` · ${checks.length} 个电路`)}
+              </span>
             </span>
           </motion.a>
         )}
@@ -137,7 +140,7 @@ export function RulesMark() {
             <span>
               {L(
                 `${bad.length === 1 ? "A rule here differs" : `${bad.length} rules here differ`} from ${bad.length === 1 ? "its circuit" : "their circuits"} on X Layer: ${bad.map((c) => c.name).join(", ")}. `,
-                `这里有 ${bad.length} 条规则和 X Layer 上的电路不一致：${bad.map((c) => c.name).join("、")}。`,
+                zhText`这里有 ${bad.length} 条规则和 X Layer 上的电路不一致：${bad.map((c) => c.name).join("、")}。`,
               )}
               <a href={proof} target="_blank" rel="noopener">
                 {L("See which", "查看详情")}

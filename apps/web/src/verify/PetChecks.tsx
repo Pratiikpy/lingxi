@@ -8,6 +8,7 @@ import { beatsOutrunChain, diaryText } from "@lingxi/game";
 import type { Row } from "./checks";
 import type { DiaryCheck } from "./diaryCheck";
 import { T, viaText } from "./verifyText";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -54,7 +55,7 @@ export function FullCheckPanel({
           </div>
           <p className="v-note">
             {all.done.toLocaleString()} / 65,536{" "}
-            {all.bad ? (lang === "zh" ? `· ${all.bad} 处不一致` : `· ${all.bad} differ`) : ""}{" "}
+            {all.bad ? (lang === "zh" ? zhText`· ${all.bad} 处不一致` : `· ${all.bad} differ`) : ""}{" "}
             <button type="button" className="v-link" onClick={onStop}>
               {lang === "zh" ? "停止" : "Stop"}
             </button>
@@ -69,14 +70,14 @@ export function FullCheckPanel({
         <p className={all.bad === 0 && !all.stopped ? "v-ok" : "v-bad"}>
           {all.stopped
             ? lang === "zh"
-              ? `已停止：核对了 ${all.done.toLocaleString()} 种，${all.bad} 处不一致。`
+              ? zhText`已停止：核对了 ${all.done.toLocaleString()} 种，${all.bad} 处不一致。`
               : `Stopped: ${all.done.toLocaleString()} checked, ${all.bad} differ.`
             : all.bad === 0
               ? lang === "zh"
-                ? `65,536 种输入全部一致（${all.secs} 秒）。在这份记忆下，它每一个可能的念头都和链上处理器相同。`
+                ? zhText`65,536 种输入全部一致（${all.secs} 秒）。在这份记忆下，它每一个可能的念头都和链上处理器相同。`
                 : `All 65,536 inputs match (${all.secs}s). At this memory, every thought it could possibly have is the processor's own.`
               : lang === "zh"
-                ? `${all.bad} 种输入不一致，第一个是 ${all.first}。`
+                ? zhText`${all.bad} 种输入不一致，第一个是 ${all.first}。`
                 : `${all.bad} inputs differ, the first at ${all.first}.`}
         </p>
       )}
@@ -188,10 +189,10 @@ export function DiaryPanel({
     chainSpan < 120
       ? en
         ? `${chainSpan} seconds`
-        : `${chainSpan} 秒`
+        : zhText`${chainSpan} 秒`
       : en
         ? `${Math.round(chainSpan / 60)} minutes`
-        : `${Math.round(chainSpan / 60)} 分钟`;
+        : zhText`${Math.round(chainSpan / 60)} 分钟`;
   return (
     <>
       {diaryState !== "none" && (
@@ -252,7 +253,7 @@ export function DiaryPanel({
               {untimed && (
                 <p className="v-note" data-diary="untimed">
                   {lang === "zh"
-                    ? `它的日志有 ${beats} 拍，但 X Layer 上从它孵化到最近一次存档只隔了 ${spanText(false)}，所以这些拍不是一分钟一拍过完的；日记按日志里的拍来说，不说多少分钟。`
+                    ? zhText`它的日志有 ${beats} 拍，但 X Layer 上从它孵化到最近一次存档只隔了 ${spanText(false)}，所以这些拍不是一分钟一拍过完的；日记按日志里的拍来说，不说多少分钟。`
                     : `Its log holds ${beats} beats, but X Layer shows only ${spanText(true)} between its hatching and its latest save, so those beats were not lived a minute each; the diary counts beats of the log, not minutes.`}
                 </p>
               )}

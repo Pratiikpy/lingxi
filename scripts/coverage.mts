@@ -67,6 +67,39 @@ for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
 }
 
 {
+  // the contracts are measured before the server's fork tests, as CI's check job runs its contract fork tests before the
+  // server's: both read X Layer's public endpoints, which answer a burst from one address with CloudFront 403, and from
+  // the founder eggs' fork test (which reads all of PetLook's art) the contracts measured last, after the server's fork
+  // reads, were refused part-way on every CI run (47448817611, 47494341573: "failed to get storage ... HTTP error 403")
+  // invariant tests are left out of this one run: on a fork their fuzzing looks up so many accounts that the public
+  // node refuses them (HTTP 403); `forge test` runs them as always
+  const run = spawnSync(
+    "forge",
+    ["coverage", "--fork-url", "xlayer", "--no-match-test", "invariant", "--report", "summary"],
+    { cwd: join(root, "contracts"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  const lines = (run.stdout ?? "").split("\n").filter((l) => /^\| src\//.test(l));
+  if (run.status !== 0 || !lines.length) {
+    rows.push({ part: "contracts", lines: 0, branches: 0, ok: false });
+    // forge's own words, so a failed run says why (a failing test, a refused RPC) rather than only "0.0%"
+    const said = `${run.stdout ?? ""}\n${run.stderr ?? ""}${run.error ? `\n${run.error.message}` : ""}`;
+    const why = said.split("\n").filter((l) => /\[FAIL|Error|error|failing|Failing|revert/.test(l));
+    console.error(
+      `forge coverage exited ${run.status ?? run.signal}:\n${(why.length ? why : said.split("\n")).slice(-40).join("\n")}`,
+    );
+  }
+  for (const l of lines) {
+    const cells = l.split("|").map((c) => c.trim());
+    const pct = (cell: string) => Number(/^([\d.]+)%/.exec(cell)?.[1] ?? 0);
+    // columns: file, lines, statements, branches, functions
+    const [file, linesCell, , branchesCell] = cells.slice(1);
+    const lp = pct(linesCell!);
+    const bp = pct(branchesCell!);
+    rows.push({ part: `contracts/${file}`, lines: lp, branches: bp, ok: lp >= BAR && bp >= BAR });
+  }
+}
+
+{
   // the server, with its fork tests switched on; its config holds the bar (the chain package's fork tests run in CI's
   // check job, and are not part of this measure)
   const run = spawnSync(
@@ -81,27 +114,6 @@ for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
     branches: t.branches.pct,
     ok: run.status === 0,
   });
-}
-
-{
-  // invariant tests are left out of this one run: on a fork their fuzzing looks up so many accounts that the public
-  // node refuses them (HTTP 403); `forge test` runs them as always
-  const run = spawnSync(
-    "forge",
-    ["coverage", "--fork-url", "xlayer", "--no-match-test", "invariant", "--report", "summary"],
-    { cwd: join(root, "contracts"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
-  const lines = (run.stdout ?? "").split("\n").filter((l) => /^\| src\//.test(l));
-  if (run.status !== 0 || !lines.length) rows.push({ part: "contracts", lines: 0, branches: 0, ok: false });
-  for (const l of lines) {
-    const cells = l.split("|").map((c) => c.trim());
-    const pct = (cell: string) => Number(/^([\d.]+)%/.exec(cell)?.[1] ?? 0);
-    // columns: file, lines, statements, branches, functions
-    const [file, linesCell, , branchesCell] = cells.slice(1);
-    const lp = pct(linesCell!);
-    const bp = pct(branchesCell!);
-    rows.push({ part: `contracts/${file}`, lines: lp, branches: bp, ok: lp >= BAR && bp >= BAR });
-  }
 }
 
 const width = Math.max(...rows.map((r) => r.part.length));

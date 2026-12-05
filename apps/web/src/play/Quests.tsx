@@ -44,6 +44,7 @@ import { TogetherPanel, togetherWaiting } from "./Goals";
 import { rewardText } from "./rewardText";
 import { useDialogOpen } from "./app/useDialogOpen";
 import "./quests.css";
+import { zhText } from "../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -71,7 +72,7 @@ function whereText(q: QuestDef, lang: Lang): string | null {
   if (q.giver === "pet") return null;
   const room = q.giver.startsWith("lane:") ? BUILDER_PET[q.giver.slice(5) as BuilderId]?.room : giverRoom[q.giver];
   const name = room !== undefined ? ROOMS[room]?.name[lang] : null;
-  return name ? (lang === "zh" ? `在${name}` : `at ${name}`) : null;
+  return name ? (lang === "zh" ? zhText`在${name}` : `at ${name}`) : null;
 }
 
 function Rewards({ rewards, lang }: { rewards: readonly Reward[]; lang: Lang }) {
@@ -108,7 +109,7 @@ export function QuestCard({ q, status }: { q: QuestDef; status: QuestStatus }) {
         {(status === "available" || status === "active" || status === "ready") && <QuestIcon kind={status} />}
         <b>{q.title[lang]}</b>
         <span className="qc-from">
-          {L(`From ${giverName(q, lang, pet?.name ?? "")}`, `来自${giverName(q, lang, pet?.name ?? "")}`)}
+          {L(`From ${giverName(q, lang, pet?.name ?? "")}`, zhText`来自${giverName(q, lang, pet?.name ?? "")}`)}
           {where ? ` · ${where}` : ""}
         </span>
       </div>
@@ -279,7 +280,7 @@ export function QuestBook() {
               <span className="small">
                 {L(
                   `Any ${WEEKLY_DAYS} days with a daily done. No streak to keep. ${days % WEEKLY_DAYS}/${WEEKLY_DAYS} towards the next.`,
-                  `任意 ${WEEKLY_DAYS} 天完成过每日任务就行，不用连续。下一份：${days % WEEKLY_DAYS}/${WEEKLY_DAYS}。`,
+                  zhText`任意 ${WEEKLY_DAYS} 天完成过每日任务就行，不用连续。下一份：${days % WEEKLY_DAYS}/${WEEKLY_DAYS}。`,
                 )}
               </span>
             </div>
@@ -290,7 +291,7 @@ export function QuestBook() {
           <p className="small qb-note">
             {L(
               `Three a day: one care, one social, one explore, from ${DAILIES.filter((q) => q.group !== "request" && q.group !== "village").length} small things that rotate. At the weekend a fourth: vote on the village green. On about half the days the social one is a resident asking for something (${DAILIES.filter((q) => q.group === "request").length} errands, the residents taking turns). A new three each morning; missing a day costs nothing. On your pet's first day there are two: the social one waits until the map opens.`,
-              `每天三件：照顾、交朋友、探索各一件，从 ${DAILIES.filter((q) => q.group !== "request" && q.group !== "village").length} 件小事里轮换。周末还有第四件：去村子绿地投票。大约一半的日子，交朋友那件会换成居民托你办的事（共 ${DAILIES.filter((q) => q.group === "request").length} 件，居民轮流来托）。每天早上换新的三件；错过一天也没关系。宠物的第一天只有两件：交朋友那件要等地图打开。`,
+              zhText`每天三件：照顾、交朋友、探索各一件，从 ${DAILIES.filter((q) => q.group !== "request" && q.group !== "village").length} 件小事里轮换。周末还有第四件：去村子绿地投票。大约一半的日子，交朋友那件会换成居民托你办的事（共 ${DAILIES.filter((q) => q.group === "request").length} 件，居民轮流来托）。每天早上换新的三件；错过一天也没关系。宠物的第一天只有两件：交朋友那件要等地图打开。`,
             )}
           </p>
         </>
@@ -482,21 +483,21 @@ export function QuestToast({ onOpenBook }: { onOpenBook: () => void }) {
   const who = q ? giverName(q, lang, pet?.name ?? "") : "";
   const text = goal
     ? lang === "zh"
-      ? `「${goal.title.zh}」有你的一份，去「一起」里领取`
+      ? zhText`「${goal.title.zh}」有你的一份，去「一起」里领取`
       : `“${goal.title.en}” has something for you. Take it in Together.`
     : !note || !q
       ? ""
       : note.kind === "new"
         ? lang === "zh"
-          ? `${who}有事找你：「${q.title.zh}」`
+          ? zhText`${who}有事找你：「${q.title.zh}」`
           : `${who} has something for you: “${q.title.en}”`
         : note.kind === "ready"
           ? q.giver === "pet" || q.kind === "daily"
             ? lang === "zh"
-              ? `「${q.title.zh}」完成了！点 ✓ 交任务。`
+              ? zhText`「${q.title.zh}」完成了！点 ✓ 交任务。`
               : `“${q.title.en}” is done! Tap the ✓ to hand it in.`
             : lang === "zh"
-              ? `「${q.title.zh}」完成了，去告诉${who}吧`
+              ? zhText`「${q.title.zh}」完成了，去告诉${who}吧`
               : `“${q.title.en}” is done. Go and tell ${who}.`
           : lang === "zh"
             ? `「${q.title.zh}」：${(note.rewards ?? [])
@@ -545,7 +546,7 @@ export function PetQuestBubble() {
       className={`pet-quest${ready ? " ready" : ""}`}
       onClick={() => (play("tap"), openQuest(q.id))}
       aria-label={
-        lang === "zh" ? `${pet.name}有话想说：${q.title.zh}` : `${pet.name} wants to say something: ${q.title.en}`
+        lang === "zh" ? zhText`${pet.name}有话想说：${q.title.zh}` : `${pet.name} wants to say something: ${q.title.en}`
       }
     >
       <span aria-hidden="true">{ready ? "✓" : "!"}</span>

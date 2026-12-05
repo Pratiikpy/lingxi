@@ -35,7 +35,7 @@ import { useSaveFileUi } from "./saveFileUi";
 import { useHatchDraft } from "./hatchDraft";
 import { NAME_MAX, nameAfterChange, nameAfterComposition, visibleLength } from "./nameInput";
 import "./hatch.css";
-import { zh } from "../i18n/spaced";
+import { zhText } from "../i18n/spaced";
 import { loadRoomScene } from "../scene/sceneLoader";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
@@ -141,19 +141,33 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   // Z2: while the player picks an egg, the room it hatches into is fetched (the scene's code and the home's picture),
   // so the first home screen is drawn at once rather than as an empty box
   useEffect(() => {
+    // F7b: Pixi is started (warmRoom) at the player's first press or key, never as the screen first draws.
+    // Started on arrival it compiled its shaders and drew off screen in the page's first seconds: on CI's Lighthouse run
+    // play.html fell from above its floor of 85 to 67 (largest paint 6.6 s, 400 ms blocked). A tap on an egg, a letter
+    // of the name or the Hatch button itself all come before the crack, which still gives the room its head start.
+    let pressed: () => void = () => {};
+    const firstPress = new Promise<void>((r) => (pressed = r));
+    const on = ["pointerdown", "keydown"] as const;
+    for (const k of on) window.addEventListener(k, pressed, { once: true, passive: true });
+    let gone = false;
     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
     void Promise.all([loadRoomScene(), import("@lingxi/world")])
-      .then(([scene, { HOME, roomOrHome }]) => {
+      .then(async ([scene, { HOME, roomOrHome }]) => {
         const pictures = Object.values(roomOrHome(HOME).bgs);
         for (const src of pictures) {
           const img = new Image();
           img.src = src;
         }
+        await firstPress;
         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
-        scene.warmRoom(pictures);
+        if (!gone) scene.warmRoom(pictures);
       })
       // a warm-up only: if it fails, the pictures load when the room is drawn
       .catch(() => undefined);
+    return () => {
+      gone = true;
+      for (const k of on) window.removeEventListener(k, pressed);
+    };
   }, []);
   // R58: drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back
   const screen = useRef<HTMLElement>(null);
@@ -226,7 +240,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               <span className="founder-choice-egg" aria-hidden="true">
                 <Sprite canvas={shape.idle} palette={FOUNDER_SHELL} scale={2} />
               </span>
-              <b>{lang === "zh" ? `从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
+              <b>{lang === "zh" ? zhText`从创始蛋 #${walletEgg} 孵化` : `Hatch from founder egg #${walletEgg}`}</b>
               <span>
                 {lang === "zh"
                   ? "它会穿着本系的晨曦配色出生，并存上 X Layer。"
@@ -297,7 +311,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 ? t("hatch.go")
                 : founderEgg
                   ? lang === "zh"
-                    ? zh`从创始蛋 #${founderEgg} 孵化${name.trim()}`
+                    ? zhText`从创始蛋 #${founderEgg} 孵化${name.trim()}`
                     : `Hatch ${name.trim()} from egg #${founderEgg}`
                   : t("hatch.goNamed", { name: name.trim() })}
             </button>

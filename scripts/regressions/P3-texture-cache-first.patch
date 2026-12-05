@@ -1,7 +1,9 @@
+diff --git a/apps/web/src/scene/textures.ts b/apps/web/src/scene/textures.ts
+index 3ea04021..f04fee45 100644
 --- a/apps/web/src/scene/textures.ts
 +++ b/apps/web/src/scene/textures.ts
-@@ -63,8 +63,6 @@ export function petTexture(line: StarterLine, f: PetFrame): Texture {
-   const key = `pet:${line}:${f.stage}:${f.expression}:${f.breath}:${f.squash}:${f.lit ? 1 : 0}:${f.form ?? ""}:${o.head ?? ""}:${o.face ?? ""}:${o.held ?? ""}:${f.palette?.key ?? ""}`;
+@@ -65,8 +65,6 @@ export function petTexture(line: StarterLine, f: PetFrame): Texture {
+   const key = `pet:${line}:${f.stage}:${f.expression}:${f.breath}:${f.squash}:${f.lit ? 1 : 0}:${f.form ?? ""}:${o.head ?? ""}:${o.face ?? ""}:${o.held ?? ""}:${f.palette?.key ?? ""}:${f.founder ? 1 : 0}`;
    // P3: a frame already drawn is not drawn again (the scene asks for one every frame; drawing the polygons first and
    // looking in the cache after cost about 190 ms in every few seconds of a 4x-slowed phone)
 -  const hit = cache.get(key);

@@ -8,6 +8,7 @@
  */
 
 import { anvilStatesDir, removeAnvilStates } from "./anvilState";
+import { onFork } from "./onFork";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -99,7 +100,7 @@ export async function startRun(): Promise<Run> {
       unknown
     > & { itemShop: Address };
     const deploymentFile = join(dir, "deployment.json");
-    writeFileSync(deploymentFile, JSON.stringify({ ...deployment, rpc }, null, 2));
+    writeFileSync(deploymentFile, JSON.stringify({ ...onFork(deployment, FORK.block), rpc }, null, 2));
 
     // funded test wallets: OKB for gas and purchases, BEM for the shops
     const bem = (await pub.readContract({

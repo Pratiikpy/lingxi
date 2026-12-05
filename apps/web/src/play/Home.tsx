@@ -39,6 +39,7 @@ import { marketAvailable, marketOf, useDesigns } from "../game/designs";
 import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { sitePage } from "@lingxi/chain/site";
+import { zhText } from "../i18n/spaced";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -102,7 +103,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
       const wallet = await connectWallet();
       await openHome(publicClient, wallet, deployment!.processor, home.circuit);
       play("success");
-      setNote(L(`${pet.name} has a home of its own.`, `${pet.name}有了自己的家。`));
+      setNote(L(`${pet.name} has a home of its own.`, zhText`${pet.name}有了自己的家。`));
       await load();
     } catch (e) {
       play("error");
@@ -134,7 +135,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
       setNote(
         L(
           `Circuit #${keep.trim()} is now kept in ${pet.name}'s home.`,
-          `#${keep.trim()} 号电路现在放在${pet.name}的家里了。`,
+          zhText`#${keep.trim()} 号电路现在放在${pet.name}的家里了。`,
         ),
       );
       setKeep("");
@@ -156,14 +157,14 @@ export function HomePanel({ pet }: { pet: Pet }) {
         <p className="small">
           {L(
             `When ${pet.name} grows up, you can open a home for it on X Layer: a TapeOut container that keeps its keepsakes and, later, its letters.`,
-            `${pet.name}长大以后，你可以在 X Layer 上为它开一个家：一个 TapeOut 容器，用来放纪念品，以后还能收信。`,
+            zhText`${pet.name}长大以后，你可以在 X Layer 上为它开一个家：一个 TapeOut 容器，用来放纪念品，以后还能收信。`,
           )}
         </p>
       ) : !deed ? (
         <p className="small">
           {L(
             `A home is the container of a circuit you hold. Save ${pet.name}'s brain on chain first.`,
-            `家是你持有的一块电路的容器。请先把${pet.name}的大脑存上链。`,
+            zhText`家是你持有的一块电路的容器。请先把${pet.name}的大脑存上链。`,
           )}
         </p>
       ) : state === "loading" ? (
@@ -179,7 +180,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
         <p className="small">
           {L(
             `A home is the container of a circuit you hold, and ${pet.name}'s current brain circuit is a shared one. Tape its brain out yourself (above) and that circuit becomes the home's deed.`,
-            `家是你持有的一块电路的容器，而${pet.name}现在的大脑电路是共用的。请在上面自己流片它的大脑，那块电路就成为这个家的房契。`,
+            zhText`家是你持有的一块电路的容器，而${pet.name}现在的大脑电路是共用的。请在上面自己流片它的大脑，那块电路就成为这个家的房契。`,
           )}
         </p>
       ) : !home!.opened ? (
@@ -187,11 +188,11 @@ export function HomePanel({ pet }: { pet: Pet }) {
           <p className="small">
             {L(
               `Its home will be the container of circuit #${home!.circuit} (its brain, which you hold), at ${short(home!.container)}. Opening it is TapeOut's one-time step: ${fee !== null ? formatEther(fee) : "…"} OKB plus network gas. Skipping it loses nothing in play.`,
-              `它的家是 #${home!.circuit} 号电路（你持有的它的大脑）的容器，地址 ${short(home!.container)}。开通是 TapeOut 的一次性步骤：${fee !== null ? formatEther(fee) : "…"} OKB 加网络手续费。不开通也不影响任何玩法。`,
+              zhText`它的家是 #${home!.circuit} 号电路（你持有的它的大脑）的容器，地址 ${short(home!.container)}。开通是 TapeOut 的一次性步骤：${fee !== null ? formatEther(fee) : "…"} OKB 加网络手续费。不开通也不影响任何玩法。`,
             )}
           </p>
           <button type="button" className="btn primary" disabled={busy} onClick={() => void open()}>
-            {busy ? L("Opening…", "开通中……") : L(`Open ${pet.name}'s home`, `为${pet.name}开通家`)}
+            {busy ? L("Opening…", "开通中……") : L(`Open ${pet.name}'s home`, zhText`为${pet.name}开通家`)}
           </button>
         </>
       ) : (
@@ -199,7 +200,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
           <p className="small">
             {L(
               `${pet.name}'s home is open: the container of circuit #${home!.circuit}, at`,
-              `${pet.name}的家已开通：#${home!.circuit} 号电路的容器，地址`,
+              zhText`${pet.name}的家已开通：#${home!.circuit} 号电路的容器，地址`,
             )}{" "}
             <a
               href={`https://www.oklink.com/xlayer/address/${home!.container}`}
@@ -306,7 +307,7 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
       });
       await publishHomePage(publicClient, wallet, home.container, name, html);
       play("success");
-      setNote(L(`${pet.name}'s page is live at ${name}.`, `${pet.name}的页面已上线：${name}。`));
+      setNote(L(`${pet.name}'s page is live at ${name}.`, zhText`${pet.name}的页面已上线：${name}。`));
       await read();
     } catch (e) {
       play("error");
@@ -326,7 +327,7 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
       <p className="small">
         {site.published && site.live ? (
           <>
-            {L(`${pet.name} has its own address on DeWEB:`, `${pet.name}在 DeWEB 上有自己的地址：`)}{" "}
+            {L(`${pet.name} has its own address on DeWEB:`, zhText`${pet.name}在 DeWEB 上有自己的地址：`)}{" "}
             <a href={url} target="_blank" rel="noopener noreferrer">
               {name}
             </a>
@@ -334,7 +335,7 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
         ) : (
           L(
             `Give ${pet.name} a page of its own at ${name}: its picture, name and live numbers from X Layer, served from its home. ${site.fee > 0n ? `The name costs ${formatEther(site.fee)} OKB for ten years, plus` : "The name is free; you pay only"} network gas for a few writes.`,
-            `给${pet.name}一个自己的页面，地址 ${name}：放着它的样子、名字和从 X Layer 实时读取的数字，就存在它的家里。${site.fee > 0n ? `名字十年 ${formatEther(site.fee)} OKB，另加` : "名字免费，只需要"}几笔写入的网络手续费。`,
+            zhText`给${pet.name}一个自己的页面，地址 ${name}：放着它的样子、名字和从 X Layer 实时读取的数字，就存在它的家里。${site.fee > 0n ? zhText`名字十年 ${formatEther(site.fee)} OKB，另加` : "名字免费，只需要"}几笔写入的网络手续费。`,
           )
         )}
       </p>
@@ -397,7 +398,7 @@ function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
       <p className="small">
         {L(
           `Outfits kept in ${pet.name}'s home stay wearable. Putting one in costs only gas; taking one out is a call from the home, which TapeOut charges ${fee !== null ? formatEther(fee) : "…"} OKB for, plus gas.`,
-          `放在${pet.name}家里的衣服照样能穿。放进去只要网络手续费；拿出来是从家里发起的一笔调用，TapeOut 收 ${fee !== null ? formatEther(fee) : "…"} OKB，另加手续费。`,
+          zhText`放在${pet.name}家里的衣服照样能穿。放进去只要网络手续费；拿出来是从家里发起的一笔调用，TapeOut 收 ${fee !== null ? formatEther(fee) : "…"} OKB，另加手续费。`,
         )}
       </p>
       {!wallet ? (
@@ -428,7 +429,7 @@ function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
                   <span className="small">
                     {L(
                       `${held[k] ?? 0} with you · ${atHome[k] ?? 0} at home`,
-                      `身上 ${held[k] ?? 0} · 家里 ${atHome[k] ?? 0}`,
+                      zhText`身上 ${held[k] ?? 0} · 家里 ${atHome[k] ?? 0}`,
                     )}
                   </span>
                 </span>

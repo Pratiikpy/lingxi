@@ -18,6 +18,7 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } fr
 import { basename, dirname, join } from "node:path";
 import { CODE, type Coded, codeOf, heldOverCoded, recoded, scrubAsides } from "./pseudonym";
 import webpush from "web-push";
+import { zhText } from "@lingxi/world";
 import type { PushPlanBody } from "@lingxi/api-schema";
 import { hasStore, readStore, saveJson, writeFlushed } from "./durable";
 
@@ -94,10 +95,10 @@ const TEXT: Record<Plan["lang"], Record<ReminderKind, (n: string) => [string, st
     sick: (n) => [`${n} isn't feeling well`, "It needs medicine and some care."],
   },
   zh: {
-    hungry: (n) => [`${n}有点饿了`, "现在喂点零食，今天就还是开心的一天。"],
-    bored: (n) => [`${n}有点无聊`, "来陪它玩一会儿吧？"],
-    dirty: (n) => [`${n}该洗洗了`, "洗干净就不容易生病。"],
-    sick: (n) => [`${n}不太舒服`, "它需要吃药，也需要你陪陪它。"],
+    hungry: (n) => [zhText`${n}有点饿了`, "现在喂点零食，今天就还是开心的一天。"],
+    bored: (n) => [zhText`${n}有点无聊`, "来陪它玩一会儿吧？"],
+    dirty: (n) => [zhText`${n}该洗洗了`, "洗干净就不容易生病。"],
+    sick: (n) => [zhText`${n}不太舒服`, "它需要吃药，也需要你陪陪它。"],
   },
 };
 

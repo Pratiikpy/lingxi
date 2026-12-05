@@ -45,6 +45,7 @@ import { DecorIcon } from "../DecorBar";
 import { Sprite } from "../Sprite";
 import { paidText } from "./paidWords";
 import "./passes.css";
+import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 
@@ -128,7 +129,7 @@ function PassContents({ season, pet, lang }: { season: PassSeason; pet: Pet | nu
           <img
             className="pixel"
             src={yard.evening}
-            alt={L(`The ${SEASON_NAME[season][0]} courtyard`, `${SEASON_NAME[season][1]}小院`)}
+            alt={L(`The ${SEASON_NAME[season][0]} courtyard`, zhText`${SEASON_NAME[season][1]}小院`)}
             width={128}
             height={128}
             loading="lazy"
@@ -143,7 +144,7 @@ function PassContents({ season, pet, lang }: { season: PassSeason; pet: Pet | nu
       <ul className="pass-list">
         {title && (
           <li>
-            <b>{L(`“${title.title.en}” outfit`, `「${title.title.zh}」整套衣服`)}</b>
+            <b>{L(`“${title.title.en}” outfit`, zhText`「${title.title.zh}」整套衣服`)}</b>
             <span className="small">{wearables.map((w) => w.name[lang]).join(L(" · ", "、"))}</span>
           </li>
         )}
@@ -162,7 +163,7 @@ function PassContents({ season, pet, lang }: { season: PassSeason; pet: Pet | nu
           </span>
         </li>
         <li>
-          <b>{L(`The ${SEASON_NAME[season][0]} courtyard`, `${SEASON_NAME[season][1]}小院`)}</b>
+          <b>{L(`The ${SEASON_NAME[season][0]} courtyard`, zhText`${SEASON_NAME[season][1]}小院`)}</b>
           <span className="small">
             {L(
               "A second face of home behind the house, with eight spaces of its own. Friends who visit can step in.",
@@ -219,7 +220,7 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
         text: got.seasons.length
           ? L(
               `This wallet holds the ${got.seasons.map((s) => SEASON_NAME[s][0]).join(" and ")} pass${got.seasons.length > 1 ? "es" : ""}. Its pieces are in the wardrobe and on the Decorate shelf.`,
-              `这个钱包有${got.seasons.map((s) => SEASON_NAME[s][1]).join("、")}季票。物件在衣橱和「布置」里。`,
+              zhText`这个钱包有${got.seasons.map((s) => SEASON_NAME[s][1]).join("、")}季票。物件在衣橱和「布置」里。`,
             )
           : L("This wallet holds no season pass yet.", "这个钱包还没有季票。"),
       });
@@ -242,7 +243,7 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
               ? L("Opening your wallet on X Layer…", "正在 X Layer 上打开钱包……")
               : L(
                   `Confirm in your wallet: ${okb(current)} OKB plus a small network fee.`,
-                  `请在钱包里确认：${okb(current)} OKB，另加一点网络费。`,
+                  zhText`请在钱包里确认：${okb(current)} OKB，另加一点网络费。`,
                 ),
         }),
       );
@@ -254,11 +255,11 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
         text: out.self
           ? L(
               `The ${name[0]} pass is yours for good. Its outfit is in the wardrobe, its two pieces are on the Decorate shelf, and “Courtyard” is at home.`,
-              `${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
+              zhText`${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
             )
           : L(
               `The ${name[0]} pass is on its way to ${out.to.slice(0, 6)}…${out.to.slice(-4)}: its pieces and courtyard open in their game.`,
-              `${name[1]}季票已经送到 ${out.to.slice(0, 6)}…${out.to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
+              zhText`${name[1]}季票已经送到 ${out.to.slice(0, 6)}…${out.to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
             ),
       });
       if (out.self) setGift(false);
@@ -309,11 +310,11 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
         <>
           <PassContents season={current.season} pet={pet} lang={lang} />
           <p className="pass-terms">
-            <b>{L(`${okb(current)} OKB, once`, `${okb(current)} OKB，一次`)}</b>
+            <b>{L(`${okb(current)} OKB, once`, zhText`${okb(current)} OKB，一次`)}</b>
             <span className="small">
               {L(
                 ` · on sale to the season's last day, ${day(seasonTurns() - 1, lang)}`,
-                ` · 当季出售，到 ${day(seasonTurns() - 1, lang)} 为止`,
+                zhText` · 当季出售，到 ${day(seasonTurns() - 1, lang)} 为止`,
               )}
             </span>
           </p>
@@ -378,8 +379,8 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
                 {busy === "buy"
                   ? L("Buying…", "购买中……")
                   : gift
-                    ? L(`Buy as a gift · ${okb(current)} OKB`, `买来送人 · ${okb(current)} OKB`)
-                    : L(`Buy the pass · ${okb(current)} OKB`, `买季票 · ${okb(current)} OKB`)}
+                    ? L(`Buy as a gift · ${okb(current)} OKB`, zhText`买来送人 · ${okb(current)} OKB`)
+                    : L(`Buy the pass · ${okb(current)} OKB`, zhText`买季票 · ${okb(current)} OKB`)}
               </button>
               {noWallet && (
                 <p className="small pass-nowallet">
@@ -435,12 +436,12 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
         <ul className="pass-others">
           {others.map((e) => (
             <li key={e.id} className="small">
-              <b>{L(`${SEASON_NAME[e.season][0]} pass`, `${SEASON_NAME[e.season][1]}季票`)}</b>
+              <b>{L(`${SEASON_NAME[e.season][0]} pass`, zhText`${SEASON_NAME[e.season][1]}季票`)}</b>
               {heldHere?.includes(e.season)
                 ? L(" · yours", " · 已拥有")
                 : L(
                     ` · on sale from ${day(nextOnSale(e.season), lang)}`,
-                    ` · ${day(nextOnSale(e.season), lang)} 起出售`,
+                    zhText` · ${day(nextOnSale(e.season), lang)} 起出售`,
                   )}
             </li>
           ))}

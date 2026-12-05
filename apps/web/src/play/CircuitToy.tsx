@@ -19,6 +19,7 @@ import { type Beat, SLOW_MS, SWITCHES, type SwitchId, chainMark, faceFor, toggle
 import type { ToyTarget } from "../game/toyChain";
 import type { LiveAnswer } from "../game/toyLive";
 import "./toy.css";
+import { zhText } from "../i18n/spaced";
 
 /** Each switch's picture, from the game's own icons. */
 const ICON: Record<SwitchId, IconName> = {
@@ -175,7 +176,7 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palett
         />
         <div className="toy-says">
           <p className="toy-doing" aria-live="polite">
-            {L(`${pet.name} would ${doing}`, `${pet.name}会：${doing}`)}
+            {L(`${pet.name} would ${doing}`, zhText`${pet.name}会：${doing}`)}
           </p>
           {chips ? (
             <div className="toy-rule">
@@ -227,15 +228,18 @@ function ChainLine({
       <p className="toy-chain is-note">
         {L(
           `It has learned since its brain was last saved on X Layer (pet #${target.petId}), so X Layer would answer for the older brain. Save it to compare again.`,
-          `它在上次把大脑存上 X Layer（#${target.petId} 号宠物）之后又学了新东西，链上回答的会是旧大脑。保存一下再对照。`,
+          zhText`它在上次把大脑存上 X Layer（#${target.petId} 号宠物）之后又学了新东西，链上回答的会是旧大脑。保存一下再对照。`,
         )}
       </p>
     );
   const who =
     target.kind === "pet"
-      ? L(`pet #${target.petId}'s brain`, `#${target.petId} 号宠物的大脑`)
+      ? L(`pet #${target.petId}'s brain`, zhText`#${target.petId} 号宠物的大脑`)
       : target.kind === "circuit"
-        ? L(`${target.name.en} (circuit #${target.circuitId})`, `${target.name.zh}（#${target.circuitId} 号电路）`)
+        ? L(
+            `${target.name.en} (circuit #${target.circuitId})`,
+            zhText`${target.name.zh}（#${target.circuitId} 号电路）`,
+          )
         : L("its egg's brain", "它的蛋的大脑");
   if (asked.phase === "offline")
     return (
@@ -262,7 +266,7 @@ function ChainLine({
       <p className="toy-chain">
         {slow
           ? L("X Layer is slow; still asking…", "X Layer 有点慢，还在问…")
-          : L(`Asking X Layer about ${who}…`, `正在问 X Layer：${who}…`)}
+          : L(`Asking X Layer about ${who}…`, zhText`正在问 X Layer：${who}…`)}
       </p>
     );
   }
@@ -279,7 +283,7 @@ function ChainLine({
       <p className="toy-chain is-warn" aria-live="polite">
         {L(
           `X Layer answered differently for ${who} at block ${blockText(a.block)}. This has been reported.`,
-          `在区块 ${blockText(a.block)}，X Layer 对${who}的回答不一样，已经报告。`,
+          zhText`在区块 ${blockText(a.block)}，X Layer 对${who}的回答不一样，已经报告。`,
         )}
       </p>
     );
@@ -287,7 +291,7 @@ function ChainLine({
     <p className="toy-chain is-ok" aria-live="polite">
       {L(
         `X Layer agrees: ${who}, block ${blockText(a.block)}${kind === "agrees-via-server" ? " (through Lingxi's server; the public nodes were busy)" : ""}.`,
-        `X Layer 的回答一样：${who}，区块 ${blockText(a.block)}${kind === "agrees-via-server" ? "（公共节点忙，经由灵犀服务器）" : ""}。`,
+        zhText`X Layer 的回答一样：${who}，区块 ${blockText(a.block)}${kind === "agrees-via-server" ? "（公共节点忙，经由灵犀服务器）" : ""}。`,
       )}
     </p>
   );

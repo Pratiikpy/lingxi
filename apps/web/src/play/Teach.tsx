@@ -21,6 +21,7 @@ import { Learned } from "./teach/Learned";
 import { Proposal } from "./teach/Proposal";
 import { Builder, Library, Mentor, SchoolLevels, Words } from "./teach/Ways";
 import { GateMeter, type Source } from "./teach/shared";
+import { zhText } from "../i18n/spaced";
 
 export { GateMeter } from "./teach/shared";
 
@@ -46,7 +47,7 @@ export function TeachPanel({ pet }: { pet: Pet }) {
           who={{ pet, expression: "shy" }}
           text={
             lang === "zh"
-              ? `${pet.name}是朋友托你照看的，只有它的主人能教它。`
+              ? zhText`${pet.name}是朋友托你照看的，只有它的主人能教它。`
               : `${pet.name} is a friend's pet staying with you; only its owner teaches it.`
           }
         />

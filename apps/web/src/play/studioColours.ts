@@ -5,6 +5,8 @@
  * OKLab, where a step of distance looks like the same step of difference whatever the hue.
  */
 
+import { zhText } from "../i18n/spaced";
+
 export interface NamedColour {
   hex: string;
   en: string;
@@ -108,19 +110,21 @@ export function nameOf(hex: string): { colour: NamedColour; exact: boolean } {
 /** A colour said in a sentence: "coral", "close to sky blue" / "珊瑚红", "接近天蓝". */
 export function colourWords(hex: string, lang: "en" | "zh"): string {
   const { colour, exact } = nameOf(hex);
-  if (lang === "zh") return exact ? colour.zh : `接近${colour.zh}`;
+  if (lang === "zh") return exact ? colour.zh : zhText`接近${colour.zh}`;
   const word = colour.en.toLowerCase();
   return exact ? word : `close to ${word}`;
 }
 
 /** An ink's name for a screen reader: its number and the colour it holds. */
 export function inkLabel(k: number, hex: string, lang: "en" | "zh"): string {
-  return lang === "zh" ? `颜色 ${k}：${colourWords(hex, "zh")}` : `Colour ${k}: ${colourWords(hex, "en")}`;
+  return lang === "zh" ? zhText`颜色 ${k}：${colourWords(hex, "zh")}` : `Colour ${k}: ${colourWords(hex, "en")}`;
 }
 
 /** The well's name: what it does, and the colour it holds now (the chosen ink's). */
 export function wellLabel(hex: string, lang: "en" | "zh"): string {
   if (lang === "en") return `Your own colour, now ${colourWords(hex, "en")}`;
   const { exact } = nameOf(hex);
-  return exact ? `自己调颜色，现在是${colourWords(hex, "zh")}` : `自己调颜色，现在${colourWords(hex, "zh")}`;
+  return exact
+    ? zhText`自己调颜色，现在是${colourWords(hex, "zh")}`
+    : zhText`自己调颜色，现在${colourWords(hex, "zh")}`;
 }

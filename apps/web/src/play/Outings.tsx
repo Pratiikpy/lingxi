@@ -26,11 +26,12 @@ import { allowMotion, countSteps, probeMotion } from "../game/steps";
 import { play } from "../game/sound";
 import { itemList } from "../game/noticeText";
 import { now as gameNow } from "../game/gameClock";
+import { zhText } from "../i18n/spaced";
 
 function clock(ms: number, lang: string): string {
   const m = Math.max(0, Math.ceil(ms / 60_000));
   const h = Math.floor(m / 60);
-  return lang === "zh" ? (h ? `${h} 小时 ${m % 60} 分` : `${m} 分钟`) : h ? `${h}h ${m % 60}m` : `${m}m`;
+  return lang === "zh" ? (h ? zhText`${h} 小时 ${m % 60} 分` : zhText`${m} 分钟`) : h ? `${h}h ${m % 60}m` : `${m}m`;
 }
 
 export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
@@ -77,10 +78,10 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
             <p>
               {L(
                 `Back from a walk: ${lastOuting.steps.toLocaleString("en")} steps in ${lastOuting.minutes} minutes.`,
-                `散步回来了：${lastOuting.minutes} 分钟，${lastOuting.steps.toLocaleString("zh-CN")} 步。`,
+                zhText`散步回来了：${lastOuting.minutes} 分钟，${lastOuting.steps.toLocaleString("zh-CN")} 步。`,
               )}{" "}
               {lastOuting.found.length
-                ? L(`Found ${itemList(lastOuting.found, lang)}.`, `找到了${itemList(lastOuting.found, lang)}。`)
+                ? L(`Found ${itemList(lastOuting.found, lang)}.`, zhText`找到了${itemList(lastOuting.found, lang)}。`)
                 : lastOuting.capped
                   ? L(
                       "Nothing new this time: the first two walks of a day turn things up.",
@@ -88,7 +89,7 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
                     )
                   : L(
                       `Too short to find anything: something turns up every ${STEPS_PER_FIND} steps. A walk this short doesn't use up one of today's two.`,
-                      `走得太短，什么也没找到：每 ${STEPS_PER_FIND} 步才会找到一样。这么短的散步不算在今天的两次里。`,
+                      zhText`走得太短，什么也没找到：每 ${STEPS_PER_FIND} 步才会找到一样。这么短的散步不算在今天的两次里。`,
                     )}
             </p>
           ) : (
@@ -97,12 +98,12 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
               <p>
                 {L(
                   `${pet.name} is home from ${DESTINATION[lastOuting.to]!.name.en.toLowerCase()} with ${itemList(lastOuting.found, lang)}.`,
-                  `${pet.name}从${DESTINATION[lastOuting.to]!.name.zh}回来了，带回${itemList(lastOuting.found, lang)}。`,
+                  zhText`${pet.name}从${DESTINATION[lastOuting.to]!.name.zh}回来了，带回${itemList(lastOuting.found, lang)}。`,
                 )}
                 {lastOuting.learned
                   ? L(
                       ` It also learned a recipe: ${TRAVEL_RECIPES.find((r) => r.index === lastOuting.learned)!.name.en}. Find it at the workbench.`,
-                      ` 还学会了一道菜谱：${TRAVEL_RECIPES.find((r) => r.index === lastOuting.learned)!.name.zh}，去工作台看看。`,
+                      zhText` 还学会了一道菜谱：${TRAVEL_RECIPES.find((r) => r.index === lastOuting.learned)!.name.zh}，去工作台看看。`,
                     )
                   : ""}
               </p>
@@ -131,7 +132,7 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
           <p className="small">
             {L(
               `${clock(walk.startedAt + WALK_MINUTES * 60_000 - now, lang)} to go · found ${found} so far · one find every ${STEPS_PER_FIND} steps`,
-              `还剩 ${clock(walk.startedAt + WALK_MINUTES * 60_000 - now, lang)} · 已找到 ${found} 样 · 每 ${STEPS_PER_FIND} 步找到一样`,
+              zhText`还剩 ${clock(walk.startedAt + WALK_MINUTES * 60_000 - now, lang)} · 已找到 ${found} 样 · 每 ${STEPS_PER_FIND} 步找到一样`,
             )}
           </p>
           <button type="button" className="btn" onClick={() => (play("tap"), endWalk())}>
@@ -144,16 +145,16 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
           <p>
             {L(
               `${pet.name} is at ${DESTINATION[trip.to]!.name.en.toLowerCase()}.`,
-              `${pet.name}在${DESTINATION[trip.to]!.name.zh}。`,
+              zhText`${pet.name}在${DESTINATION[trip.to]!.name.zh}。`,
             )}
           </p>
           {tripBack(trip, now) ? (
             <button type="button" className="btn primary" onClick={() => (play("success"), endTrip())}>
-              {L(`Welcome ${pet.name} home`, `欢迎${pet.name}回家`)}
+              {L(`Welcome ${pet.name} home`, zhText`欢迎${pet.name}回家`)}
             </button>
           ) : (
             <p className="small">
-              {L(`Back in ${clock(trip.backAt - now, lang)}.`, `${clock(trip.backAt - now, lang)}后回来。`)}
+              {L(`Back in ${clock(trip.backAt - now, lang)}.`, zhText`${clock(trip.backAt - now, lang)}后回来。`)}
             </p>
           )}
         </div>
@@ -167,7 +168,7 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
         <p className="small">
           {L(
             `${WALK_MINUTES} minutes together. On a phone your real steps count; on a computer, each minute counts as ${STEPS_PER_MINUTE} steps. ${pet.name} finds something every ${STEPS_PER_FIND} steps (the first two walks a day).`,
-            `一起走 ${WALK_MINUTES} 分钟。用手机时按你真实的步数算；用电脑时，每分钟算 ${STEPS_PER_MINUTE} 步。每 ${STEPS_PER_FIND} 步${pet.name}会找到一样东西（每天前两次散步）。`,
+            zhText`一起走 ${WALK_MINUTES} 分钟。用手机时按你真实的步数算；用电脑时，每分钟算 ${STEPS_PER_MINUTE} 步。每 ${STEPS_PER_FIND} 步${pet.name}会找到一样东西（每天前两次散步）。`,
           )}
         </p>
         <button type="button" className="btn primary" disabled={starting || tooTired} onClick={() => void begin()}>
@@ -183,7 +184,7 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
         <p className="small">
           {L(
             `${pet.name} goes for a few hours and comes back with things you can't find here, and a recipe the first time.`,
-            `${pet.name}出门几个小时，带回这里找不到的东西，第一次去还会学会一道菜谱。`,
+            zhText`${pet.name}出门几个小时，带回这里找不到的东西，第一次去还会学会一道菜谱。`,
           )}
         </p>
         <ul className="outing-places">
@@ -197,7 +198,7 @@ export function Outings({ pet, children }: { pet: Pet; children?: ReactNode }) {
               >
                 <b>{d.name[lang]}</b>
                 <span className="small">
-                  {L(`${d.hours} hours`, `${d.hours} 小时`)} ·{" "}
+                  {L(`${d.hours} hours`, zhText`${d.hours} 小时`)} ·{" "}
                   {d.drops
                     .map((x) => ITEM[x.item]!.name[lang])
                     .slice(0, 3)

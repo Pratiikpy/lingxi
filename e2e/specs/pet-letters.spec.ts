@@ -93,7 +93,7 @@ test("a letter goes from one pet to a friend's pet over TapeRelay, and one comes
   await petLetters(b.page, true);
   const got = b.page.locator(".pl-letter.is-in").first();
   await expect(got).toContainText("Dear Lulu, thank you for visiting. Come again soon!", { timeout: 90_000 });
-  await expect(got).toContainText("Kiri写给Lulu");
+  await expect(got).toContainText("Kiri 写给 Lulu");
   await expect(got).toContainText("已封好并签名，收到时核对过");
   await b.page.screenshot({ path: test.info().outputPath("letters-received-zh-dark-desktop.png") });
 
@@ -101,7 +101,7 @@ test("a letter goes from one pet to a friend's pet over TapeRelay, and one comes
   const reply = b.page.locator(".pl-write");
   await reply.locator("textarea").fill("亲爱的Kiri，谢谢你的心！下次来我家玩。");
   await reply.getByRole("button", { name: "寄出" }).click();
-  await expect(reply.locator(".pl-ok")).toHaveText("已寄给Kiri。", { timeout: 60_000 });
+  await expect(reply.locator(".pl-ok")).toHaveText("已寄给 Kiri。", { timeout: 60_000 });
 
   // Kiri's letters fill in without a reload: the inbox is read every 30 seconds while the game is open, or by push
   const back = a.page.locator(".pl-letter.is-in").first();

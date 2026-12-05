@@ -31,13 +31,20 @@ const ordinal = (n: number) =>
   `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 import "./season.css";
 import { sitePage } from "@lingxi/chain/site";
+import { zhText } from "../i18n/spaced";
 
 const SHOWN = 10;
 
 function left(ms: number, lang: string): string {
   const h = Math.max(0, Math.floor(ms / 3_600_000));
   const d = Math.floor(h / 24);
-  return lang === "zh" ? (d > 0 ? `${d} 天 ${h % 24} 小时` : `${h} 小时`) : d > 0 ? `${d}d ${h % 24}h` : `${h}h`;
+  return lang === "zh"
+    ? d > 0
+      ? zhText`${d} 天 ${h % 24} 小时`
+      : zhText`${h} 小时`
+    : d > 0
+      ? `${d}d ${h % 24}h`
+      : `${h}h`;
 }
 
 /** While the server is still working out standings, how often and how many times the card asks again (A38). */
@@ -83,11 +90,11 @@ export function SeasonCard({ pet }: { pet: Pet }) {
           at: l.ends,
           subject: {
             en: `Season ${l.week}: ${row.rank === 1 ? "champion!" : `${ordinal(row.rank)} of ${l.standings.length}`}`,
-            zh: `${l.week} 赛季：${row.rank === 1 ? "冠军！" : `第 ${row.rank} 名，共 ${l.standings.length} 只`}`,
+            zh: zhText`${l.week} 赛季：${row.rank === 1 ? "冠军！" : zhText`第 ${row.rank} 名，共 ${l.standings.length} 只`}`,
           },
           body: {
             en: `${row.name} finished ${ordinal(row.rank)} with ${row.points} points (${row.wins} wins, ${row.draws} draws, ${row.losses} losses).${tier ? " A Season star badge is yours." : ""}${tier === 3 ? " The champion's laurel is in your wardrobe." : ""}${sent ? ` Its brain was taped out as circuit #${sent.brainId} and sent to ${sent.to.slice(0, 6)}…${sent.to.slice(-4)}.` : ""}`,
-            zh: `${row.name}以 ${row.points} 分排第 ${row.rank}（${row.wins} 胜 ${row.draws} 平 ${row.losses} 负）。${tier ? "你获得了赛季之星徽章。" : ""}${tier === 3 ? "冠军桂冠已放进你的衣橱。" : ""}${sent ? `它的大脑已流片为 #${sent.brainId} 号电路，送到了 ${sent.to.slice(0, 6)}…${sent.to.slice(-4)}。` : ""}`,
+            zh: zhText`${row.name}以 ${row.points} 分排第 ${row.rank}（${row.wins} 胜 ${row.draws} 平 ${row.losses} 负）。${tier ? "你获得了赛季之星徽章。" : ""}${tier === 3 ? "冠军桂冠已放进你的衣橱。" : ""}${sent ? zhText`它的大脑已流片为 #${sent.brainId} 号电路，送到了 ${sent.to.slice(0, 6)}…${sent.to.slice(-4)}。` : ""}`,
           },
         });
       }
@@ -149,8 +156,8 @@ export function SeasonCard({ pet }: { pet: Pet }) {
     if (r.ok) {
       play("success");
       const base = myKey
-        ? L(`${pet.name}'s entry is updated with what it knows now.`, `已用${pet.name}现在学会的东西更新参赛。`)
-        : L(`${pet.name} is in this week's season.`, `${pet.name}已参加本周赛季。`);
+        ? L(`${pet.name}'s entry is updated with what it knows now.`, zhText`已用${pet.name}现在学会的东西更新参赛。`)
+        : L(`${pet.name} is in this week's season.`, zhText`${pet.name}已参加本周赛季。`);
       setNote(
         why === "notProven"
           ? `${base} ${L(`Its mind on X Layer is behind what it knows now, so this entry can't win the keepsake. Put its new mind on chain (Pet sheet), then update the entry.`, `它在 X Layer 上的心智落后于它现在学会的，所以这次参赛不能赢纪念品。先在宠物页把新心智放上链，再更新参赛。`)}`
@@ -220,17 +227,17 @@ export function SeasonCard({ pet }: { pet: Pet }) {
     <section className="ss-card" aria-label={L("Weekly season", "每周赛季")}>
       <div className="ss-head">
         <div>
-          <p className="label">{L(`Weekly season · ${week}`, `每周赛季 · ${week}`)}</p>
+          <p className="label">{L(`Weekly season · ${week}`, zhText`每周赛季 · ${week}`)}</p>
           <p className="small">
             {view
               ? seasonSparVersion(week) === SPAR_VERSION
                 ? L(
                     `${view.entries.length} entered · ends in ${left(view.ends - now(), lang)} · every pet fights every other, from both sides; level on points, the smaller brain ranks higher.`,
-                    `${view.entries.length} 只参赛 · ${left(view.ends - now(), lang)}后结束 · 每只宠物和其他每只各打两场（左右各一）；同分时大脑更小的排前面。`,
+                    zhText`${view.entries.length} 只参赛 · ${left(view.ends - now(), lang)}后结束 · 每只宠物和其他每只各打两场（左右各一）；同分时大脑更小的排前面。`,
                   )
                 : L(
                     `${view.entries.length} entered · ends in ${left(view.ends - now(), lang)} · every pet fights every other, from both sides; level on points, more wins ranks higher.`,
-                    `${view.entries.length} 只参赛 · ${left(view.ends - now(), lang)}后结束 · 每只宠物和其他每只各打两场（左右各一）；同分时赢得多的排前面。`,
+                    zhText`${view.entries.length} 只参赛 · ${left(view.ends - now(), lang)}后结束 · 每只宠物和其他每只各打两场（左右各一）；同分时赢得多的排前面。`,
                   )
               : serverless
                 ? L(
@@ -261,7 +268,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
               ? L("Entering…", "提交中……")
               : myKey
                 ? L("Update entry", "更新参赛")
-                : L(`Enter ${pet.name}`, `让${pet.name}参赛`)}
+                : L(`Enter ${pet.name}`, zhText`让${pet.name}参赛`)}
           </button>
         )}
       </div>
@@ -269,11 +276,11 @@ export function SeasonCard({ pet }: { pet: Pet }) {
         {onChain
           ? L(
               `The best-placed pet kept on X Layer has its brain taped out and the circuit sent to its owner. ${pet.name} is on X Layer: entering asks you to sign once (no fee) so the entry is proven to be it.`,
-              `排名最高的、放在 X Layer 上的宠物，它的大脑会流片，电路送到主人手里。${pet.name}在 X Layer 上：参赛时请签一次名（不收费），证明这就是它。`,
+              zhText`排名最高的、放在 X Layer 上的宠物，它的大脑会流片，电路送到主人手里。${pet.name}在 X Layer 上：参赛时请签一次名（不收费），证明这就是它。`,
             )
           : L(
               `The best-placed pet kept on X Layer has its brain taped out and the circuit sent to its owner. Put ${pet.name} on X Layer first to be in line for it.`,
-              `排名最高的、放在 X Layer 上的宠物，它的大脑会流片，电路送到主人手里。想排上，先把${pet.name}放上 X Layer。`,
+              zhText`排名最高的、放在 X Layer 上的宠物，它的大脑会流片，电路送到主人手里。想排上，先把${pet.name}放上 X Layer。`,
             )}
       </p>
       {note && (
@@ -306,7 +313,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
             aria-busy={checking}
           >
             {checking
-              ? L(`Re-fighting all ${bouts} bouts…`, `正在重打全部 ${bouts} 场……`)
+              ? L(`Re-fighting all ${bouts} bouts…`, zhText`正在重打全部 ${bouts} 场……`)
               : L("Recompute the table in your browser", "在你的浏览器里重算这张表")}
           </button>
           {check && (
@@ -314,11 +321,11 @@ export function SeasonCard({ pet }: { pet: Pet }) {
               {check.same
                 ? L(
                     `Same table: all ${bouts} bouts re-fought here, fingerprint ${check.digest}.`,
-                    `同一张表：这里重打了全部 ${bouts} 场，指纹 ${check.digest}。`,
+                    zhText`同一张表：这里重打了全部 ${bouts} 场，指纹 ${check.digest}。`,
                   )
                 : L(
                     `Different table here (fingerprint ${check.digest}, the server says ${view.digest}).`,
-                    `这里算出的表不同（指纹 ${check.digest}，服务器是 ${view.digest}）。`,
+                    zhText`这里算出的表不同（指纹 ${check.digest}，服务器是 ${view.digest}）。`,
                   )}
             </span>
           )}
@@ -349,12 +356,12 @@ function LastWeek({
     <p className="small ss-last">
       {L(
         `Last week (${last.week}): ${shownName(champ.name, 24)} won with ${champ.points} points.`,
-        `上周（${last.week}）：${shownName(champ.name, 24)}以 ${champ.points} 分夺冠。`,
+        zhText`上周（${last.week}）：${shownName(champ.name, 24)}以 ${champ.points} 分夺冠。`,
       )}
       {lastMine
         ? L(
             ` Your pet finished ${lastMine.rank} of ${last.standings.length}.`,
-            ` 你的宠物排第 ${lastMine.rank} / ${last.standings.length}。`,
+            zhText` 你的宠物排第 ${lastMine.rank} / ${last.standings.length}。`,
           )
         : ""}
       {award?.brainId && award.to ? (
@@ -362,7 +369,7 @@ function LastWeek({
           {" "}
           {L(
             `Its brain was taped out on X Layer as circuit #${award.brainId} and sent to ${short(award.to)}.`,
-            `它的大脑已在 X Layer 上流片为 #${award.brainId} 号电路，送到了 ${short(award.to)}。`,
+            zhText`它的大脑已在 X Layer 上流片为 #${award.brainId} 号电路，送到了 ${short(award.to)}。`,
           )}{" "}
           {award.sendTx && (
             <a href={`https://www.oklink.com/xlayer/tx/${award.sendTx}`} target="_blank" rel="noopener noreferrer">

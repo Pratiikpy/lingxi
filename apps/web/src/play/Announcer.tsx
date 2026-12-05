@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "../game/store";
 import { useVoice } from "../game/voice";
 import { useLang, useT, type Key } from "../i18n";
+import { zhText } from "../i18n/spaced";
 
 /** `voice`: the pet's own words are shown now (no sheet is over the room), so they are said too. */
 export function Announcer({ name, voice }: { name: string; voice: boolean }) {
@@ -32,7 +33,7 @@ export function Announcer({ name, voice }: { name: string; voice: boolean }) {
       const { lang, name } = now.current;
       setSaid({
         key: `line-${s.id}`,
-        text: lang === "zh" ? `${name}说：${s.line}` : `${name} says: ${s.line}`,
+        text: lang === "zh" ? zhText`${name}说：${s.line}` : `${name} says: ${s.line}`,
         lang,
       });
     });

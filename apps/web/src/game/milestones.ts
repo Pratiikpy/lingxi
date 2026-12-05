@@ -11,6 +11,7 @@ import type { Pet } from "@lingxi/game";
 import { now } from "./gameClock";
 import { useMail } from "./mail";
 import { useWorld } from "./world";
+import { zhText } from "../i18n/spaced";
 
 /** The party playing now, for the screen to show. */
 export const useParty = create<{ party: { day: Milestone["day"]; name: string; bornAt: number } | null }>(() => ({
@@ -25,17 +26,17 @@ const LETTERS: Record<
   (name: string) => { subject: { en: string; zh: string }; body: { en: string; zh: string } }
 > = {
   30: (name) => ({
-    subject: { en: `${name} is one month old`, zh: `${name}满月啦` },
+    subject: { en: `${name} is one month old`, zh: zhText`${name}满月啦` },
     body: {
-      en: `Thirty days since ${name} hatched. In Chinese families a baby's first full month is kept with red eggs for everyone, so there are two in your bag. If ${name} is kept on X Layer, its 满月 keepsake can be made on the Pet page: a page drawn on chain from its save, and a frame for the home.`,
-      zh: `${name}出壳整整三十天了。中国人家里孩子满月，要给大家分红鸡蛋，所以背包里放了两个。如果${name}存在 X Layer 上，可以在宠物页制作它的满月纪念：一页由链上存档画出的纪念页，还有一个摆在家里的相框。`,
+      en: zhText`Thirty days since ${name} hatched. In Chinese families a baby's first full month is kept with red eggs for everyone, so there are two in your bag. If ${name} is kept on X Layer, its 满月 keepsake can be made on the Pet page: a page drawn on chain from its save, and a frame for the home.`,
+      zh: zhText`${name}出壳整整三十天了。中国人家里孩子满月，要给大家分红鸡蛋，所以背包里放了两个。如果${name}存在 X Layer 上，可以在宠物页制作它的满月纪念：一页由链上存档画出的纪念页，还有一个摆在家里的相框。`,
     },
   }),
   100: (name) => ({
-    subject: { en: `${name}'s hundred days`, zh: `${name}的百日` },
+    subject: { en: `${name}'s hundred days`, zh: zhText`${name}的百日` },
     body: {
-      en: `A hundred days since ${name} hatched, and the neighbours came round to celebrate, as the Builders' Lane does for its own hundred days. If ${name} is kept on X Layer, its 百日 keepsake can be made on the Pet page: its page, a frame for the home, and a 长命锁 to wear.`,
-      zh: `${name}出壳一百天了，邻居们都来庆祝，就像建设者小巷过百日那样。如果${name}存在 X Layer 上，可以在宠物页制作它的百日纪念：纪念页、摆在家里的相框，还有一把可以戴的长命锁。`,
+      en: zhText`A hundred days since ${name} hatched, and the neighbours came round to celebrate, as the Builders' Lane does for its own hundred days. If ${name} is kept on X Layer, its 百日 keepsake can be made on the Pet page: its page, a frame for the home, and a 长命锁 to wear.`,
+      zh: zhText`${name}出壳一百天了，邻居们都来庆祝，就像建设者小巷过百日那样。如果${name}存在 X Layer 上，可以在宠物页制作它的百日纪念：纪念页、摆在家里的相框，还有一把可以戴的长命锁。`,
     },
   }),
 };

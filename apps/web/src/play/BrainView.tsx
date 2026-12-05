@@ -24,6 +24,7 @@ import { decidingPart } from "../game/store";
 import { noteEvent } from "../game/tally";
 import { useRulesCheck } from "../game/rulesCheck";
 import { FIELD_NAMES, MOOD_NAMES, WANT_COLORS, WANT_NAMES } from "./ruleText";
+import { zhText } from "../i18n/spaced";
 
 const FIELD_ZH = FIELD_NAMES.zh;
 
@@ -198,11 +199,11 @@ export function BrainView({ pet, reduceMotion }: { pet: Pet; reduceMotion: boole
       <canvas
         ref={ref}
         role="img"
-        aria-label={lang === "zh" ? `${pet.name}的电路：${gates} 个门` : `${pet.name}'s circuit: ${gates} gates`}
+        aria-label={lang === "zh" ? zhText`${pet.name}的电路：${gates} 个门` : `${pet.name}'s circuit: ${gates} gates`}
       />
       <figcaption>
         {lang === "zh"
-          ? `${gates} 个门 · ${net.latches.length} 位记忆 · 深度 ${netDepth(net)}`
+          ? zhText`${gates} 个门 · ${net.latches.length} 位记忆 · 深度 ${netDepth(net)}`
           : `${gates} gates · ${net.latches.length} memory bits · depth ${netDepth(net)}`}
         <RulesLine />
         <span className="bv-export">
@@ -261,10 +262,10 @@ function RulesLine() {
     >
       {state === "verified"
         ? zh
-          ? `✓ 规则已在 X Layer 上核对 · ${checks.length} 个电路`
+          ? zhText`✓ 规则已在 X Layer 上核对 · ${checks.length} 个电路`
           : `✓ Rules verified on X Layer · ${checks.length} circuits`
         : zh
-          ? `! ${bad} 条规则和 X Layer 上的电路不一致`
+          ? zhText`! ${bad} 条规则和 X Layer 上的电路不一致`
           : `! ${bad} ${bad === 1 ? "rule differs" : "rules differ"} from X Layer`}
     </a>
   );

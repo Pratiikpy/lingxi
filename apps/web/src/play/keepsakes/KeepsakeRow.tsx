@@ -12,6 +12,7 @@ import { useWorld } from "../../game/world";
 import { KEEPSAKES_BUILT, keepsakesOn } from "../../game/passesHere";
 import { freeLine } from "./freeDays";
 import "./keepsakes.css";
+import { zhText } from "../../i18n/spaced";
 
 const KeepsakeChainRow = KEEPSAKES_BUILT
   ? lazy(() => import("./KeepsakeChain").then((m) => ({ default: m.KeepsakeChainRow })))
@@ -31,7 +32,7 @@ function FreeRow({ pet }: { pet: Pet }) {
           <li key={m.day} className="ks-day">
             <span className="ks-day-name">
               <b>{m.name.zh}</b>
-              <span className="small">{lang === "zh" ? `第 ${m.day} 天` : m.name.en}</span>
+              <span className="small">{lang === "zh" ? zhText`第 ${m.day} 天` : m.name.en}</span>
             </span>
             <span className="small ks-free">{freeLine(m, pet.bornAt, flags ?? [], at, lang)}</span>
           </li>
