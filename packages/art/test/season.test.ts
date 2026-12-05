@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   BUILDER_WEARABLES,
   FORMS,
+  KEEPSAKE_FRAMES,
+  KEEPSAKE_WEARABLES,
   LINES,
+  RED_EGG,
+  faceAnchor,
   SEASON_DECOR,
   SEASON_SETS,
   SEASON_WEARABLES,
@@ -106,6 +110,53 @@ describe("season pass home pieces", () => {
       for (const hex of Object.values(d.colors)) expect(hex, d.id).toMatch(HEX);
       // it stands on the floor: something is drawn on its bottom row
       expect(d.rows[d.rows.length - 1]!.replace(/\./g, "").length, d.id).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("the growing-up keepsakes' art (plan 47 A5)", () => {
+  it("the 长命锁 hangs below the mouth on every line, stage and adult form, inside the picture", () => {
+    const pieces = new Map(KEEPSAKE_WEARABLES.map((w) => [w.id, w]));
+    const lock = KEEPSAKE_WEARABLES[0]!;
+    expect(lock.slot).toBe("face");
+    for (const line of Object.keys(LINES) as Line[])
+      for (const stage of STAGES)
+        for (const form of stage === "adult" ? [undefined, ...FORMS] : [undefined]) {
+          const pet = drawPet(line, stage, form ? { form } : {});
+          const px = wearOverlay(pet, line, stage, { face: lock.id }, 0, form, pieces);
+          const at = `lock on ${line} ${stage} ${form ?? ""}`;
+          expect(px.length, at).toBeGreaterThan(0);
+          for (const [x, y] of px) expect(x >= 0 && x < pet.w && y >= 0 && y < pet.h, `${at} ${x},${y}`).toBe(true);
+          // under the face: no pixel of it on the face's own rows (eyes and mouth)
+          const face = faceAnchor(line, stage);
+          const top = Math.min(...px.map(([, y]) => y));
+          expect(top, at).toBeGreaterThanOrEqual(face.y);
+        }
+    for (const rows of [lock.rows, lock.rowsSmall!])
+      for (const row of rows) for (const ch of row) if (ch !== ".") expect(lock.colors[ch]).toMatch(HEX);
+    const names = [...WEARABLES, ...SEASON_WEARABLES].map((w) => w.name.zh);
+    expect(names).not.toContain(lock.name.zh);
+  }, 30_000);
+
+  it("the three frames are drawn to one size with a window for the portrait, in colours they name", () => {
+    expect(KEEPSAKE_FRAMES.map((f) => f.day)).toEqual([30, 100, 365]);
+    for (const f of KEEPSAKE_FRAMES) {
+      const w = f.rows[0]!.length;
+      for (const row of f.rows) {
+        expect(row.length, f.id).toBe(w);
+        for (const ch of row) if (ch !== ".") expect(f.colors[ch], `${f.id} ${ch}`).toMatch(HEX);
+      }
+      const win = f.window;
+      for (let y = win.y; y < win.y + win.h; y++)
+        expect(f.rows[y]!.slice(win.x, win.x + win.w), `${f.id} window row ${y}`).toBe("P".repeat(win.w));
+    }
+  });
+
+  it("the red eggs are an item sprite, 24 by 24, in colours they name", () => {
+    expect(RED_EGG.rows).toHaveLength(24);
+    for (const row of RED_EGG.rows) {
+      expect(row).toHaveLength(24);
+      for (const ch of row) if (ch !== ".") expect(RED_EGG.colors[ch]).toBeDefined();
     }
   });
 });

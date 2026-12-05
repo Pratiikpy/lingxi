@@ -58,7 +58,29 @@ export const CHAIN_WEAR: ReadonlyArray<{ id: string; supply: number }> = [
   { id: "wafer-wand", supply: 300 },
 ];
 const CHAIN_WEAR_IDS = new Set(CHAIN_WEAR.map((p) => p.id));
-export const isChainWear = (id: string): boolean => CHAIN_WEAR_IDS.has(id);
+
+/**
+ * Pieces that come with a season pass (plan 47 A4), drawn in @lingxi/art season.ts: an outfit set of three for each
+ * season, whose set titles the art names (SEASON_SETS); and the 长命锁 that goes with a pet's 百日 keepsake (A5). Each
+ * is held on X Layer (the passes' pieces as item copies on the BEM market, the lock by holding the keepsake), worn
+ * while a wallet holds it, and never sewn, sold for coins or counted among the wardrobe's own pieces (PIECES).
+ */
+export const PASS_PIECES: Readonly<Record<string, { slot: WearSlot; set: string }>> = {
+  "blossom-wreath": { slot: "head", set: "blossom-watcher" },
+  "petal-nose": { slot: "face", set: "blossom-watcher" },
+  pinwheel: { slot: "held", set: "blossom-watcher" },
+  "lantern-hat": { slot: "head", set: "lantern-bearer" },
+  "firefly-blush": { slot: "face", set: "lantern-bearer" },
+  "rabbit-lantern": { slot: "held", set: "lantern-bearer" },
+  "longevity-lock": { slot: "face", set: "keepsake" },
+};
+
+/** What a piece is, the wardrobe's own or a pass's; undefined for anything else. */
+export const pieceOf = (id: string): { slot: WearSlot; set: string } | undefined =>
+  Object.hasOwn(PIECES, id) ? PIECES[id] : Object.hasOwn(PASS_PIECES, id) ? PASS_PIECES[id] : undefined;
+
+/** A piece held on X Layer: a limited outfit (plan 4.9), a season pass's piece or the keepsakes' lock (plan 47). */
+export const isChainWear = (id: string): boolean => CHAIN_WEAR_IDS.has(id) || Object.hasOwn(PASS_PIECES, id);
 
 /**
  * What the wallets hold on chain, read again: limited pieces sold or sent away come off every pet that wore them,
@@ -267,7 +289,7 @@ export function wear(w: WorldState, petKey: string, slot: WearSlot, id: string |
   // a player-made piece ("u:" drawn on this device, "c:" a copy from the OKB market, "c2:" from the BEM market) is
   // checked by the game, which knows the designs and which copies this player holds
   if (id !== null && !PLAYER_PIECE.test(id)) {
-    const p = PIECES[id];
+    const p = pieceOf(id);
     if (!p || p.slot !== slot) return { ok: false, reason: "wrongSlot" };
     if (!wd.owned.includes(id) && !(isChainWear(id) && (wd.chainHeld ?? []).includes(id)))
       return { ok: false, reason: "notOwned" };
@@ -292,11 +314,7 @@ export function giveLaurel(w: WorldState): WorldState {
 
 /** The slots a theme has pieces for (Winter walk has no face piece, Scholar no hat). */
 const slotsOf = (set: string): Set<WearSlot> =>
-  new Set(
-    Object.values(PIECES)
-      .filter((p) => p.set === set)
-      .map((p) => p.slot),
-  );
+  new Set([...Object.values(PIECES), ...Object.values(PASS_PIECES)].filter((p) => p.set === set).map((p) => p.slot));
 
 /**
  * The set an outfit completes: the outfit is wholly one theme, a piece of it in every slot that theme has and nothing
@@ -305,7 +323,7 @@ const slotsOf = (set: string): Set<WearSlot> =>
  */
 export function setOf(outfit: Outfit): string | null {
   const worn = WEAR_SLOTS.filter((s) => outfit[s]);
-  const sets = worn.map((s) => PIECES[outfit[s]!]?.set);
+  const sets = worn.map((s) => pieceOf(outfit[s]!)?.set);
   const set = sets[0];
   if (!set || sets.some((x) => x !== set)) return null;
   const has = slotsOf(set);

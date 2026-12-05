@@ -1,0 +1,184 @@
+/* growing-up keepsakes (plan 47 A5): the Pet page's row, the page the chain draws, and the party at home */
+.ks-row {
+  display: grid;
+  gap: 8px;
+}
+.ks-row p {
+  margin: 0;
+}
+.ks-days {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-day {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.ks-day.is-ready {
+  background: linear-gradient(160deg, #fff4e0, #ffe6ea);
+}
+.ks-day.is-made {
+  background: linear-gradient(160deg, #fff8dc, #f4ecff);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ks-day.is-ready {
+    background: linear-gradient(160deg, #3a2a22, #3d2430);
+  }
+  :root:not([data-theme="light"]) .ks-day.is-made {
+    background: linear-gradient(160deg, #332e22, #2c2640);
+  }
+}
+:root[data-theme="dark"] .ks-day.is-ready {
+  background: linear-gradient(160deg, #3a2a22, #3d2430);
+}
+:root[data-theme="dark"] .ks-day.is-made {
+  background: linear-gradient(160deg, #332e22, #2c2640);
+}
+.ks-day-name {
+  grid-row: span 2;
+  display: grid;
+  gap: 0;
+}
+.ks-day-name b {
+  font-family: var(--display-cjk, var(--display));
+  font-size: 20px;
+  line-height: 1.15;
+}
+.ks-day-name .small {
+  color: var(--ink-soft);
+}
+.ks-free {
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.ks-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.ks-chain .small {
+  flex: 1 1 100%;
+  color: var(--ink-soft);
+}
+.ks-note.bad {
+  color: var(--coral-ink, #b03a48);
+  font-weight: 600;
+}
+.ks-row .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ks-page-card {
+  justify-items: center;
+  text-align: center;
+}
+.ks-page {
+  display: block;
+  width: min(240px, 70vw);
+  height: auto;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  image-rendering: pixelated;
+  background: #fff7e8;
+}
+
+/* the party at home */
+.party-card {
+  overflow: hidden;
+}
+.party-scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  min-height: 160px;
+  margin: -20px -20px 0;
+  padding: 18px 12px 12px;
+  background: linear-gradient(180deg, #ffe3ea, #fff3dc);
+  border-bottom: 2px solid var(--line);
+}
+.party-100 .party-scene {
+  background: linear-gradient(180deg, #fff1c8, #ffe0d0);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .party-scene {
+    background: linear-gradient(180deg, #3d2836, #3a2c25);
+  }
+}
+:root[data-theme="dark"] .party-scene {
+  background: linear-gradient(180deg, #3d2836, #3a2c25);
+}
+.party-pet canvas,
+.party-guest canvas {
+  display: block;
+}
+.party-guests {
+  position: absolute;
+  inset: auto 0 10px 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  pointer-events: none;
+}
+.party-pet {
+  position: relative;
+  z-index: 1;
+}
+.party-eggs {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+.party-cake {
+  position: relative;
+  z-index: 1;
+  transform: scale(0.8);
+  transform-origin: bottom center;
+}
+/* paper confetti drifting down, red and gold */
+.party-confetti {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, #e5486c 2px, transparent 2.5px), radial-gradient(circle, #ffc83d 2px, transparent 2.5px),
+    radial-gradient(circle, #ff8fae 1.5px, transparent 2px);
+  background-size:
+    46px 52px,
+    61px 47px,
+    37px 41px;
+  background-position:
+    0 0,
+    17px 11px,
+    29px 23px;
+  animation: party-fall 6s linear infinite;
+  opacity: 0.85;
+}
+@keyframes party-fall {
+  to {
+    background-position:
+      0 156px,
+      17px 152px,
+      29px 146px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-confetti {
+    animation: none;
+  }
+}

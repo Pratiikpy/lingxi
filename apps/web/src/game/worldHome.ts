@@ -7,6 +7,9 @@ import {
   digPlot as digPlotRule,
   placeDecor as placeDecorRule,
   removeDecor as removeDecorRule,
+  dressYard as dressYardRule,
+  placeInYard as placeInYardRule,
+  removeFromYard as removeFromYardRule,
   COMPOST,
   compostFromClean,
   harvest as harvestRule,
@@ -25,7 +28,17 @@ export function homeActions(
   get: () => WorldStore,
 ): Pick<
   WorldStore,
-  "plant" | "harvest" | "compost" | "digPlot" | "buyDecor" | "commission" | "placeDecor" | "removeDecor"
+  | "plant"
+  | "harvest"
+  | "compost"
+  | "digPlot"
+  | "buyDecor"
+  | "commission"
+  | "placeDecor"
+  | "removeDecor"
+  | "placeInYard"
+  | "removeFromYard"
+  | "dressYard"
 > {
   return {
     plant: (plot, crop, withCompost) => {
@@ -108,6 +121,32 @@ export function homeActions(
       if (!r.ok) return;
       save(r.world);
       play("tap");
+      set({ world: r.world });
+    },
+    placeInYard: (id, x, y) => {
+      const r = placeInYardRule(get().world, id, x, y);
+      if (!r.ok) {
+        play("error");
+        set({ notice: { id: nextId(), kind: "fail", reason: r.reason === "full" ? "yardFull" : r.reason } });
+        return false;
+      }
+      save(r.world);
+      play("pop");
+      set({ world: r.world });
+      return true;
+    },
+    removeFromYard: (id) => {
+      const r = removeFromYardRule(get().world, id);
+      if (!r.ok) return;
+      save(r.world);
+      play("tap");
+      set({ world: r.world });
+    },
+    dressYard: (season) => {
+      const r = dressYardRule(get().world, season);
+      if (!r.ok) return;
+      save(r.world);
+      play("pop");
       set({ world: r.world });
     },
   };

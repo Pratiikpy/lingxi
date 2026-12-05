@@ -41,10 +41,17 @@ import { FamiliarWhy } from "./Familiar";
 import { useHatchDraft } from "./hatchDraft";
 import { TabBar, ThinkStrip, ToastView, TopBar, VoiceBubble, type Tab } from "./parts";
 import { useVoice } from "../game/voice";
+import { PASSES_BUILT, useYardUi } from "../game/passesHere";
+import { useMilestones, useParty } from "../game/milestones";
 import { Sheet } from "./Sheets";
 
 /** The village board (row V), loaded when it is first opened. */
 const VillageBoard = lazy(() => import("./Village").then((m) => ({ default: m.VillageBoard })));
+// plan 47 A4, A5: the season's sheet and a growing-up party, their code fetched only when one opens
+const SeasonSheet = PASSES_BUILT
+  ? lazy(() => import("./passes/SeasonSheet").then((m) => ({ default: m.SeasonSheet })))
+  : null;
+const MilestoneParty = lazy(() => import("./keepsakes/MilestoneParty").then((m) => ({ default: m.MilestoneParty })));
 // WorldPanels is loaded on first use (P3); its styles still load with the game, in their place (P3a)
 import "./cute.css";
 import "./world.css";
@@ -237,6 +244,20 @@ export function PlayApp() {
     [petLine, stage, petForm],
   );
   const founder = useOwnFounder(pet);
+  // plan 47 A5: a growing-up party plays once the player is home with nothing else open
+  useMilestones(pet ?? null, tab === "home" && worldRoom === HOME && !talking && decorating === null && !dialogOpen);
+  const party = useParty((s) => !!s.party);
+  const seasonSheet = useYardUi((s) => s.seasonSheet);
+  // a sheet or a letter asking for the Pet page (the growing-up row) opens it
+  useEffect(
+    () =>
+      useYardUi.subscribe((s) => {
+        if (!s.askTab) return;
+        setTab(s.askTab);
+        useYardUi.setState({ askTab: null });
+      }),
+    [],
+  );
 
   // relatives dropping by and the shy one in the night forest (play/app/useRoomVisitors.ts)
   const { kinVisitors, shyOne } = useRoomVisitors({
@@ -409,6 +430,16 @@ export function PlayApp() {
         />
       )}
       <RoomDialogs pet={pet} onDuel={() => setTab("spar")} />
+      {seasonSheet && SeasonSheet && (
+        <Suspense fallback={null}>
+          <SeasonSheet />
+        </Suspense>
+      )}
+      {party && (
+        <Suspense fallback={null}>
+          <MilestoneParty />
+        </Suspense>
+      )}
 
       <TabSheets tab={tab} close={close} pick={pick} pet={pet} bagLocked={lockedTabs.includes("bag")} />
 

@@ -9,6 +9,7 @@
  * any such error into the reason the screen explains.
  */
 
+import { simulatedFor } from "./receive";
 import {
   type Address,
   type Hex,
@@ -169,14 +170,16 @@ export async function buyPass(
   const address = passOf(d);
   const account = acct(wallet);
   if ((await pub.getBalance({ address: account.address })) < price) throw new Error("notEnoughOkb");
-  const { request } = await pub.simulateContract({
-    address,
-    abi: seasonPassAbi,
-    functionName: "buy",
-    args: [BigInt(edition), to, price],
-    account,
-    value: price,
-  });
+  const { request } = await simulatedFor(pub, to, seasonPassAbi, () =>
+    pub.simulateContract({
+      address,
+      abi: seasonPassAbi,
+      functionName: "buy",
+      args: [BigInt(edition), to, price],
+      account,
+      value: price,
+    }),
+  );
   const tx = await wallet.writeContract(request);
   passBoughtFrom(await pub.waitForTransactionReceipt({ hash: tx }), address);
   return tx;

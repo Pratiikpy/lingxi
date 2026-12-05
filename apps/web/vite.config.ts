@@ -547,7 +547,34 @@ function foundersOnBuild(): boolean {
     return false;
   }
 }
-const FOUNDERS_DEFINE = { __FOUNDERS_ON__: JSON.stringify(foundersOnBuild()) };
+/**
+ * Whether the deployment the build plays against has a contract (plan 47 A4, A5: `seasonPass`, `keepsakes`), as
+ * foundersOnBuild decides for the eggs; a fork rehearsal names it in `forkEnv`. The season pass's and the keepsakes'
+ * paid screens are compiled into the game only then: before the contracts are on X Layer they are no code at all, so
+ * neither the first screens nor what the service worker keeps offline carry them (P3, R61).
+ */
+function deploymentHas(field: "seasonPass" | "keepsakes", forkEnv: string): boolean {
+  const chain = process.env.VITE_CHAIN || "xlayer";
+  if ((chain === "rehearsal" || chain === "local") && process.env[forkEnv]) return true;
+  const file = ({ xlayer: "xlayer.json", local: "local.json", rehearsal: "rehearsal.json" } as Record<string, string>)[
+    chain
+  ];
+  if (!file) return false;
+  try {
+    const d = JSON.parse(readFileSync(resolve(__dirname, "../../packages/chain/deployments", file), "utf8")) as Record<
+      string,
+      unknown
+    >;
+    return !!d[field];
+  } catch {
+    return false;
+  }
+}
+const FOUNDERS_DEFINE = {
+  __FOUNDERS_ON__: JSON.stringify(foundersOnBuild()),
+  __PASSES_ON__: JSON.stringify(deploymentHas("seasonPass", "VITE_SEASON_PASS")),
+  __KEEPSAKES_ON__: JSON.stringify(deploymentHas("keepsakes", "VITE_KEEPSAKES")),
+};
 
 export default defineConfig({
   define: FOUNDERS_DEFINE,

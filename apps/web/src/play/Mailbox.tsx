@@ -5,6 +5,7 @@ import { ITEM } from "@lingxi/world";
 import { useLang } from "../i18n";
 import { allLetters, datedAt, isUnread, useMail } from "../game/mail";
 import { play } from "../game/sound";
+import { useYardUi } from "../game/passesHere";
 import { CuteState } from "./CuteState";
 
 export function MailboxPanel() {
@@ -114,6 +115,15 @@ function MailList() {
                           `Take ${ITEM[l.gift.item]?.name.en ?? "the gift"} ×${l.gift.n}`,
                           `领取 ${ITEM[l.gift.item]?.name.zh ?? "礼物"} ×${l.gift.n}`,
                         )}
+                  </button>
+                )}
+                {l.keepsake && (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => (play("tap"), useYardUi.setState({ askTab: "me" }))}
+                  >
+                    {L("See its growing-up days", "看看成长纪念")}
                   </button>
                 )}
               </div>

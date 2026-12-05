@@ -82,6 +82,12 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
     allDug: ["Every plot is already dug.", "所有地块都已经开出来了。"],
     // CR1: a full pet's bag keeps its food (a fast second tap emptied it)
     petFull: ["Your pet is full. The food stays in the bag for later.", "宠物已经饱了，食物先留在背包里。"],
+    // plan 47 A4: the courtyard's own eight spaces, and a courtyard only with a season pass
+    yardFull: [
+      "The courtyard's eight spaces are full. Pick something up first.",
+      "小院的 8 个位置放满了，先收起一件吧。",
+    ],
+    noYard: ["The courtyard opens with a season pass.", "有了季票才会开出小院。"],
   };
   const m = more[nt.reason ?? ""];
   if (m) return lang === "zh" ? m[1] : m[0];

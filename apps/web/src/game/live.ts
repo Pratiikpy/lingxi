@@ -145,9 +145,21 @@ interface LiveState {
   /** share this pet's card (its lessons, and family for a child) with the room */
   shareCard: (card: string) => void;
   /** the decorations of the home we are in, as its owner left them */
-  homeDecor: { owner: string; placed: Array<{ id: string; x: number; y: number }> } | null;
-  /** keep our home's decorations on the server so visitors see them */
-  shareDecor: (placed: Array<{ id: string; x: number; y: number }>) => void;
+  homeDecor: {
+    owner: string;
+    placed: Array<{ id: string; x: number; y: number }>;
+    /** the courtyard's dress, as the server vouches for it from the owner's linked wallets (plan 47 A4); null: none */
+    courtyard?: string | null;
+    courtyardPlaced?: Array<{ id: string; x: number; y: number }>;
+  } | null;
+  /**
+   * keep our home's decorations on the server so visitors see them; with `yard`, the courtyard's chosen dress and its
+   * own pieces too (plan 47 A4), which the server shows only while a linked wallet holds that pass
+   */
+  shareDecor: (
+    placed: Array<{ id: string; x: number; y: number }>,
+    yard?: { dress: string | null; placed: Array<{ id: string; x: number; y: number }> },
+  ) => void;
   /** a family proposal another owner sent us */
   proposal: { from: string; name: string; stage: string; line: string; chain?: ChainInfo; at: number } | null;
   /** the answer to our proposal */
@@ -272,7 +284,7 @@ export const useLive = create<LiveState>((set, get) => {
       send({ t: "hello", id: playerId(), key: decorKey(), ...me, space: want, ...relayField() });
       send({ t: "links", key: decorKey() });
       if (lessonsCard) send({ t: "card", lessons: lessonsCard });
-      if (decorShared) send({ t: "decor", key: decorKey(), placed: JSON.parse(decorShared) });
+      if (decorShared) send({ t: "decor", key: decorKey(), ...(JSON.parse(decorShared) as object) });
     };
     sock.onmessage = (ev) => {
       let m: Record<string, unknown>;
@@ -331,7 +343,16 @@ export const useLive = create<LiveState>((set, get) => {
         }
         case "decor":
           if (typeof m.owner === "string" && Array.isArray(m.placed))
-            set({ homeDecor: { owner: m.owner, placed: m.placed as Array<{ id: string; x: number; y: number }> } });
+            set({
+              homeDecor: {
+                owner: m.owner,
+                placed: m.placed as Array<{ id: string; x: number; y: number }>,
+                courtyard: typeof m.courtyard === "string" ? m.courtyard : null,
+                courtyardPlaced: Array.isArray(m.courtyardPlaced)
+                  ? (m.courtyardPlaced as Array<{ id: string; x: number; y: number }>)
+                  : [],
+              },
+            });
           return;
         case "relay": {
           // a pet in the room made its letters address after it came in (H13)
@@ -463,11 +484,12 @@ export const useLive = create<LiveState>((set, get) => {
     unlink: (wallet) => send({ t: "unlink", key: decorKey(), wallet }),
     recolour: () => send({ t: "recolour" }),
     recrown: () => send({ t: "recrown" }),
-    shareDecor: (placed) => {
-      const next = JSON.stringify(placed);
+    shareDecor: (placed, yard) => {
+      const message = yard ? { placed, courtyard: yard.dress, courtyardPlaced: yard.placed } : { placed };
+      const next = JSON.stringify(message);
       if (next === decorShared) return;
       decorShared = next;
-      send({ t: "decor", key: decorKey(), placed });
+      send({ t: "decor", key: decorKey(), ...message });
     },
     shareCard: (card) => {
       lessonsCard = card;

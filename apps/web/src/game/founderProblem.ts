@@ -17,6 +17,7 @@ export type FounderProblem =
   | "noHolderWay"
   | "deviceKept"
   | "otherWallet"
+  | "cannotReceive"
   | "failed";
 
 /** What went wrong, from whatever was thrown: the contract's own refusal first, then the wallet's. */
@@ -29,6 +30,7 @@ export function founderProblem(e: unknown): FounderProblem {
   if (/User rejected|User denied|rejected the request|denied transaction|cancel/i.test(m)) return "rejected";
   if (/chain mismatch|does not match the target chain|wrong network|switch.*chain|Unrecognized chain/i.test(m))
     return "wrongNetwork";
-  if (m === "noHolderWay" || m === "deviceKept" || m === "otherWallet" || m === "unread") return m;
+  if (m === "noHolderWay" || m === "deviceKept" || m === "otherWallet" || m === "unread" || m === "cannotReceive")
+    return m;
   return "failed";
 }

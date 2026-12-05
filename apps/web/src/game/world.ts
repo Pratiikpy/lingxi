@@ -77,6 +77,10 @@ export interface WorldStore {
   /** puts a piece down in the home; true when it went down (a refusal says why in a notice) */
   placeDecor: (id: string, x: number, y: number) => boolean;
   removeDecor: (id: string) => void;
+  /** the courtyard (plan 47 A4): a piece put down in its own eight spaces, picked up, and the season it wears */
+  placeInYard: (id: string, x: number, y: number) => boolean;
+  removeFromYard: (id: string) => void;
+  dressYard: (season: string) => void;
   /** take items out of the bag to wrap them as a gift; false if there are not enough */
   wrap: (item: number, n: number) => boolean;
   /** put a received gift's item in the bag */

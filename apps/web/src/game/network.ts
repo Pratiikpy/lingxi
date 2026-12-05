@@ -40,7 +40,7 @@ const withVillage: Deployment | undefined =
   villageOnFork && DEPLOYMENTS[NETWORK]
     ? ({ ...DEPLOYMENTS[NETWORK], villageBook: villageOnFork } as Deployment)
     : DEPLOYMENTS[NETWORK];
-export const deployment: Deployment | undefined =
+const withFounders: Deployment | undefined =
   foundersOnFork?.eggs && withVillage
     ? ({
         ...withVillage,
@@ -49,6 +49,37 @@ export const deployment: Deployment | undefined =
         ...(foundersOnFork.block ? { founderEggsBlock: Number(foundersOnFork.block) } : {}),
       } as Deployment)
     : withVillage;
+// the season pass and the keepsakes (plan 47 A4, A5) deployed by a fork spec and named here, as the founder eggs are: a
+// test build's constants, so a production build reads them only from the deployment record
+const passesOnFork =
+  import.meta.env.VITE_CHAIN === "rehearsal" || import.meta.env.VITE_CHAIN === "local"
+    ? {
+        pass: import.meta.env.VITE_SEASON_PASS as string | undefined,
+        passBlock: import.meta.env.VITE_SEASON_PASS_BLOCK as string | undefined,
+        items: import.meta.env.VITE_SEASON_ITEMS as string | undefined,
+        keepsakes: import.meta.env.VITE_KEEPSAKES as string | undefined,
+        keepsakesBlock: import.meta.env.VITE_KEEPSAKES_BLOCK as string | undefined,
+      }
+    : null;
+export const deployment: Deployment | undefined =
+  withFounders && (passesOnFork?.pass || passesOnFork?.keepsakes)
+    ? ({
+        ...withFounders,
+        ...(passesOnFork.pass
+          ? {
+              seasonPass: passesOnFork.pass,
+              ...(passesOnFork.passBlock ? { seasonPassBlock: Number(passesOnFork.passBlock) } : {}),
+              ...(passesOnFork.items ? { seasonItems: JSON.parse(passesOnFork.items) as unknown } : {}),
+            }
+          : {}),
+        ...(passesOnFork.keepsakes
+          ? {
+              keepsakes: passesOnFork.keepsakes,
+              ...(passesOnFork.keepsakesBlock ? { keepsakesBlock: Number(passesOnFork.keepsakesBlock) } : {}),
+            }
+          : {}),
+      } as Deployment)
+    : withFounders;
 export const explorerTx = (tx: string) => (NETWORK === "local" ? null : `https://www.oklink.com/xlayer/tx/${tx}`);
 
 // VITE_RPC points a test build at a local fork of X Layer; production builds leave it unset

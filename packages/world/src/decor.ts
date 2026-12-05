@@ -670,6 +670,28 @@ export const DECOR_BY_ID: Readonly<Record<string, Decor>> = Object.fromEntries(
   [...DECOR, ...CHAIN_DECOR].map((d) => [d.id, d]),
 );
 
+/**
+ * Home pieces held on X Layer beyond the shop's and the goals' (plan 47): the season passes' two pieces each (drawn in
+ * @lingxi/art season.ts SEASON_DECOR, item copies on the BEM market) and a keepsake's frame for each day (drawn in
+ * KEEPSAKE_FRAMES; shown while a wallet holds that day's keepsake, with its portrait). They are placed like any piece
+ * while held and leave the home and the courtyard when no longer held.
+ */
+export const PASS_DECOR: Readonly<Record<string, { season: string } | { day: 30 | 100 | 365 }>> = {
+  "blossom-vase": { season: "blossom" },
+  "wind-chime": { season: "blossom" },
+  "lantern-string": { season: "lantern" },
+  "riddle-stand": { season: "lantern" },
+  "frame-30": { day: 30 },
+  "frame-100": { day: 100 },
+  "frame-365": { day: 365 },
+};
+
+/** A home piece held on X Layer: the shop's, a goal's keepsake, a season pass's piece or a keepsake's frame. */
+export const isChainDecor = (id: string): boolean => !!DECOR_BY_ID[id]?.chain || Object.hasOwn(PASS_DECOR, id);
+
+/** A keepsake's frame: a piece the game draws itself, with a portrait only this player's wallets can show. */
+export const isFrame = (id: string): boolean => /^frame-(30|100|365)$/.test(id);
+
 /** Pieces a home holds free. Room packs bought on X Layer (plan 4.9) add more; see `roomCapacity`. */
 export const MAX_PLACED = 12;
 /** Room space and saved looks can each be bought this many times per wallet (the Extras contract's `MAX_PACKS`). */
@@ -686,6 +708,74 @@ export function roomCapacity(w: WorldState): number {
 }
 /** The room is 128 pixels square; pieces stand on the lower part, never under the top bar. */
 export const PLACE_AREA = { x0: 6, x1: 122, y0: 34, y1: 124 } as const;
+
+/** The courtyard's own decoration spaces (plan 47 A4): eight, apart from the home's, never raised by room packs. */
+export const YARD_SPACES = 8;
+
+/** The seasons a courtyard can be dressed in, in the passes' order. */
+export const YARD_SEASONS = ["blossom", "lantern", "harvest", "frost"] as const;
+
+/**
+ * The courtyard (plan 47 A4): a second face of Home behind the house, opened by the first season pass a wallet holds.
+ * To the pet's mind it is Home: the room stays Home, and only the picture and the pieces standing in it change.
+ */
+export interface YardState {
+  /** the seasons whose pass a wallet holds, as last read from X Layer */
+  held: string[];
+  /** the season the player chose to dress it in; the first held when absent or no longer held */
+  dress?: string;
+  placed: Array<{ id: string; x: number; y: number }>;
+}
+
+export const yardOf = (w: WorldState): YardState => w.courtyard ?? { held: [], placed: [] };
+
+/** The season the courtyard wears now: the chosen one while held, else the first held, else none (no courtyard). */
+export function yardDress(w: WorldState): string | null {
+  const y = yardOf(w);
+  if (y.dress && y.held.includes(y.dress)) return y.dress;
+  return YARD_SEASONS.find((s) => y.held.includes(s)) ?? null;
+}
+
+/** The passes the wallets hold, read again: a courtyard closes when none is held (its pieces stay listed for later). */
+export function syncYard(w: WorldState, seasons: readonly string[]): WorldState {
+  const y = yardOf(w);
+  const held = YARD_SEASONS.filter((s) => seasons.includes(s));
+  if (JSON.stringify(held) === JSON.stringify(y.held)) return w;
+  return { ...w, courtyard: { ...y, held: [...held] } };
+}
+
+/** Dress the courtyard in a season whose pass is held. */
+export function dressYard(w: WorldState, season: string): WorldResult {
+  const y = yardOf(w);
+  if (!y.held.includes(season)) return { ok: false, reason: "notOwned" };
+  return { ok: true, world: { ...w, courtyard: { ...y, dress: season } } };
+}
+
+/** Put a piece down in the courtyard: a piece the player has, in one of its eight spaces; it leaves the home if there. */
+export function placeInYard(w: WorldState, id: string, x: number, y: number): WorldResult {
+  const s = decorOf(w);
+  const yard = yardOf(w);
+  if (!yardDress(w)) return { ok: false, reason: "noYard" };
+  if (!hasDecor(s, id)) return { ok: false, reason: "notOwned" };
+  if (yard.placed.length >= YARD_SPACES && !yard.placed.some((p) => p.id === id)) return { ok: false, reason: "full" };
+  const cx = Math.round(Math.max(PLACE_AREA.x0, Math.min(PLACE_AREA.x1, x)));
+  const cy = Math.round(Math.max(PLACE_AREA.y0, Math.min(PLACE_AREA.y1, y)));
+  const placed = [...yard.placed.filter((p) => p.id !== id), { id, x: cx, y: cy }];
+  return {
+    ok: true,
+    world: {
+      ...w,
+      decor: { ...s, placed: s.placed.filter((p) => p.id !== id) },
+      courtyard: { ...yard, placed },
+    },
+  };
+}
+
+export function removeFromYard(w: WorldState, id: string): WorldResult {
+  const yard = yardOf(w);
+  if (!yard.placed.some((p) => p.id === id)) return { ok: false, reason: "notPlaced" };
+  return { ok: true, world: { ...w, courtyard: { ...yard, placed: yard.placed.filter((p) => p.id !== id) } } };
+}
 
 export interface DecorState {
   owned: string[];
@@ -704,10 +794,21 @@ export const hasDecor = (s: DecorState, id: string): boolean =>
  */
 export function syncChainDecor(w: WorldState, held: readonly string[]): WorldState {
   const s = decorOf(w);
-  const chainHeld = [...new Set(held.filter((id) => DECOR_BY_ID[id]?.chain))].sort();
-  const placed = s.placed.filter((p) => !DECOR_BY_ID[p.id]?.chain || chainHeld.includes(p.id));
-  const same = JSON.stringify(s.chainHeld ?? []) === JSON.stringify(chainHeld) && placed.length === s.placed.length;
-  return same ? w : { ...w, decor: { ...s, chainHeld, placed } };
+  const chainHeld = [...new Set(held.filter(isChainDecor))].sort();
+  const kept = (p: { id: string }) => !isChainDecor(p.id) || chainHeld.includes(p.id);
+  const placed = s.placed.filter(kept);
+  const yard = w.courtyard;
+  const yardPlaced = yard ? yard.placed.filter(kept) : [];
+  const same =
+    JSON.stringify(s.chainHeld ?? []) === JSON.stringify(chainHeld) &&
+    placed.length === s.placed.length &&
+    (!yard || yardPlaced.length === yard.placed.length);
+  if (same) return w;
+  return {
+    ...w,
+    decor: { ...s, chainHeld, placed },
+    ...(yard ? { courtyard: { ...yard, placed: yardPlaced } } : {}),
+  };
 }
 
 export const decorOf = (w: WorldState): DecorState => w.decor ?? { owned: [], placed: [] };
@@ -758,9 +859,19 @@ export function placeDecor(w: WorldState, id: string, x: number, y: number): Wor
   if (s.placed.length >= roomCapacity(w) && !s.placed.some((p) => p.id === id)) return { ok: false, reason: "full" };
   const cx = Math.round(Math.max(PLACE_AREA.x0, Math.min(PLACE_AREA.x1, x)));
   const cy = Math.round(Math.max(PLACE_AREA.y0, Math.min(PLACE_AREA.y1, y)));
-  // placing a piece that is already out moves it
+  // placing a piece that is already out moves it; one standing in the courtyard comes in from there
   const placed = [...s.placed.filter((p) => p.id !== id), { id, x: cx, y: cy }];
-  return { ok: true, world: { ...w, decor: { ...s, placed } } };
+  const yard = w.courtyard;
+  return {
+    ok: true,
+    world: {
+      ...w,
+      decor: { ...s, placed },
+      ...(yard?.placed.some((p) => p.id === id)
+        ? { courtyard: { ...yard, placed: yard.placed.filter((p) => p.id !== id) } }
+        : {}),
+    },
+  };
 }
 
 export function removeDecor(w: WorldState, id: string): WorldResult {

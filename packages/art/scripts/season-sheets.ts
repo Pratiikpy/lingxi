@@ -44,12 +44,13 @@ function blit(png: PNG, rgba: Uint8ClampedArray, w: number, h: number, ox: numbe
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      const a = rgba[i + 3]! / 255;
+      const a = (rgba[i + 3] ?? 0) / 255;
       if (!a) continue;
       for (let dy = 0; dy < s; dy++)
         for (let dx = 0; dx < s; dx++) {
           const d = ((oy + y * s + dy) * png.width + ox + x * s + dx) * 4;
-          for (let ch = 0; ch < 3; ch++) png.data[d + ch] = Math.round(rgba[i + ch]! * a + png.data[d + ch]! * (1 - a));
+          for (let ch = 0; ch < 3; ch++)
+            png.data[d + ch] = Math.round((rgba[i + ch] ?? 0) * a + (png.data[d + ch] ?? 0) * (1 - a));
           png.data[d + 3] = 255;
         }
     }
@@ -117,7 +118,7 @@ function singles(): void {
     const png = new PNG({ width: 48, height: 48 });
     png.data.fill(0);
     blit(png, petRgba(line, pal, st, form, o), 48, 48, 0, 0, 1);
-    for (let i = 0; i < png.data.length; i += 4) if (png.data[i + 3] && png.data[i + 3]! < 255) png.data[i + 3] = 255;
+    for (let i = 0; i < png.data.length; i += 4) if ((png.data[i + 3] ?? 0) > 0) png.data[i + 3] = 255;
     writeFileSync(resolve(OUT, "pets", `${name}.png`), PNG.sync.write(png));
   }
   writeFileSync(resolve(OUT, "pets", "season-decor.json"), JSON.stringify(SEASON_DECOR, null, 2));

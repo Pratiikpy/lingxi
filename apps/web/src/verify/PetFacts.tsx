@@ -8,6 +8,7 @@ import type { unpackState } from "@lingxi/game";
 import { Named } from "../play/Named";
 import { T, short, viaText } from "./verifyText";
 import type { FounderProof } from "./founderProof";
+import type { KeepsakeProof } from "./keepsakeProof";
 import { explorerTx } from "../game/network";
 
 type Lang = "en" | "zh";
@@ -18,6 +19,7 @@ export function PetFacts({
   state,
   meta,
   founder,
+  keepsakes,
   colour,
   gates,
   unsaved,
@@ -32,6 +34,8 @@ export function PetFacts({
   meta: { name: string; image?: string; same?: boolean } | null | undefined;
   /** its founder number and the transactions behind it (plan 47 A3); null with no founder eggs, undefined while read */
   founder?: FounderProof | null;
+  /** its growing-up keepsakes, each with its transaction (plan 47 A5); null with none deployed */
+  keepsakes?: KeepsakeProof[] | null;
   colour: number;
   gates: number;
   /** a little one the Breeder hatched and nobody has saved (A33) */
@@ -71,6 +75,7 @@ export function PetFacts({
       )}
       <dl>
         {founder && founder.number > 0 && <FounderFacts lang={lang} f={founder} />}
+        {keepsakes && keepsakes.length > 0 && <KeepsakeFacts lang={lang} list={keepsakes} />}
         <dt>{t.owner}</dt>
         <dd className="mono">{short(pet.owner)}</dd>
         <dt>{t.brain}</dt>
@@ -208,6 +213,47 @@ function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
           {link(
             f.usedTx,
             f.hatched ? L("Hatched from it in", "用它孵化的交易") : L("Crowned with it in", "用它加冕的交易"),
+          )}
+        </span>
+      </dd>
+    </>
+  );
+}
+
+const KEEPSAKE_DAY: Record<number, [string, string]> = {
+  30: ["满月 (30 days)", "满月（30 天）"],
+  100: ["百日 (100 days)", "百日（100 天）"],
+  365: ["周岁 (365 days)", "周岁（365 天）"],
+};
+
+/** A pet's growing-up keepsakes, each with who made it and its transaction (plan 47 A5). */
+function KeepsakeFacts({ lang, list }: { lang: Lang; list: KeepsakeProof[] }) {
+  const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
+  return (
+    <>
+      <dt>{L("Keepsakes", "成长纪念")}</dt>
+      <dd data-testid="keepsakes">
+        {list.map((k) => {
+          const href = explorerTx(k.tx);
+          const day = KEEPSAKE_DAY[k.day] ?? [`Day ${k.day}`, `第 ${k.day} 天`];
+          return (
+            <span key={String(k.id)} className="v-block">
+              <b>{L(day[0], day[1])}</b> · {L(`keepsake #${k.id}, made by`, `纪念 #${k.id}，制作者`)}{" "}
+              <span className="mono">{short(k.raiser)}</span>{" "}
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
+                  {short(k.tx)}
+                </a>
+              ) : (
+                <span className="mono">{short(k.tx)}</span>
+              )}
+            </span>
+          );
+        })}
+        <span className="v-note v-block">
+          {L(
+            "Read from Keepsakes on X Layer: each page is drawn on chain from the pet's save and stays with whoever made it.",
+            "从 X Layer 上的 Keepsakes 读出：每一页都由链上根据宠物的存档画出，永远属于制作它的人。",
           )}
         </span>
       </dd>

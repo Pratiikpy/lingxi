@@ -112,3 +112,43 @@ describe("an edited save cannot give itself what it never had (plan 4.9)", () =>
     expect(cleanWorld(w).wardrobe).toEqual({ owned: ["sunhat"], worn: {}, chainHeld: ["probe-visor"] });
   });
 });
+
+describe("the courtyard and the passes' pieces in a save (plan 47 A4, A5)", () => {
+  const held = ["blossom-vase", "frame-30", "fern-not-a-piece"];
+  const withYard = (): WorldState => {
+    const w: WorldState = {
+      ...newWorld("0123456789abcdef"),
+      decor: { owned: ["fern"], placed: [{ id: "blossom-vase", x: 50, y: 90 }], chainHeld: held },
+      wardrobe: { owned: [], worn: { p: { head: "blossom-wreath" } }, chainHeld: ["blossom-wreath", "longevity-lock"] },
+      courtyard: {
+        held: ["blossom", "summer"],
+        dress: "lantern",
+        placed: [
+          { id: "fern", x: 40, y: 80 },
+          { id: "frame-30", x: 400, y: 80 },
+          { id: "blossom-vase", x: 60, y: 80 },
+          { id: "nand-crown", x: 60, y: 80 },
+        ],
+      },
+    };
+    return stored(w);
+  };
+
+  it("keeps the passes' pieces and frames as last read, and the courtyard as it was left, cleaned", () => {
+    const w = cleanWorld(withYard());
+    expect(w.decor?.chainHeld).toEqual(["blossom-vase", "frame-30"]);
+    expect(w.wardrobe?.chainHeld).toEqual(["blossom-wreath", "longevity-lock"]);
+    // seasons it may wear only; a dress not held is forgotten
+    expect(w.courtyard?.held).toEqual(["blossom"]);
+    expect(w.courtyard?.dress).toBeUndefined();
+    // pieces the home may hold, inside the room, not also at home, each once
+    expect(w.courtyard?.placed).toEqual([
+      { id: "fern", x: 40, y: 80 },
+      { id: "frame-30", x: 122, y: 80 },
+    ]);
+  });
+
+  it("a save with no courtyard stays without one", () => {
+    expect("courtyard" in cleanWorld(stored(newWorld("0123456789abcdef")))).toBe(false);
+  });
+});

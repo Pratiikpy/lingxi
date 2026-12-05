@@ -51,6 +51,7 @@ const OWN_ART: Record<number, string> = {
   7104: "art/items/garden/seed_clover.png",
   7201: "art/items/garden/rice_sheaf.png",
   7202: "art/items/garden/garden_pepper.png",
+  7301: "art/items/garden/red_egg.png",
 };
 
 export const ITEM: Record<number, Item> = Object.fromEntries([

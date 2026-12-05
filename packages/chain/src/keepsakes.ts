@@ -8,6 +8,7 @@
  * turns any such error into the reason the screen explains.
  */
 
+import { simulatedFor } from "./receive";
 import {
   type Address,
   type Hex,
@@ -146,14 +147,16 @@ export async function makeKeepsake(
   const address = keepsakesOf(d);
   const account = acct(wallet);
   if ((await pub.getBalance({ address: account.address })) < price) throw new Error("notEnoughOkb");
-  const { request } = await pub.simulateContract({
-    address,
-    abi: keepsakesAbi,
-    functionName: "make",
-    args: [petId, day, price],
-    account,
-    value: price,
-  });
+  const { request } = await simulatedFor(pub, account.address, keepsakesAbi, () =>
+    pub.simulateContract({
+      address,
+      abi: keepsakesAbi,
+      functionName: "make",
+      args: [petId, day, price],
+      account,
+      value: price,
+    }),
+  );
   const tx = await wallet.writeContract(request);
   return { tx, id: keepsakeMadeFrom(await pub.waitForTransactionReceipt({ hash: tx }), address) };
 }

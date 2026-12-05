@@ -11,6 +11,8 @@ import { create } from "zustand";
 import type { Address, Hex } from "viem";
 import {
   type Design,
+  KEEPSAKE_WEARABLES,
+  SEASON_WEARABLES,
   type Wearable,
   decodeDesign,
   designWearable,
@@ -116,6 +118,10 @@ function register(local: LocalDesign[], market: OutfitDesign[]) {
   }
   registerWearables(ws);
 }
+
+// the season passes' pieces and the keepsakes' lock (plan 47 A4, A5) are drawn wherever a pet wears them, so they are
+// known to the renderer from the start; who may wear them is the wardrobe's rule (held on X Layer)
+registerWearables([...SEASON_WEARABLES, ...KEEPSAKE_WEARABLES]);
 
 export const useDesigns = create<DesignsStore>((set, get) => {
   const initial = load();

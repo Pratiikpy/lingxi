@@ -21,7 +21,19 @@ import { lazy, Suspense, useEffect } from "react";
 import type { Rule } from "@lingxi/brain";
 import { type Pet, strongestHabit, visibleMeters } from "@lingxi/game";
 import { type BuilderPet } from "@lingxi/game";
-import { HOME, INDOOR_ROOMS, VILLAGE_GREEN, decorOf, neighbours, outfitOf, roomOrHome } from "@lingxi/world";
+import {
+  HOME,
+  INDOOR_ROOMS,
+  VILLAGE_GREEN,
+  YARD_SEASONS,
+  decorOf,
+  neighbours,
+  outfitOf,
+  roomOrHome,
+  yardDress,
+  yardOf,
+} from "@lingxi/world";
+import { courtyardBgs, passesOn, useYardUi } from "../../game/passesHere";
 import { builderInScene } from "../../game/builderScene";
 import { RIG_HOME_BGS, useHoldings } from "../../game/holders";
 import { useLive } from "../../game/live";
@@ -41,6 +53,17 @@ import type { PetStage } from "../../scene/palette";
 import { Familiar } from "../Familiar";
 import { Icon, type IconName } from "../icons";
 import type { Tab } from "../parts";
+
+/**
+ * The courtyard the home shows (plan 47 A4): the player's own while a pass is held (its chosen dress), or, visiting a
+ * friend, the one the server vouches for from the friend's linked wallets. Null when there is none to step into.
+ */
+function useCourtyard(visiting: string | null): string | null {
+  const own = useWorld((s) => yardDress(s.world));
+  const theirs = useLive((s) => (visiting && s.homeDecor?.owner === visiting ? (s.homeDecor.courtyard ?? null) : null));
+  const season = visiting ? theirs : passesOn() ? own : null;
+  return courtyardBgs(season) ? season : null;
+}
 
 const RoomScene = lazy(() => import("../../scene/RoomScene").then((m) => ({ default: m.RoomScene })));
 
@@ -123,9 +146,19 @@ export function RoomView({
         if (s.known && !s.cared.includes("visit")) void s.care("visit");
       });
   }, [onGreen]);
+  // the courtyard (plan 47 A4): still Home to the pet and the world, seen from behind the house
+  const courtyard = useCourtyard(visiting);
+  const inYardUi = useYardUi((s) => s.inYard);
+  const yardBgs = worldRoom === HOME && inYardUi ? courtyardBgs(courtyard) : null;
+  useEffect(() => {
+    // leaving home, or a courtyard no longer there, brings the view back inside
+    if (useYardUi.getState().inYard && (worldRoom !== HOME || !courtyard)) useYardUi.setState({ inYard: false });
+  }, [worldRoom, courtyard, visiting]);
+  const homeBgs = worldRoom === HOME && rigSkin && !visiting ? RIG_HOME_BGS : room.bgs;
+  const bgs = yardBgs ?? homeBgs;
   // Z2: while the scene's code arrives, the room's own picture stands in, so a just-hatched pet's room is never an
   // empty green box
-  const waitBg = worldRoom === HOME && rigSkin && !visiting ? RIG_HOME_BGS[phase] : room.bgs[phase];
+  const waitBg = bgs[phase];
   return (
     <Suspense
       fallback={<div className="room-wait pixel" style={{ backgroundImage: `url(${waitBg})` }} aria-hidden="true" />}
@@ -158,23 +191,31 @@ export function RoomView({
           worldRoom !== HOME
             ? []
             : !visiting
-              ? decorOf(worldFull).placed
+              ? yardBgs
+                ? yardOf(worldFull).placed
+                : decorOf(worldFull).placed
               : homeDecor?.owner === visiting
-                ? homeDecor.placed
+                ? yardBgs
+                  ? (homeDecor.courtyardPlaced ?? [])
+                  : homeDecor.placed
                 : []
         }
         decorating={decorating !== null && worldRoom === HOME && !visiting}
         onPlace={(x, y) => {
-          // a piece put down leaves the player's hand, and the bar opens again for the next (P3a)
-          if (decorating && useWorld.getState().placeDecor(decorating, x, y)) setDecorating("");
+          // a piece put down leaves the player's hand, and the bar opens again for the next (P3a); in the courtyard
+          // it goes into the courtyard's own eight spaces
+          const w = useWorld.getState();
+          if (decorating && (yardBgs ? w.placeInYard(decorating, x, y) : w.placeDecor(decorating, x, y)))
+            setDecorating("");
         }}
         onDecorTap={(id) => {
-          useWorld.getState().removeDecor(id);
+          if (yardBgs) useWorld.getState().removeFromYard(id);
+          else useWorld.getState().removeDecor(id);
           setDecorating(id);
         }}
         onPetTap={onPetTap}
         reduceMotion={reduce}
-        bgs={worldRoom === HOME && rigSkin && !visiting ? RIG_HOME_BGS : room.bgs}
+        bgs={bgs}
         others={[
           ...Object.values(others),
           ...visitors,
@@ -219,11 +260,30 @@ export function RoomPill({
   const worldMove = useWorld((s) => s.move);
   const worldForage = useWorld((s) => s.forage);
   const room = roomOrHome(worldRoom);
+  const courtyard = useCourtyard(visiting);
+  const inYard = useYardUi((s) => s.inYard) && worldRoom === HOME && !!courtyard;
+  const yardHeld = useWorld((s) => s.world.courtyard?.held ?? NO_SEASONS);
+  const dressYard = useWorld((s) => s.dressYard);
+  const zh = lang === "zh";
+  const roomName =
+    worldRoom === HOME && inYard
+      ? visiting
+        ? zh
+          ? "朋友家的小院"
+          : "A friend's courtyard"
+        : zh
+          ? "小院"
+          : "Courtyard"
+      : visiting && worldRoom === HOME
+        ? zh
+          ? "朋友家"
+          : "A friend's home"
+        : room.name[lang];
   return (
     <div className="room-pill">
       {/* R21: the room's name carries how well the pet knows it; where the room is narrow the two read as one chip */}
       <span className="room-name">
-        <b>{visiting && worldRoom === HOME ? (lang === "zh" ? "朋友家" : "A friend's home") : room.name[lang]}</b>
+        <b>{roomName}</b>
         {room.drops.length > 0 && room.familiarSize > 0 && !visiting && (
           <Familiar known={familiar?.[room.index] ?? 0} size={room.familiarSize} />
         )}
@@ -264,6 +324,20 @@ export function RoomPill({
           {t("decor.title")}
         </RoomAct>
       )}
+      {room.index === HOME && courtyard && decorating === null && (
+        <RoomAct icon={inYard ? "home" : "yard"} onClick={() => (play("tap"), useYardUi.setState({ inYard: !inYard }))}>
+          {inYard ? (zh ? "回屋里" : "Back inside") : zh ? "小院" : "Courtyard"}
+        </RoomAct>
+      )}
+      {/* with more than one pass, the courtyard can wear any season held */}
+      {inYard &&
+        !visiting &&
+        decorating === null &&
+        YARD_SEASONS.filter((s) => s !== courtyard && yardHeld.includes(s) && courtyardBgs(s)).map((s) => (
+          <RoomAct key={s} icon="sparkle" onClick={() => dressYard(s)}>
+            {zh ? `换成${YARD_NAMES[s][1]}` : `Dress for ${YARD_NAMES[s][0]}`}
+          </RoomAct>
+        ))}
       {room.index !== HOME && neighbours(room.index).includes(HOME) && (
         <RoomAct icon="home" onClick={() => worldMove(HOME)}>
           {t("room.home")}
@@ -272,6 +346,15 @@ export function RoomPill({
     </div>
   );
 }
+
+const NO_SEASONS: readonly string[] = [];
+
+const YARD_NAMES: Record<(typeof YARD_SEASONS)[number], [string, string]> = {
+  blossom: ["Blossom", "花开"],
+  lantern: ["Lantern", "灯笼"],
+  harvest: ["Harvest", "丰收"],
+  frost: ["Frost", "霜雪"],
+};
 
 /**
  * One of the room's actions. Where the room is wide it reads as its words; where it is narrow (a phone, a phone turned

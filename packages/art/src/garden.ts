@@ -135,6 +135,40 @@ export const PEPPER: Sprite24 = {
   colors: { O, r: "#E8604A", R: "#B24A45", h: "#FFD8C6", G: "#4E9E6A", g: "#7FCB8E", p: "#2B214033" },
 };
 
+/**
+ * Red eggs (红鸡蛋), the free gift of a pet's 满月 (its 30th day, plan 47 A5): two hard-boiled eggs dyed red in a
+ * little bowl, as a family hands them round when a baby is a month old.
+ */
+export const RED_EGG: Sprite24 = {
+  rows: [
+    "........................",
+    "........................",
+    "........................",
+    "..........OOOO..........",
+    ".........OrrhhO.........",
+    "....OOOOOrrrhhrO........",
+    "...OrrhhOrrrrrrrO.......",
+    "..OrrrrhhOrrrrrrRO......",
+    "..OrrrrrhOrrrrrrRO......",
+    ".OrrrrrrrOrrrrrRRO......",
+    ".OrrrrrrrrOrrrRRO.......",
+    ".OrrrrrrrRROrRRRO.......",
+    "..OrrrrrRRROOOOO........",
+    "..OOOOOOOOOOOOOOOOOO....",
+    "..OwwwwwwwwwwwwwwwwO....",
+    "...OwbwwwbwwwbwwwbO.....",
+    "...OWwwwwwwwwwwwwwO.....",
+    "....OWWwwwwwwwwwWO......",
+    ".....OOWWWWWWWWOO.......",
+    ".......OOOOOOOO.........",
+    "........................",
+    "....pppppppppppppppp....",
+    "........................",
+    "........................",
+  ],
+  colors: { O, r: "#E5486C", R: "#B03A48", h: "#FFB3C1", w: "#FFF7E8", W: "#EBD9BC", b: "#7FB0E0", p: "#2B214033" },
+};
+
 /** a garden plot in four stages: 0 bare soil, 1 sprout, 2 leafy, 3 ripe (c = the crop's colour) */
 export function plotRows(stage: 0 | 1 | 2 | 3): readonly string[] {
   const soil = [

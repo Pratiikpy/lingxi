@@ -1,0 +1,45 @@
+/**
+ * What a season-pass or keepsake screen says went wrong (plan 47 A4, A5): the contract's own refusal first (decoded by
+ * packages/chain's `passRefusal` and `keepsakeRefusal`), then the wallet's (none, the wrong network, a refused
+ * signature, too little OKB). Kept apart from passes.ts and keepsakes.ts so the words can be checked without the game.
+ */
+import { type KeepsakeRefusal, type PassRefusal, keepsakeRefusal, passRefusal } from "@lingxi/chain";
+import { errorText } from "./errorText";
+
+/** Every reason a pass or keepsake screen gives for something that did not happen. */
+export type PaidProblem =
+  | PassRefusal
+  | KeepsakeRefusal
+  | "noWallet"
+  | "wrongNetwork"
+  | "rejected"
+  | "notEnoughOkb"
+  | "unread"
+  | "badAddress"
+  | "deviceKept"
+  | "otherWallet"
+  | "cannotReceive"
+  | "failed";
+
+const OWN = ["unread", "badAddress", "deviceKept", "otherWallet", "cannotReceive"] as const;
+
+function walletProblem(e: unknown): PaidProblem {
+  const m = errorText(e);
+  if (m === "noWallet" || m === "noAccount") return "noWallet";
+  if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";
+  if (/User rejected|User denied|rejected the request|denied transaction|cancel/i.test(m)) return "rejected";
+  if (/chain mismatch|does not match the target chain|wrong network|switch.*chain|Unrecognized chain/i.test(m))
+    return "wrongNetwork";
+  if ((OWN as readonly string[]).includes(m)) return m as PaidProblem;
+  return "failed";
+}
+
+/** What went wrong buying a pass, from whatever was thrown. */
+export function passProblem(e: unknown): PaidProblem {
+  return passRefusal(e) ?? walletProblem(e);
+}
+
+/** What went wrong making a keepsake, from whatever was thrown. */
+export function keepsakeProblem(e: unknown): PaidProblem {
+  return keepsakeRefusal(e) ?? walletProblem(e);
+}

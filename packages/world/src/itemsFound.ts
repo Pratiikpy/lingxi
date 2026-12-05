@@ -230,6 +230,15 @@ export const FOUND: Record<number, ItemDef> = {
     undefined,
     10,
   ),
+  // a pet's 满月 (its 30th day, plan 47 A5): given at its party, never sold or found
+  7301: I(
+    "Red Egg",
+    "红鸡蛋",
+    "Dyed red for a pet's first full month, as a family hands them round. Warm and filling.",
+    "满月时染红的鸡蛋，像家里人分给大家的那样。暖暖的，很顶饱。",
+    "food",
+    { food: 220, joy: 90, diet: "savory" },
+  ),
   7201: I(
     "Rice Sheaf",
     "稻穗",

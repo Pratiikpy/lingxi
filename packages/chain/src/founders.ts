@@ -8,6 +8,7 @@
  * turns any such error into the reason the screen explains.
  */
 
+import { simulatedFor } from "./receive";
 import {
   type Address,
   type Hex,
@@ -268,26 +269,34 @@ export async function buyFounderEggs(
   let tx: Hex;
   if (!way) {
     tx = await wallet.writeContract(
-      (await pub.simulateContract({ ...at, functionName: "buy", args: [q, price] })).request,
+      (
+        await simulatedFor(pub, account.address, founderEggsAbi, () =>
+          pub.simulateContract({ ...at, functionName: "buy", args: [q, price] }),
+        )
+      ).request,
     );
   } else if (way.kind === "nft") {
     tx = await wallet.writeContract(
       (
-        await pub.simulateContract({
-          ...at,
-          functionName: "buyAsHolderWithNft",
-          args: [way.collection, way.tokenId, q, price],
-        })
+        await simulatedFor(pub, account.address, founderEggsAbi, () =>
+          pub.simulateContract({
+            ...at,
+            functionName: "buyAsHolderWithNft",
+            args: [way.collection, way.tokenId, q, price],
+          }),
+        )
       ).request,
     );
   } else {
     tx = await wallet.writeContract(
       (
-        await pub.simulateContract({
-          ...at,
-          functionName: "buyAsHolderWithSnapshot",
-          args: [way.bem, way.fab, way.proof, q, price],
-        })
+        await simulatedFor(pub, account.address, founderEggsAbi, () =>
+          pub.simulateContract({
+            ...at,
+            functionName: "buyAsHolderWithSnapshot",
+            args: [way.bem, way.fab, way.proof, q, price],
+          }),
+        )
       ).request,
     );
   }

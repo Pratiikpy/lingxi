@@ -3667,6 +3667,26 @@ html:has(.sheet) {
   color: var(--ink-soft);
 }
 /* G4: the world's season under the care buttons */
+/* the season line opens the season's sheet once the deployment has the season pass (plan 47 A4) */
+.season-line .season-open {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.season-line .season-open b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.season-line .season-open:focus-visible {
+  outline: 2px solid var(--focus, currentColor);
+  outline-offset: 2px;
+}
 .season-line {
   grid-column: 1 / -1;
   margin: 0;

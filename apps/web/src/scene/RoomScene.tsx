@@ -295,6 +295,7 @@ export function RoomScene(props: SceneProps) {
       cleanup = () => {
         ro.disconnect();
         strips.disconnect();
+        decor.dispose();
         document.removeEventListener("visibilitychange", onVis);
       };
     })();

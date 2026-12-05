@@ -66,10 +66,13 @@ export function VerifyApp() {
   } | null>(null);
   const stopAll = useRef(false);
   // the pet in the address, read from X Layer with everything about it: its circuit, name colour and picture
-  const { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, read } = usePetRead(t, () => {
-    setRows([]);
-    setLogResult(null);
-  });
+  const { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, keepsakes, read } = usePetRead(
+    t,
+    () => {
+      setRows([]);
+      setLogResult(null);
+    },
+  );
   const tooBigText = (n: number, max: number) =>
     t.tooBig
       .replace("{n}", n.toLocaleString(lang === "zh" ? "zh-CN" : "en"))
@@ -246,6 +249,7 @@ export function VerifyApp() {
             state={u}
             meta={meta}
             founder={founder}
+            keepsakes={keepsakes}
             colour={colour}
             gates={gates}
             unsaved={unsaved}

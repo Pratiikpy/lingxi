@@ -45,6 +45,7 @@ import {
   visibleMeters,
 } from "@lingxi/game";
 import { levelUpNow, useSkillsUi } from "./Skills";
+import { passesOn, useYardUi } from "../game/passesHere";
 import { useLang, useT, type Key } from "../i18n";
 import { play, useSound } from "../game/sound";
 import type { Daily, Toast } from "../game/store";
@@ -506,14 +507,31 @@ function SeasonLine() {
   const next = nextWorldSeason(at);
   const days = Math.max(1, Math.ceil((next.at - at) / 86_400_000));
   const zh = lang === "zh";
-  return (
-    <p className={`season-line season-${season.id}`}>
+  const words = (
+    <>
       <b>{season.name[zh ? "zh" : "en"]}</b> · {season.air[zh ? "zh" : "en"]}{" "}
       <span>
         {zh
           ? `${days} 天后是${next.season.name.zh}`
           : `${next.season.name.en} in ${days} ${days === 1 ? "day" : "days"}`}
       </span>
+    </>
+  );
+  // with the season pass on X Layer (plan 47 A4) the line opens the season's sheet: what is free, then the pass
+  return (
+    <p className={`season-line season-${season.id}`}>
+      {passesOn() ? (
+        <button
+          type="button"
+          className="season-open"
+          aria-haspopup="dialog"
+          onClick={() => (play("tap"), useYardUi.setState({ seasonSheet: true }))}
+        >
+          {words}
+        </button>
+      ) : (
+        words
+      )}
     </p>
   );
 }

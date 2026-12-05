@@ -19,6 +19,7 @@ import { MoreParts } from "../MoreParts";
 import { TelegramCard } from "../Move";
 import type { Tab } from "../parts";
 import { deployment } from "../../game/network";
+import { PASSES_BUILT, passesOn } from "../../game/passesHere";
 
 const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
 import { SaveFileCard } from "../SaveFile";
@@ -33,6 +34,14 @@ const DiaryPanel = deferredPanel(() => import("../Diary").then((x) => x.DiaryPan
 const ExtrasPanel = deferredPanel(() => import("../Extras").then((x) => x.ExtrasPanel), { warm: false });
 // founder eggs (plan 47 A3): first in the shops, for a deployment that has them
 const FounderEggCard = deferredPanel(() => import("../founders/FounderEggCard").then((x) => x.FounderEggCard), {
+  warm: false,
+});
+// the season pass (plan 47 A4): its section of the shops, for a deployment that has it
+const PassCard = PASSES_BUILT
+  ? deferredPanel(() => import("../passes/PassCard").then((x) => x.PassCard), { warm: false })
+  : null;
+// the growing-up days (plan 47 A5): free for every pet; the keepsake part only where the contract is deployed
+const KeepsakeRow = deferredPanel(() => import("../keepsakes/KeepsakeRow").then((x) => x.KeepsakeRow), {
   warm: false,
 });
 const FamilyTree = deferredPanel(() => import("../Family").then((x) => x.FamilyTree), { warm: false });
@@ -132,6 +141,10 @@ export function TabSheets({
         <ChainPanel pet={pet} />
         <hr className="divider" />
         <Lazy>
+          <KeepsakeRow pet={pet} />
+        </Lazy>
+        <hr className="divider" />
+        <Lazy>
           <DiaryPanel pet={pet} />
         </Lazy>
         <hr className="divider" />
@@ -167,6 +180,7 @@ export function TabSheets({
                 id: "shops",
                 children: [
                   ...(foundersHere() ? [<FounderEggCard key="founders" where="shop" />] : []),
+                  ...(PassCard && passesOn() ? [<PassCard key="passes" pet={pet} where="shop" />] : []),
                   <Lazy key="items">
                     <ItemShopPanel />
                   </Lazy>,

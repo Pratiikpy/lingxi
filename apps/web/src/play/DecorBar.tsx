@@ -1,7 +1,21 @@
 /** The decorate bar over the home room: buy pieces with coins, pick one, tap the room to place it. */
 
 import { useEffect, useRef, useState } from "react";
-import { CHAIN_DECOR, COMMISSIONS, DECOR, ITEM, decorOf, roomCapacity, stageReached } from "@lingxi/world";
+import {
+  CHAIN_DECOR,
+  COMMISSIONS,
+  DECOR,
+  ITEM,
+  PASS_DECOR,
+  YARD_SPACES,
+  decorOf,
+  roomCapacity,
+  stageReached,
+  yardDress,
+  yardOf,
+} from "@lingxi/world";
+import { decorArt } from "../scene/decorArt";
+import { useYardUi } from "../game/passesHere";
 import { stageOf } from "@lingxi/game";
 import { useGame } from "../game/store";
 import { now } from "../game/gameClock";
@@ -53,15 +67,25 @@ export function DecorBar({
   const buy = useWorld((s) => s.buyDecor);
   const [shelf, setShelf] = useState<"pieces" | "commissions">("pieces");
   const d = decorOf(world);
+  // in the courtyard (plan 47 A4) pieces go into its own eight spaces
+  const inYard = useYardUi((s) => s.inYard) && !!yardDress(world);
+  const yard = yardOf(world);
+  const zh = lang === "zh";
   const count = (
-    <span className="decor-count">{t("decor.count" as Key, { n: d.placed.length, cap: roomCapacity(world) })}</span>
+    <span className="decor-count">
+      {inYard
+        ? zh
+          ? `小院 ${yard.placed.length}/${YARD_SPACES}`
+          : `Courtyard ${yard.placed.length} of ${YARD_SPACES}`
+        : t("decor.count" as Key, { n: d.placed.length, cap: roomCapacity(world) })}
+    </span>
   );
   const done = (
     <button type="button" className="btn primary" onClick={() => (play("tap"), onDone())}>
       {t("decor.done")}
     </button>
   );
-  const inHand = selected ? [...DECOR, ...CHAIN_DECOR].find((p) => p.id === selected) : undefined;
+  const inHand = selected ? decorArt(selected) : null;
   if (inHand)
     return (
       <div className="decor-bar placing" role="toolbar" aria-label={t("decor.title")}>
@@ -109,10 +133,14 @@ export function DecorBar({
           {[
             ...DECOR.filter((p) => !p.commission && (!p.gift || d.owned.includes(p.id))),
             ...CHAIN_DECOR.filter((p) => (d.chainHeld ?? []).includes(p.id)),
+            // a season pass's pieces and a keepsake's frames (plan 47), while a wallet holds them
+            ...Object.keys(PASS_DECOR)
+              .filter((id) => (d.chainHeld ?? []).includes(id))
+              .map((id) => ({ ...decorArt(id)!, price: 0 })),
           ].map((p) => {
             // an on-chain piece is placed while a wallet holds it (plan 4.6); it is never bought here
             const owned = d.owned.includes(p.id) || (!!p.chain && (d.chainHeld ?? []).includes(p.id));
-            const placed = d.placed.some((x) => x.id === p.id);
+            const placed = d.placed.some((x) => x.id === p.id) || yard.placed.some((x) => x.id === p.id);
             return (
               <li key={p.id}>
                 <button

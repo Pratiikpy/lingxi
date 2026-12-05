@@ -6,6 +6,9 @@
 
 import {
   DECOR_BY_ID,
+  YARD_SEASONS,
+  YARD_SPACES,
+  isChainDecor,
   LOOKS_MAX,
   MAX_PACKS,
   PLACE_AREA,
@@ -29,7 +32,7 @@ export function cleanDecor(d: unknown, extras?: WorldState["extras"]): WorldStat
       ]
     : [];
   const chainHeld = Array.isArray(raw.chainHeld)
-    ? [...new Set(raw.chainHeld.filter((x): x is string => typeof x === "string" && !!DECOR_BY_ID[x]?.chain))]
+    ? [...new Set(raw.chainHeld.filter((x): x is string => typeof x === "string" && isChainDecor(x)))]
     : [];
   const placed = (Array.isArray(raw.placed) ? raw.placed : [])
     .filter(
@@ -48,6 +51,39 @@ export function cleanDecor(d: unknown, extras?: WorldState["extras"]): WorldStat
       y: Math.max(PLACE_AREA.y0, Math.min(PLACE_AREA.y1, Math.round(p.y))),
     }));
   return chainHeld.length ? { owned, placed, chainHeld } : { owned, placed };
+}
+
+/**
+ * The courtyard from storage (plan 47 A4): seasons it may wear, a dress among them, and at most its eight pieces, each
+ * a piece the home may hold (owned, or held on chain as last read), inside the room and placed once.
+ */
+export function cleanCourtyard(c: unknown, decor: WorldState["decor"]): WorldState["courtyard"] {
+  if (!c || typeof c !== "object") return undefined;
+  const raw = c as { held?: unknown; dress?: unknown; placed?: unknown };
+  const held = Array.isArray(raw.held)
+    ? YARD_SEASONS.filter((s) => (raw.held as unknown[]).includes(s)).map(String)
+    : [];
+  const mayHold = (id: string) => !!decor && (decor.owned.includes(id) || (decor.chainHeld ?? []).includes(id));
+  const atHome = new Set((decor?.placed ?? []).map((p) => p.id));
+  const placed = (Array.isArray(raw.placed) ? raw.placed : [])
+    .filter(
+      (p): p is { id: string; x: number; y: number } =>
+        !!p &&
+        typeof p.id === "string" &&
+        mayHold(p.id) &&
+        !atHome.has(p.id) &&
+        Number.isFinite(p.x) &&
+        Number.isFinite(p.y),
+    )
+    .filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i)
+    .slice(0, YARD_SPACES)
+    .map((p) => ({
+      id: p.id,
+      x: Math.max(PLACE_AREA.x0, Math.min(PLACE_AREA.x1, Math.round(p.x))),
+      y: Math.max(PLACE_AREA.y0, Math.min(PLACE_AREA.y1, Math.round(p.y))),
+    }));
+  const dress = typeof raw.dress === "string" && held.includes(raw.dress) ? raw.dress : undefined;
+  return { held, placed, ...(dress ? { dress } : {}) };
 }
 
 /** Only whole, non-negative counts under well-formed keys survive a reload. */
@@ -138,10 +174,13 @@ export function cleanWorld(w: WorldState): WorldState {
   const looks = cleanLooks(w.looks);
   const looksMade =
     Number.isSafeInteger(w.looksMade) && (w.looksMade as number) >= 0 ? (w.looksMade as number) : undefined;
+  const decor = cleanDecor(w.decor, extras);
+  const courtyard = cleanCourtyard(w.courtyard, decor);
   const clean: WorldState = {
     ...w,
     claimed: Array.isArray(w.claimed) ? w.claimed : [],
-    decor: cleanDecor(w.decor, extras),
+    decor,
+    courtyard,
     tally: cleanTally(w.tally),
     flags: cleanFlags(w.flags),
     buffs: cleanCounts(w.buffs, (k) => BUFF_KEYS.includes(k), 500),
@@ -154,7 +193,8 @@ export function cleanWorld(w: WorldState): WorldState {
       ? { looksMade: Math.max(looksMade ?? 0, ...(looks ?? []).map((l) => Number(l.id.slice(1)))) }
       : {}),
   };
-  for (const k of ["decor", "wardrobe", "buffs", "familiar"] as const) if (clean[k] === undefined) delete clean[k];
+  for (const k of ["decor", "wardrobe", "buffs", "familiar", "courtyard"] as const)
+    if (clean[k] === undefined) delete clean[k];
   if (!extras) delete clean.extras;
   if (!looks) delete clean.looks;
   return clean;

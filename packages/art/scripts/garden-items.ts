@@ -1,7 +1,7 @@
 /** Writes the garden's item sprites (24×24) into the web app, and a 6× preview sheet to out/. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
-import { COMPOST, PACKET, PEPPER, PLOT_COLORS, RICE, type Sprite24, plotRows } from "../src/garden";
+import { COMPOST, PACKET, PEPPER, PLOT_COLORS, RED_EGG, RICE, type Sprite24, plotRows } from "../src/garden";
 import { hexToRgba } from "../src/pixel";
 
 export const SEEDS: Record<string, [string, string]> = {
@@ -31,6 +31,7 @@ const all: Array<[string, Sprite24]> = [
   ["compost", COMPOST],
   ["rice_sheaf", RICE],
   ["garden_pepper", PEPPER],
+  ["red_egg", RED_EGG],
   ...Object.entries(SEEDS).map(([k, [c, C]]) => [`seed_${k}`, PACKET(c, C)] as [string, Sprite24]),
   ...([0, 1, 2, 3] as const).map(
     (st) => [`plot_${st}`, { rows: plotRows(st), colors: PLOT_COLORS("#E8604A", "#B24A45") }] as [string, Sprite24],

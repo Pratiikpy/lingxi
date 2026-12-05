@@ -26,6 +26,8 @@ export interface Letter {
   greets?: boolean;
   /** written by the game on this device */
   local?: boolean;
+  /** a growing-up letter (plan 47 A5): a button opens the Pet page, where the keepsake is made */
+  keepsake?: boolean;
 }
 
 interface Kept {

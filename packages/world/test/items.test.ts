@@ -3,6 +3,7 @@ import { scanNames } from "../src/names";
 import { endWalk, startWalk } from "../src/outings";
 import { DESTINATIONS } from "../src/outings";
 import { CROPS } from "../src/garden";
+import { MILESTONES } from "../src/milestones";
 import { STORY } from "../src/questline";
 import { DAILIES, WEEKLY_GIFT } from "../src/questline/dailies";
 import { RECIPES, ROOM_SECRETS, TRAVEL_RECIPES } from "../src/world";
@@ -233,6 +234,8 @@ describe("room familiarity (plan 4.5)", () => {
 describe("every item can be had (plan 4.5 audit)", () => {
   it("each item is found, sold, made, unboxed, harvested, revealed or given by a quest", () => {
     const from = new Set<number>([7001, 21004]); // compost from cleaning; booster packs in every Golden Box
+    // what a pet's growing-up parties leave in the bag (the red eggs of its 满月, plan 47 A5)
+    for (const m of MILESTONES) if (m.gift) from.add(m.gift.item);
     for (const r of Object.values(ROOMS)) [...r.drops.map((d) => d.item), ...r.shop].forEach((i) => from.add(i));
     for (const rows of Object.values(BOX_TABLES)) rows.forEach((d) => from.add(d.item));
     for (const r of [...RECIPES, ...TRAVEL_RECIPES]) from.add(r.out);

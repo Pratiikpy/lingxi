@@ -107,6 +107,8 @@ export interface WorldState {
   };
   /** decorations bought and where they stand in the home room */
   decor?: { owned: string[]; placed: Array<{ id: string; x: number; y: number }>; chainHeld?: string[] };
+  /** the courtyard behind the home (plan 47 A4): the passes held, the season it wears and its own pieces (decor.ts) */
+  courtyard?: { held: string[]; dress?: string; placed: Array<{ id: string; x: number; y: number }> };
   /** lifetime counters keyed TYPE:index (see tally.ts); `tallied` marks an older save already counted in once */
   tally?: Record<string, number>;
   tallied?: 1;

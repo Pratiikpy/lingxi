@@ -5,7 +5,7 @@
  * with visitors. Each reads what it needs from the stores; none holds state of the game screen.
  */
 import { useEffect } from "react";
-import { decorOf } from "@lingxi/world";
+import { decorOf, isFrame, yardDress } from "@lingxi/world";
 import { useLang } from "../../i18n";
 import { deployment, recordOf, useChain } from "../../game/chain";
 import { syncChainPieces } from "../../game/chainDecor";
@@ -38,11 +38,22 @@ export function useGameServices(): void {
   }, [mailLoaded, fetchMail]);
 
   // our home's decorations live on the server too, so friends who drop by see them
+  // a keepsake's frame stays at home: its portrait is this player's wallets' own, which the server does not read
   const world = useWorld((s) => s.world);
   const placedDecor = decorOf(world).placed;
+  const yard = world.courtyard;
   useEffect(() => {
-    if (liveAvailable()) useLive.getState().shareDecor(placedDecor);
-  }, [placedDecor]);
+    if (!liveAvailable()) return;
+    const shared = (list: typeof placedDecor) => list.filter((p) => !isFrame(p.id));
+    useLive
+      .getState()
+      .shareDecor(
+        shared(placedDecor),
+        yard && yard.held.length
+          ? { dress: yardDress(useWorld.getState().world), placed: shared(yard.placed) }
+          : undefined,
+      );
+  }, [placedDecor, yard]);
 
   // on-chain decorations and limited outfits the wallets hold (plans 4.6, 4.9): read on start, so a piece sold
   // elsewhere leaves the home; then the extras packs and the name colours of the pets on this device

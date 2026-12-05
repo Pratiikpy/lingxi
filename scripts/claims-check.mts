@@ -45,6 +45,7 @@ import {
   outfitMarketAbi,
   outfitMarketV2Abi,
   itemShopAbi,
+  founderEggsAbi,
   lettersStatus,
   petRegistryAbi,
   processorAbi,
@@ -71,6 +72,8 @@ const pub = createPublicClient({
 
 const BEM = (n: number) => BigInt(Math.round(n * 1e8));
 const BURN = "0x000000000000000000000000000000000000dEaD";
+/** The wallet the founder eggs', season passes' and keepsakes' OKB is sent to (plan 47, D7). */
+const INCOME = "0x83240ae16af4c76637d51ab0ef2a42a8df776361";
 const PROJECT = (d.deployer as string | undefined) ?? "0xA551feD6f2Ab35d509A71B74D5E9F38742E0aaD8";
 const same = (a: unknown, b: unknown) => String(a).toLowerCase() === String(b).toLowerCase();
 const read = (address: unknown, abi: readonly unknown[], functionName: string, args: unknown[] = []) =>
@@ -152,6 +155,26 @@ const AUTO: Record<string, Check> = {
     expect(Number(v1fee) === 300 && same(v1to, PROJECT), `first market: fee ${v1fee} bps to ${v1to}`);
     expect(Number(v2fee) === 300 && same(v2burn, BURN), `BEM market: fee ${v2fee} bps to ${v2burn}`);
     return "OKB market 3% to the project wallet; BEM market 3% to the burn address";
+  },
+  "fees-founders": async () => {
+    const eggs = d.founderEggs as `0x${string}` | undefined;
+    if (!eggs) throw new Pending("the founder eggs are not in the deployment record yet");
+    const [supply, reserve, perWallet, price, treasury, opens, holderEnds, closes, look] = await Promise.all(
+      ["supply", "reserve", "perWallet", "price", "treasury", "opens", "holderEnds", "closes", "look"].map((f) =>
+        read(eggs, founderEggsAbi, f),
+      ),
+    );
+    expect(
+      supply === 419n && reserve === 19n && perWallet === 2n && price === 10n ** 17n && same(treasury, INCOME),
+      `supply ${supply}, reserve ${reserve}, ${perWallet} per wallet, price ${price} to ${treasury}`,
+    );
+    expect(
+      Number(holderEnds) - Number(opens) === 24 * 3600 && Number(closes) - Number(opens) === 14 * 86400,
+      `opens ${opens}, holders until ${holderEnds}, closes ${closes}`,
+    );
+    const renderer = await read(d.registry, petRegistryAbi, "renderer");
+    expect(same(renderer, look) && same(look, d.founderLook as string), `the registry draws through ${renderer}`);
+    return "419 eggs (19 kept back), 0.1 OKB, 2 per wallet, holders' first 24 hours, 14 days, OKB to the income wallet";
   },
   "fees-breed": async () => {
     const [fee, burn] = await Promise.all([

@@ -20,6 +20,7 @@ import {
 import { deployment } from "../game/network";
 import { type FounderDeployment, LOOK_LINES } from "@lingxi/chain";
 import { type FounderProof, coloursSame, readFounderProof } from "./founderProof";
+import { type KeepsakeProof, readKeepsakeProof } from "./keepsakeProof";
 import { proofClient } from "../game/proofRpc";
 
 /** the page's reads of the pet; the checks each take their own client, to say who answered them */
@@ -47,6 +48,8 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
   const [colour, setColour] = useState(0);
   // its founder number and the transactions behind it (plan 47 A3); undefined while read, null with no founder eggs
   const [founder, setFounder] = useState<FounderProof | null | undefined>(undefined);
+  // its growing-up keepsakes (plan 47 A5); null with no keepsakes deployed or none read
+  const [keepsakes, setKeepsakes] = useState<KeepsakeProof[] | null>(null);
   // the picture and name the registry serves for this pet, drawn by PetLook; undefined while it is being read (P3: its
   // place is kept so the card does not jump when it arrives), null when there is none
   const [meta, setMeta] = useState<{ name: string; image?: string; same?: boolean } | null | undefined>(undefined);
@@ -59,6 +62,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       setMeta(undefined);
       setColour(0);
       setFounder(undefined);
+      setKeepsakes(null);
     });
     // its name colour (plan 4.9), from the extras contract
     if (!deployment) return;
@@ -70,6 +74,10 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
     // palette the game would draw this pet in: its line's dawn colours for a founder
     const founderRead = readFounderProof(pc, deployment as FounderDeployment, BigInt(forId)).catch(() => null);
     void founderRead.then((f) => startTransition(() => setFounder(f)));
+    // its growing-up keepsakes (plan 47 A5); a read that fails leaves the row out, as the founder's does
+    void readKeepsakeProof(pc, deployment, BigInt(forId))
+      .then((k) => startTransition(() => setKeepsakes(k)))
+      .catch(() => startTransition(() => setKeepsakes(null)));
     void Promise.all([readMetadata(pc, deployment, BigInt(forId)), founderRead])
       .then(([m, f]) => {
         const svg = m.image?.startsWith("data:image/svg+xml;base64,") ? atob(m.image.slice(26)) : null;
@@ -148,5 +156,5 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
     return () => removeEventListener("hashchange", on);
   }, []);
 
-  return { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, read };
+  return { id, setId, pet, circuit, gates, circuitError, err, colour, meta, founder, keepsakes, read };
 }

@@ -219,3 +219,126 @@ export const SEASON_WEARABLE: Readonly<Record<string, Wearable>> = Object.fromEn
 
 /** The season pieces as the map wearOverlay draws from, for a screen or a test that lends them. */
 export const seasonPieces = (): ReadonlyMap<string, Wearable> => new Map(SEASON_WEARABLES.map((w) => [w.id, w]));
+
+/* ── Growing-up keepsakes (plan 47 A5) ─────────────────────────────────────────────────────────────────────────────── */
+
+const LOCK_GOLD = "#FFC83D";
+const LOCK_DEEP = "#C98A00";
+const LOCK_LIGHT = "#FFF1B0";
+const STRING = "#E5486C";
+
+/**
+ * The 长命锁 (longevity lock) for whoever made a pet's 百日 keepsake. It is worn in the face slot: a pendant hangs on a
+ * red string under the chin, and the face slot is the only one placed from the body's own centre line and the eye
+ * line (the head slot sits above the crown, the held slot beside the body), so the lock follows every line, stage and
+ * form down the middle of the chest. Its top rows are clear, so it starts below the mouth of either face size.
+ */
+export const KEEPSAKE_WEARABLES: readonly Wearable[] = [
+  {
+    id: "longevity-lock",
+    slot: "face",
+    set: "keepsake",
+    name: { en: "Longevity lock", zh: "长命锁" },
+    rows: [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "r.........r",
+      ".r.......r.",
+      "..rr.O.rr..",
+      "....OyO....",
+      "...OYYYO...",
+      "..OYwYYYO..",
+      "..OYYoYYO..",
+      "...OYYYO...",
+      "....OOO....",
+    ],
+    rowsSmall: [
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "r.......r",
+      ".rr.O.rr.",
+      "...OYO...",
+      "..OYwYO..",
+      "..OYoYO..",
+      "...OOO...",
+    ],
+    colors: { O, r: STRING, y: LOCK_LIGHT, Y: LOCK_GOLD, w: LOCK_LIGHT, o: LOCK_DEEP },
+  },
+];
+
+/** The keepsakes' own wardrobe set: the lock alone (no title: a set of one piece earns none). */
+export const KEEPSAKE_SET = "keepsake";
+
+/**
+ * A keepsake's frame for the home (plan 47 A5): the frame is drawn here; its window (`P`) holds the portrait the chain
+ * drew for that keepsake (Keepsakes.portraitOf), painted in by the game. One frame for each day, each in its colours:
+ * 满月 red and gold, 百日 gold and peach, 周岁 jade.
+ */
+export interface KeepsakeFrame {
+  id: string;
+  day: 30 | 100 | 365;
+  name: { en: string; zh: string };
+  rows: readonly string[];
+  colors: Record<string, string>;
+  /** the window the portrait fills, in the frame's pixels */
+  window: { x: number; y: number; w: number; h: number };
+}
+
+const frameRows = (corner: string): readonly string[] => [
+  "OOOOOOOOOOOOOOOO",
+  `O${corner}bbbbbbbbbbbb${corner}O`,
+  "ObOOOOOOOOOOOObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOPPPPPPPPPPObO",
+  "ObOOOOOOOOOOOObO",
+  `O${corner}bbbbbbbbbbbb${corner}O`,
+  "OOOOOOOOOOOOOOOO",
+  ".....OddddO.....",
+  "....OddddddO....",
+  "...OOOOOOOOOO...",
+];
+
+const FRAME_WINDOW = { x: 3, y: 3, w: 10, h: 10 } as const;
+
+export const KEEPSAKE_FRAMES: readonly KeepsakeFrame[] = [
+  {
+    id: "frame-30",
+    day: 30,
+    name: { en: "Full-month portrait", zh: "满月照" },
+    rows: frameRows("y"),
+    colors: { O, b: RED, y: GOLD, P: "#FFF4DC", d: WOOD },
+    window: FRAME_WINDOW,
+  },
+  {
+    id: "frame-100",
+    day: 100,
+    name: { en: "Hundred-day portrait", zh: "百日照" },
+    rows: frameRows("r"),
+    colors: { O, b: GOLD, r: RED, P: "#FFF4DC", d: WOOD },
+    window: FRAME_WINDOW,
+  },
+  {
+    id: "frame-365",
+    day: 365,
+    name: { en: "First-birthday portrait", zh: "周岁照" },
+    rows: frameRows("y"),
+    colors: { O, b: "#4E9E6A", y: GOLD, P: "#FFF4DC", d: WOOD },
+    window: FRAME_WINDOW,
+  },
+];

@@ -4,6 +4,7 @@ export * from "./rooms";
 export * from "./quests";
 export * from "./characters";
 export * from "./decor";
+export * from "./milestones";
 export * from "./garden";
 export * from "./outings";
 export * from "./wardrobe";

@@ -87,6 +87,15 @@ interface Numbers {
   extras?: { room: number; looks: number; colours: number } | null;
   /** the founder eggs (plan 47 A3), from FounderEggs' own counts: OKB in wei; null before the contract exists */
   founders?: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
+  /** the season passes (plan 47 A4), from SeasonPass itself: each season's passes sold, and OKB in and out (wei) */
+  passes?: {
+    seasons: Array<{ season: string; edition: number; price: string; sold: number }>;
+    sold: number;
+    okbReceived: string;
+    okbWithdrawn: string;
+  } | null;
+  /** the growing-up keepsakes (plan 47 A5), from Keepsakes itself: made per day, and OKB in and out (wei) */
+  keepsakes?: { made: Record<string, number>; total: number; okbReceived: string; okbWithdrawn: string } | null;
   pins: number | null;
   usedByOthers?: {
     circuits: number;
@@ -168,6 +177,79 @@ function rows(n: Numbers, lang: Lang): Section[] {
     ...bemSection(n),
     ...earnedSection(n),
     ...foundersSection(n),
+    ...passesSection(n),
+  ];
+}
+
+const PASS_SEASON: Record<string, [string, string]> = {
+  blossom: ["Blossom", "花开"],
+  lantern: ["Lantern", "灯笼"],
+  harvest: ["Harvest", "丰收"],
+  frost: ["Frost", "霜雪"],
+};
+
+/**
+ * The season passes and the growing-up keepsakes (plan 47 A4, A5): passes sold each season, keepsakes made for each
+ * day, and the OKB each took in, read from SeasonPass and Keepsakes themselves. Absent before either is deployed.
+ */
+function passesSection(n: Numbers): Section[] {
+  const p = n.passes;
+  const k = n.keepsakes;
+  if (!p && !k) return [];
+  const okb = (x: { okbReceived: string; okbWithdrawn: string }) =>
+    `${formatEther(BigInt(x.okbReceived))} · ${formatEther(BigInt(x.okbWithdrawn))} OKB`;
+  return [
+    {
+      title: ["Season passes and keepsakes", "季票和成长纪念"] as [string, string],
+      items: [
+        ...(p
+          ? [
+              {
+                label: ["Season passes sold", "卖出的季票"] as [string, string],
+                value: fmt(p.sold),
+                counts: [
+                  `Passes bought in OKB, each once per wallet per season, as SeasonPass counts them: ${p.seasons.map((s) => `${PASS_SEASON[s.season]?.[0] ?? s.season} ${fmt(s.sold)}`).join(", ")}.`,
+                  `用 OKB 买下的季票，每个钱包每季一张，按 SeasonPass 自己的计数：${p.seasons.map((s) => `${PASS_SEASON[s.season]?.[1] ?? s.season} ${fmt(s.sold)}`).join("、")}。`,
+                ] as [string, string],
+              },
+              {
+                label: ["Passes: OKB taken in · sent to the project", "季票：收到的 OKB · 转给项目的 OKB"] as [
+                  string,
+                  string,
+                ],
+                value: okb(p),
+                counts: [
+                  "What buyers paid SeasonPass, and what has been sent on to the project wallet; the rest waits in the contract until anyone sends it.",
+                  "买家付给 SeasonPass 的 OKB，以及已经转到项目钱包的部分；其余的留在合约里，任何人都可以把它转过去。",
+                ] as [string, string],
+              },
+            ]
+          : []),
+        ...(k
+          ? [
+              {
+                label: ["Keepsakes made", "做好的成长纪念"] as [string, string],
+                value: fmt(k.total),
+                counts: [
+                  `Pages drawn on chain for a pet's growing-up days, each once per pet per day: 满月 ${fmt(k.made["30"] ?? 0)}, 百日 ${fmt(k.made["100"] ?? 0)}, 周岁 ${fmt(k.made["365"] ?? 0)}.`,
+                  `为宠物的成长日在链上画出的纪念页，每只宠物每天一份：满月 ${fmt(k.made["30"] ?? 0)}、百日 ${fmt(k.made["100"] ?? 0)}、周岁 ${fmt(k.made["365"] ?? 0)}。`,
+                ] as [string, string],
+              },
+              {
+                label: ["Keepsakes: OKB taken in · sent to the project", "纪念：收到的 OKB · 转给项目的 OKB"] as [
+                  string,
+                  string,
+                ],
+                value: okb(k),
+                counts: [
+                  "What raisers paid Keepsakes, and what has been sent on to the project wallet.",
+                  "养宠物的人付给 Keepsakes 的 OKB，以及已经转到项目钱包的部分。",
+                ] as [string, string],
+              },
+            ]
+          : []),
+      ],
+    },
   ];
 }
 

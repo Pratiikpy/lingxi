@@ -4,10 +4,20 @@
  */
 
 import { useMemo, useState } from "react";
-import { SETS, SLOTS, boundingBox, drawPet, type Outfit, wearOverlay, wearableOf } from "@lingxi/art";
+import {
+  SEASON_SETS,
+  SEASON_WEARABLES,
+  SETS,
+  SLOTS,
+  boundingBox,
+  drawPet,
+  type Outfit,
+  wearOverlay,
+  wearableOf,
+} from "@lingxi/art";
 import { useDesigns } from "../game/designs";
 import { type Pet, stageOf } from "@lingxi/game";
-import { lookLimit, outfitOf, ownedPieces, savedLooks, setOf } from "@lingxi/world";
+import { isChainWear, lookLimit, outfitOf, ownedPieces, savedLooks, setOf } from "@lingxi/world";
 import { useLang } from "../i18n";
 import { useWorld } from "../game/world";
 import { paletteOf } from "../scene/palette";
@@ -52,6 +62,13 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
   const key = String(pet.bornAt);
   const { canvas, overlay, outfit } = useWornArt(pet);
   const set = setOf(outfit);
+  // a season pass's set (plan 47 A4) gives its title through the same rule as the wardrobe's own
+  const title = set ? (SETS[set] ?? SEASON_SETS[set]) : undefined;
+  const chainHeld = world.wardrobe?.chainHeld ?? [];
+  const seasonSets = Object.keys(SEASON_SETS).filter((k) => {
+    const pieces = SEASON_WEARABLES.filter((w) => w.set === k);
+    return pieces.length > 0 && pieces.every((w) => chainHeld.includes(w.id));
+  });
   // frame the pet and everything it wears, with a pixel of air around
   const b = boundingBox(canvas);
   const xs = [b.x, b.x + b.w - 1, ...overlay.map((o) => o[0])];
@@ -80,12 +97,9 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
           />
         </div>
         <div className="wd-text">
-          {set && SETS[set] ? (
+          {title ? (
             <p className="wd-title">
-              {L(
-                `A full ${SETS[set].name.en} set: “${SETS[set].title.en}”`,
-                `整套${SETS[set].name.zh}：「${SETS[set].title.zh}」`,
-              )}
+              {L(`A full ${title.name.en} set: “${title.title.en}”`, `整套${title.name.zh}：「${title.title.zh}」`)}
             </p>
           ) : (
             <p className="small">
@@ -131,11 +145,35 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
                   onClick={() => wear(key, slot, id)}
                 >
                   {wearableOf(id)!.name[lang]}
+                  {isChainWear(id) && (
+                    <span className="wd-chain" title={L("Held on X Layer", "存在 X Layer 上")} aria-hidden="true">
+                      {" "}
+                      ⛓
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
           );
         })}
+      {seasonSets.length > 0 && (
+        <div className="wd-slot wd-season" role="group" aria-label={L("Season sets", "季节套装")}>
+          <span className="wd-slot-name">{L("Season", "季节")}</span>
+          {seasonSets.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={`wd-chip${set === k ? " is-on" : ""}`}
+              aria-pressed={set === k}
+              onClick={() => {
+                for (const w of SEASON_WEARABLES.filter((x) => x.set === k)) wear(key, w.slot, w.id);
+              }}
+            >
+              {L(`Wear all of ${SEASON_SETS[k]!.title.en}`, `穿上整套${SEASON_SETS[k]!.title.zh}`)} ⛓
+            </button>
+          ))}
+        </div>
+      )}
       <SavedLooks petKey={key} outfit={outfit as Outfit} lang={lang} />
     </div>
   );
