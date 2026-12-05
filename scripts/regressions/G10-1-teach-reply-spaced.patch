@@ -1,0 +1,13 @@
+diff --git a/services/api/src/teach.ts b/services/api/src/teach.ts
+index 30973190..503a0ad5 100644
+--- a/services/api/src/teach.ts
++++ b/services/api/src/teach.ts
+@@ -248,7 +248,7 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
+ export function spacedReply<T extends TeachResult>(r: T, name: string | undefined): T {
+   if (!("reply" in r) || !r.reply) return r;
+   const own = (name ?? "").trim().slice(0, 12);
+-  return own ? { ...r, reply: { ...r.reply, zh: spaceNameIn(r.reply.zh, own) } } : r;
++  return own ? r : r;
+ }
+ 
+ export function withOwnName<T extends TeachResult>(r: T, name: string | undefined): T {
