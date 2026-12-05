@@ -1,0 +1,73 @@
+diff --git a/packages/game/src/diary.ts b/packages/game/src/diary.ts
+index 719c611a..d87367b5 100644
+--- a/packages/game/src/diary.ts
++++ b/packages/game/src/diary.ts
+@@ -51,13 +51,9 @@ export function diaryOf(
+   brainFor: (lessons: Rule[], outside?: OutsideInstinct, skills?: number[]) => Brain,
+   beats = 24 * 60,
+ ): DiaryLine[] {
+-  // O03: cares given in a minute that already had one are not in the log; the diary on this device counts them too
+-  const extra: Partial<Record<number, number>> = {};
+-  for (const [b, a] of pet.quickCares ?? []) if (b > pet.beat - beats) extra[a] = (extra[a] ?? 0) + 1;
+   return diaryOfStretches(
+     logSegments(pet).map((s) => ({ brain: brainFor(s.lessons, s.outside, s.skills), words: s.words })),
+     beats,
+-    extra,
+   );
+ }
+ 
+@@ -68,8 +64,6 @@ export function diaryOf(
+ export function diaryOfStretches(
+   segs: ReadonlyArray<{ brain: Brain; words: readonly number[] }>,
+   beats = 24 * 60,
+-  /** cares not in the log (O03), by action, counted with the logged ones; the proof page passes none */
+-  extra: Partial<Record<number, number>> = {},
+ ): DiaryLine[] {
+   const total = segs.reduce((n, s) => n + s.words.length, 0);
+   const from = Math.max(0, total - beats);
+@@ -127,12 +121,6 @@ export function diaryOfStretches(
+       } else sulk = 0;
+     }
+   }
+-  count.fed += extra[ACTION.feed] ?? 0;
+-  count.played += extra[ACTION.play] ?? 0;
+-  count.cleaned += extra[ACTION.clean] ?? 0;
+-  count.petted += extra[ACTION.pet] ?? 0;
+-  count.medicine += extra[ACTION.medicine] ?? 0;
+-  count.talked += extra[ACTION.talk] ?? 0;
+   if (count.fed) lines.push({ key: "fed", n: count.fed });
+   if (count.played) lines.push({ key: "played", n: count.played });
+   if (count.petted) lines.push({ key: "petted", n: count.petted });
+diff --git a/packages/game/src/sim.ts b/packages/game/src/sim.ts
+index a3b9bdde..7ffdbda1 100644
+--- a/packages/game/src/sim.ts
++++ b/packages/game/src/sim.ts
+@@ -57,10 +57,6 @@ import {
+ import type { StarterLine } from "@lingxi/brain";
+ import { boosted, decayLeft, effectOf, newGrowth } from "./skills";
+ 
+-/** O03: how long, in beats, same-beat cares are kept for the diary, and at most how many. */
+-export const QUICK_CARE_BEATS = 2 * 24 * 60;
+-export const QUICK_CARE_CAP = 400;
+-
+ export const ACTION = { none: 0, feed: 1, play: 2, clean: 3, lightsOff: 4, pet: 5, medicine: 6, talk: 7 } as const;
+ export const EVENT = { none: 0, friend: 1, toy: 2, scary: 3 } as const;
+ export const WANT = { idle: 0, eat: 1, play: 2, sleep: 3, explore: 4, sulk: 5, cuddle: 6, share: 7 } as const;
+@@ -617,17 +613,6 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
+       p.meters.food = fedTo;
+     } else think(p, brain, p.beat, action, event, true);
+     p.careBeat = p.beat;
+-    p.careAction = action;
+-  } else if (
+-    action !== ACTION.none &&
+-    action !== p.careAction &&
+-    !(p.quickCares ?? []).some(([b, a]) => b === p.beat && a === action)
+-  ) {
+-    // O03: another kind of care in the same beat is not logged, so it is kept (once a kind a beat) for the diary here
+-    const keepFrom = p.beat - QUICK_CARE_BEATS;
+-    p.quickCares = [...(p.quickCares ?? []).filter(([b]) => b >= keepFrom), [p.beat, action] as [number, number]].slice(
+-      -QUICK_CARE_CAP,
+-    );
+   }
+   if (rewarded) {
+     gainXp(p, 1);
