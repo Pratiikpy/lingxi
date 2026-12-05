@@ -73,7 +73,12 @@ describe.skipIf(!RPC || !FILE)("founder eggs through the server, on a mainnet fo
       const chain = { ...xLayer, rpcUrls: { default: { http: [RPC ?? ""] } } };
       const pub = createPublicClient({ chain, transport: forkHttp(RPC) }) as PublicClient;
       const rpc = (m: string, p: unknown[]) => pub.request({ method: m as never, params: p as never });
-      const base = JSON.parse(readFileSync(FILE!, "utf8")) as FounderDeployment;
+      // the mainnet record before the founder eggs (they are on mainnet since 5 December): this test deploys its own
+      const base = Object.fromEntries(
+        Object.entries(JSON.parse(readFileSync(FILE!, "utf8")) as Record<string, unknown>).filter(
+          ([k]) => !k.startsWith("founder"),
+        ),
+      ) as unknown as FounderDeployment;
       const keyed = async () => {
         const account = privateKeyToAccount(generatePrivateKey());
         await rpc("anvil_setBalance", [account.address, "0x56BC75E2D63100000"]);
