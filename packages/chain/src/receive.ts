@@ -41,6 +41,7 @@ export async function receiverRefused(
     e instanceof BaseError &&
     e.walk((x) => x instanceof ContractFunctionRevertedError) instanceof ContractFunctionRevertedError;
   if (!reverted) return false;
+  // an unreadable chain is not evidence the receiver refused: the original error is rethrown by the caller
   const code = await pub.getCode({ address: to }).catch(() => undefined);
   return !!code && code !== "0x";
 }

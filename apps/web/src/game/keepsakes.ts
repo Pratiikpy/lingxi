@@ -165,6 +165,7 @@ export async function keepsakeHoldings(
     }
     if (!ids.length) {
       useKeepsakes.setState({ held: [] });
+      useFrames.getState().choose({});
       return { pieces: [] };
     }
     const owners = (await publicClient.multicall({
@@ -183,18 +184,22 @@ export async function keepsakeHoldings(
       return { id, petId: String(p.petId), day: p.day as KeepsakeDay };
     });
     useKeepsakes.setState({ held });
-    // each day's frame shows the active pet's keepsake of that day, else the first held
+    // each day's frame shows the active pet's keepsake of that day, else the first held; the choice is shared with the
+    // home, so a friend who visits sees the same keepsake once the server has checked it on chain
+    const chosen: Record<string, string> = {};
     for (const day of KEEPSAKE_DAYS) {
       const of = held.filter((k) => k.day === day);
       const pick = of.find((k) => k.petId === activePetId) ?? of[0];
       if (!pick) continue;
       const frame = `frame-${day}`;
+      chosen[frame] = String(pick.id);
       if (useFrames.getState().portraits[frame]?.id === String(pick.id)) continue;
       void portraitOf(pick.id)
         .then((svg) => useFrames.getState().setPortrait(frame, String(pick.id), svg))
         // the frame stays drawn with its cream mount until a later reading brings the portrait
         .catch(() => undefined);
     }
+    useFrames.getState().choose(chosen);
     const days = new Set(held.map((k) => k.day));
     return {
       pieces: [...[...days].map((day) => `frame-${day}`), ...(days.has(100) ? ["longevity-lock"] : [])],
@@ -202,4 +207,24 @@ export async function keepsakeHoldings(
   } catch {
     return null;
   }
+}
+
+/** The most portraits a friend's home can ask for: a frame for each day, in the home and in its courtyard. */
+const VISIT_MOST = 6;
+
+/**
+ * The portraits for a friend's frames, drawn from the chain by each keepsake's token id (Keepsakes.portraitOf), as the
+ * owner's own are. The server has already checked each keepsake against the friend's linked wallets; the picture
+ * itself comes from X Layer, never from the server or the friend. A portrait already read is not read again; one the
+ * chain cannot give now leaves the frame's cream mount, and is asked for again on the next visit.
+ */
+export function showVisitedPortraits(ids: readonly string[]): void {
+  if (!keepDeployment()?.keepsakes) return;
+  const have = useFrames.getState().byKeepsake;
+  const want = [...new Set(ids.filter((id) => /^[1-9][0-9]{0,19}$/.test(id) && !have[id]))].slice(0, VISIT_MOST);
+  for (const id of want)
+    void portraitOf(BigInt(id))
+      .then((svg) => useFrames.getState().setKeepsakePortrait(id, svg))
+      // X Layer cannot give it now: the frame keeps its cream mount, and the next visit asks again
+      .catch(() => undefined);
 }

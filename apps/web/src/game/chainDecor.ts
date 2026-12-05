@@ -9,6 +9,8 @@ import { piecesHeld } from "@lingxi/chain";
 import { CHAIN_WEAR, PASS_DECOR, PASS_PIECES, syncChainDecor, syncChainWear, syncYard } from "@lingxi/world";
 import { deployment, deviceWallets, publicClient, recordOf } from "./chain";
 import { useDesigns } from "./designs";
+import { framedKeepsakes } from "./frames";
+import { useLive } from "./live";
 import { KEEPSAKES_BUILT, PASSES_BUILT, keepsakesOn, onPiecesAsked, passWallet, passesOn } from "./passesHere";
 import { useGame } from "./store";
 import { useWorld } from "./world";
@@ -55,6 +57,17 @@ async function passPieces(wallets: `0x${string}`[]): Promise<{ pieces: string[];
 
 // a pass bought or a keepsake made asks for the pieces to be read again (passesHere.ts)
 onPiecesAsked((wallet) => void syncChainPieces(wallet));
+
+// a friend's home arriving with keepsake frames: their portraits are drawn from the chain by token id (plan 47 A5)
+useLive.subscribe((s, before) => {
+  if (s.homeDecor === before.homeDecor || !KEEPSAKES_BUILT || !keepsakesOn()) return;
+  const ids = framedKeepsakes(s.homeDecor);
+  if (!ids.length) return;
+  void import("./keepsakes")
+    .then((m) => m.showVisitedPortraits(ids))
+    // the code could not be fetched: the frames keep their cream mount, and the next visit asks again
+    .catch(() => undefined);
+});
 
 /** Read what the wallets hold and update the home and the wardrobe. Quietly keeps the last reading when X Layer cannot be read. */
 export async function syncChainPieces(extra?: string | null): Promise<string[] | null> {

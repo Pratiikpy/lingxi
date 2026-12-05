@@ -144,22 +144,22 @@ interface LiveState {
   asked: { name: string; at: number } | null;
   /** share this pet's card (its lessons, and family for a child) with the room */
   shareCard: (card: string) => void;
-  /** the decorations of the home we are in, as its owner left them */
+  /**
+   * the decorations of the home we are in, as its owner left them; a keepsake's frame names the keepsake it shows,
+   * which the server vouched for on X Layer (plan 47 A5)
+   */
   homeDecor: {
     owner: string;
-    placed: Array<{ id: string; x: number; y: number }>;
+    placed: SharedPiece[];
     /** the courtyard's dress, as the server vouches for it from the owner's linked wallets (plan 47 A4); null: none */
     courtyard?: string | null;
-    courtyardPlaced?: Array<{ id: string; x: number; y: number }>;
+    courtyardPlaced?: SharedPiece[];
   } | null;
   /**
    * keep our home's decorations on the server so visitors see them; with `yard`, the courtyard's chosen dress and its
    * own pieces too (plan 47 A4), which the server shows only while a linked wallet holds that pass
    */
-  shareDecor: (
-    placed: Array<{ id: string; x: number; y: number }>,
-    yard?: { dress: string | null; placed: Array<{ id: string; x: number; y: number }> },
-  ) => void;
+  shareDecor: (placed: SharedPiece[], yard?: { dress: string | null; placed: SharedPiece[] }) => void;
   /** a family proposal another owner sent us */
   proposal: { from: string; name: string; stage: string; line: string; chain?: ChainInfo; at: number } | null;
   /** the answer to our proposal */
@@ -234,6 +234,26 @@ let me: Me | null = null;
 let want: string | null = null;
 let lessonsCard: string | null = null;
 let decorShared: string | null = null;
+
+/** A piece of a shared home; a keepsake's frame carries the keepsake it shows, by token id (plan 47 A5). */
+export interface SharedPiece {
+  id: string;
+  x: number;
+  y: number;
+  keepsake?: string;
+}
+
+/** A shared home's pieces as the server sent them: well-formed pieces only, a keepsake only as a token id. */
+export function sharedPieces(v: unknown): SharedPiece[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((p): SharedPiece[] => {
+    if (!p || typeof p !== "object") return [];
+    const { id, x, y, keepsake } = p as Record<string, unknown>;
+    if (typeof id !== "string" || !Number.isFinite(x) || !Number.isFinite(y)) return [];
+    const shows = typeof keepsake === "string" && /^[1-9][0-9]{0,19}$/.test(keepsake);
+    return [{ id, x: x as number, y: y as number, ...(shows ? { keepsake } : {}) }];
+  });
+}
 /** the cards friends' pets have been sent whole, by member id: the room answers a repeat ask "unchanged" (A61) */
 const keptCards = new Map<string, string>();
 /** Keeps a pet's card as it was sent whole, the newest 200 (A61, A77). */
@@ -346,11 +366,9 @@ export const useLive = create<LiveState>((set, get) => {
             set({
               homeDecor: {
                 owner: m.owner,
-                placed: m.placed as Array<{ id: string; x: number; y: number }>,
+                placed: sharedPieces(m.placed),
                 courtyard: typeof m.courtyard === "string" ? m.courtyard : null,
-                courtyardPlaced: Array.isArray(m.courtyardPlaced)
-                  ? (m.courtyardPlaced as Array<{ id: string; x: number; y: number }>)
-                  : [],
+                courtyardPlaced: sharedPieces(m.courtyardPlaced),
               },
             });
           return;

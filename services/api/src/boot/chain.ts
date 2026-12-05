@@ -16,6 +16,7 @@ import { createPublicClient, custom, fallback, http, type PublicClient } from "v
 import {
   type Deployment,
   type FounderDeployment,
+  type KeepsakeDeployment,
   type PassDeployment,
   founderNumbers,
   nameColours,
@@ -26,7 +27,7 @@ import {
 } from "@lingxi/chain";
 import { type HomeChain } from "../homes";
 import { budgetedRequest } from "../visitorBudget";
-import { seasonPiecesHeld, seasonsHeld } from "../passes";
+import { keepsakeFacts, seasonPiecesHeld, seasonsHeld } from "../passes";
 export { SITE_CACHE_MAX, scriptPolicy, withSite } from "../routes/site";
 export { withVoice, withSitting, withArena, withMove, withPush, withMail, withLibrary } from "../routes/play";
 export { type SeasonProver, withSeason, type Sponsoring, withSponsor } from "../routes/season";
@@ -97,6 +98,10 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
   return { chainCtx, visitorPub };
 }
 
+/** The keepsakes reader for homes (plan 47, A5), or nothing before the keepsakes are in the deployment record. */
+const keepsakesReader = (pub: PublicClient, keepsakes: `0x${string}` | undefined): Pick<HomeChain, "keepsakes"> =>
+  keepsakes ? { keepsakes: (ids) => keepsakeFacts(pub, keepsakes, ids) } : {};
+
 /**
  * Homes (plan 4.9): what visitors see is what the home's linked wallets hold on X Layer.
  */
@@ -139,6 +144,8 @@ export function homeChainOf({
             (await founderNumbers(visitorPub, chainCtx.deployment, [id]))[id.toString()] ?? 0,
         }
       : {}),
+    // who holds a keepsake and its day (plan 47, A5): a visitor sees a frame only when the chain says so
+    ...keepsakesReader(visitorPub, (chainCtx.deployment as KeepsakeDeployment).keepsakes),
   };
   return { homeChain };
 }

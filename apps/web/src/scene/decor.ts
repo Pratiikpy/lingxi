@@ -2,7 +2,7 @@
  * The home's decorations (P7: out of RoomScene): each placed piece drawn at twice the room's pixel size, pieces that
  * stand behind the pet's feet behind it and the rest in front, flat ones first so a rug never covers a lamp. While
  * decorating, tapping a piece picks it up. Redrawn only when the placed list changes, or a keepsake frame's portrait
- * (plan 47 A5) arrives from the chain.
+ * (plan 47 A5) arrives from the chain: the player's own frames by frame, a friend's by the keepsake each names.
  */
 import { type Container, Sprite, Texture } from "pixi.js";
 import { useFrames } from "../game/frames";
@@ -28,12 +28,16 @@ export function createDecor(
   let latest: Placed = [];
   /** a frame's texture with its portrait, by frame and keepsake (drawn again only when the portrait changes) */
   const framed = new Map<string, Texture>();
-  const textureOf = (id: string): { texture: Texture; scale: number } | null => {
+  const textureOf = ({ id, keepsake }: Placed[number]): { texture: Texture; scale: number } | null => {
     const def = decorArt(id);
     if (!def) return null;
     if (!def.frame) return { texture: pixelTexture(`decor:${id}`, def.rows, def.colors), scale: 2 };
-    const portrait = useFrames.getState().portraits[id] ?? null;
-    const key = `${id}:${portrait?.id ?? ""}`;
+    const frames = useFrames.getState();
+    // a friend's frame names its keepsake; the player's own shows the keepsake chosen for it
+    const portrait = keepsake
+      ? { id: keepsake, image: frames.byKeepsake[keepsake] ?? null }
+      : (frames.portraits[id] ?? null);
+    const key = `${id}:${portrait?.id ?? ""}:${portrait?.image ? "drawn" : "mount"}`;
     let t = framed.get(key);
     if (!t) {
       // drawn at the room's own doubled size, so the chain's picture keeps its pixels in the window
@@ -49,7 +53,7 @@ export function createDecor(
     for (const d of [...list].sort(
       (a, b) => Number(!!decorArt(b.id)?.flat) - Number(!!decorArt(a.id)?.flat) || a.y - b.y,
     )) {
-      const art = textureOf(d.id);
+      const art = textureOf(d);
       if (!art) continue;
       const sp = new Sprite(art.texture);
       sp.anchor.set(0.5, 1);
@@ -68,7 +72,8 @@ export function createDecor(
   };
   // a frame's portrait arrives after the chain is read: the pieces are drawn again with it
   const dispose = useFrames.subscribe((s, before) => {
-    if (s.portraits !== before.portraits && latest.some((d) => d.id.startsWith("frame-"))) {
+    const changed = s.portraits !== before.portraits || s.byKeepsake !== before.byKeepsake;
+    if (changed && latest.some((d) => d.id.startsWith("frame-"))) {
       shownDecor = "";
       update(latest);
     }

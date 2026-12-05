@@ -14,7 +14,7 @@
 import { type Address, type Hex, getAddress, isAddress, recoverMessageAddress } from "viem";
 import { MAX_PACKS, MAX_PLACED, ROOM_PER_PACK, homeLinkMessage } from "@lingxi/world";
 import type { PassSeason } from "@lingxi/chain";
-import { isChainPiece } from "./passes";
+import { KEEPSAKE_ID, type KeepsakeFact, frameDay, isChainPiece } from "./passes";
 import { RateLimiter } from "./limit";
 import type { Placed } from "./decor";
 import { hasStore, readStore, saveJson } from "./durable";
@@ -56,6 +56,11 @@ export interface HomeChain {
   nameColour: (petId: bigint) => Promise<number>;
   /** the pet's founder number on FounderEggs (0 = none); absent before the founder eggs are deployed */
   founderNumber?: (petId: bigint) => Promise<number>;
+  /**
+   * who holds each keepsake and its day (plan 47, A5), null for one that does not exist; throws when X Layer cannot be
+   * read. Absent before the keepsakes are deployed.
+   */
+  keepsakes?: (ids: readonly bigint[]) => Promise<Array<KeepsakeFact | null>>;
 }
 
 export interface HomeView {
@@ -69,11 +74,25 @@ const BARE: HomeView = { capacity: MAX_PLACED, held: [], passes: [] };
 
 /**
  * A home's pieces as visitors see them: on-chain pieces (the shop's, the goals' keepsakes and the season passes') only
- * while held, then at most the home's capacity.
+ * while held, then at most the home's capacity. A keepsake's frame shows only with the keepsake it names, and only
+ * when `frames` (keepsakes a linked wallet holds, by token id, with their day: Homes.keepsakesVouched) says that
+ * keepsake is the frame's day; whatever else a frame claims, it is left out.
  */
-export function visible(placed: Placed, view: Pick<HomeView, "capacity" | "held">): Placed {
-  return placed.filter((p) => !isChainPiece(p.id) || view.held.includes(p.id)).slice(0, view.capacity);
+export function visible(
+  placed: Placed,
+  view: Pick<HomeView, "capacity" | "held">,
+  frames: ReadonlyMap<string, number> = new Map(),
+): Placed {
+  const shown = (p: Placed[number]): boolean => {
+    const day = frameDay(p.id);
+    if (day !== null) return !!p.keepsake && frames.get(p.keepsake) === day;
+    return !isChainPiece(p.id) || view.held.includes(p.id);
+  };
+  return placed.filter(shown).slice(0, view.capacity);
 }
+
+/** The most keepsakes one home's pieces can name: a frame for each of the three days, in the home and the courtyard. */
+const MOST_FRAMES = 6;
 
 export interface Homes {
   wallets: (owner: string) => Address[];
@@ -87,6 +106,14 @@ export interface Homes {
   unlink: (owner: string, wallet: unknown) => { ok: true; wallets: Address[] } | { ok: false; reason: "invalid" };
   /** what visitors see of `owner`'s home; `who`, the visitor, may cause only so many uncached reads a minute (A81) */
   view: (owner: string, who?: string) => Promise<HomeView>;
+  /**
+   * Of the keepsakes `owner`'s frames name (plan 47, A5), those a wallet linked to the home holds, by token id, with
+   * each one's day, read from X Layer. Nothing on the owner's word: no linked wallet, no keepsakes contract, a keepsake
+   * that does not exist or is held by another wallet, or a chain that cannot be read (with nothing read before) each
+   * leave it out. A keepsake never moves and its page never changes, so what the chain said of one is kept; that it
+   * does not exist is kept only briefly.
+   */
+  keepsakesVouched: (owner: string, ids: readonly string[]) => Promise<Map<string, number>>;
   /** the owner of `owner`'s home is here now (in a room): its links are the last to go when the store is full (A74) */
   seen: (owner: string) => void;
   /** the colour a pet's name shows with in this player's company: 0 unless a linked wallet owns the pet. `fresh`
@@ -166,6 +193,8 @@ export function createHomes(
   };
 
   const views = new Map<string, { at: number; view: HomeView }>();
+  /** what the chain said of each keepsake, by token id; `fact` null: it did not exist when read at `at` */
+  const keepsakeFacts = new Map<string, { at: number; fact: KeepsakeFact | null }>();
   /** uncached home views each visitor may cause a minute (A81) */
   const viewers = new RateLimiter(VIEWS_PER_MINUTE, 60_000);
   /** name colours and founder numbers read, by `owner:petId` */
@@ -310,6 +339,36 @@ export function createHomes(
       } catch {
         return cached?.view ?? BARE;
       }
+    },
+    keepsakesVouched: async (owner, ids) => {
+      const out = new Map<string, number>();
+      const ws = wallets(owner);
+      const chain = opts.chain;
+      if (!ws.length || !chain?.keepsakes) return out;
+      const asked = [...new Set(ids.filter((id) => KEEPSAKE_ID.test(id)))].slice(0, MOST_FRAMES);
+      const known = (id: string) => {
+        const c = keepsakeFacts.get(id);
+        return c && (c.fact || now() - c.at < CACHE_MS) ? c : undefined;
+      };
+      const unread = asked.filter((id) => !known(id));
+      if (unread.length) {
+        try {
+          const facts = await chain.keepsakes(unread.map((id) => BigInt(id)));
+          unread.forEach((id, i) => {
+            const f = facts[i];
+            const fact =
+              f && isAddress(f.owner) && Number.isInteger(f.day) ? { owner: getAddress(f.owner), day: f.day } : null;
+            remember(keepsakeFacts, id, { at: now(), fact }, cacheEntries);
+          });
+        } catch {
+          // X Layer cannot be read: only what was read before is vouched for
+        }
+      }
+      for (const id of asked) {
+        const fact = keepsakeFacts.get(id)?.fact;
+        if (fact && ws.includes(fact.owner)) out.set(id, fact.day);
+      }
+      return out;
     },
     colourOf: async (owner, petId, fresh = false) => (await marksOf(owner, petId, fresh)).colour,
     founderOf: async (owner, petId, fresh = false) => (await marksOf(owner, petId, fresh)).founder,

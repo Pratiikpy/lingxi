@@ -67,8 +67,8 @@ export interface SceneProps {
   outdoors: boolean;
   /** a sheet covers the room: moments wait until it can be seen */
   covered: boolean;
-  /** decorations standing in this room (the home), or none */
-  decor: Array<{ id: string; x: number; y: number }>;
+  /** decorations standing in this room (the home), or none; a friend's keepsake frame names its keepsake (plan 47 A5) */
+  decor: Array<{ id: string; x: number; y: number; keepsake?: string }>;
   /** decorating: a tap on the room places the chosen piece, a tap on a piece picks it up */
   decorating: boolean;
   onPlace: (x: number, y: number) => void;

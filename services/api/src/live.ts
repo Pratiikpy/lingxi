@@ -215,15 +215,18 @@ export class LiveRooms {
     who?: string,
   ): Promise<{ placed: Placed; courtyard: PassSeason | null; courtyardPlaced: Placed }> {
     const placed = this.decor.get(owner) ?? [];
+    const yardPlaced = this.decor.courtyardPlaced(owner);
     const view = this.homes ? await this.homes.view(owner, who) : { capacity: MAX_PLACED, held: [], passes: [] };
     const courtyard = courtyardShown(this.decor.courtyard(owner), view.passes);
+    // a keepsake's frame (plan 47, A5) shows only with a keepsake the chain says a linked wallet holds, of its day
+    const named = [...placed, ...(courtyard ? yardPlaced : [])].flatMap((p) => (p.keepsake ? [p.keepsake] : []));
+    const frames =
+      this.homes && named.length ? await this.homes.keepsakesVouched(owner, named) : new Map<string, number>();
     return {
-      placed: visible(placed, view),
+      placed: visible(placed, view, frames),
       courtyard,
       // the courtyard's own pieces, only while a linked wallet holds a pass, by the same on-chain rule, in its 8 spaces
-      courtyardPlaced: courtyard
-        ? visible(this.decor.courtyardPlaced(owner), { capacity: COURTYARD_SPACES, held: view.held })
-        : [],
+      courtyardPlaced: courtyard ? visible(yardPlaced, { capacity: COURTYARD_SPACES, held: view.held }, frames) : [],
     };
   }
 

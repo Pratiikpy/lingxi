@@ -5,7 +5,7 @@
  */
 
 import type { Address, PublicClient } from "viem";
-import { SEASON_DECOR } from "@lingxi/art";
+import { KEEPSAKE_FRAMES, SEASON_DECOR } from "@lingxi/art";
 import {
   KEEPSAKE_DAYS,
   type KeepsakeDay,
@@ -22,8 +22,15 @@ import { DECOR_BY_ID } from "@lingxi/world";
 /** The season passes' home pieces (packages/art season.ts): placed at home like any piece, shown only while held. */
 export const SEASON_HOME_PIECES: ReadonlySet<string> = new Set(SEASON_DECOR.map((d) => d.id));
 
+/**
+ * The keepsakes' frames (packages/art season.ts, plan 47 A5): placed at home like any piece, shown to visitors only with
+ * a keepsake the chain vouches for (homes.ts `visible`).
+ */
+export const KEEPSAKE_FRAME_PIECES: ReadonlySet<string> = new Set(KEEPSAKE_FRAMES.map((f) => f.id));
+
 /** Whether a home piece is an item on X Layer, shown to visitors only while a linked wallet holds it. */
-export const isChainPiece = (id: string): boolean => !!DECOR_BY_ID[id]?.chain || SEASON_HOME_PIECES.has(id);
+export const isChainPiece = (id: string): boolean =>
+  !!DECOR_BY_ID[id]?.chain || SEASON_HOME_PIECES.has(id) || KEEPSAKE_FRAME_PIECES.has(id);
 
 /** A season's name as the pass and the courtyard know it, or null for anything else. */
 export const passSeason = (v: unknown): PassSeason | null =>
@@ -128,3 +135,43 @@ export function createKeepsakeTally(pub: PublicClient, keepsakes: Address) {
   };
 }
 export type KeepsakeTally = ReturnType<typeof createKeepsakeTally>;
+
+/** A keepsake's token id as the game sends it: a whole number from 1, in decimal. */
+export const KEEPSAKE_ID = /^[1-9][0-9]{0,19}$/;
+
+/** The day a keepsake frame is of (`frame-30`, `frame-100`, `frame-365`), or null for any other piece. */
+export function frameDay(id: string): KeepsakeDay | null {
+  const m = /^frame-(30|100|365)$/.exec(id);
+  return m ? (Number(m[1]) as KeepsakeDay) : null;
+}
+
+/** What the chain says of one keepsake: who holds it (whoever made it, since it cannot move) and its day. */
+export interface KeepsakeFact {
+  owner: Address;
+  day: number;
+}
+
+/**
+ * Who holds each keepsake and its day, in one multicall: `ownerOf` and `page` for each. A keepsake that does not exist
+ * answers null (both reads revert); a chain that cannot be read throws, so nothing is vouched for on a guess.
+ */
+export async function keepsakeFacts(
+  pub: PublicClient,
+  keepsakes: Address,
+  ids: readonly bigint[],
+): Promise<Array<KeepsakeFact | null>> {
+  if (ids.length === 0) return [];
+  const got = await pub.multicall({
+    allowFailure: true,
+    contracts: ids.flatMap((id) => [
+      { address: keepsakes, abi: keepsakesAbi, functionName: "ownerOf" as const, args: [id] as const },
+      { address: keepsakes, abi: keepsakesAbi, functionName: "page" as const, args: [id] as const },
+    ]),
+  });
+  return ids.map((_, i) => {
+    const owner = got[2 * i];
+    const page = got[2 * i + 1];
+    if (owner?.status !== "success" || page?.status !== "success") return null;
+    return { owner: owner.result as Address, day: Number((page.result as { day: number }).day) };
+  });
+}

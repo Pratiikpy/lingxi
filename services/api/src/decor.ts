@@ -21,9 +21,14 @@ import { PLAYER_SECRET, playerIdFor } from "@lingxi/chain";
 import { DECOR_BY_ID, PLACE_AREA, ROOM_MAX } from "@lingxi/world";
 import type { PassSeason } from "@lingxi/chain";
 import { hasStore, readStore, saveJson } from "./durable";
-import { SEASON_HOME_PIECES, passSeason } from "./passes";
+import { KEEPSAKE_FRAME_PIECES, KEEPSAKE_ID, SEASON_HOME_PIECES, frameDay, passSeason } from "./passes";
 
-export type Placed = Array<{ id: string; x: number; y: number }>;
+/**
+ * A home's pieces. A keepsake's frame (plan 47, A5) may carry the keepsake it shows, by token id: visitors are shown
+ * the frame only while the chain vouches that a linked wallet holds that keepsake and that it is of the frame's day
+ * (homes.ts, live.ts).
+ */
+export type Placed = Array<{ id: string; x: number; y: number; keepsake?: string }>;
 
 const MAX_HOMES = 50_000;
 const SAVE_DELAY_MS = 2_000;
@@ -35,10 +40,13 @@ const hash = (secret: string): string => createHash("sha256").update(`lingxi-dec
 
 /**
  * Every piece a home may hold, and its place in the packed form below: the game's pieces (the free ones and those on X
- * Layer, DECOR_BY_ID), then the season passes' home pieces (plan 47, A4). New pieces only ever go at the end, so a home
- * packed before keeps its pieces.
+ * Layer, DECOR_BY_ID), then the season passes' home pieces (plan 47, A4), then the keepsakes' frames (A5). New pieces
+ * only ever go at the end, so a home packed before keeps its pieces.
  */
-const PIECES = [...Object.keys(DECOR_BY_ID), ...[...SEASON_HOME_PIECES].filter((id) => !(id in DECOR_BY_ID))];
+const PIECES = [
+  ...Object.keys(DECOR_BY_ID),
+  ...[...SEASON_HOME_PIECES, ...KEEPSAKE_FRAME_PIECES].filter((id) => !(id in DECOR_BY_ID)),
+];
 const PIECE = new Map(PIECES.map((id, i) => [id, i]));
 
 /**
@@ -56,13 +64,16 @@ export function cleanPlaced(v: unknown, most: number = ROOM_MAX): Placed | null 
   const out: Placed = [];
   for (const p of v) {
     if (!p || typeof p !== "object") return null;
-    const { id, x, y } = p as Record<string, unknown>;
+    const { id, x, y, keepsake } = p as Record<string, unknown>;
     if (typeof id !== "string" || !PIECE.has(id) || out.some((o) => o.id === id)) return null;
     if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+    // only a frame names a keepsake, and only by a token id's shape; anything else is left off, never guessed
+    const shows = frameDay(id) !== null && typeof keepsake === "string" && KEEPSAKE_ID.test(keepsake);
     out.push({
       id,
       x: Math.max(PLACE_AREA.x0, Math.min(PLACE_AREA.x1, Math.round(x))),
       y: Math.max(PLACE_AREA.y0, Math.min(PLACE_AREA.y1, Math.round(y))),
+      ...(shows ? { keepsake } : {}),
     });
   }
   return out;
@@ -74,18 +85,38 @@ export function cleanPlaced(v: unknown, most: number = ROOM_MAX): Placed | null 
  * takes 72 characters. The file keeps each home's pieces as the array it always was.
  */
 /** a piece the game does not have cannot be packed, and cleanPlaced lets none through: it is left out, never guessed */
-const pack = (placed: Placed): string =>
+const packPieces = (placed: Placed): string =>
   placed
     .flatMap((p) => {
       const i = PIECE.get(p.id);
       return i === undefined ? [] : [String.fromCharCode(i, p.x, p.y)];
     })
     .join("");
-function unpack(packed: string): Placed {
+/**
+ * The pieces packed, then, for frames that name a keepsake, KEEPS and each as `frame=id`, joined by `,`: a token id
+ * never fits in a character code, and only a home with frames pays for the few characters it takes. KEEPS is above
+ * every code a piece packs to (a piece's place among far fewer pieces, and x and y inside the room).
+ */
+const KEEPS = String.fromCharCode(0xffff);
+const pack = (placed: Placed): string => {
+  const keeps = placed.flatMap((p) => (p.keepsake ? [`${p.id}=${p.keepsake}`] : []));
+  return keeps.length ? `${packPieces(placed)}${KEEPS}${keeps.join(",")}` : packPieces(placed);
+};
+function unpack(stored: string): Placed {
+  const bar = stored.indexOf(KEEPS);
+  const packed = bar < 0 ? stored : stored.slice(0, bar);
+  const keeps = new Map(
+    (bar < 0 ? "" : stored.slice(bar + 1))
+      .split(",")
+      .filter(Boolean)
+      .map((kv) => kv.split("=") as [string, string]),
+  );
   const out: Placed = [];
   for (let i = 0; i + 2 < packed.length; i += 3) {
     const id = PIECES[packed.charCodeAt(i)];
-    if (id) out.push({ id, x: packed.charCodeAt(i + 1), y: packed.charCodeAt(i + 2) });
+    const keepsake = id ? keeps.get(id) : undefined;
+    if (id)
+      out.push({ id, x: packed.charCodeAt(i + 1), y: packed.charCodeAt(i + 2), ...(keepsake ? { keepsake } : {}) });
   }
   return out;
 }
