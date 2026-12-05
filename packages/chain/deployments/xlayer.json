@@ -177,5 +177,27 @@
   "founderEggsTx": "0xcdc880ac0b664b0446c5ea889bfcdf4ef63f52877c8254585e4cc3c24ad9e1f1",
   "founderLook": "0x60e788cb8cae5add24a813f8e014a204196e3beb",
   "founderLookBlock": 77676683,
-  "founderLookTx": "0x05b5d3d3acb996d3779504b1b5849687a260f23f13a2b22c99ebf15f8e046bf5"
+  "founderLookTx": "0x05b5d3d3acb996d3779504b1b5849687a260f23f13a2b22c99ebf15f8e046bf5",
+  "keepsakes": "0xf0dcafc71bc532caf3953bf9a30ea504d39ed875",
+  "keepsakesBlock": 77701503,
+  "keepsakesTx": "0xad0a98725c101f720549ed66c45e4b83fda0f8006be11d252db9ae4c8f1f8359",
+  "seasonPass": "0x4e0b4bcf9d742a1f63416503284085a8280bdbdf",
+  "seasonPassBlock": 77701525,
+  "seasonPassTx": "0x62a768d4908db3d8900bbca78a2ce33e9f4c5ce899ee838df024dd3236d41ae8",
+  "seasonItems": {
+    "blossom": {
+      "blossom-wreath": 13,
+      "petal-nose": 14,
+      "pinwheel": 15,
+      "blossom-vase": 16,
+      "wind-chime": 17
+    },
+    "lantern": {
+      "lantern-hat": 18,
+      "firefly-blush": 19,
+      "rabbit-lantern": 20,
+      "lantern-string": 21,
+      "riddle-stand": 22
+    }
+  }
 }

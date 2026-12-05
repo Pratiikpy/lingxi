@@ -114,6 +114,8 @@ const CONTRACTS = [
   "villageBook",
   "founderEggs",
   "founderLook",
+  "seasonPass",
+  "keepsakes",
 ];
 
 /** An automatic check whose evidence is not due yet: it is reported PENDING, never PASS. */
@@ -177,6 +179,38 @@ const AUTO: Record<string, Check> = {
     const renderer = await read(d.registry, petRegistryAbi, "renderer");
     expect(same(renderer, look) && same(look, d.founderLook as string), `the registry draws through ${renderer}`);
     return "419 eggs (19 kept back), 0.1 OKB, 2 per wallet, holders' first 24 hours, 14 days, OKB to the income wallet";
+  },
+  "fees-pass-keepsakes": async () => {
+    const pass = d.seasonPass as `0x${string}` | undefined;
+    const keep = d.keepsakes as `0x${string}` | undefined;
+    if (!pass || !keep) throw new Pending("the season pass or the keepsakes are not in the deployment record yet");
+    const one = (sig: string) => parseAbi([sig]);
+    const editions = Number(await read(pass, one("function editions() view returns (uint256)"), "editions"));
+    expect(editions >= 2, `${editions} editions`);
+    const ed = one(
+      "function edition(uint256) view returns ((uint8 season, uint96 price, uint32 sold, uint256[5] items))",
+    );
+    for (let id = 1; id <= editions; id++) {
+      const e = (await read(pass, ed, "edition", [BigInt(id)])) as {
+        season: number;
+        price: bigint;
+        items: readonly bigint[];
+      };
+      expect(
+        e.price === 10n ** 17n && e.items.every((x) => x > 0n),
+        `edition ${id}: ${e.price}, items ${e.items.join(",")}`,
+      );
+    }
+    const [pt, kt] = await Promise.all([
+      read(pass, one("function treasury() view returns (address)"), "treasury"),
+      read(keep, one("function treasury() view returns (address)"), "treasury"),
+    ]);
+    expect(same(pt, INCOME) && same(kt, INCOME), `treasuries ${pt}, ${kt}`);
+    for (const day of [30, 100, 365]) {
+      const p = await read(keep, one("function price(uint256) view returns (uint256)"), "price", [BigInt(day)]);
+      expect(p === 5n * 10n ** 16n, `keepsake day ${day}: ${p}`);
+    }
+    return `${editions} season editions at 0.1 OKB with five pieces each; keepsakes 0.05 OKB for days 30, 100, 365; OKB to the income wallet`;
   },
   "fees-breed": async () => {
     const [fee, burn] = await Promise.all([
