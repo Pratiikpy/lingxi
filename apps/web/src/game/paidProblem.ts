@@ -3,7 +3,7 @@
  * packages/chain's `passRefusal` and `keepsakeRefusal`), then the wallet's (none, the wrong network, a refused
  * signature, too little OKB). Kept apart from passes.ts and keepsakes.ts so the words can be checked without the game.
  */
-import { type KeepsakeRefusal, type PassRefusal, keepsakeRefusal, passRefusal } from "@lingxi/chain";
+import { type KeepsakeRefusal, type PassRefusal, RevertedOnChain, keepsakeRefusal, passRefusal } from "@lingxi/chain";
 import { errorText } from "./errorText";
 
 /** Every reason a pass or keepsake screen gives for something that did not happen. */
@@ -19,11 +19,14 @@ export type PaidProblem =
   | "deviceKept"
   | "otherWallet"
   | "cannotReceive"
+  | "revertedOnChain"
   | "failed";
 
 const OWN = ["unread", "badAddress", "deviceKept", "otherWallet", "cannotReceive"] as const;
 
 function walletProblem(e: unknown): PaidProblem {
+  // mined and turned down: its network fee was spent, so the screen must not say nothing changed (O18, A22)
+  if (e instanceof RevertedOnChain) return "revertedOnChain";
   const m = errorText(e);
   if (m === "noWallet" || m === "noAccount") return "noWallet";
   if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";

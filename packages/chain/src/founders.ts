@@ -8,6 +8,7 @@
  * turns any such error into the reason the screen explains.
  */
 
+import { gasLimited } from "./gas";
 import { simulatedFor } from "./receive";
 import {
   type Address,
@@ -269,35 +270,44 @@ export async function buyFounderEggs(
   let tx: Hex;
   if (!way) {
     tx = await wallet.writeContract(
-      (
-        await simulatedFor(pub, account.address, founderEggsAbi, () =>
-          pub.simulateContract({ ...at, functionName: "buy", args: [q, price] }),
-        )
-      ).request,
+      await gasLimited(
+        pub,
+        (
+          await simulatedFor(pub, account.address, founderEggsAbi, () =>
+            pub.simulateContract({ ...at, functionName: "buy", args: [q, price] }),
+          )
+        ).request,
+      ),
     );
   } else if (way.kind === "nft") {
     tx = await wallet.writeContract(
-      (
-        await simulatedFor(pub, account.address, founderEggsAbi, () =>
-          pub.simulateContract({
-            ...at,
-            functionName: "buyAsHolderWithNft",
-            args: [way.collection, way.tokenId, q, price],
-          }),
-        )
-      ).request,
+      await gasLimited(
+        pub,
+        (
+          await simulatedFor(pub, account.address, founderEggsAbi, () =>
+            pub.simulateContract({
+              ...at,
+              functionName: "buyAsHolderWithNft",
+              args: [way.collection, way.tokenId, q, price],
+            }),
+          )
+        ).request,
+      ),
     );
   } else {
     tx = await wallet.writeContract(
-      (
-        await simulatedFor(pub, account.address, founderEggsAbi, () =>
-          pub.simulateContract({
-            ...at,
-            functionName: "buyAsHolderWithSnapshot",
-            args: [way.bem, way.fab, way.proof, q, price],
-          }),
-        )
-      ).request,
+      await gasLimited(
+        pub,
+        (
+          await simulatedFor(pub, account.address, founderEggsAbi, () =>
+            pub.simulateContract({
+              ...at,
+              functionName: "buyAsHolderWithSnapshot",
+              args: [way.bem, way.fab, way.proof, q, price],
+            }),
+          )
+        ).request,
+      ),
     );
   }
   return { tx, eggs: eggsBoughtFrom(await pub.waitForTransactionReceipt({ hash: tx }), address) };
@@ -325,7 +335,7 @@ export async function hatchFounder(
     args: [eggId, line, processor, brainId, initialState],
     account: acct(wallet),
   });
-  const tx = await wallet.writeContract(request);
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   return { tx, petId: founderFrom(await pub.waitForTransactionReceipt({ hash: tx }), address).petId };
 }
 
@@ -345,7 +355,7 @@ export async function crownPet(
     args: [eggId, petId],
     account: acct(wallet),
   });
-  const tx = await wallet.writeContract(request);
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   founderFrom(await pub.waitForTransactionReceipt({ hash: tx }), address);
   return tx;
 }
@@ -364,7 +374,7 @@ export async function withdrawFounderIncome(
     functionName: "withdraw",
     account: acct(wallet),
   });
-  const tx = await wallet.writeContract(request);
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   const r = await pub.waitForTransactionReceipt({ hash: tx });
   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
   return { tx, amount };

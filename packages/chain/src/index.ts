@@ -39,6 +39,7 @@ export * from "./villageBookAbi";
 export * from "./sponsor";
 export * from "./player";
 export * from "./receive";
+export * from "./gas";
 export * from "./reverts";
 export * from "./site";
 export * from "./villageCheck";

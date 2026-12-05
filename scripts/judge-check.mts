@@ -12,7 +12,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createPublicClient, http, type Address, type Hex } from "viem";
+import { createPublicClient, http, parseAbi, type Address, type Hex } from "viem";
 import {
   STARTERS,
   beat,
@@ -108,14 +108,20 @@ ok(
   "pet #1: replaying the log gives exactly the memory saved on chain",
 );
 
-// the picture the registry serves is drawn on chain by PetLook, and it is the game's own art for the saved state
+// the picture the registry serves is drawn on chain by its renderer (FounderLook since the founder eggs, which draws a
+// pet with no founder number exactly as PetLook does), and it is the game's own art for the saved state
+const renderer = (await pub.readContract({
+  address: d.registry,
+  abi: parseAbi(["function renderer() view returns (address)"]),
+  functionName: "renderer",
+})) as string;
 const meta = await readMetadata(pub, d, 1n);
 const svg = meta.image?.startsWith("data:image/svg+xml;base64,")
   ? Buffer.from(meta.image.slice(26), "base64").toString("utf8")
   : "";
 ok(
   svg.length > 0 && JSON.stringify(canvasOfSvg(svg).px) === JSON.stringify(gameSprite(lookOf(pet.state)).px),
-  `pet #1's picture (tokenURI, drawn by PetLook ${d.look}) equals the game's sprite for its saved state, pixel for pixel`,
+  `pet #1's picture (tokenURI, drawn on chain by the registry's renderer ${renderer.toLowerCase()}) equals the game's sprite for its saved state, pixel for pixel`,
 );
 
 // every input, through the chain, in batches of 64 spread over both official endpoints

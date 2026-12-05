@@ -17,6 +17,10 @@ const WORDS: Words = {
     "Your wallet is on another network. Switch it to X Layer and try again; nothing was sent.",
     "钱包现在在别的网络上。请切换到 X Layer 再试；什么都没有发出。",
   ],
+  revertedOnChain: [
+    "It reached X Layer and was turned down there, so its network fee was spent; nothing else was taken. Try again.",
+    "它到了 X Layer，但在那里被拒绝了，所以花掉了网络费，别的什么都没扣。请再试一次。",
+  ],
   cannotReceive: [
     "This wallet can't receive it: its address runs code that refuses tokens (a smart-account setting). Nothing was taken. Use a plain wallet address, or a smart account that accepts NFTs.",
     "这个钱包收不了它：它的地址运行着会拒收代币的代码（智能账户的设置）。没有扣任何东西。请换一个普通钱包地址，或能接收 NFT 的智能账户。",

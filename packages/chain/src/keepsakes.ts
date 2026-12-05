@@ -8,6 +8,7 @@
  * turns any such error into the reason the screen explains.
  */
 
+import { gasLimited } from "./gas";
 import { simulatedFor } from "./receive";
 import {
   type Address,
@@ -157,7 +158,7 @@ export async function makeKeepsake(
       value: price,
     }),
   );
-  const tx = await wallet.writeContract(request);
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   return { tx, id: keepsakeMadeFrom(await pub.waitForTransactionReceipt({ hash: tx }), address) };
 }
 
@@ -173,7 +174,7 @@ export async function withdrawKeepsakeIncome(
     functionName: "withdraw",
     account: acct(wallet),
   });
-  const tx = await wallet.writeContract(request);
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   const r = await pub.waitForTransactionReceipt({ hash: tx });
   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
   return tx;
