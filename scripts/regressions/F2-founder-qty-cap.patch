@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/founders/FounderEggCard.tsx b/apps/web/src/play/founders/FounderEggCard.tsx
+index a06d8086..40f51cb6 100644
+--- a/apps/web/src/play/founders/FounderEggCard.tsx
++++ b/apps/web/src/play/founders/FounderEggCard.tsx
+@@ -92,7 +92,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
+   const first = held?.[0];
+   const txLink = note?.tx ? explorerTx(note.tx) : null;
+   // what this wallet may still buy: the per-wallet cap less what it has bought, once the wallet is known
+-  const room = sale ? Math.max(0, Math.min(sale.left, sale.perWallet - (wallet ? boughtHere : 0))) : 0;
++  const room = sale ? Math.min(sale.left, sale.perWallet) : 0;
+   const q = Math.max(1, Math.min(quantity, room || 1));
+ 
+   const check = async () => {

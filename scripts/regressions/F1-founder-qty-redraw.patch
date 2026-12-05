@@ -1,0 +1,23 @@
+diff --git a/apps/web/src/play/founders/FounderEggCard.tsx b/apps/web/src/play/founders/FounderEggCard.tsx
+index a06d8086..61330c64 100644
+--- a/apps/web/src/play/founders/FounderEggCard.tsx
++++ b/apps/web/src/play/founders/FounderEggCard.tsx
+@@ -5,7 +5,7 @@
+  * says plainly why anything did not happen. Inside Telegram it explains that buying needs a wallet and offers the
+  * browser. Everything shown is read from FounderEggs on X Layer; nothing here changes how a pet thinks or plays.
+  */
+-import { useEffect, useMemo } from "react";
++import { useEffect, useMemo, useState } from "react";
+ import { create } from "zustand";
+ import { formatEther } from "viem";
+ import { FOUNDER_SHELL, boundingBox, drawEgg } from "@lingxi/art";
+@@ -63,8 +63,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
+   const wallet = useFounders((s) => s.wallet);
+   const held = useFounders((s) => (s.wallet ? (s.eggs[s.wallet] ?? null) : null));
+   const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
+-  const quantity = useCardWork((s) => s.quantity);
+-  const setQuantity = (n: number) => useCardWork.setState({ quantity: n });
++  const [quantity, setQuantity] = useState(1);
+   // a purchase under way stays under way when the card is drawn again (one purchase at a time, never a second press)
+   const busy = useCardWork((s) => s.busy);
+   const step = useCardWork((s) => s.step);
