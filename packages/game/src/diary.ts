@@ -51,9 +51,13 @@ export function diaryOf(
   brainFor: (lessons: Rule[], outside?: OutsideInstinct, skills?: number[]) => Brain,
   beats = 24 * 60,
 ): DiaryLine[] {
+  // O03: cares given in a minute that already had one are not in the log; the diary on this device counts them too
+  const extra: Partial<Record<number, number>> = {};
+  for (const [b, a] of pet.quickCares ?? []) if (b > pet.beat - beats) extra[a] = (extra[a] ?? 0) + 1;
   return diaryOfStretches(
     logSegments(pet).map((s) => ({ brain: brainFor(s.lessons, s.outside, s.skills), words: s.words })),
     beats,
+    extra,
   );
 }
 
@@ -64,6 +68,8 @@ export function diaryOf(
 export function diaryOfStretches(
   segs: ReadonlyArray<{ brain: Brain; words: readonly number[] }>,
   beats = 24 * 60,
+  /** cares not in the log (O03), by action, counted with the logged ones; the proof page passes none */
+  extra: Partial<Record<number, number>> = {},
 ): DiaryLine[] {
   const total = segs.reduce((n, s) => n + s.words.length, 0);
   const from = Math.max(0, total - beats);
@@ -121,6 +127,12 @@ export function diaryOfStretches(
       } else sulk = 0;
     }
   }
+  count.fed += extra[ACTION.feed] ?? 0;
+  count.played += extra[ACTION.play] ?? 0;
+  count.cleaned += extra[ACTION.clean] ?? 0;
+  count.petted += extra[ACTION.pet] ?? 0;
+  count.medicine += extra[ACTION.medicine] ?? 0;
+  count.talked += extra[ACTION.talk] ?? 0;
   if (count.fed) lines.push({ key: "fed", n: count.fed });
   if (count.played) lines.push({ key: "played", n: count.played });
   if (count.petted) lines.push({ key: "petted", n: count.petted });

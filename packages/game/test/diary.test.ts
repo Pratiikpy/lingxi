@@ -36,6 +36,25 @@ describe("diary", () => {
     expect(diaryText(line, "zh")).toBe("你过来摸了我 2 回。");
   });
 
+  it("a morning of four cares in one minute writes all four, and a care tapped twice counts once (O03)", () => {
+    const b = brainFor([]);
+    let pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain: b });
+    const t = T0 + 60_000;
+    pet = care(pet, { kind: "feed", food: "mochi" }, t, b).pet;
+    pet = care(pet, { kind: "pet" }, t + 5_000, b).pet;
+    pet = care(pet, { kind: "pet" }, t + 7_000, b).pet;
+    pet = care(pet, { kind: "play" }, t + 10_000, b).pet;
+    pet = care(pet, { kind: "clean" }, t + 20_000, b).pet;
+    pet = catchUp(pet, T0 + 3 * 3_600_000, b);
+    const d = diaryOf(pet, brainFor);
+    expect(d.find((l) => l.key === "fed")?.n).toBe(1);
+    expect(d.find((l) => l.key === "petted")?.n).toBe(1);
+    expect(d.find((l) => l.key === "played")?.n).toBe(1);
+    expect(d.some((l) => l.key === "cleaned")).toBe(true);
+    // the log still holds one word for that minute: only the first care was thought about
+    expect(pet.quickCares?.map(([, a]) => a).length).toBe(3);
+  });
+
   it("a day with nothing is a quiet day, and learning shows up", () => {
     const pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain: brainFor([]) });
     expect(diaryOf(pet, brainFor)).toEqual([{ key: "quiet" }]);

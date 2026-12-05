@@ -57,6 +57,10 @@ import {
 import type { StarterLine } from "@lingxi/brain";
 import { boosted, decayLeft, effectOf, newGrowth } from "./skills";
 
+/** O03: how long, in beats, same-beat cares are kept for the diary, and at most how many. */
+export const QUICK_CARE_BEATS = 2 * 24 * 60;
+export const QUICK_CARE_CAP = 400;
+
 export const ACTION = { none: 0, feed: 1, play: 2, clean: 3, lightsOff: 4, pet: 5, medicine: 6, talk: 7 } as const;
 export const EVENT = { none: 0, friend: 1, toy: 2, scary: 3 } as const;
 export const WANT = { idle: 0, eat: 1, play: 2, sleep: 3, explore: 4, sulk: 5, cuddle: 6, share: 7 } as const;
@@ -613,6 +617,17 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
       p.meters.food = fedTo;
     } else think(p, brain, p.beat, action, event, true);
     p.careBeat = p.beat;
+    p.careAction = action;
+  } else if (
+    action !== ACTION.none &&
+    action !== p.careAction &&
+    !(p.quickCares ?? []).some(([b, a]) => b === p.beat && a === action)
+  ) {
+    // O03: another kind of care in the same beat is not logged, so it is kept (once a kind a beat) for the diary here
+    const keepFrom = p.beat - QUICK_CARE_BEATS;
+    p.quickCares = [...(p.quickCares ?? []).filter(([b]) => b >= keepFrom), [p.beat, action] as [number, number]].slice(
+      -QUICK_CARE_CAP,
+    );
   }
   if (rewarded) {
     gainXp(p, 1);

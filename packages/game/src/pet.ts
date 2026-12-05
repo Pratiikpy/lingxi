@@ -160,6 +160,13 @@ export interface PetState {
   enjoy?: number;
   /** G3: the beat of the last care thought about: taps inside one beat are one thought, one log word */
   careBeat?: number;
+  /** O03: the action of that care, so the same care tapped again in the beat is not counted twice */
+  careAction?: number;
+  /**
+   * O03: cares given inside a beat that already had one, as [beat, action]: not thought about or logged (one word a
+   * minute), so the diary on this device adds them to what the log shows. Kept for the last two days only.
+   */
+  quickCares?: Array<[number, number]>;
   diet: Record<Diet, number>;
   /** keccak hash chain of every input word in the log, from zero */
   logHash: string;

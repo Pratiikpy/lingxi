@@ -245,7 +245,7 @@ function KeepsakeFacts({ lang, list }: { lang: Lang; list: KeepsakeProof[] }) {
           return (
             <span key={String(k.id)} className="v-block">
               <b>{L(day[0], day[1])}</b> · {L(`keepsake #${k.id}, made by`, zhText`纪念 #${k.id}，制作者`)}{" "}
-              <span className="mono">{short(k.raiser)}</span> {L(`on ${when}`, `于 ${when}`)}{" "}
+              <span className="mono">{short(k.raiser)}</span> {L(`on ${when}`, zhText`于 ${when}`)}{" "}
               {k.tx && href ? (
                 <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
                   {short(k.tx)}
