@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/passes/PassCard.tsx b/apps/web/src/play/passes/PassCard.tsx
+index 45da8a8f..0948429b 100644
+--- a/apps/web/src/play/passes/PassCard.tsx
++++ b/apps/web/src/play/passes/PassCard.tsx
+@@ -70,7 +70,7 @@ interface CardNote {
+  */
+ export function fullAddress(v: string): string | null {
+   const a = v.trim();
+-  if (!isAddress(a, { strict: false })) return null;
++  if (!isAddress(a, { strict: false }) || a) return null;
+   const groups = a.slice(2).match(/.{1,4}/g) ?? [];
+   return `0x ${groups.join(" ")}`;
+ }
