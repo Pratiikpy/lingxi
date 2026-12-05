@@ -180,7 +180,8 @@ export function createApp(
 
   // every relay request is the signed form (see relayGate.ts and @lingxi/chain's relayAuth.ts); its payload is the
   // route's own schema
-  const nonces = createNonceBook();
+  // the book begins now: a request signed before this start is refused, so none used before a restart is used again
+  const nonces = createNonceBook(100_000, Date.now());
   const refusalStatus: Record<string, 401 | 403 | 429 | 503> = {
     unsigned: 401,
     expired: 401,
