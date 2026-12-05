@@ -31,10 +31,13 @@ contract PetLookForkTest is Test {
         assertEq(keccak256(address(LOOK).code), keccak256(address(fresh).code));
     }
 
+    /// Since the founder eggs (2026-12-05) the registry draws through FounderLook, which draws every pet without a
+    /// founder number exactly as this PetLook does: the registry's picture of each pet is PetLook's, byte for byte.
     function test_theRegistryDrawsThroughThisDeployment() public view {
-        assertEq(address(REGISTRY.renderer()), address(LOOK));
+        assertEq(address(REGISTRY.renderer()), 0x60e788cb8CaE5aDd24a813f8e014a204196e3BEB);
         assertEq(address(LOOK.registry()), address(REGISTRY));
         assertEq(LOOK.owner(), DEPLOYER);
+        for (uint256 id = 1; id < REGISTRY.nextPetId(); ++id) assertEq(REGISTRY.tokenURI(id), LOOK.tokenURI(id));
     }
 
     /// No live palette carries the alpha (254) that _style writes as ".:0".

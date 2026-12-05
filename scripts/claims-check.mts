@@ -112,6 +112,8 @@ const CONTRACTS = [
   "outfitMarket",
   "breederFree",
   "villageBook",
+  "founderEggs",
+  "founderLook",
 ];
 
 /** An automatic check whose evidence is not due yet: it is reported PENDING, never PASS. */
@@ -366,13 +368,18 @@ const AUTO: Record<string, Check> = {
     const v2 = (await read(d.registry, breeders, "breeders", [d.breeder as Address])) as boolean;
     const first = (await read(d.registry, breeders, "breeders", [d.breederFree as Address])) as boolean;
     expect(!frozen, "PetLook's art is frozen: the README says it is still open");
-    expect(renderer.toLowerCase() === (d.look ?? "").toLowerCase(), `the renderer is ${renderer}, not PetLook`);
+    // since the founder eggs the registry draws through FounderLook, which draws every pet without a number as PetLook
+    const drawer = ((d.founderLook as string | undefined) ?? d.look ?? "").toLowerCase();
+    expect(
+      renderer.toLowerCase() === drawer,
+      `the renderer is ${renderer}, not ${d.founderLook ? "FounderLook" : "PetLook"}`,
+    );
     expect(
       signer.toLowerCase() === (d.voucherSigner as string).toLowerCase(),
       `the voucher signer is ${signer}, not the game's`,
     );
     expect(v2 && !first, `breeders: BreederV2 ${v2}, the first breeder ${first}`);
-    return `${owners.length} owned contracts, each the deployer's; art open; renderer PetLook; signer the game's; BreederV2 the only breeder`;
+    return `${owners.length} owned contracts, each the deployer's; art open; renderer ${d.founderLook ? "FounderLook" : "PetLook"}; signer the game's; BreederV2 the only breeder`;
   },
   "circuit-hashes": async () => {
     for (const [id, hash] of Object.entries(CORE)) {

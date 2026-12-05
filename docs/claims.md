@@ -34,7 +34,7 @@ Kinds of check:
 | owner-powers-breeder | README | The breeder's fee moves only within 0.01-1 BEM, all burned. | test:contracts/test/BreederV2.fork.t.sol |
 | two-step-owners | README | Ownership is handed over in two steps on every owned contract except the first outfit market. | auto:two-step-owners |
 | owner-powers-listed | README | Every power a contract gives its owner is in the README's table of owner powers, named by function in its contract's row; HolderGift and the first Breeder give none. | test:scripts/ownerPowers.test.mts |
-| owner-state | README | Every owner is the deployer; PetLook's art is still open; the renderer is PetLook; the item shop's voucher signer is the game's; of the two breeders only BreederV2 may record births. | auto:owner-state |
+| owner-state | README | Every owner is the deployer; PetLook's art is still open; the registry draws through FounderLook, which draws every pet without a founder number exactly as PetLook does; the item shop's voucher signer is the game's; of the two breeders only BreederV2 may record births. | auto:owner-state |
 | wearables | README, landing (EN, ZH) | The number of pieces a player's pet can wear is the wardrobe's, and every one of them is drawn, hats, face pieces and things to hold. | test:scripts/wearables.test.mts |
 | wearables-fit | README, landing (EN, ZH) | Each piece is drawn to fit every line, stage and adult form. | test:packages/art/test/wear.test.ts |
 | season-keepsake | README, landing (EN, ZH) | A week's keepsake goes to the best-placed pet proven to be on X Layer, sent to its owner; an unproven champion is skipped. | test:services/api/test/season.test.ts |
