@@ -235,19 +235,24 @@ function KeepsakeFacts({ lang, list }: { lang: Lang; list: KeepsakeProof[] }) {
       <dt>{L("Keepsakes", "成长纪念")}</dt>
       <dd data-testid="keepsakes">
         {list.map((k) => {
-          const href = explorerTx(k.tx);
+          const href = k.tx ? explorerTx(k.tx) : null;
+          const when = new Date(k.madeAt * 1000).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
           const day = KEEPSAKE_DAY[k.day] ?? [`Day ${k.day}`, zhText`第 ${k.day} 天`];
           return (
             <span key={String(k.id)} className="v-block">
               <b>{L(day[0], day[1])}</b> · {L(`keepsake #${k.id}, made by`, zhText`纪念 #${k.id}，制作者`)}{" "}
-              <span className="mono">{short(k.raiser)}</span>{" "}
-              {href ? (
+              <span className="mono">{short(k.raiser)}</span> {L(`on ${when}`, `于 ${when}`)}{" "}
+              {k.tx && href ? (
                 <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
                   {short(k.tx)}
                 </a>
-              ) : (
+              ) : k.tx ? (
                 <span className="mono">{short(k.tx)}</span>
-              )}
+              ) : null}
             </span>
           );
         })}
