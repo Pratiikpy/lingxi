@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from "react";
 import type { Address } from "viem";
-import type { Deployment } from "@lingxi/chain";
+import type { Deployment, FounderDeployment } from "@lingxi/chain";
 import { deployment } from "../game/network";
 import { type SourceState, sourcifyPage, sourcifyState } from "../game/sourcify";
 import { API_BASE } from "../game/apiBase";
@@ -24,7 +24,9 @@ type Key =
   | "redPacket"
   | "outfitMarket"
   | "breederFree"
-  | "villageBook";
+  | "villageBook"
+  | "founderEggs"
+  | "founderLook";
 
 const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string } }> = [
   {
@@ -98,6 +100,19 @@ const CONTRACTS: Array<{ key: Key; name: string; about: { en: string; zh: string
       zh: "村宠的每一周：获胜的大脑和计票文件的哈希",
     },
   },
+  {
+    key: "founderEggs",
+    name: "FounderEggs",
+    about: {
+      en: "the numbered founder eggs: the sale, and the egg each founder was made from",
+      zh: "编号的创始蛋：发售，以及每只创始宠物用的是哪颗蛋",
+    },
+  },
+  {
+    key: "founderLook",
+    name: "FounderLook",
+    about: { en: "founders' pictures in their line's dawn colours", zh: "创始宠物的画像，用本系的晨曦配色" },
+  },
 ];
 
 const WORD: Record<SourceState, { en: string; zh: string }> = {
@@ -111,7 +126,8 @@ const WORD: Record<SourceState, { en: string; zh: string }> = {
 const VIA_SERVER = Boolean(API_BASE);
 
 export function ContractTable({ lang }: { lang: "en" | "zh" }) {
-  const d = deployment as Deployment | undefined;
+  // the founder contracts are listed once the record names them (F6)
+  const d = deployment as (Deployment & FounderDeployment) | undefined;
   const rows = CONTRACTS.flatMap((c) => {
     const address = d?.[c.key] as Address | undefined;
     return address ? [{ ...c, address }] : [];

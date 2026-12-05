@@ -167,7 +167,9 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
           ? L(`Open to everyone until ${when(sale.closes, lang)}.`, `人人都能买，到 ${when(sale.closes, lang)} 结束。`)
           : L("The sale has closed. Eggs never sold were never made.", "发售已经结束。没卖出的蛋从来没有造出来。");
   const soldOut = !!sale && sale.left === 0 && sale.phase !== "closed";
-  const canBuy = !!sale && (sale.phase === "holders" || sale.phase === "open") && sale.left > 0;
+  // a wallet known here that has bought its cap is not offered another egg (F3): it is told so instead
+  const full = !!sale && !!wallet && sale.left > 0 && room === 0;
+  const canBuy = !!sale && (sale.phase === "holders" || sale.phase === "open") && sale.left > 0 && !full;
 
   return (
     <section className={`founder-card founder-${where}`} aria-labelledby={`founder-h-${where}`}>
@@ -224,6 +226,13 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
                 {L("Open in the browser", "在浏览器里打开")}
               </button>
             </div>
+          ) : full ? (
+            <p className="small founder-full" role="status">
+              {L(
+                `This wallet has bought its ${sale.perWallet} founder eggs, as many as one wallet may buy.`,
+                `这个钱包已经买了 ${sale.perWallet} 颗创始蛋，到了每个钱包的上限。`,
+              )}
+            </p>
           ) : (
             canBuy && (
               <div className="founder-buy">

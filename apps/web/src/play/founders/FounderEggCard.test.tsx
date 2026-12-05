@@ -4,7 +4,8 @@
  * was the card's own state, so when the egg screen was drawn again (the full game taking over from the first visit's
  * screen) the choice fell back to one, and a player who chose two paid for one. And the choice offered every wallet the
  * full per-wallet cap, so a wallet that had already bought one egg was offered two and then refused. The choice now lives
- * outside the card, and the eggs offered are the cap less what the wallet has bought.
+ * outside the card, and the eggs offered are the cap less what the wallet has bought. F3 (journey 32 with Rabby): a
+ * wallet that had bought its two was still offered "Buy 1 egg"; it is now told it has its two instead.
  */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -64,7 +65,9 @@ async function mount() {
 describe("the founder card's choice of how many eggs", () => {
   it("keeps the number chosen when the card is drawn again (F1)", async () => {
     const { host, root, FounderEggCard } = await mount();
-    const two = [...host.querySelectorAll<HTMLButtonElement>(".founder-qty button")].find((b) => b.textContent === "2");
+    const two = Array.from(host.querySelectorAll<HTMLButtonElement>(".founder-qty button")).find(
+      (b) => b.textContent === "2",
+    );
     expect(two).toBeDefined();
     await act(async () => two!.click());
     // the egg screen drawn again, as when the full game takes over from the first visit's screen
@@ -83,6 +86,15 @@ describe("the founder card's choice of how many eggs", () => {
     // one egg left for this wallet: no choice of two, and the button buys one
     expect(host.querySelector(".founder-qty")).toBeNull();
     expect(host.querySelector(".founder-buy .btn.primary")?.textContent).toContain("0.1");
+    root.unmount();
+  });
+
+  it("offers a wallet that has bought its cap no further egg, and says why (F3)", async () => {
+    const { useFounders } = await import("../../game/founders");
+    useFounders.setState({ wallet: "0xabc", bought: { "0xabc": 2 } } as never);
+    const { host, root } = await mount();
+    expect(host.querySelector(".founder-buy")).toBeNull();
+    expect(host.querySelector(".founder-full")?.textContent).toContain("as many as one wallet may buy");
     root.unmount();
   });
 });
