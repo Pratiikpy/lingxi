@@ -253,7 +253,13 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   return (
     <div className="village">
       <header className="village-week">
-        <p className="eyebrow">{L(`Week ${view.label}`, zhText`${view.label} 周`)}</p>
+        {/* B3: the week by its days, as a player counts them (its code, 2026-W49, is the tally file's name) */}
+        <p className="eyebrow" title={view.label}>
+          {L(
+            `This week · ${weekSpan(view.opened, view.closes, false)}`,
+            zhText`本周 · ${weekSpan(view.opened, view.closes, true)}`,
+          )}
+        </p>
         <p className="village-phase">
           {view.phase === "propose"
             ? L(
@@ -274,6 +280,12 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                     `Voting has closed. ${name} is learning this week's winner now.`,
                     zhText`投票已截止，${name}正在学这周的第一名。`,
                   )}
+        </p>
+        <p className="village-how">
+          {L(
+            `Each week the town votes on one lesson for ${name}; when voting closes, the winner joins its brain.`,
+            zhText`每周全镇投票选一条课教${name}，投票截止时，第一名就写进它的大脑。`,
+          )}
         </p>
       </header>
 
@@ -346,19 +358,21 @@ export function VillageBoard({ pet }: { pet: Pet }) {
                   <div className="rule-preview">
                     <Chips {...chipsFor(sprout.program, p.rule, zh ? "zh" : "en")} />
                   </div>
-                  <p className="small village-count">
-                    {L(
-                      `${p.votes} vote${p.votes === 1 ? "" : "s"}, ${p.verified} verified`,
-                      zhText`${p.votes} 票，其中 ${p.verified} 张认证`,
+                  <div className="village-foot">
+                    <p className="small village-count">
+                      {L(
+                        `${p.votes} vote${p.votes === 1 ? "" : "s"}, ${p.verified} verified`,
+                        zhText`${p.votes} 票，其中 ${p.verified} 张认证`,
+                      )}
+                      {mine(p.id) && L(" · yours", " · 你提的")}
+                      {votedThis && L(" · your vote", " · 你投的")}
+                    </p>
+                    {view.phase === "vote" && !serverless && !capped && !me?.voted && !tooNew && (
+                      <button type="button" className="btn" disabled={busy} onClick={() => void vote(p.id)}>
+                        {L("Vote for this", "投这条")}
+                      </button>
                     )}
-                    {mine(p.id) && L(" · yours", " · 你提的")}
-                    {votedThis && L(" · your vote", " · 你投的")}
-                  </p>
-                  {view.phase === "vote" && !serverless && !capped && !me?.voted && !tooNew && (
-                    <button type="button" className="btn" disabled={busy} onClick={() => void vote(p.id)}>
-                      {L("Vote for this", "投这条")}
-                    </button>
-                  )}
+                  </div>
                 </li>
               );
             })}
@@ -452,6 +466,16 @@ export function VillageBoard({ pet }: { pet: Pet }) {
       )}
     </div>
   );
+}
+
+/** A week's days in the player's own calendar: "30 Nov to 6 Dec", or "11月30日至12月6日". */
+export function weekSpan(from: number, to: number, zh: boolean): string {
+  if (zh) {
+    const day = (t: number) => zhText`${new Date(t).getMonth() + 1}月${new Date(t).getDate()}日`;
+    return zhText`${day(from)}至${day(to)}`;
+  }
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+  return `${day.format(from)} to ${day.format(to)}`;
 }
 
 /** A closed week's proofs: its circuit, the tape-out and the record on X Layer (where an explorer exists), its tally. */

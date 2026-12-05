@@ -422,6 +422,38 @@ button.btn:disabled {
 .level-head:disabled {
   cursor: default;
 }
+/* B3: the lesson to teach now is the one solid card with a lift, so a new pet's first step stands out from the rest */
+.level:not(.done):not(.level-shut) .level-head:not(:disabled) {
+  border-style: solid;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.level:not(.done):not(.level-shut) .level-head:not(:disabled):active {
+  box-shadow: var(--lift-lo);
+  transform: translateY(3px) scale(0.98);
+}
+/* the levels after the next locked one, folded into one quiet row that opens them */
+.levels-more {
+  justify-self: start;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 700 0.9rem var(--round);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: transform var(--t-micro) var(--ease);
+}
+.levels-more:hover {
+  color: var(--ink);
+}
+.levels-more:active {
+  transform: scale(0.97);
+}
 .level.done .level-head {
   border-style: solid;
   background: var(--card);

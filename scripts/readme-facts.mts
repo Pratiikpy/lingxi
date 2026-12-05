@@ -211,10 +211,16 @@ const next = text.replace(/<!--f:([a-z0-9-]+)-->(.*?)<!--\/f-->/g, (whole, name:
   if (now !== was) stale.push(`${name}: README says ${was}, the repo says ${now}`);
   return `<!--f:${name}-->${now}<!--/f-->`;
 });
+// the contracts badge at the top of the README says the same count as the table (it said 12 after four more were added)
+const badged = next.replace(/contracts-(\d+)_verified/g, (whole, was: string) => {
+  if (was !== facts.contracts) stale.push(`contracts badge: README says ${was}, the repo says ${facts.contracts}`);
+  return `contracts-${facts.contracts}_verified`;
+});
+if (!/contracts-\d+_verified/.test(next)) stale.push("contracts badge: not found at the top of the README");
 const unused = Object.keys(facts).filter((k) => !seen.has(k));
 
 if (write) {
-  writeFileSync(README, next);
+  writeFileSync(README, badged);
   console.log(
     `README facts written: ${Object.entries(facts)
       .map(([k, v]) => `${k} ${v}`)

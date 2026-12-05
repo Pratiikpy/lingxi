@@ -30,6 +30,13 @@
   font: 700 1rem/1.35 var(--round);
   color: var(--ink);
 }
+/* B3: what the week is for, in one line under its clock */
+.village-how {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
 .village-h {
   font: 700 0.95rem var(--round);
   color: var(--ink);
@@ -91,6 +98,15 @@
 }
 .village-list p {
   margin: 0;
+}
+/* B3: a proposal's count and its vote button share one row, so the list reads as the proposals, not as buttons */
+.village-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
 }
 .village-count {
   font-variant-numeric: tabular-nums;

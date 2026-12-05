@@ -45,6 +45,12 @@ export function SchoolLevels({
   const spec = useSpec(pet);
   const report = useMemo(() => schoolReport(spec), [spec]);
   const total = report.reduce((n, r) => n + r.stars, 0);
+  // B3: the next locked level shows what comes after; the ones past it fold into one row, so a new pet's Mind tab is not
+  // a screen of grey locked cards between its first lesson and the other ways to teach
+  const [all, setAll] = useState(false);
+  const firstShut = report.findIndex((_, i) => !levelOpen(report, i));
+  const folded = firstShut < 0 ? 0 : report.length - firstShut - 1;
+  const shown = all || folded === 0 ? report : report.slice(0, firstShut + 1);
   return (
     <section className="levels" aria-label={t("teach.school")}>
       <div className="teach-head">
@@ -53,7 +59,7 @@ export function SchoolLevels({
       </div>
       {!pet.lessons.length && <p className="coach-tip">{t("teach.coach1", { name: pet.name })}</p>}
       <ol>
-        {report.map((lv, i) => {
+        {shown.map((lv, i) => {
           const lesson = PET_SCHOOL[i];
           // the report is made from PET_SCHOOL, one level each
           if (!lesson) return null;
@@ -95,6 +101,17 @@ export function SchoolLevels({
           );
         })}
       </ol>
+      {folded > 0 && (
+        <button type="button" className="levels-more" aria-expanded={all} onClick={() => (play("tap"), setAll(!all))}>
+          {all
+            ? lang === "zh"
+              ? "收起后面的关卡"
+              : "Show fewer levels"
+            : lang === "zh"
+              ? zhText`再看后面 ${folded} 关`
+              : `See ${folded} more levels`}
+        </button>
+      )}
     </section>
   );
 }

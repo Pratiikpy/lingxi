@@ -122,6 +122,7 @@ export function LandingApp() {
               {c.quiet}
             </a>
           </div>
+          <HeroNow lang={lang} />
           {/* the hint invites taps on the living scene (the still has nothing to tap); under the buttons, where the pet
               never stands, so it covers none of the ground (Prateek, 2026-11-29) */}
           {living && <p className="l-hint">{c.hint}</p>}
@@ -324,37 +325,95 @@ export function LandingApp() {
   );
 }
 
+/** This week on the village green, as the live board reads it: proposals, votes and the phase. */
+interface VillageWeek {
+  proposals: number;
+  votes: number;
+  phase: string;
+}
+
+/** One read of the board for the whole page: the hero and the mind section share it. */
+let weekRead: Promise<VillageWeek | null> | null = null;
+function readWeek(): Promise<VillageWeek | null> {
+  weekRead ??= fetch(`${API_BASE || LINGXI_SITE}/api/village`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((v: { phase: string; proposals: { votes: number }[] } | null) =>
+      v && Array.isArray(v.proposals)
+        ? { proposals: v.proposals.length, votes: v.proposals.reduce((a, p) => a + p.votes, 0), phase: v.phase }
+        : null,
+    )
+    // a board that cannot be read leaves the lines without numbers
+    .catch(() => null);
+  return weekRead;
+}
+
+function useVillageWeek(): VillageWeek | null {
+  const [week, setWeek] = useState<VillageWeek | null>(null);
+  useEffect(() => {
+    let live = true;
+    void readWeek().then((w) => live && setWeek(w));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return week;
+}
+
+/** "3 proposals, 9 votes" in the reader's language. */
+function weekCount(week: VillageWeek, zh: boolean): string {
+  return zh
+    ? zhText`${week.proposals} 条提议，${week.votes} 票`
+    : `${week.proposals} proposal${week.proposals === 1 ? "" : "s"}, ${week.votes} vote${week.votes === 1 ? "" : "s"}`;
+}
+
+/**
+ * B3: the first screen says what is happening in Lingxi now, not only what it is: the village pet the whole town is
+ * teaching this week (its count read from the live board once the page is open) and the miner's lamp. Both lines are in
+ * the page the build writes, so they read before any script; the count joins the first when the board answers.
+ */
+export function HeroNow({ lang, week }: { lang: "en" | "zh"; week?: VillageWeek | null }) {
+  const read = useVillageWeek();
+  const w = week === undefined ? read : week;
+  const zh = lang === "zh";
+  return (
+    <ul className="l-now" aria-label={zh ? "现在的灵犀" : "Lingxi now"}>
+      <li>
+        <a href="play.html">
+          <span>
+            <i className="l-now-dot" aria-hidden="true" />
+            {COPY[lang].nowVillage}
+          </span>
+          {w && <b>{weekCount(w, zh)}</b>}
+        </a>
+      </li>
+      <li>
+        <a href="#holders">
+          <span>
+            <i className="l-now-lamp" aria-hidden="true" />
+            {COPY[lang].nowLamp}
+          </span>
+        </a>
+      </li>
+    </ul>
+  );
+}
+
 /**
  * Row V: this week on the village green, read from the live board once the page is open; its place is held so nothing
  * below moves when it arrives, and it stays empty if the board cannot be read.
  */
 function VillageLine({ lang }: { lang: "en" | "zh" }) {
-  const [week, setWeek] = useState<{ proposals: number; votes: number; phase: string } | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch(`${API_BASE || LINGXI_SITE}/api/village`, { cache: "no-store", signal: AbortSignal.timeout(8_000) })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((v: { phase: string; proposals: { votes: number }[] } | null) => {
-        if (live && v && Array.isArray(v.proposals))
-          setWeek({
-            proposals: v.proposals.length,
-            votes: v.proposals.reduce((a, p) => a + p.votes, 0),
-            phase: v.phase,
-          });
-      })
-      // a board that cannot be read leaves the line empty, as said above
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
+  const week = useVillageWeek();
   const zh = lang === "zh";
   return (
     <p className="l-village" aria-live="polite">
       {week &&
         (zh
-          ? zhText`本周全镇一起在教村宠小苗：${week.proposals} 条提议，${week.votes} 票。`
-          : `This week the whole town is teaching Sprout, the village pet: ${week.proposals} proposal${week.proposals === 1 ? "" : "s"}, ${week.votes} vote${week.votes === 1 ? "" : "s"}.`)}
+          ? zhText`本周全镇一起在教村宠小苗：${weekCount(week, true)}。`
+          : `This week the whole town is teaching Sprout, the village pet: ${weekCount(week, false)}.`)}
       {week && " "}
       {week && <a href="play.html">{zh ? "去村子绿地出一份力" : "Have your say on the green"}</a>}
     </p>

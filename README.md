@@ -7,7 +7,7 @@
   <a href="https://1-2-419.tapekit.org/"><img alt="DeWEB" src="https://img.shields.io/badge/on_chain-1.2.419.tape-2B2140?style=flat-square"></a>
   <a href="https://www.oklink.com/xlayer/address/0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e"><img alt="X Layer" src="https://img.shields.io/badge/X_Layer-chain_196-FFC83D?style=flat-square"></a>
   <a href="https://github.com/Pratiikpy/lingxi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Pratiikpy/lingxi/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="#contracts-on-x-layer-mainnet"><img alt="Contracts" src="https://img.shields.io/badge/contracts-12_verified_on_Sourcify-9BE8FF?style=flat-square"></a>
+  <a href="#contracts-on-x-layer-mainnet"><img alt="Contracts" src="https://img.shields.io/badge/contracts-16_verified_on_Sourcify-9BE8FF?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -272,7 +272,7 @@ Every number below is counted by `scripts/readme-facts.mts` from the suites them
 
 `pnpm status:check` runs all of it, plus lint, the type check, the repo's hygiene checks and whether the live site serves the current commit.
 
-Every fix the audits asked for that changed the game, the server, the contracts or the tools has a patch that undoes it and the test that must then fail (the rows without one, and why, are listed in `scripts/regressions/without.json`: <!--f:revert-without-->A73, A87, A93<!--/f-->): <!--f:regressions-->539<!--/f--> pairs, and `pnpm revert:check` applies each patch to a clean copy and proves its test fails. CI runs it on every push for the pairs the push adds or changes, and on all of them every night. `pnpm coverage` holds the rules packages, the game's four stores, the server (with its fork tests) and every contract to at least 80% of lines and of branches, and CI fails below that.
+Every fix the audits asked for that changed the game, the server, the contracts or the tools has a patch that undoes it and the test that must then fail (the rows without one, and why, are listed in `scripts/regressions/without.json`: <!--f:revert-without-->A73, A87, A93<!--/f-->): <!--f:regressions-->546<!--/f--> pairs, and `pnpm revert:check` applies each patch to a clean copy and proves its test fails. CI runs it on every push for the pairs the push adds or changes, and on all of them every night. `pnpm coverage` holds the rules packages, the game's four stores, the server (with its fork tests) and every contract to at least 80% of lines and of branches, and CI fails below that.
 
 The handheld's C core is checked against the game bit for bit: every input and memory state of the starter brains (16.7 million for the gentle one), the evolution, seal and rule circuits, composed children and instincts, pet #1's 33-word mainnet log, and hundreds of random trips through sickness, hibernation and the catch-up limit; its USB link is tested against the game's own client.
 

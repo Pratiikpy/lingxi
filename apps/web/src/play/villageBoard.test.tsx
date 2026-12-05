@@ -120,7 +120,10 @@ async function click(text: string) {
 describe("the village board", () => {
   it("proposals week: builds a lesson, shows it, sends it, and says when voting opens", async () => {
     await draw();
-    expect(host.textContent).toContain("Week 2026-W50");
+    // B3: the week by its days, and what it is for
+    expect(host.textContent).toMatch(/This week · 7 Dec to 1[23] Dec/);
+    expect(host.querySelector(".village-week .eyebrow")?.getAttribute("title")).toBe("2026-W50");
+    expect(host.textContent).toContain("Each week the town votes on one lesson for Sprout");
     expect(host.textContent).toContain("Proposals close in 3d 0h");
     expect(host.textContent).toContain("No proposals yet");
     expect(host.textContent).toContain("Sprout knows 0 of 24 lessons");
@@ -213,7 +216,7 @@ describe("the village board", () => {
     expect(host.textContent).toContain("The board could not be read.");
     village.view = base;
     await click("Try again");
-    expect(host.textContent).toContain("Week 2026-W50");
+    expect(host.textContent).toMatch(/This week · 7 Dec/);
     act(() => root.unmount());
     root = createRoot(host);
     // the on-chain copy reads the board from the live site, read only: no proposing, no voting
@@ -222,6 +225,8 @@ describe("the village board", () => {
     await draw("zh");
     expect(host.textContent).toContain("这是游戏的链上副本，公告板在这里只能看");
     expect(host.textContent).toContain("2 票，其中 0 张认证");
+    expect(host.textContent).toMatch(/本周 · 12月7日至12月1[23]日/);
+    expect(host.textContent).toContain("每周全镇投票选一条课教小苗");
     expect(button("给小苗提一课")).toBeUndefined();
   });
 

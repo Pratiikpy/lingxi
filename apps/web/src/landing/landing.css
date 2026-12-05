@@ -1362,3 +1362,111 @@
     transition: none;
   }
 }
+
+/* B3: what is happening in Lingxi now, on the first screen: the town teaching Sprout this week and the miner's lamp.
+   Two light pills under the buttons, in the hero's own plum and cream, so they read on the scene at every hour; each
+   is a link, pressed in as every button on the page is */
+.l-now {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  margin: 18px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.l-now a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid #2b2140;
+  border-radius: var(--r-pill);
+  background: rgba(255, 247, 232, 0.94);
+  color: #2b2140;
+  font-family: var(--round);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #2b2140;
+  transition:
+    transform var(--t-micro) var(--ease),
+    box-shadow var(--t-micro) var(--ease);
+}
+.l-now a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #2b2140;
+}
+.l-now a:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 #2b2140;
+}
+.l-now b {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: #2b2140;
+  color: #fff7e8;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* the board is live: a mint light that breathes; the lamp: a warm glow */
+.l-now-dot,
+.l-now-lamp {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 0.05em;
+}
+.l-now-dot {
+  background: #3fae7a;
+  box-shadow: 0 0 0 0 rgba(63, 174, 122, 0.55);
+  animation: l-now-breathe 2.4s var(--ease) infinite;
+}
+.l-now-lamp {
+  background: #ffc83d;
+  box-shadow:
+    0 0 0 2px #2b2140,
+    0 0 8px 2px rgba(255, 200, 61, 0.85);
+}
+@keyframes l-now-breathe {
+  70% {
+    box-shadow: 0 0 0 7px rgba(63, 174, 122, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(63, 174, 122, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-now-dot {
+    animation: none;
+  }
+  .l-now a {
+    transition: none;
+  }
+}
+/* on a phone the two lines stack, each as wide as its words need and no wider than the column */
+@media (max-width: 860px) {
+  .l-now {
+    flex-direction: column;
+    align-items: center;
+  }
+  /* each line's words in one centred block, the count under them when it does not fit beside; flatter than the buttons
+     above, so the two calls to act stay the first thing read */
+  .l-now a {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    text-align: center;
+    box-shadow: 0 2px 0 #2b2140;
+  }
+}

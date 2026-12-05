@@ -32,6 +32,8 @@ export const COPY = {
     h1: "Raise a little mind.",
     lede: "Lingxi is a pet whose brain is a real circuit of NAND gates. Keep it on X Layer and that circuit is taped out there. Care for it, teach it in your own words, and watch who it becomes.",
     hint: "Tap the pet. Tap the grass to call it over.",
+    nowVillage: "This week the whole town is teaching Sprout, the village pet",
+    nowLamp: "Mined FAB with FabX? Your pet can wear a glowing miner's lamp",
     tourLabel: "Everything in it",
     tourH: "A whole small life, in one link.",
     tour: [
@@ -203,6 +205,8 @@ export const COPY = {
     h1: "养一个小小的心智。",
     lede: "灵犀是一只大脑为真实电路的宠物，电路由与非门组成。把它留在 X Layer 上，这块电路就在链上流片。照顾它，用你自己的话教它，看它慢慢长成独一无二的样子。",
     hint: "点一点宠物。点草地，它会跑过来。",
+    nowVillage: "本周全镇一起在教村宠小苗",
+    nowLamp: "用 FabX 挖过 FAB？宠物能戴上一盏会发光的矿工灯",
     tourLabel: "里面都有什么",
     tourH: "一个链接，一段完整的小日子。",
     tour: [
