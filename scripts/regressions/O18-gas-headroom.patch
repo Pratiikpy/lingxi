@@ -1,0 +1,14 @@
+diff --git a/packages/chain/src/gas.ts b/packages/chain/src/gas.ts
+index 5586adfe..d568bf59 100644
+--- a/packages/chain/src/gas.ts
++++ b/packages/chain/src/gas.ts
+@@ -20,7 +20,8 @@ export const withHeadroom = (estimate: bigint): bigint => (estimate * (100n + GA
+ export async function gasLimited<R extends object>(pub: PublicClient, request: R): Promise<R & { gas?: bigint }> {
+   try {
+     const estimate = await pub.estimateContractGas(request as never);
+-    return { ...request, gas: withHeadroom(estimate) };
++    void estimate;
++    return request;
+   } catch {
+     // no estimate from the game's RPC: the wallet's own estimate is used, which is the old behaviour, not a failure
+     return request;
