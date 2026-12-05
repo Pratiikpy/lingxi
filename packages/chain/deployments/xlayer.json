@@ -171,5 +171,11 @@
     "bytes": 191,
     "gates": 16,
     "at": "2026-12-04"
-  }
+  },
+  "founderEggs": "0x29d608470c8893da8b1982757a5110604f556116",
+  "founderEggsBlock": 77676681,
+  "founderEggsTx": "0xcdc880ac0b664b0446c5ea889bfcdf4ef63f52877c8254585e4cc3c24ad9e1f1",
+  "founderLook": "0x60e788cb8cae5add24a813f8e014a204196e3beb",
+  "founderLookBlock": 77676683,
+  "founderLookTx": "0x05b5d3d3acb996d3779504b1b5849687a260f23f13a2b22c99ebf15f8e046bf5"
 }

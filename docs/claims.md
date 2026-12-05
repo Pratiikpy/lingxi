@@ -21,6 +21,8 @@ Kinds of check:
 | fee-breed | README, family screen | Breeding a child costs 0.1 BEM, burned. | auto:fees-breed |
 | fee-adopt | README, adoption centre | Adoption: price 0.01 to 100 BEM; 3% burned, 10% to the other parent's owner, the rest to the breeder. | auto:fees-adopt |
 | fee-items | README, item shop | Four decorations, 0.05 BEM each, 500 copies, the whole price burned. | auto:fees-items |
+| fee-founders | README, egg screen, shop, founders page | 419 founder eggs (19 kept back), 0.1 OKB each, 2 per wallet, holders first for 24 hours, a 14-day sale, the OKB to the project's income wallet; the registry draws through FounderLook. | auto:fees-founders |
+| founder-no-power | README, founders page | A founder plays exactly like any pet: the number and the colours are the only difference. | test:packages/game/test/founderNoPower.test.ts |
 | fee-limited | README, wardrobe | The Tape-out set: three outfits, 0.1 BEM each, 300 copies each, the whole price burned. | auto:fees-limited |
 | fee-extras | README, extras panel | Room space, saved looks and a name colour: 0.05 BEM each, the whole price burned; room and looks up to three times. | auto:fees-extras |
 | fee-holder | README, numbers, proof page | The holder outfit is free: TapeCode-Test1 and Rig holders by the token held (each once), BEM and FAB holders by a snapshot of balances at block 76,052,000. | auto:holder-gift |
