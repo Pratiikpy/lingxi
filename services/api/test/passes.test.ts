@@ -52,20 +52,33 @@ const SEASON_ITEMS = {
 };
 
 describe("the season pass's home pieces (plan 47, A4)", () => {
-  it("are the art's four home pieces, items on X Layer like the shop's, and none of the game's own", () => {
+  it("are the art's eight home pieces, items on X Layer like the shop's, and none of the game's own", () => {
     expect([...SEASON_HOME_PIECES].sort()).toEqual(SEASON_DECOR.map((d) => d.id).sort());
-    expect([...SEASON_HOME_PIECES].sort()).toEqual(["blossom-vase", "lantern-string", "riddle-stand", "wind-chime"]);
+    expect([...SEASON_HOME_PIECES].sort()).toEqual([
+      "blossom-vase",
+      "haystack",
+      "lantern-string",
+      "little-sled",
+      "riddle-stand",
+      "scarecrow",
+      "snow-lantern",
+      "wind-chime",
+    ]);
     for (const id of SEASON_HOME_PIECES) {
       expect(isChainPiece(id), id).toBe(true);
       expect(DECOR_BY_ID[id], `${id} is not one of the game's own pieces`).toBeUndefined();
     }
-    // the deployment's home pieces are the art's
+    // the deployment's home pieces (Blossom and Lantern here) are the art's for those seasons
     expect(
       Object.values(SEASON_ITEMS)
         .flatMap((s) => Object.keys(s))
         .filter((id) => SEASON_HOME_PIECES.has(id))
         .sort(),
-    ).toEqual([...SEASON_HOME_PIECES].sort());
+    ).toEqual(
+      SEASON_DECOR.filter((d) => d.set === "blossom-watcher" || d.set === "lantern-bearer")
+        .map((d) => d.id)
+        .sort(),
+    );
     expect(isChainPiece("star-lamp")).toBe(true);
     expect(isChainPiece("fern")).toBe(false);
   });

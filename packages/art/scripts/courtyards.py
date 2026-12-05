@@ -459,7 +459,7 @@ def light_sources(dress: str) -> list[tuple[float, float, float, float, float, f
 def light(out: Canvas, day: Canvas, time: str, dress: str, skip: set[tuple[int, int]]) -> None:
     """Warms everything near the lanterns (and the stone lantern) in bands with checker edges."""
     strength = {"night": 1.0, "evening": 0.6}.get(time)
-    if strength is None or dress != "lantern":
+    if strength is None or dress not in ("lantern", "frost"):
         return
     level: dict[tuple[int, int], float] = {}
 
@@ -512,7 +512,186 @@ def tree_dress(out: Canvas, mask: set[tuple[int, int]], road_day: Canvas, time: 
             out.set(x + TREE_SHIFT, y, relit(leaf[ch], time))
 
 
-def _plain(time: str, dress: str) -> tuple[Canvas, list[tuple[int, int, bool]]]:
+# ── Harvest and Frost (added 2026-12-05): the same yard in autumn and under snow ──
+
+def tree_autumn(out: Canvas, mask: set[tuple[int, int]], road_day: Canvas, time: str) -> None:
+    """Harvest, direction A: the cherry in autumn, its crown turned orange and gold with rust in the shade."""
+    leaf = {"q": "g", "p": "f", "m": "n", "u": "n", "n": "n"}
+    for (x, y) in mask:
+        ch = road_day.get(x, y)
+        if ch == "i" and y < 33:
+            out.set(x + TREE_SHIFT, y, "c")
+        elif ch in leaf:
+            out.set(x + TREE_SHIFT, y, relit(leaf[ch], time))
+
+
+def tree_apples(out: Canvas, mask: set[tuple[int, int]], road_day: Canvas, time: str) -> None:
+    """Harvest, direction B: the tree in green leaf, hung with ripe apples."""
+    tree_dress(out, mask, road_day, time)
+    rnd = Rand(611)
+    crown = sorted((x, y) for (x, y) in mask if y < 30 and road_day.get(x, y) in {"q", "p", "m"})
+    for _ in range(16):
+        x, y = crown[rnd(len(crown))]
+        x += TREE_SHIFT
+        sprite(out, ["pq", "pp"], x, y, time)
+
+
+def _drift(out: Canvas, rnd: "Rand", lay, drifts) -> None:
+    for (cx, cy, rx, ry, n) in drifts:
+        k = 0
+        while k < n:
+            dx, dy = rnd(2 * rx + 1) - rx, rnd(2 * ry + 1) - ry
+            if (dx / rx) ** 2 + (dy / ry) ** 2 <= 1:
+                lay(cx + dx, cy + dy)
+                k += 1
+
+
+def leaves(out: Canvas, time: str) -> None:
+    """Fallen leaves: orange, gold and rust, gathered under the tree and along the fence, a few still falling."""
+    rnd = Rand(1105)
+    lawn = {relit(c, time) for c in ("a", "l", "b")}
+    colours = ("g", "g", "n", "f")
+
+    def lay(x: int, y: int) -> None:
+        if out.get(x, y) in lawn:
+            out.set(x, y, relit(colours[rnd(4)], time))
+            if rnd(3) == 0 and out.get(x + 1, y) in lawn:
+                out.set(x + 1, y, relit("f", time))
+
+    _drift(out, rnd, lay, [(90, 64, 28, 5, 80), (66, 63, 10, 3, 20), (104, 82, 12, 4, 26), (118, 98, 8, 10, 18),
+                           (50, 88, 9, 3, 12)])
+    for _ in range(30):
+        lay(rnd(128), 62 + rnd(64))
+    falling = [(44, 22), (60, 12), (38, 46), (66, 40), (92, 52), (106, 44), (78, 70), (120, 40), (28, 10)]
+    for k, (x, y) in enumerate(falling):
+        sprite(out, [".g", "fn"] if k % 2 else ["n.", "gf"], x, y, time)
+
+
+def apples_fallen(out: Canvas, time: str) -> None:
+    rnd = Rand(712)
+    lawn = {relit(c, time) for c in ("a", "l", "b")}
+    for _ in range(9):
+        x, y = 80 + rnd(30), 62 + rnd(8)
+        if out.get(x, y) in lawn and out.get(x + 1, y) in lawn:
+            sprite(out, ["pq", "pp"], x, y, time)
+
+
+# A sheaf of wheat stood against the fence (a shock): the places' gold and straw, outlined as their props are.
+SHEAF = [
+    "..c.c.c..",
+    ".cnmnmnc.",
+    "cnmnnnmnc",
+    ".cnnmnnc.",
+    "..cfffc..",
+    "..cnfnc..",
+    ".cnfnfnc.",
+    ".cnnfnnc.",
+    "cnfnnnfnc",
+    "cnnfnfnnc",
+    "ccccccccc",
+]
+SHEAVES = ((63, 1), (113, 0), (123, 2))
+
+
+def sheaves(out: Canvas, time: str) -> None:
+    for x, dy in SHEAVES:
+        sprite(out, SHEAF, x - 4, FENCE_BOTTOM + 2 + dy - len(SHEAF), time)
+
+
+# Snow, in the places' colours: by day their lightest cream with the sky's pale blue in its ruts and shade; at evening
+# the peach the sunset lays on pale things, its shade orange; at night the moonlit blue with violet shade. "cap" is
+# the bright edge on what the snow lies on, "main" the body of a snowfield, "tex" the texture left by the grass
+# tufts under it, "sh" its shade.
+SNOW = {
+    "day": {"cap": "u", "main": "u", "tex": "h", "sh": "h"},
+    "evening": {"cap": "u", "main": "m", "tex": "d", "sh": "g"},
+    "night": {"cap": "h", "main": "h", "tex": "v", "sh": "j"},
+}
+
+
+def _snow(time: str, part: str) -> str:
+    return SNOW[time][part]
+
+
+def tree_snow(out: Canvas, mask: set[tuple[int, int]], road_day: Canvas, time: str) -> None:
+    """Frost: the tree's crown under snow, the light side white, its shade blue, the outline kept."""
+    part = {"q": "main", "m": "cap", "u": "cap", "n": "cap", "p": "tex"}
+    for (x, y) in mask:
+        ch = road_day.get(x, y)
+        if ch == "i" and y < 33:
+            out.set(x + TREE_SHIFT, y, "c")
+        elif ch in part:
+            out.set(x + TREE_SHIFT, y, _snow(time, part[ch]))
+
+
+def _cap(out: Canvas, tops: dict[int, int], time: str, rnd: "Rand", depth: int = 2) -> None:
+    """A cap of snow on the top edge of a thing: `tops` maps each column to its topmost pixel."""
+    for x, y in tops.items():
+        out.set(x, y - 1, _snow(time, "cap"))
+        for d in range(depth - (1 if rnd(3) == 0 else 0)):
+            out.set(x, y + d, _snow(time, "cap" if d == 0 else "main"))
+
+
+def _tops(points: set[tuple[int, int]]) -> dict[int, int]:
+    tops: dict[int, int] = {}
+    for (x, y) in points:
+        if x not in tops or y < tops[x]:
+            tops[x] = y
+    return tops
+
+
+def snow_yard(out: Canvas, time: str, day: Canvas, deep: bool) -> None:
+    """Frost: the lawn under snow (deep) or patched with it (first snow), the woods dusted, caps on the roof, the fence
+    and the stones, and flakes falling. `day` is the yard by day, read for where each thing is."""
+    rnd = Rand(208 if deep else 209)
+    grass = {"a": "main", "l": "tex", "b": "sh"}
+    patches = [(70, 92, 30, 12), (40, 112, 22, 8), (100, 110, 20, 10), (88, 70, 24, 6), (20, 92, 10, 5)]
+
+    def snowed(x: int, y: int) -> bool:
+        if deep:
+            return True
+        return any(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 + (rnd(5) - 2) * 0.08 for cx, cy, rx, ry in patches)
+
+    for y in range(FENCE_BOTTOM, 128):
+        for x in range(128):
+            ch = day.get(x, y)
+            if ch in grass and snowed(x, y):
+                # the grass's own tufts show through as the snow's texture
+                out.set(x, y, _snow(time, grass[ch]))
+            elif ch == "l" and not deep and rnd(3) == 0:
+                out.set(x, y, _snow(time, "cap"))
+    # the woods and the big tree: their lit leaves carry snow
+    for y in range(0, FENCE_BOTTOM):
+        for x in range(128):
+            if day.get(x, y) == "l" and rnd(4 if deep else 2) == 0:
+                out.set(x, y, _snow(time, "cap"))
+    # caps: the hut's thatch, the fence's rails and posts, the stone lantern and the rocks
+    home_day = source("65_forest-hut", "day")
+    hut = {(x + HUT_SHIFT, y) for (x, y) in hut_mask(home_day) if y >= 36}
+    _cap(out, _tops(hut), time, rnd, 3)
+    rails = {(x, FENCE_TOP + 4) for x in range(56, 128) if not BROKEN[0] <= x <= BROKEN[1]}
+    posts = set()
+    for (px, short, kind) in POSTS:
+        for i in range(5):
+            posts.add((px + i + (1 if kind == "lean" else 0), FENCE_TOP + short + (0 if TOPS[kind][i] == "c" else 1)))
+    _cap(out, _tops(rails | posts), time, rnd, 1)
+    fall_day = Canvas.load(ROOMS / "11_waterfall" / "backgrounds" / "playtest-a.png")
+    ox, oy = STONE
+    _cap(out, _tops({(x + ox, y + oy) for (x, y) in lantern_mask(fall_day)}), time, rnd, 2)
+    rocks = {(x, y) for y in range(70, 128) for x in range(0, 128) if day.get(x, y) in {"k", "e"} and
+             (x < 40 or 86 <= x <= 104)}
+    _cap(out, _tops(rocks), time, rnd, 2)
+    # falling: single flakes, and a few larger ones in a cross
+    for k in range(70 if deep else 40):
+        x, y = rnd(128), rnd(124)
+        if k % 9 == 0:
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                out.set(x + dx, y + dy, _snow(time, "cap"))
+        else:
+            out.set(x, y, _snow(time, "cap"))
+
+
+def _plain(time: str, dress: str, way: str = "A") -> tuple[Canvas, list[tuple[int, int, bool]]]:
     out = base(time)
     road, road_day = source("32_road-to-labs", time), source("32_road-to-labs", "day")
     fall = Canvas.load(ROOMS / "11_waterfall" / "backgrounds" / f"playtest-{SUFFIX[time]}.png")
@@ -521,26 +700,42 @@ def _plain(time: str, dress: str) -> tuple[Canvas, list[tuple[int, int, bool]]]:
     paste(out, road, tree, TREE_SHIFT, 0)
     if dress == "lantern":
         tree_dress(out, tree, road_day, time)
+    elif dress == "harvest":
+        (tree_autumn if way == "A" else tree_apples)(out, tree, road_day, time)
+    elif dress == "frost":
+        tree_snow(out, tree, road_day, time)
     fence(out, time)
     stone_shadow(out, time)
     paste(out, fall, lantern_mask(fall_day), *STONE)
     centres: list[tuple[int, int, bool]] = []
     if dress == "blossom":
         petals(out, time, source("65_forest-hut", "day"))
-    else:
+    elif dress == "lantern":
         centres = lanterns(out, time)
+    elif dress == "harvest":
+        sheaves(out, time)
+        if way == "A":
+            leaves(out, time)
+        else:
+            apples_fallen(out, time)
     return out, centres
 
 
-def dressed(time: str, dress: str) -> Canvas:
-    out, _ = _plain(time, dress)
-    if dress == "lantern" and time != "day":
-        day, _ = _plain("day", dress)
+def dressed(time: str, dress: str, way: str = "A") -> Canvas:
+    """A courtyard at a time of day. `way` picks between the two directions compared for Harvest and Frost (A is the
+    one chosen; B is kept so the comparison sheet can be drawn again)."""
+    out, _ = _plain(time, dress, way)
+    if dress == "frost":
+        day, _ = _plain("day", dress, way)
+        snow_yard(out, time, day, deep=way == "A")
+    if dress in ("lantern", "frost") and time != "day":
+        day, _ = _plain("day", dress, way)
         fall_day = Canvas.load(ROOMS / "11_waterfall" / "backgrounds" / "playtest-a.png")
         ox, oy = STONE
         window = {(x + ox, y + oy) for (x, y) in STONE_WINDOW}
         light(out, day, time, dress, window)
-        lanterns(out, time)  # the lanterns themselves over their light
+        if dress == "lantern":
+            lanterns(out, time)  # the lanterns themselves over their light
         stone_lit(out, time, fall_day)
     return out
 
@@ -555,11 +750,12 @@ def preview(c: Canvas) -> Image.Image:
 
 # ── writing them, and the comparison sheets ──
 
+DRESSES = ("blossom", "lantern", "harvest", "frost")
 RESEARCH = ROOT.parent / "research" / "run" / "season_art"
 
 
 def write() -> None:
-    for dress in ("blossom", "lantern"):
+    for dress in DRESSES:
         for time in TIMES:
             dressed(time, dress).save(ROOMS / f"courtyard-{dress}" / "backgrounds" / f"{time}.png")
 
@@ -593,7 +789,7 @@ def sheets() -> None:
     S = 3
     cell = 128 * S + 6
     # 1. each courtyard's three times beside existing places at the same times
-    rooms = ["courtyard-blossom", "courtyard-lantern", "65_forest-hut", "53_blooming-tree", "49_clearing", "32_road-to-labs"]
+    rooms = [f"courtyard-{d}" for d in DRESSES] + ["65_forest-hut", "53_blooming-tree", "49_clearing", "32_road-to-labs"]
     sheet = Image.new("RGB", (3 * cell + 150, len(rooms) * cell), (34, 30, 44))
     dr = ImageDraw.Draw(sheet)
     for r, room in enumerate(rooms):
@@ -610,12 +806,20 @@ def sheets() -> None:
     layouts = {
         "blossom": ["rug", "blossom-vase", "wind-chime", "bench", "petalbowl", "fern", "birdbath", "flowers"],
         "lantern": ["rug", "lantern-string", "riddle-stand", "moonlamp", "lantern", "books", "pumpkin", "clock"],
+        "harvest": ["rug", "haystack", "scarecrow", "bench", "pumpkin", "fern", "birdbath", "flowers"],
+        "frost": ["rug", "snow-lantern", "little-sled", "snowpal", "globe", "lantern", "bench", "moonlamp"],
+    }
+    pair = {
+        "blossom": ("gentle-adult-blossom", "bold-teen-blossom"),
+        "lantern": ("curious-adult-lantern", "gentle-child-lantern"),
+        "harvest": ("bold-adult-harvest", "curious-teen-harvest"),
+        "frost": ("gentle-adult-frost", "bold-child-frost"),
     }
     spots = [(56, 110), (44, 86), (80, 72), (121, 80), (30, 106), (86, 124), (118, 125), (42, 125)]
-    out = Image.new("RGB", (4 * cell, 2 * cell), (34, 30, 44))
-    for r, dress in enumerate(("blossom", "lantern")):
-        pet = Image.open(pets / ("gentle-adult-blossom.png" if dress == "blossom" else "curious-adult-lantern.png")).convert("RGBA")
-        friend = Image.open(pets / ("bold-teen-blossom.png" if dress == "blossom" else "gentle-child-lantern.png")).convert("RGBA")
+    out = Image.new("RGB", (4 * cell, len(DRESSES) * cell), (34, 30, 44))
+    for r, dress in enumerate(DRESSES):
+        pet = Image.open(pets / f"{pair[dress][0]}.png").convert("RGBA")
+        friend = Image.open(pets / f"{pair[dress][1]}.png").convert("RGBA")
         for c, time in enumerate(("day", "evening", "night", "night-empty")):
             t = time.split("-")[0]
             room = _room(f"courtyard-{dress}", t)
@@ -630,7 +834,8 @@ def sheets() -> None:
     out.save(RESEARCH / "courtyards-staged.png")
 
     # 3. the four new home pieces beside existing ones, at the room's 2x and zoomed
-    row = ["blossom-vase", "wind-chime", "lantern-string", "riddle-stand", "|", "fern", "lantern", "moonlamp",
+    row = ["blossom-vase", "wind-chime", "lantern-string", "riddle-stand", "haystack", "scarecrow", "snow-lantern",
+           "little-sled", "|", "fern", "lantern", "moonlamp",
            "petalbowl", "bench", "arch", "clock", "star-lamp"]
     Z = 6
     sheet = Image.new("RGB", (len(row) * 17 * Z, 24 * Z), (255, 247, 232))

@@ -9,7 +9,9 @@ import {
   PASS_DECOR,
   PASS_PIECES,
   PIECES,
+  YARD_SEASONS,
   YARD_SPACES,
+  DECOR_BY_ID,
   daysLived,
   decorOf,
   dressYard,
@@ -57,10 +59,53 @@ describe("the season passes' pieces in the wardrobe", () => {
   it("give their set title through the one sets rule, and a set mixed with another piece gives none", () => {
     expect(setOf({ head: "blossom-wreath", face: "petal-nose", held: "pinwheel" })).toBe("blossom-watcher");
     expect(setOf({ head: "lantern-hat", face: "firefly-blush", held: "rabbit-lantern" })).toBe("lantern-bearer");
+    expect(setOf({ head: "straw-hat", face: "wheat-sprig", held: "apple-basket" })).toBe("harvest-hand");
+    expect(setOf({ head: "earmuffs", face: "red-nose", held: "candied-haws" })).toBe("snow-walker");
+    expect(setOf({ head: "straw-hat", face: "red-nose", held: "apple-basket" })).toBeNull();
     expect(setOf({ head: "blossom-wreath", face: "petal-nose" })).toBeNull();
     expect(setOf({ head: "blossom-wreath", face: "petal-nose", held: "rabbit-lantern" })).toBeNull();
     // the lock is a set of one, which the screens give no title
     expect(setOf({ face: "longevity-lock" })).toBe("keepsake");
+  });
+});
+
+describe("every season's pass (plan 47 A4)", () => {
+  it("gives three pieces, one in each slot, all of one set, and two home pieces of its season", () => {
+    const bySet = new Map<string, string[]>();
+    for (const [id, p] of Object.entries(PASS_PIECES))
+      if (p.set !== "keepsake") bySet.set(p.set, [...(bySet.get(p.set) ?? []), id]);
+    expect(bySet.size).toBe(YARD_SEASONS.length);
+    for (const [set, ids] of bySet)
+      expect(ids.map((id) => PASS_PIECES[id]!.slot).sort(), set).toEqual(["face", "head", "held"]);
+    for (const season of YARD_SEASONS) {
+      const pieces = Object.entries(PASS_DECOR).filter(([, v]) => "season" in v && v.season === season);
+      expect(pieces, season).toHaveLength(2);
+    }
+  });
+
+  it("names no piece the world already has, as a wearable or a home piece", () => {
+    for (const id of [...Object.keys(PASS_PIECES), ...Object.keys(PASS_DECOR)]) {
+      expect(DECOR_BY_ID[id], id).toBeUndefined();
+      expect(PIECES[id], id).toBeUndefined();
+    }
+  });
+
+  it("Harvest and Frost are held, worn, placed and open their courtyards as Blossom and Lantern do", () => {
+    const w = syncChainDecor(syncChainWear(syncYard(w0(), ["harvest", "frost"]), ["straw-hat", "red-nose"]), [
+      "haystack",
+      "little-sled",
+    ]);
+    expect(yardDress(w)).toBe("harvest");
+    const frost = dressYard(w, "frost");
+    if (!frost.ok) throw new Error(frost.reason);
+    expect(yardDress(frost.world)).toBe("frost");
+    expect(wear(w, "p", "head", "straw-hat").ok).toBe(true);
+    expect(wear(w, "p", "face", "red-nose").ok).toBe(true);
+    expect(wear(w, "p", "held", "candied-haws")).toEqual({ ok: false, reason: "notOwned" });
+    const placed = placeInYard(frost.world, "little-sled", 60, 100);
+    if (!placed.ok) throw new Error(placed.reason);
+    expect(placeDecor(w, "scarecrow", 40, 90).ok).toBe(false);
+    expect(yardOf(syncChainDecor(placed.world, [])).placed).toEqual([]);
   });
 });
 

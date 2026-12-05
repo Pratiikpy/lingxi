@@ -1,6 +1,6 @@
 /**
- * The season passes' pieces on pets (BUILD-STATUS 403): every line, stage and adult form wearing the Blossom and the
- * Lantern sets, in the lines' own colours and in their founder dawn colours, at 4x. Also writes single pets (feet at
+ * The season passes' pieces on pets (BUILD-STATUS 403): every line, stage and adult form wearing the Blossom, Lantern,
+ * Harvest and Frost sets, in the lines' own colours and in their founder dawn colours, at 4x. Also writes single pets (feet at
  * the bottom row) that the courtyard sheets stand in the paintings.
  *
  * Run: pnpm --filter @lingxi/art exec tsx scripts/season-sheets.ts
@@ -30,6 +30,9 @@ const LINES: ReadonlyArray<[Line, Palette]> = [
 type Stage = "baby" | "child" | "teen" | "adult";
 const BLOSSOM: Outfit = { head: "blossom-wreath", face: "petal-nose", held: "pinwheel" };
 const LANTERN: Outfit = { head: "lantern-hat", face: "firefly-blush", held: "rabbit-lantern" };
+const HARVEST: Outfit = { head: "straw-hat", face: "wheat-sprig", held: "apple-basket" };
+const FROST: Outfit = { head: "earmuffs", face: "red-nose", held: "candied-haws" };
+const SETS: readonly Outfit[] = [BLOSSOM, LANTERN, HARVEST, FROST];
 const BG: [number, number, number] = [255, 247, 232];
 
 /** One pet wearing an outfit, as RGBA at 1x (48 by 48). */
@@ -62,19 +65,10 @@ function sheet(cols: number, rows: number, cell: number, s: number): PNG {
   return png;
 }
 
-/** Rows: each line × (four stages, then the four other adult forms); columns: none, Blossom, Lantern, then each piece. */
+/** Rows: each line × (four stages, then the four other adult forms); columns: none, each set, then each piece. */
 function wearSheet(founder: boolean): void {
-  const outfits: Outfit[] = [
-    {},
-    BLOSSOM,
-    LANTERN,
-    { head: "blossom-wreath" },
-    { face: "petal-nose" },
-    { held: "pinwheel" },
-    { head: "lantern-hat" },
-    { face: "firefly-blush" },
-    { held: "rabbit-lantern" },
-  ];
+  const single = (o: Outfit) => Object.entries(o).map(([slot, id]) => ({ [slot]: id }) as Outfit);
+  const outfits: Outfit[] = [{}, ...SETS, ...SETS.flatMap(single)];
   const rows: Array<[Line, Palette, Stage, Form | undefined]> = [];
   for (const [line, pal] of LINES) {
     const p = founder ? FOUNDER_OF[line] : pal;
@@ -89,7 +83,7 @@ function wearSheet(founder: boolean): void {
   writeFileSync(resolve(OUT, founder ? "wear-founder.png" : "wear.png"), PNG.sync.write(png));
 }
 
-/** The six pieces worn on all three lines at adult and baby, own colours and dawn colours side by side (the summary sheet). */
+/** Each set worn on all three lines at adult and baby, own colours and dawn colours side by side (the summary sheet). */
 function wearSummary(): void {
   const S = 4;
   const cols: Array<[Line, Palette, Stage]> = [];
@@ -98,11 +92,10 @@ function wearSummary(): void {
       cols.push([line, pal, st]);
       cols.push([line, FOUNDER_OF[line], st]);
     }
-  const png = sheet(cols.length, 2, 50, S);
-  cols.forEach(([line, pal, st], k) => {
-    blit(png, petRgba(line, pal, st, undefined, BLOSSOM), 48, 48, k * 50 * S, 0, S);
-    blit(png, petRgba(line, pal, st, undefined, LANTERN), 48, 48, k * 50 * S, 50 * S, S);
-  });
+  const png = sheet(cols.length, SETS.length, 50, S);
+  cols.forEach(([line, pal, st], k) =>
+    SETS.forEach((o, r) => blit(png, petRgba(line, pal, st, undefined, o), 48, 48, k * 50 * S, r * 50 * S, S)),
+  );
   writeFileSync(resolve(OUT, "wear-summary.png"), PNG.sync.write(png));
 }
 
@@ -113,6 +106,10 @@ function singles(): void {
     ["bold-teen-blossom", "bold", SUNNY, "teen", undefined, BLOSSOM],
     ["curious-adult-lantern", "curious", SKY, "adult", "moonpetal", LANTERN],
     ["gentle-child-lantern", "gentle", FOUNDER_OF.gentle, "child", undefined, LANTERN],
+    ["bold-adult-harvest", "bold", SUNNY, "adult", undefined, HARVEST],
+    ["curious-teen-harvest", "curious", SKY, "teen", undefined, HARVEST],
+    ["gentle-adult-frost", "gentle", CORAL, "adult", "moonpetal", FROST],
+    ["bold-child-frost", "bold", FOUNDER_OF.bold, "child", undefined, FROST],
   ];
   for (const [name, line, pal, st, form, o] of list) {
     const png = new PNG({ width: 48, height: 48 });

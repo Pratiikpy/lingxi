@@ -22,7 +22,7 @@ export const passesOn = (): boolean => PASSES_BUILT && !!(deployment as WithPass
 export const keepsakesOn = (): boolean => KEEPSAKES_BUILT && !!(deployment as WithPasses)?.keepsakes;
 
 /** The courtyards painted so far (apps/web/public/art/rooms/courtyard-*), each for day, evening and night. */
-const PAINTED = ["blossom", "lantern"] as const;
+const PAINTED = ["blossom", "lantern", "harvest", "frost"] as const;
 
 /** A season's courtyard pictures, or null for a season whose courtyard is not painted yet. */
 export function courtyardBgs(

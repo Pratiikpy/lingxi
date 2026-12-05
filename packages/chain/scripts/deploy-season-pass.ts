@@ -25,32 +25,26 @@ import {
   createWalletClient,
   formatEther,
   http,
-  parseEther,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { SEASON_DECOR, SEASON_WEARABLES } from "@lingxi/art";
 import { SEASON_EPOCH, worldSeasonAt } from "@lingxi/game";
 import { outfitMarketV2Abi } from "../src/outfitMarketV2Abi";
 import { type PassDeployment, PASS_SEASONS, type PassSeason } from "../src/seasonPass";
 import { seasonPassAbi } from "../src/seasonPassAbi";
 import { xLayer } from "../src/tapeout";
 import { assertLocal } from "./lib/forkFund";
+import { ALL_EDITIONS, PASS_TERMS, pieceName } from "./lib/seasonEditions";
 
-/** Plan 47's terms (A2, D5, D7). */
-export const PASS_TERMS = {
-  price: parseEther("0.1"),
-  /** copies each item kind may ever have, and the pass's grant: the market's own ceiling */
-  copies: 100_000,
-  treasury: "0x83240ae16af4c76637d51ab0ef2a42a8df776361" as Address,
-};
+export { PASS_TERMS };
 
 /**
- * Each season's five pieces in the contract's order (head, face, held, two home pieces), by the art package's ids.
- * Harvest and Frost are added before their seasons with the same script once their art exists.
+ * Each season's five pieces in the contract's order (head, face, held, two home pieces), by the art package's ids. A new
+ * pass is deployed with Blossom and Lantern; Harvest and Frost are added to the deployed pass before their seasons by
+ * add-season-editions.ts.
  */
 export const EDITIONS: Partial<Record<PassSeason, readonly string[]>> = {
-  blossom: ["blossom-wreath", "petal-nose", "pinwheel", "blossom-vase", "wind-chime"],
-  lantern: ["lantern-hat", "firefly-blush", "rabbit-lantern", "lantern-string", "riddle-stand"],
+  blossom: ALL_EDITIONS.blossom,
+  lantern: ALL_EDITIONS.lantern,
 };
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,15 +54,6 @@ const arg = (n: string, f?: string) => {
 };
 const say = (s: string) => process.stdout.write(`${s}\n`);
 const same = (a: unknown, b: string) => String(a).toLowerCase() === b.toLowerCase();
-
-/** A piece's English name, as the market keeps it (at most 32 bytes). */
-function pieceName(id: string): string {
-  const piece = SEASON_WEARABLES.find((w) => w.id === id) ?? SEASON_DECOR.find((x) => x.id === id);
-  if (!piece) throw new Error(`no season piece ${id} in the art package`);
-  const name = piece.name.en;
-  if (Buffer.byteLength(name) > 32) throw new Error(`${id}'s name is longer than the market allows`);
-  return name;
-}
 
 const file = arg("deployment");
 if (!file) throw new Error("usage: --deployment <json> [--rpc <url>] [--dry]");

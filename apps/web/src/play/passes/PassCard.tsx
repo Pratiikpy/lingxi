@@ -11,6 +11,7 @@ import { create } from "zustand";
 import { formatEther } from "viem";
 import {
   SEASON_DECOR,
+  SEASON_SET_OF,
   SEASON_SETS,
   SEASON_WEARABLES,
   boundingBox,
@@ -49,7 +50,7 @@ import { zhText } from "../../i18n/spaced";
 
 type Lang = "en" | "zh";
 
-const SET_OF: Record<string, string> = { blossom: "blossom-watcher", lantern: "lantern-bearer" };
+const SET_OF: Readonly<Record<string, string>> = SEASON_SET_OF;
 const SEASON_NAME: Record<PassSeason, [string, string]> = {
   blossom: ["Blossom", "花开"],
   lantern: ["Lantern", "灯笼"],

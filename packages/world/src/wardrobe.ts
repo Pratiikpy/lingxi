@@ -72,6 +72,12 @@ export const PASS_PIECES: Readonly<Record<string, { slot: WearSlot; set: string 
   "lantern-hat": { slot: "head", set: "lantern-bearer" },
   "firefly-blush": { slot: "face", set: "lantern-bearer" },
   "rabbit-lantern": { slot: "held", set: "lantern-bearer" },
+  "straw-hat": { slot: "head", set: "harvest-hand" },
+  "wheat-sprig": { slot: "face", set: "harvest-hand" },
+  "apple-basket": { slot: "held", set: "harvest-hand" },
+  earmuffs: { slot: "head", set: "snow-walker" },
+  "red-nose": { slot: "face", set: "snow-walker" },
+  "candied-haws": { slot: "held", set: "snow-walker" },
   "longevity-lock": { slot: "face", set: "keepsake" },
 };
 

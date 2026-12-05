@@ -1,5 +1,5 @@
 /**
- * The season passes' pieces (plan 47 A4, BUILD-STATUS 403): for each of the first two seasons an outfit set of three
+ * The season passes' pieces (plan 47 A4, BUILD-STATUS 403): for each of the four seasons an outfit set of three
  * (head, face, held) with its set title, and two home pieces. Drawn in the same format as Lingxi's own wearables
  * (wear.ts) and home decorations (@lingxi/world decor.ts), so they sit on every line, stage and adult form the same way.
  *
@@ -16,6 +16,16 @@ export const SEASON_SETS: Readonly<
 > = {
   "blossom-watcher": { name: { en: "Blossom", zh: "花开" }, title: { en: "Blossom watcher", zh: "赏花人" } },
   "lantern-bearer": { name: { en: "Lantern", zh: "灯笼" }, title: { en: "Lantern bearer", zh: "提灯人" } },
+  "harvest-hand": { name: { en: "Harvest", zh: "丰收" }, title: { en: "Harvest hand", zh: "丰收人" } },
+  "snow-walker": { name: { en: "Frost", zh: "霜雪" }, title: { en: "Snow walker", zh: "踏雪人" } },
+};
+
+/** Each season's pass set, by the season's id (packages/game worldSeason.ts, the contract's order). */
+export const SEASON_SET_OF: Readonly<Record<"blossom" | "lantern" | "harvest" | "frost", string>> = {
+  blossom: "blossom-watcher",
+  lantern: "lantern-bearer",
+  harvest: "harvest-hand",
+  frost: "snow-walker",
 };
 
 const PETAL = "#FFC2D4";
@@ -26,6 +36,18 @@ const GOLD = "#FFC83D";
 const RED = "#E5486C";
 const RED_DEEP = "#B03A48";
 const WOOD = "#7A5236";
+const STRAW = "#F2CF73";
+const STRAW_DEEP = "#D9A441";
+const STRAW_LIGHT = "#FFE9A8";
+const WHEAT = "#E8B84A";
+const WHEAT_DEEP = "#B9822E";
+const STALK = "#C9A05A";
+const WICKER = "#B07A45";
+const SNOW = "#FFFFFF";
+const SNOW_SHADE = "#D6E4F5";
+const HAW = "#D8344A";
+const HAW_DEEP = "#9E2238";
+const SUGAR = "#FFF4DC";
 
 export const SEASON_WEARABLES: readonly Wearable[] = [
   // ── Blossom: 赏花人 ──
@@ -101,6 +123,92 @@ export const SEASON_WEARABLES: readonly Wearable[] = [
       ".O...O.",
     ],
     colors: { O, s: WOOD, p: PETAL_DEEP, w: "#FFF4DC", r: RED, h: "#FFD9A0", y: GOLD },
+  },
+  // ── Harvest: 丰收人 ──
+  {
+    // a farmer's conical straw hat (斗笠), so it reads apart from the picnic set's round sunhat
+    id: "straw-hat",
+    slot: "head",
+    set: "harvest-hand",
+    name: { en: "Straw hat", zh: "草帽" },
+    rows: [
+      ".......O.......",
+      "......OlO......",
+      ".....OlyYO.....",
+      "....OlyYyYO....",
+      "...OlyYyYyYO...",
+      "..OyYyYyYyYyO..",
+      "OOrrrrrrrrrrrOO",
+      "OyYyYyYyYyYyYyO",
+      ".OOOOOOOOOOOOO.",
+    ],
+    colors: { O, y: STRAW, Y: STRAW_DEEP, l: STRAW_LIGHT, r: RED },
+  },
+  {
+    // a wheat stalk chewed in the corner of the mouth, its ear out over the pet's left cheek, clear of the held piece
+    id: "wheat-sprig",
+    slot: "face",
+    set: "harvest-hand",
+    name: { en: "Wheat sprig", zh: "麦穗" },
+    rows: [
+      "w.w.................",
+      "wwW.................",
+      ".wWw................",
+      "..Wws...............",
+      "....s...............",
+      ".....ss.............",
+      ".......s............",
+    ],
+    rowsSmall: [
+      "w.w...............",
+      "wwW...............",
+      ".wWs..............",
+      "...ss.............",
+      ".....s............",
+    ],
+    colors: { w: WHEAT, W: WHEAT_DEEP, s: STALK },
+  },
+  {
+    id: "apple-basket",
+    slot: "held",
+    set: "harvest-hand",
+    name: { en: "Apple basket", zh: "苹果篮" },
+    rows: ["..OOO..", ".O...O.", "O.g...O", "OrhOrhO", "OrrOrrO", "OkKkKkO", "OKkKkKO", ".OOOOO."],
+    colors: { O, r: RED, h: "#FFB0C0", g: LEAF_LIGHT, k: WICKER, K: WOOD },
+  },
+  // ── Frost: 踏雪人 ──
+  {
+    id: "earmuffs",
+    slot: "head",
+    set: "snow-walker",
+    name: { en: "Earmuffs", zh: "耳罩" },
+    rows: [
+      "....OOOOOOO....",
+      "..OOrrrrrrrOO..",
+      ".OrOO.....OOrO.",
+      "OwwwO.....OwwwO",
+      "OwwsO.....OwwsO",
+      "OwssO.....OwssO",
+      ".OOO.......OOO.",
+    ],
+    colors: { O, r: RED, w: SNOW, s: SNOW_SHADE },
+  },
+  {
+    id: "red-nose",
+    slot: "face",
+    set: "snow-walker",
+    name: { en: "Cold red nose", zh: "红鼻头" },
+    rows: ["............", "............", "............", ".....wr.....", ".....rR.....", "p..........p"],
+    rowsSmall: ["..........", "..........", "....wr....", "p...rR...p"],
+    colors: { r: "#F0485A", R: "#C42E48", w: "#FFD0D6", p: "#FFB0C4" },
+  },
+  {
+    id: "candied-haws",
+    slot: "held",
+    set: "snow-walker",
+    name: { en: "Candied haws", zh: "冰糖葫芦" },
+    rows: ["..s..", ".OOO.", "OrwrO", "OrrRO", ".OOO.", "OrwrO", "OrrRO", ".OOO.", "OrwrO", "OrrRO", ".OsO.", "..s.."],
+    colors: { O, r: HAW, R: HAW_DEEP, w: SUGAR, s: WICKER },
   },
 ];
 
@@ -210,6 +318,91 @@ export const SEASON_DECOR: readonly SeasonDecor[] = [
       "ooooo.....ooooo",
     ],
     colors: { o: OUT, b: WOOD, y: GOLD, r: RED, R: RED_DEEP, h: "#FF8FAE", w: "#FFF4DC", p: PETAL, q: "#9FE0B5" },
+  },
+  {
+    id: "haystack",
+    set: "harvest-hand",
+    name: { en: "Haystack", zh: "干草垛" },
+    rows: [
+      ".....oooo.....",
+      "...ooyYyyoo...",
+      "..oyYyyYyyYo..",
+      ".oyyYyyyYyyyo.",
+      ".oYyyyYyyyYyo.",
+      "oyyYyyyyYyyyyo",
+      "oyYyyYyyyyYyyo",
+      "orrrrrrrrrrrro",
+      "oyyYyyyYyyyYyo",
+      "oYyyyYyyyyyyYo",
+      "oyYyyyyYyyYyyo",
+      ".oooooooooooo.",
+    ],
+    colors: { o: OUT, y: STRAW, Y: STRAW_DEEP, r: RED_DEEP },
+  },
+  {
+    id: "scarecrow",
+    set: "harvest-hand",
+    name: { en: "Scarecrow", zh: "稻草人" },
+    rows: [
+      "......o......",
+      ".....oyo.....",
+      "....oyYyo....",
+      "..ooooooooo..",
+      "....osssso...",
+      "....oseseo...",
+      "....osssso...",
+      "oooooooooooo.",
+      "ywbbbbbbbbwy.",
+      "oooobpbbbooo.",
+      "...obbbbbo...",
+      "...obbpbbo...",
+      "....ooooo....",
+      ".....odo.....",
+      ".....odo.....",
+      "....ooooo....",
+    ],
+    colors: { o: OUT, y: STRAW, Y: STRAW_DEEP, s: "#E6CFA0", e: OUT, b: "#5B8FD6", p: RED, w: STRAW_DEEP, d: WOOD },
+  },
+  {
+    // a lantern built of snowballs (雪灯), a candle glowing in its window
+    id: "snow-lantern",
+    set: "snow-walker",
+    name: { en: "Snow lantern", zh: "雪灯" },
+    rows: [
+      "....ooo....",
+      "...owwwo...",
+      "...owwso...",
+      "..ooooooo..",
+      ".owwwwwwso.",
+      ".owwooowso.",
+      ".owoyYyoso.",
+      ".owoYgYoso.",
+      ".owwooowso.",
+      "..ooooooo..",
+      ".owwwwwwwso",
+      "owwwwwwwwso",
+      "owwwwwwwsso",
+      ".ooooooooo.",
+    ],
+    colors: { o: OUT, w: SNOW, s: SNOW_SHADE, y: GOLD, Y: "#FFF1B0", g: "#FF8A3D" },
+  },
+  {
+    id: "little-sled",
+    set: "snow-walker",
+    name: { en: "Little sled", zh: "小雪橇" },
+    rows: [
+      "...oooooo.......",
+      "...ogrrgo.......",
+      "...orrrro.......",
+      "..ogggggggo.....",
+      "oooooooooooooo..",
+      "obbBbbBbbBbbbo.s",
+      "oooooooooooooos.",
+      ".or.......or.s..",
+      "orrrrrrrrrrrrro.",
+      ".oooooooooooooo.",
+    ],
+    colors: { o: OUT, b: WICKER, B: WOOD, r: RED, g: GOLD, s: STALK },
   },
 ];
 
