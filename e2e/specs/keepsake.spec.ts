@@ -23,10 +23,11 @@ const keepAbi = parseAbi([
   "function ownerOf(uint256) view returns (address)",
   "function make(uint256 petId, uint16 day, uint256 expectedPrice) payable",
   "function transferFrom(address from, address to, uint256 id)",
-  "error TooEarly()",
+  // the contract's own errors, with their arguments, so a refusal decodes by name
+  "error TooEarly(uint256 readyAt)",
   "error AlreadyMade()",
   "error NotTransferable()",
-  "error NotSaved()",
+  "error NotSaved(uint32 savedDay)",
 ]);
 const RED_EGG = 7301;
 const PRICE = 5n * 10n ** 16n;

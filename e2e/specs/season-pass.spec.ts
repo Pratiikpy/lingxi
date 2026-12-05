@@ -162,7 +162,10 @@ test.describe.serial("the season pass on the fork", () => {
     await expect(
       ps.pub.simulateContract({
         address: ps.pass,
-        abi: parseAbi(["function buy(uint256 id, address to, uint96 expectedPrice) payable", "error NotInSeason()"]),
+        abi: parseAbi([
+          "function buy(uint256 id, address to, uint96 expectedPrice) payable",
+          "error NotInSeason(uint8 want, uint8 now)",
+        ]),
         functionName: "buy",
         args: [off, testAccount(1).address, 10n ** 17n],
         account: testAccount(1).address,
