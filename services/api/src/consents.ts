@@ -14,6 +14,7 @@ import type { Hono } from "hono";
 import { type Address, type PublicClient, createPublicClient, http, parseAbiItem } from "viem";
 import { WINDOW } from "./indexer";
 import { hasStore, readStore, saveJson } from "./durable";
+import { badPet, isPetNumber } from "./refusals";
 
 const EVENTS = [
   parseAbiItem("event Consent(uint256 indexed petId, address indexed partnerOwner, bool allowed)"),
@@ -156,7 +157,7 @@ export type ConsentIndex = ReturnType<typeof createConsentIndex>;
 export function withConsents(app: Hono, index: Pick<ConsentIndex, "of" | "head">): Hono {
   app.get("/api/consents/:pet", (c) => {
     const pet = c.req.param("pet");
-    if (!/^\d{1,20}$/.test(pet)) return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!isPetNumber(pet)) return badPet(c);
     c.header("Cache-Control", "no-store");
     return c.json({ ok: true, petId: pet, indexedTo: index.head(), consents: index.of(pet) });
   });

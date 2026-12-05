@@ -14,6 +14,7 @@ import { PAPERS_MAX, PapersBody } from "@lingxi/api-schema";
 import { clientIp } from "./clientIp";
 import { RateLimiter } from "./limit";
 import { writeFlushed } from "./durable";
+import { badPet } from "./refusals";
 
 /** The message the owner signs: names the pet and the exact papers. */
 export const papersMessage = (petId: string, papers: string) =>
@@ -138,7 +139,7 @@ export function withPapers(
     // papers are public and change only when their owner signs again: a short shared cache spares repeat reads (A119)
     c.header("cache-control", "public, max-age=15");
     const id = c.req.param("petId");
-    if (!ID.test(id)) return c.json({ ok: false, reason: "petId" }, 400);
+    if (!ID.test(id)) return badPet(c);
     const s = await store.get(id);
     // no papers yet is an ordinary answer, not an error a buyer's browser should log
     return s
@@ -151,7 +152,7 @@ export function withPapers(
     // each post costs two reads of X Layer: an address is held to 30 an hour before any is made (A52)
     if (!limiter.take(clientIp(c))) return c.json({ ok: false, reason: "busy" });
     const id = c.req.param("petId");
-    if (!ID.test(id)) return c.json({ ok: false, reason: "petId" }, 400);
+    if (!ID.test(id)) return badPet(c);
     const raw = await c.req.text();
     if (raw.length > PAPERS_MAX + 1_000) return c.json({ ok: false, reason: "tooBig" }, 413);
     let json: unknown;
@@ -170,7 +171,8 @@ export function withPapers(
         signature: body.signature as Hex,
       });
     } catch {
-      return c.json({ ok: false, reason: "signature" }, 400);
+      // a signature that does not check is 401 badSignature, as on the relay and village routes (HB1-8)
+      return c.json({ ok: false, reason: "badSignature" }, 401);
     }
     let owner: Address;
     let seller: Address | null;

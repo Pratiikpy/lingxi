@@ -122,6 +122,46 @@ export class RateLimiter {
     return true;
   }
 
+  /**
+   * How long `key`, just refused, waits before `take` can let it in, in ms (HB1-4): until enough of its oldest counts,
+   * and its /48's, leave the window. 0 when it would be let in now. A newcomer turned away only because the table is
+   * full waits a sixteenth of the window, when rows can next be let go.
+   */
+  retryAfterMs(key: string, now = Date.now()): number {
+    const slot = Math.floor(now / this.slotMs);
+    const six = sixtyFourOf(key);
+    let k1: number;
+    let k2: number;
+    let p1 = 0;
+    let p2 = 0;
+    if (six) {
+      [p1, p2] = digestOf(six.prefix);
+      p2 = (p2 & 0xffff0000) >>> 0;
+      k1 = p1;
+      k2 = (p2 | six.at) >>> 0;
+    } else [k1, k2] = digestOf(key);
+    const own = this.find(k1, k2, six ? SUB : PLAIN);
+    const shared = six ? this.find(p1, p2, PREFIX) : -1;
+    let open = slot;
+    if (own >= 0) open = Math.max(open, this.openAt(own, slot, this.max));
+    if (shared >= 0) open = Math.max(open, this.openAt(shared, slot, this.max * PREFIX_SHARE));
+    if (open === slot) return own < 0 && this.used >= this.maxKeys ? this.slotMs - (now % this.slotMs) : 0;
+    return Math.max(0, open * this.slotMs - now);
+  }
+
+  /** the first sixteenth in which row `i` counts fewer than `limit` requests */
+  private openAt(i: number, slot: number, limit: number): number {
+    let sum = this.inWindow(i, slot);
+    if (sum < limit) return slot;
+    const n = this.newest[i] ?? 0;
+    for (let s = Math.max(n, slot) - SLOTS + 1; s <= n; s++) {
+      sum -= this.counts[i * SLOTS + (s % SLOTS)] ?? 0;
+      // sixteenth s leaves the window when the window's first sixteenth is s + 1
+      if (sum < limit) return s + SLOTS;
+    }
+    return n + SLOTS;
+  }
+
   /** How many keys are remembered. */
   size(): number {
     return this.used;

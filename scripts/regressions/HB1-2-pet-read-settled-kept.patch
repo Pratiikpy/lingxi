@@ -1,0 +1,20 @@
+diff --git a/services/api/src/petRead.ts b/services/api/src/petRead.ts
+--- a/services/api/src/petRead.ts
++++ b/services/api/src/petRead.ts
+@@ -85,7 +85,6 @@
+ 
+   async function founderOf(id: string, s: Settled): Promise<number | null> {
+     if (!(deployment as FounderDeployment).founderEggs) return null;
+-    if (s.founder) return s.founder;
+     const n = (await founderNumbers(pub, deployment, [BigInt(id)]))[id] ?? 0;
+     if (n) s.founder = n;
+     return n || null;
+@@ -96,7 +95,7 @@
+     id: string,
+     s: Settled,
+   ): Promise<Array<{ day: number; id: string }>> {
+-    const open = KEEPSAKE_DAYS.filter((day) => !s.keepsakes.has(day));
++    const open = [...KEEPSAKE_DAYS];
+     const got = await Promise.all(
+       open.map((day) =>
+         pub.readContract({ address, abi: keepsakesAbi, functionName: "made", args: [BigInt(id), BigInt(day)] }),

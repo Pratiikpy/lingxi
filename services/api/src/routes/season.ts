@@ -16,6 +16,7 @@ import { BrainRelayer } from "../relayer";
 import { SponsorGate } from "../sponsor";
 import { type SeasonStore } from "../season";
 import { weekOf } from "@lingxi/game";
+import { refuseWeek } from "../refusals";
 import { type Address } from "viem";
 import { type Deployment, type SignedRelay } from "@lingxi/chain";
 import { clientIp } from "../clientIp";
@@ -70,6 +71,9 @@ export function withSeason(
   >();
   app.get("/api/season/:week", (c) => {
     const week = c.req.param("week") === "current" ? weekOf(now()) : c.req.param("week");
+    // a week that does not exist, or has not begun, is refused in words, never answered as an open empty week (HB1-7)
+    const refused = refuseWeek(c, week, now());
+    if (refused) return refused;
     // a finished week's answer never changes: written once beside its week's file, and served as written (P10)
     const finished = store.finishedAnswer(week);
     if (finished !== null) {

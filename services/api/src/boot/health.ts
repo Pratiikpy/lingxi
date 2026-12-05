@@ -32,6 +32,26 @@ const diskOf = (dir: string) => {
   return { freeGb, low: freeGb !== null && freeGb < DISK_ALARM_GB, alarmGb: DISK_ALARM_GB };
 };
 
+/**
+ * The longest the report waits on X Layer (HB1-3). The watchdog asks /api/health here every minute and calls the server
+ * hung after 15 s; the report's chain reads went through clients that wait 10 s a try and try up to four times, so a
+ * slow node, or this PC's connection dropping, made a live server look hung ("here timed out") for as long as it
+ * lasted. Past this, a read is reported as unanswered and the report is given.
+ */
+export const HEALTH_CHAIN_WAIT_MS = 4_000;
+
+/** `p`, or `late()` when it has not settled within `ms`. */
+function within<T>(p: Promise<T>, ms: number, late: () => T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    p,
+    new Promise<T>((resolve) => {
+      timer = setTimeout(() => resolve(late()), ms);
+      timer.unref?.();
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 export function healthDetail({
   jobs,
   client,
@@ -40,6 +60,7 @@ export function healthDetail({
   watch,
   dataDir,
   errors,
+  chainWaitMs = HEALTH_CHAIN_WAIT_MS,
 }: {
   jobs: ReturnType<typeof createJobs>;
   client: ReturnType<typeof budgetedClient> | null;
@@ -49,6 +70,8 @@ export function healthDetail({
   dataDir: string;
   /** P8: the game's own errors, reported by players' browsers */
   errors?: ErrorLog;
+  /** the longest the report waits on X Layer (HB1-3) */
+  chainWaitMs?: number;
 }) {
   let cached: { at: number; value: Record<string, unknown> } | null = null;
   const detail: HealthDetail = async () => {
@@ -56,16 +79,39 @@ export function healthDetail({
     // P8: whether the chain answers, said on every refresh with the reason when it does not, so a dead RPC is named
     // within a minute (this report is cached 30 s) rather than shown as a blank
     let chain = watch.head ? "ok" : "not watched";
+    // each read is bounded (HB1-3): a node that does not answer is reported as such, never waited out
     const [head, relayerWei, fees] = await Promise.all([
       // the health report says null for what it could not read, and reports the rest
-      watch.head?.().catch((e: unknown) => {
-        const why = (e instanceof Error ? e.message : String(e)).split("\n")[0] ?? "";
-        chain = `unreachable: ${why.slice(0, 160)}`;
-        return null;
-      }) ?? null,
+      watch.head
+        ? within(
+            watch.head().catch((e: unknown) => {
+              const why = (e instanceof Error ? e.message : String(e)).split("\n")[0] ?? "";
+              chain = `unreachable: ${why.slice(0, 160)}`;
+              return null;
+            }),
+            chainWaitMs,
+            () => {
+              chain = `unreachable: no answer in ${chainWaitMs / 1000} s`;
+              return null;
+            },
+          )
+        : null,
       // the relayer's balance and fees: null when they cannot be read, the rest of the report still given
-      relayer?.balance().catch(() => null) ?? null,
-      relayer?.fees().catch(() => null) ?? null,
+      relayer
+        ? within(
+            relayer.balance().catch(() => null),
+            chainWaitMs,
+            () => null,
+          )
+        : null,
+      relayer
+        ? within(
+            // unread fees are null in the report, as the balance above
+            relayer.fees().catch(() => null),
+            chainWaitMs,
+            () => null,
+          )
+        : null,
     ]);
     // how many more tape-outs the relayer's BEM pays the transistor fee for (two kinds minted each, at most) (A40)
     const bemTapeouts =

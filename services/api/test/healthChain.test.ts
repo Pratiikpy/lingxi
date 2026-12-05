@@ -51,3 +51,24 @@ describe("the health report says whether the chain answers (P8)", () => {
     expect((await h.detail()).chain, "back within a minute").toBe("ok");
   });
 });
+
+describe("the health report never waits out a silent node (HB1-3)", () => {
+  it("answers within its bound when X Layer, or this PC's connection, does not answer at all", async () => {
+    const never = () => new Promise<never>(() => {});
+    const h = healthDetail({
+      jobs: createJobs(() => {}),
+      client: null,
+      modelBudget: createTokenBudget({ perDay: 1_000 }),
+      relayer: { balance: never, fees: never, usage: () => null } as never,
+      watch: { head: never, indexed: () => 100 },
+      dataDir: mkdtempSync(join(tmpdir(), "lingxi-health-")),
+      chainWaitMs: 200,
+    });
+    const t = performance.now();
+    const r = await h.detail();
+    // the watchdog calls the server hung after 15 s; the report now answers long before, and says why
+    expect(performance.now() - t).toBeLessThan(2_000);
+    expect(r.chain).toBe("unreachable: no answer in 0.2 s");
+    expect([r.indexerLagBlocks, r.relayerOkb, r.relayerBem]).toEqual([null, null, null]);
+  });
+});

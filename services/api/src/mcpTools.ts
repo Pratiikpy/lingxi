@@ -56,6 +56,13 @@ async function readPetTool(args: Record<string, unknown>, deps: ToolDeps): Promi
   if (!deps.chain) throw new Error("unavailable");
   const r = await petView(deps.chain, args.id);
   if (r.status === 404) return text(`There is no pet #${args.id} on X Layer.`, { found: false, id: args.id }, true);
+  // X Layer slow or the reads full (HB1-2): said, with how long to wait, never taken for a pet that does not exist
+  if (r.status === 503)
+    return text(
+      String(r.body.detail),
+      { found: null, id: args.id, reason: r.body.reason, retryAfter: r.retryAfter },
+      true,
+    );
   const b = r.body as {
     name: string;
     line: string;

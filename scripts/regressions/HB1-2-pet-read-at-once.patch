@@ -1,0 +1,18 @@
+diff --git a/services/api/src/petRead.ts b/services/api/src/petRead.ts
+--- a/services/api/src/petRead.ts
++++ b/services/api/src/petRead.ts
+@@ -117,11 +117,11 @@
+     const petId = BigInt(id);
+     // every read at once: the answer takes as long as the slowest, not the sum
+     const [pet, meta, founder, keepsakes] = await Promise.allSettled([
+-      readPet(pub, deployment, petId),
++      await readPet(pub, deployment, petId),
+       // the pet is answered without its name and picture when the registry's metadata cannot be read
+-      readMetadata(pub, deployment, petId),
++      await readMetadata(pub, deployment, petId),
+       // its founder number on FounderEggs (plan 47, A3): an unread number is no number
+-      founderOf(id, s),
++      await founderOf(id, s),
+       // its growing-up keepsakes (plan 47, A5): null before they are deployed, or when they cannot be read
+       keepsakesAt ? keepsakesOf(keepsakesAt, id, s) : Promise.resolve(null),
+     ]);

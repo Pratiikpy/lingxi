@@ -59,6 +59,19 @@ export interface VillageDeps {
   writes?: RateLimiter;
 }
 
+/**
+ * Each signature check's refusal (HB1-8). A signature that does not check, the voter's or the keeper's, is 401 as on the
+ * relay and sponsor routes: no player meets one, so a script keying on the status never takes a forged vote as taken. A
+ * request sent too slowly is normal play (the green shows "That took too long to send"), so it stays 200 with its
+ * reason (A39, B9); a body not shaped as a signed request is 400.
+ */
+export const VILLAGE_CHECK_STATUS: Record<"malformed" | "expired" | "badSignature" | "badKeeper", 200 | 400 | 401> = {
+  malformed: 400,
+  expired: 200,
+  badSignature: 401,
+  badKeeper: 401,
+};
+
 export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = {}): Hono {
   const now = deps.now ?? Date.now;
   const writes = deps.writes ?? new RateLimiter(60, 3_600_000);
@@ -83,7 +96,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     }
     const t = now();
     const check = await checkVillage(raw, t);
-    if (!check.ok) return c.json({ ok: false, reason: check.reason }, check.reason === "malformed" ? 400 : 200);
+    if (!check.ok) return c.json({ ok: false, reason: check.reason }, VILLAGE_CHECK_STATUS[check.reason]);
     const s = raw as SignedVillage;
     if (s.kind !== kind) return c.json({ ok: false, reason: "wrongAct" });
     if (s.week !== villageWeek(t).no) return c.json({ ok: false, reason: "wrongWeek" });

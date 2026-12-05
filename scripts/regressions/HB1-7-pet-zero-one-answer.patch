@@ -1,0 +1,24 @@
+diff --git a/services/api/src/routes/chainReads.ts b/services/api/src/routes/chainReads.ts
+--- a/services/api/src/routes/chainReads.ts
++++ b/services/api/src/routes/chainReads.ts
+@@ -26,7 +26,7 @@
+ export function withHistory(app: Hono, indexer: Indexer): Hono {
+   app.get("/api/pets/:id/history", (c) => {
+     const id = c.req.param("id");
+-    if (!isPetNumber(id, 12)) return badPet(c);
++    if (!/^\d{1,12}$/.test(id)) return c.json({ ok: false, reason: "invalid" }, 400);
+     c.header("Cache-Control", "public, max-age=20");
+     const h = indexer.history(id);
+     return h
+diff --git a/services/api/src/consents.ts b/services/api/src/consents.ts
+--- a/services/api/src/consents.ts
++++ b/services/api/src/consents.ts
+@@ -157,7 +157,7 @@
+ export function withConsents(app: Hono, index: Pick<ConsentIndex, "of" | "head">): Hono {
+   app.get("/api/consents/:pet", (c) => {
+     const pet = c.req.param("pet");
+-    if (!isPetNumber(pet)) return badPet(c);
++    if (!/^\d{1,20}$/.test(pet)) return c.json({ ok: false, reason: "invalid" }, 400);
+     c.header("Cache-Control", "no-store");
+     return c.json({ ok: true, petId: pet, indexedTo: index.head(), consents: index.of(pet) });
+   });

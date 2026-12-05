@@ -118,3 +118,14 @@ describe("the papers store writes safely (A64), one pet at a time, and makes roo
     ]);
   });
 });
+
+describe("a papers signature that does not check (HB1-8)", () => {
+  it("is 401 badSignature, as on the relay and village routes, and keeps nothing", async () => {
+    const a = app();
+    // well-shaped bytes that are no signature at all: r and s above the curve's order, so no signer can be recovered
+    // (bytes that do recover name some stranger, which is a wallet that does not own the pet: 403 notOwner, above)
+    const r = await post(a, "7", { papers, signature: `0x${"ff".repeat(64)}1b` });
+    expect(r).toEqual({ status: 401, body: { ok: false, reason: "badSignature" } });
+    expect(await (await a.request("/api/papers/7")).json()).toEqual({ ok: false, reason: "none" });
+  });
+});

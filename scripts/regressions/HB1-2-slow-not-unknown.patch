@@ -1,0 +1,13 @@
+diff --git a/services/api/src/petRead.ts b/services/api/src/petRead.ts
+--- a/services/api/src/petRead.ts
++++ b/services/api/src/petRead.ts
+@@ -126,8 +126,7 @@
+       keepsakesAt ? keepsakesOf(keepsakesAt, id, s) : Promise.resolve(null),
+     ]);
+     if (pet.status === "rejected") {
+-      if (isRevert(pet.reason)) return { ok: false, reason: "unknown" };
+-      throw pet.reason;
++      return { ok: false, reason: "unknown" };
+     }
+     return {
+       ok: true,

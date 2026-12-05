@@ -28,6 +28,12 @@ const RPC = {
   METHOD_NOT_FOUND: -32601,
   INVALID_PARAMS: -32602,
   INTERNAL: -32603,
+  /**
+   * Too many requests from one caller (HB1-4): JSON-RPC 2.0 keeps -32000 to -32099 for the server's own errors, and
+   * -32603 says the server failed, which a client must not read into a limit it can wait out. The wait is in the
+   * error's data as TAP-13's RATE_LIMITED gives it (`retryAfterS`), and in the Retry-After header.
+   */
+  RATE_LIMITED: -32000,
 } as const;
 export const MCP_SERVER_INFO = { name: "lingxi", title: "Lingxi", version: "1.0.0" };
 
@@ -95,19 +101,38 @@ export async function handleMcp(msg: unknown, deps: ToolDeps): Promise<object | 
   }
 }
 
+/** Calls an hour from one address. */
+export const MCP_PER_HOUR = 120;
+
 export interface McpDeps extends ToolDeps {
   limiter?: RateLimiter;
 }
 
 export function withMcp(app: Hono, deps: McpDeps): Hono {
   // a proposal reads all 65,536 situations twice (about half a second), so the door is narrower than the REST API's
-  const limiter = deps.limiter ?? new RateLimiter(120, 3_600_000);
+  const limiter = deps.limiter ?? new RateLimiter(MCP_PER_HOUR, 3_600_000);
   const json = (c: Context, body: unknown, status = 200, extra: Record<string, string> = {}) =>
     c.body(JSON.stringify(body), status as 200, { "content-type": "application/json", ...extra });
 
   app.post("/mcp", async (c) => {
-    if (!limiter.take(clientIp(c)))
-      return json(c, rpcError(null, RPC.INTERNAL, "too many requests; try again later"), 429);
+    const who = clientIp(c);
+    if (!limiter.take(who)) {
+      const retryAfterS = Math.max(1, Math.ceil(limiter.retryAfterMs(who) / 1000));
+      return json(
+        c,
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: RPC.RATE_LIMITED,
+            message: `too many requests from this address; try again in ${retryAfterS} s`,
+            data: { retryAfterS },
+          },
+        },
+        429,
+        { "retry-after": String(retryAfterS) },
+      );
+    }
     const version = c.req.header("mcp-protocol-version") ?? DEFAULT_VERSION;
     if (!(MCP_VERSIONS as readonly string[]).includes(version))
       return json(

@@ -14,16 +14,7 @@ import type { Address, PublicClient } from "viem";
 import type { z } from "zod";
 import { AgentAdoptBody, AgentCareBody, AgentTeachBody, SparQuery } from "@lingxi/api-schema";
 import { MANIFESTS, MAX_GATES as BRAIN_MAX, compileProgram, decodeProgram, gateCount } from "@lingxi/brain";
-import {
-  type Deployment,
-  type FounderDeployment,
-  type KeepsakeDeployment,
-  founderNumbers,
-  keepsakeDays,
-  readMetadata,
-  readNetlist,
-  readPet,
-} from "@lingxi/chain";
+import { type Deployment, readNetlist, readPet } from "@lingxi/chain";
 import {
   FLY_RIVALS,
   type Fighter,
@@ -44,6 +35,8 @@ import type { AgentStore } from "./agents";
 import { MAX_AGENT_ENTRIES, type SeasonStore } from "./season";
 import { RateLimiter } from "./limit";
 import { clientIp } from "./clientIp";
+import { petReaderFor } from "./petRead";
+import { badPet, isPetNumber } from "./refusals";
 import { LINGXI_SITE } from "@lingxi/chain/site";
 
 const SITE = LINGXI_SITE;
@@ -90,7 +83,7 @@ function summary(r: SparResult) {
   };
 }
 
-type Answer = { status: 200 | 400 | 404 | 503; body: Record<string, unknown> };
+type Answer = { status: 200 | 400 | 404 | 503; body: Record<string, unknown>; retryAfter?: number };
 
 /** A spar as the API runs it (GET /api/v1/spar and the MCP tool run_spar): one brain against a partner or rival. */
 export function runSpar(q: { program?: string; p1?: string; chips?: string; vs?: string; seed?: string }): Answer {
@@ -129,55 +122,50 @@ export function runSpar(q: { program?: string; p1?: string; chips?: string; vs?:
   return { status: 200, body: { ok: true, vs: q.vs, ...summary(fight(CURRENT_SPAR, me, them, seed)) } };
 }
 
-/** A pet on X Layer as the API shows it (GET /api/v1/pets/:id and the MCP tool read_pet). */
+/** A pet on X Layer as the API shows it (GET /api/v1/pets/:id and the MCP tool read_pet); bounded and fast (HB1-2). */
 export async function petView(chain: { pub: PublicClient; deployment: Deployment }, id: string): Promise<Answer> {
-  try {
-    const p = await readPet(chain.pub, chain.deployment, BigInt(id));
-    // the pet is answered without its name and picture when the registry's metadata cannot be read
-    const meta = await readMetadata(chain.pub, chain.deployment, BigInt(id)).catch(() => null);
-    // its founder number on FounderEggs (plan 47, A3): null when it is not a founder, before the eggs are deployed, or
-    // when the contract cannot be read
-    const founder = (chain.deployment as FounderDeployment).founderEggs
-      ? await founderNumbers(chain.pub, chain.deployment, [BigInt(id)])
-          .then((n) => n[id] || null)
-          // an unread number is no number: the pet is still answered, as with its picture
-          .catch(() => null)
-      : null;
-    // its growing-up keepsakes (plan 47, A5), each day made with its token id: null before the keepsakes are deployed,
-    // or when the contract cannot be read
-    const keepsakes = (chain.deployment as KeepsakeDeployment).keepsakes
-      ? await keepsakeDays(chain.pub, chain.deployment, BigInt(id), p.born)
-          .then((days) => days.flatMap((k) => (k.made ? [{ day: k.day, id: k.made.toString() }] : [])))
-          // an unread list is no list: the pet is still answered, as with its picture
-          .catch(() => null)
-      : null;
+  const r = await petReaderFor(chain).read(id);
+  if (!r.ok && r.reason === "unknown")
+    return { status: 404, body: { ok: false, reason: "unknown", detail: "no pet with that number" } };
+  if (!r.ok)
     return {
-      status: 200,
+      status: 503,
+      retryAfter: r.retryAfter,
       body: {
-        ok: true,
-        id,
-        owner: p.owner,
-        name: meta?.name ?? "",
-        line: ["gentle", "bold", "curious"][p.line] ?? p.line,
-        processor: p.processor,
-        brainId: p.brainId.toString(),
-        brainBits: p.brainBits,
-        day: p.day,
-        born: p.born,
-        logHash: p.logHash,
-        // the picture PetLook draws on chain, from the registry's own token URI (null if it could not be read)
-        image: meta?.image ?? null,
-        parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
-        founder,
-        keepsakes,
-        proof: `${SITE}/verify.html#${id}`,
-        history: `${SITE}/api/pets/${id}/history`,
-        brain: `${SITE}/api/v1/pets/${id}/brain`,
+        ok: false,
+        reason: r.reason,
+        detail:
+          r.reason === "busy"
+            ? `too many pets are being read from X Layer right now; try again in ${r.retryAfter} s`
+            : `X Layer did not answer in time; try again in ${r.retryAfter} s`,
+        retryAfter: r.retryAfter,
       },
     };
-  } catch {
-    return { status: 404, body: { ok: false, reason: "unknown", detail: "no pet with that number" } };
-  }
+  const { pet: p, meta, founder, keepsakes } = r;
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      id,
+      owner: p.owner,
+      name: meta?.name ?? "",
+      line: ["gentle", "bold", "curious"][p.line] ?? p.line,
+      processor: p.processor,
+      brainId: p.brainId.toString(),
+      brainBits: p.brainBits,
+      day: p.day,
+      born: p.born,
+      logHash: p.logHash,
+      // the picture PetLook draws on chain, from the registry's own token URI (null if it could not be read)
+      image: meta?.image ?? null,
+      parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
+      founder,
+      keepsakes,
+      proof: `${SITE}/verify.html#${id}`,
+      history: `${SITE}/api/pets/${id}/history`,
+      brain: `${SITE}/api/v1/pets/${id}/brain`,
+    },
+  };
 }
 
 export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
@@ -254,8 +242,9 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
     const busy = guard(c);
     if (busy) return busy;
     const id = c.req.param("id");
-    if (!/^\d{1,9}$/.test(id) || id === "0") return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!isPetNumber(id, 9)) return badPet(c);
     const r = await petView(deps.chain, id);
+    if (r.retryAfter) c.header("Retry-After", String(r.retryAfter));
     return c.json(r.body, r.status);
   });
 
@@ -264,7 +253,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
     const busy = guard(c);
     if (busy) return busy;
     const id = c.req.param("id");
-    if (!/^\d{1,9}$/.test(id) || id === "0") return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!isPetNumber(id, 9)) return badPet(c);
     try {
       const p = await readPet(deps.chain.pub, deps.chain.deployment, BigInt(id));
       const nl = await readNetlist(deps.chain.pub, p.processor as Address, p.brainId);

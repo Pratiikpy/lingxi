@@ -1,0 +1,12 @@
+diff --git a/services/api/src/petRead.ts b/services/api/src/petRead.ts
+--- a/services/api/src/petRead.ts
++++ b/services/api/src/petRead.ts
+@@ -158,7 +158,7 @@
+         timer.unref?.();
+       });
+       try {
+-        return await Promise.race([p, late]);
++        return await p;
+       } catch {
+         // a node that failed is not a pet that does not exist
+         return { ok: false, reason: "chainSlow", retryAfter: PET_READ_RETRY_S };

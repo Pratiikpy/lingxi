@@ -1,0 +1,30 @@
+diff --git a/services/api/src/mcp.ts b/services/api/src/mcp.ts
+--- a/services/api/src/mcp.ts
++++ b/services/api/src/mcp.ts
+@@ -115,24 +115,8 @@
+     c.body(JSON.stringify(body), status as 200, { "content-type": "application/json", ...extra });
+ 
+   app.post("/mcp", async (c) => {
+-    const who = clientIp(c);
+-    if (!limiter.take(who)) {
+-      const retryAfterS = Math.max(1, Math.ceil(limiter.retryAfterMs(who) / 1000));
+-      return json(
+-        c,
+-        {
+-          jsonrpc: "2.0",
+-          id: null,
+-          error: {
+-            code: RPC.RATE_LIMITED,
+-            message: `too many requests from this address; try again in ${retryAfterS} s`,
+-            data: { retryAfterS },
+-          },
+-        },
+-        429,
+-        { "retry-after": String(retryAfterS) },
+-      );
+-    }
++    if (!limiter.take(clientIp(c)))
++      return json(c, rpcError(null, RPC.INTERNAL, "too many requests; try again later"), 429);
+     const version = c.req.header("mcp-protocol-version") ?? DEFAULT_VERSION;
+     if (!(MCP_VERSIONS as readonly string[]).includes(version))
+       return json(

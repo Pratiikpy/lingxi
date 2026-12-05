@@ -20,12 +20,13 @@ import { buildTree } from "../tree";
 import { type DiaryStore, type PetOnChain } from "../diaries";
 import { type LogHasher, createLogHasher } from "../logHash";
 import { clientIp } from "../clientIp";
+import { badPet, isPetNumber } from "../refusals";
 
 /** A pet's history from the chain's events: hatching, daily saves, brain changes, family. */
 export function withHistory(app: Hono, indexer: Indexer): Hono {
   app.get("/api/pets/:id/history", (c) => {
     const id = c.req.param("id");
-    if (!/^\d{1,12}$/.test(id)) return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!isPetNumber(id, 12)) return badPet(c);
     c.header("Cache-Control", "public, max-age=20");
     const h = indexer.history(id);
     return h
@@ -177,7 +178,7 @@ export function withDiaries(
   const limiter = new RateLimiter(20, 60 * 60_000);
   app.get("/api/pets/:id/log", (c) => {
     const id = c.req.param("id");
-    if (!/^\d{1,12}$/.test(id)) return c.json({ ok: false, reason: "invalid" }, 400);
+    if (!isPetNumber(id, 12)) return badPet(c);
     const at = store.where(id);
     c.header("Cache-Control", "public, max-age=30");
     if (!at) return c.json({ ok: false, reason: "none" });

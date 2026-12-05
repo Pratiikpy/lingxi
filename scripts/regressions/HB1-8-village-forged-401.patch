@@ -1,0 +1,12 @@
+diff --git a/services/api/src/routes/village.ts b/services/api/src/routes/village.ts
+--- a/services/api/src/routes/village.ts
++++ b/services/api/src/routes/village.ts
+@@ -96,7 +96,7 @@
+     }
+     const t = now();
+     const check = await checkVillage(raw, t);
+-    if (!check.ok) return c.json({ ok: false, reason: check.reason }, VILLAGE_CHECK_STATUS[check.reason]);
++    if (!check.ok) return c.json({ ok: false, reason: check.reason }, check.reason === "malformed" ? 400 : 200);
+     const s = raw as SignedVillage;
+     if (s.kind !== kind) return c.json({ ok: false, reason: "wrongAct" });
+     if (s.week !== villageWeek(t).no) return c.json({ ok: false, reason: "wrongWeek" });

@@ -1,0 +1,12 @@
+diff --git a/services/api/src/papers.ts b/services/api/src/papers.ts
+--- a/services/api/src/papers.ts
++++ b/services/api/src/papers.ts
+@@ -172,7 +172,7 @@
+       });
+     } catch {
+       // a signature that does not check is 401 badSignature, as on the relay and village routes (HB1-8)
+-      return c.json({ ok: false, reason: "badSignature" }, 401);
++      return c.json({ ok: false, reason: "signature" }, 400);
+     }
+     let owner: Address;
+     let seller: Address | null;

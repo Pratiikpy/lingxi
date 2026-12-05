@@ -267,3 +267,38 @@ describe("the village routes", () => {
       ).toBe("*");
   });
 });
+
+describe("a signature that does not check is 401 on every signed route (HB1-8)", () => {
+  it("each village route answers a forged signature, the voter's or the keeper's, 401 badSignature and stores nothing", async () => {
+    const voter = privateKeyToAccount(generatePrivateKey());
+    const keeper = privateKeyToAccount(generatePrivateKey());
+    now.t = SAT;
+    const forge = <T extends { auth: { signature: string } }>(s: T): T => ({
+      ...s,
+      auth: { ...s.auth, signature: `0x${"ab".repeat(64)}1b` },
+    });
+    const acts = [
+      ["/api/village/hello", await signVillage(voter, "hello", week(), { hello: true }, now.t)],
+      ["/api/village/propose", await signVillage(voter, "propose", week(), { rule: lesson(6) }, now.t)],
+      ["/api/village/vote", await signVillage(voter, "vote", week(), { proposal: "x" }, now.t)],
+      ["/api/village/care", await signVillage(voter, "care", week(), { care: "feed" }, now.t)],
+    ] as const;
+    for (const [path, s] of acts) {
+      const r = await post(path, forge(s));
+      expect(r.status, path).toBe(401);
+      expect(await r.json(), path).toEqual({ ok: false, reason: "badSignature" });
+    }
+    // a keeper's signature that does not check is the same forgery
+    const kept = await addKeeper(
+      keeper,
+      await signVillage(voter, "vote", week(), { proposal: "x", petId: "4" }, now.t),
+    );
+    const badKeeper = { ...kept, keeper: { ...kept.keeper!, signature: `0x${"cd".repeat(64)}1c` } };
+    expect((await post("/api/village/vote", badKeeper)).status).toBe(401);
+    expect(store.view().proposals).toHaveLength(0);
+    // a request sent too slowly is normal play: still 200, with its reason, for the green's own message
+    const late = await signVillage(voter, "care", week(), { care: "feed" }, now.t - 3_600_000);
+    const lr = await post("/api/village/care", late);
+    expect([lr.status, ((await lr.json()) as { reason: string }).reason]).toEqual([200, "expired"]);
+  });
+});

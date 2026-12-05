@@ -1,0 +1,21 @@
+diff --git a/services/api/src/boot/health.ts b/services/api/src/boot/health.ts
+--- a/services/api/src/boot/health.ts
++++ b/services/api/src/boot/health.ts
+@@ -43,13 +43,15 @@
+ /** `p`, or `late()` when it has not settled within `ms`. */
+ function within<T>(p: Promise<T>, ms: number, late: () => T): Promise<T> {
+   let timer: ReturnType<typeof setTimeout> | undefined;
+-  return Promise.race([
++  return Promise.all([
+     p,
+     new Promise<T>((resolve) => {
+       timer = setTimeout(() => resolve(late()), ms);
+       timer.unref?.();
+     }),
+-  ]).finally(() => clearTimeout(timer));
++  ])
++    .then(([v]) => v)
++    .finally(() => clearTimeout(timer));
+ }
+ 
+ export function healthDetail({
