@@ -5,7 +5,7 @@
  * says plainly why anything did not happen. Inside Telegram it explains that buying needs a wallet and offers the
  * browser. Everything shown is read from FounderEggs on X Layer; nothing here changes how a pet thinks or plays.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { create } from "zustand";
 import { formatEther } from "viem";
 import { FOUNDER_SHELL, boundingBox, drawEgg } from "@lingxi/art";
@@ -26,7 +26,12 @@ interface CardNote {
   tx?: string;
   ok: boolean;
 }
-const useCardWork = create<{ busy: null | "buy" | "check"; step: string }>(() => ({ busy: null, step: "" }));
+/** a purchase under way, its step, and how many eggs are chosen: kept outside the card, so a redraw keeps them */
+const useCardWork = create<{ busy: null | "buy" | "check"; step: string; quantity: number }>(() => ({
+  busy: null,
+  step: "",
+  quantity: 1,
+}));
 const useCardNotes = create<Partial<Record<"hatch" | "shop", CardNote | null>>>(() => ({}));
 
 const when = (sec: number, lang: Lang) =>
@@ -57,7 +62,9 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
   const saleState = useFounders((s) => s.saleState);
   const wallet = useFounders((s) => s.wallet);
   const held = useFounders((s) => (s.wallet ? (s.eggs[s.wallet] ?? null) : null));
-  const [quantity, setQuantity] = useState(1);
+  const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
+  const quantity = useCardWork((s) => s.quantity);
+  const setQuantity = (n: number) => useCardWork.setState({ quantity: n });
   // a purchase under way stays under way when the card is drawn again (one purchase at a time, never a second press)
   const busy = useCardWork((s) => s.busy);
   const step = useCardWork((s) => s.step);
@@ -84,7 +91,8 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
   };
   const first = held?.[0];
   const txLink = note?.tx ? explorerTx(note.tx) : null;
-  const room = sale ? Math.min(sale.left, sale.perWallet) : 0;
+  // what this wallet may still buy: the per-wallet cap less what it has bought, once the wallet is known
+  const room = sale ? Math.max(0, Math.min(sale.left, sale.perWallet - (wallet ? boughtHere : 0))) : 0;
   const q = Math.max(1, Math.min(quantity, room || 1));
 
   const check = async () => {

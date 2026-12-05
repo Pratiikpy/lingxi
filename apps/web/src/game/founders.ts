@@ -16,6 +16,7 @@ import {
   buyFounderEggs,
   crownPet,
   eggsHeldBy,
+  founderReadiness,
   founderNftBuyer,
   founderNumbers,
   readFounderSale,
@@ -44,9 +45,17 @@ interface FounderState {
   wallet: string | null;
   /** unused eggs by wallet (lower case), lowest number first */
   eggs: Record<string, number[]>;
+  /** eggs each wallet (lower case) has bought so far, as the contract counts them against its cap */
+  bought: Record<string, number>;
 }
 
-export const useFounders = create<FounderState>(() => ({ sale: null, saleState: "idle", wallet: null, eggs: {} }));
+export const useFounders = create<FounderState>(() => ({
+  sale: null,
+  saleState: "idle",
+  wallet: null,
+  eggs: {},
+  bought: {},
+}));
 
 /** Read the sale's terms, counts and phase. */
 export async function readSale(): Promise<FounderSale | null> {
@@ -68,8 +77,12 @@ export async function readEggs(wallet: string): Promise<number[] | null> {
   const d = founderDeployment();
   if (!d?.founderEggs || !/^0x[0-9a-fA-F]{40}$/.test(wallet)) return null;
   try {
-    const held = (await eggsHeldBy(publicClient, d, wallet as Address)).map(Number);
-    useFounders.setState((s) => ({ eggs: { ...s.eggs, [wallet.toLowerCase()]: held } }));
+    const [held, ready] = await Promise.all([
+      eggsHeldBy(publicClient, d, wallet as Address).then((ids) => ids.map(Number)),
+      founderReadiness(publicClient, d, wallet as Address, 1),
+    ]);
+    const w = wallet.toLowerCase();
+    useFounders.setState((s) => ({ eggs: { ...s.eggs, [w]: held }, bought: { ...s.bought, [w]: ready.bought } }));
     // the wallet checked or connected here: its lowest egg is the egg screen's fourth choice
     if (useFounders.getState().wallet === wallet.toLowerCase())
       useFounderMarks.setState({ walletEgg: held[0] ?? null });
