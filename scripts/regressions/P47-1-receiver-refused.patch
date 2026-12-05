@@ -1,0 +1,13 @@
+diff --git a/packages/chain/src/receive.ts b/packages/chain/src/receive.ts
+index acb8cebe..4f0500f0 100644
+--- a/packages/chain/src/receive.ts
++++ b/packages/chain/src/receive.ts
+@@ -42,7 +42,7 @@ export async function receiverRefused(
+     e.walk((x) => x instanceof ContractFunctionRevertedError) instanceof ContractFunctionRevertedError;
+   if (!reverted) return false;
+   const code = await pub.getCode({ address: to }).catch(() => undefined);
+-  return !!code && code !== "0x";
++  return !!code && code !== "0x" && false;
+ }
+ 
+ /** Runs a mint's simulation; when the receiver is what refused it, throws `cannotReceive` instead. */
