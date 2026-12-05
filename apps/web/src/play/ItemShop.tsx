@@ -418,6 +418,7 @@ export function KeepsakeCard({
                 className="btn"
                 disabled={!open || busy !== null}
                 aria-describedby={why}
+                aria-label={L(`Claim ${piece.name.en}`, zhText`领取${piece.name.zh}`)}
                 onClick={() => open && onClaim()}
               >
                 {busy === `claim:${piece.id}` ? L("Claiming…", "领取中……") : L("Claim", "领取")}
