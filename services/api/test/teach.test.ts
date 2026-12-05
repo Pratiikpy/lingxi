@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanName, finishProposal, systemPrompt, teachInWords } from "../src/teach";
+import { cleanName, finishProposal, spacedReply, systemPrompt, teachInWords } from "../src/teach";
 import { createApp } from "../src/server";
 import { RateLimiter } from "../src/limit";
 
@@ -167,5 +167,16 @@ describe("the health detail is for this machine only (A64)", () => {
     expect(outside).toEqual({ ok: true, teach: false, voice: false, relay: false, live: false, store: true });
     const local = await (await app.request("/api/health")).json();
     expect(local).toMatchObject({ ok: true, detail: { relayerOkb: 1.5 } });
+  });
+});
+
+describe("the Chinese reply's pet name (G10-1)", () => {
+  it("spaces a Latin name the model set against the characters, and leaves a spaced one as it is", () => {
+    const r = (zh: string) => ({ ok: false as const, reason: "notUnderstood" as const, reply: { en: "", zh } });
+    expect(spacedReply(r("Mochi很想乖乖的，可还不知道"), "Mochi").reply.zh).toBe("Mochi 很想乖乖的，可还不知道");
+    expect(spacedReply(r("没读懂，Mochi还不明白"), "Mochi").reply.zh).toBe("没读懂，Mochi 还不明白");
+    expect(spacedReply(r("骂Mochi可教不会"), "Mochi").reply.zh).toBe("骂 Mochi 可教不会");
+    expect(spacedReply(r("Mochi 歪着小脑袋"), "Mochi").reply.zh).toBe("Mochi 歪着小脑袋");
+    expect(spacedReply(r("小灵学会了"), "小灵").reply.zh).toBe("小灵学会了");
   });
 });

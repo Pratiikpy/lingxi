@@ -9,6 +9,7 @@
  * confirms it before anything is saved (A11).
  */
 
+import { spaceNameIn } from "@lingxi/world";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { MAX_WORDS, type TeachBody } from "@lingxi/api-schema";
@@ -232,7 +233,7 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
   } catch {
     return { ok: false, reason: "error", detail: "answer was not JSON" };
   }
-  return withOwnName(finishProposal(raw, req.mind, req.stage), req.name);
+  return spacedReply(withOwnName(finishProposal(raw, req.mind, req.stage), req.name), req.name);
 }
 
 /**
@@ -240,6 +241,16 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
  * header showed its real name. The reply gets the real name back, as plain text the page shows as text; nothing of it
  * ever reaches the model.
  */
+/**
+ * G10-1: the model's Chinese sets the pet's Latin name against the characters, or not ("Mochi很想…" beside "Mochi 歪着…");
+ * the game's one rule (packages/world spaced.ts) spaces it, after the pet's own name is put back.
+ */
+export function spacedReply<T extends TeachResult>(r: T, name: string | undefined): T {
+  if (!("reply" in r) || !r.reply) return r;
+  const own = (name ?? "").trim().slice(0, 12);
+  return own ? { ...r, reply: { ...r.reply, zh: spaceNameIn(r.reply.zh, own) } } : r;
+}
+
 export function withOwnName<T extends TeachResult>(r: T, name: string | undefined): T {
   if (!("reply" in r) || !r.reply) return r;
   const own = (name ?? "").trim().slice(0, 12);

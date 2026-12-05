@@ -32,3 +32,20 @@ export function zhText(strings: TemplateStringsArray, ...values: readonly Part[]
   });
   return out;
 }
+
+/**
+ * G10-1: text written by someone else (the model's Chinese reply) with `name` in it, spaced by the same rule: a Latin
+ * name meeting an ideograph gets a space on that side, a name already spaced or Chinese is left as it is.
+ */
+export function spaceNameIn(text: string, name: string): string {
+  if (!name || !HAS_LATIN.test(name)) return text;
+  let out = "";
+  let from = 0;
+  for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + name.length)) {
+    const before = text.slice(0, at);
+    const after = text.slice(at + name.length);
+    out += text.slice(from, at) + spaceAround(name, before, after);
+    from = at + name.length;
+  }
+  return out + text.slice(from);
+}
