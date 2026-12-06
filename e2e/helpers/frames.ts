@@ -27,6 +27,8 @@ export interface Moment {
   fps: number;
   /** the largest gap between two screencast frames, ms */
   maxGap: number;
+  /** each press as the browser timed it (Event Timing): from the input to the next frame painted after it, ms */
+  pressPaint?: Array<{ what: string; name: string; ms: number }>;
   flags: Flag[];
   dir: string;
 }
@@ -37,7 +39,21 @@ export interface MomentOptions {
   lang: "en" | "zh";
   /** the moment spans a reload or a page opened again: the probe is put on every page of it, on one clock */
   acrossReloads?: boolean;
+  /**
+   * plan 47 B1's slowed run: Fast 3G and a processor four times slower, for the moment only (the rest of a journey runs
+   * at its own speed). Defaults to LINGXI_FRAMES_SLOW=1.
+   */
+  slow?: boolean;
 }
+
+/** Chrome DevTools' Fast 3G, as plan 47 B1 and the batch-3 recordings use it. */
+const FAST_3G = {
+  offline: false,
+  latency: 562.5,
+  downloadThroughput: (1.6 * 1024 * 1024) / 8,
+  uploadThroughput: (750 * 1024) / 8,
+};
+const NO_THROTTLE = { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 };
 
 /** The probe: runs in the page, one entry per animation frame, kept on window.__moment. */
 const PROBE = `(() => {
@@ -56,7 +72,7 @@ const PROBE = `(() => {
         // only the moment this page was opened for: a page kept from an earlier moment must not hand its frames on
         if (sessionStorage.getItem("__momentEpoch") !== String(epoch) || window.__moment !== S) return;
         const prev = JSON.parse(sessionStorage.getItem("__momentPrev") || '{"frames":[],"shifts":[],"presses":[]}');
-        for (const k of ["frames", "shifts", "presses"]) prev[k] = prev[k].concat(S[k]);
+        for (const k of ["frames", "shifts", "presses", "events"]) prev[k] = (prev[k] || []).concat(S[k] || []);
         sessionStorage.setItem("__momentPrev", JSON.stringify(prev));
       } catch (e) {}
     });
@@ -120,6 +136,16 @@ const PROBE = `(() => {
         }),
       ),
     ).observe({ type: "layout-shift", buffered: false });
+  } catch (e) {}
+  // T17 by the browser's own measure (Event Timing): from a press to the next frame painted after it was handled
+  try {
+    S.events = [];
+    new PerformanceObserver((l) =>
+      l.getEntries().forEach((e) => {
+        if (!/pointerdown|pointerup|click|keydown/.test(e.name)) return;
+        S.events.push({ t: e.startTime - S.t0, name: e.name, dur: Math.round(e.duration), wait: Math.round(e.processingStart - e.startTime), work: Math.round(e.processingEnd - e.processingStart), what: desc(e.target) });
+      }),
+    ).observe({ type: "event", durationThreshold: 16, buffered: false });
   } catch (e) {}
   addEventListener(
     "pointerdown",
@@ -265,6 +291,9 @@ export function flagsOf(p: Probe, o: MomentOptions): Flag[] {
           !o.d.includes("fam-modal") &&
           // a pop-up the pressed element sits inside is where the press happened, not something drawn over it
           !(o.id !== undefined && press.within?.includes(o.id)) &&
+          // a press inside a pop-up: a pop-up already up before it lies beneath that pop-up, not over the press (HB4-1:
+          // the Pet sheet under the founder confirm was counted as covering the confirm's own button)
+          !(press.within?.length && o.id !== undefined && (firstSeen.get(o.id) ?? Infinity) < press.t) &&
           !answers(o, press.t) &&
           o.r.x < press.r!.x + press.r!.w &&
           o.r.x + o.r.w > press.r!.x &&
@@ -341,11 +370,25 @@ export class MomentRecorder {
       this.frames.push({ ms, file });
       void this.cdp?.send("Page.screencastFrameAck", { sessionId: ev.sessionId }).catch(() => {});
     });
+    if (this.slow) {
+      await this.cdp.send("Network.enable");
+      await this.cdp.send("Network.emulateNetworkConditions", FAST_3G);
+      await this.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    }
     await this.cdp.send("Page.startScreencast", { format: "jpeg", quality: 80, everyNthFrame: 1 });
+  }
+
+  private get slow(): boolean {
+    return this.o.slow ?? process.env.LINGXI_FRAMES_SLOW === "1";
   }
 
   async stop(): Promise<Moment> {
     await this.cdp?.send("Page.stopScreencast").catch(() => {});
+    if (this.slow) {
+      // the journey goes on at its own speed; a session already gone has taken its throttling with it
+      await this.cdp?.send("Emulation.setCPUThrottlingRate", { rate: 1 }).catch(() => {});
+      await this.cdp?.send("Network.emulateNetworkConditions", NO_THROTTLE).catch(() => {});
+    }
     await this.cdp?.detach().catch(() => {});
     this.cdp = null;
     const probe = (await this.page
@@ -371,8 +414,12 @@ export class MomentRecorder {
     }
     const gaps = named.slice(1).map((f, i) => f.ms - named[i]!.ms);
     const seconds = named.length > 1 ? (named.at(-1)!.ms - named[0]!.ms) / 1000 : 0;
+    const events = ((probe as unknown as { events?: Array<{ name: string; dur: number; what: string }> })?.events ?? [])
+      .filter((e) => e.name === "click" || e.name === "pointerdown" || e.name === "keydown")
+      .map((e) => ({ what: e.what, name: e.name, ms: e.dur }));
     const out: Moment = {
       name: this.name,
+      pressPaint: events,
       frames: named.length,
       seconds: Math.round(seconds * 10) / 10,
       fps: seconds ? Math.round((named.length / seconds) * 10) / 10 : 0,

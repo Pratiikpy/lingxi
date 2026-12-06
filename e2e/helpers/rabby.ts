@@ -180,8 +180,10 @@ export async function setUpRabby(
   // the chain list slides up: a press while it moves can miss the row, so it is pressed until the chain's RPC form (a
   // second drawer with an input of its own) has opened over the list
   const inputs = await rabby.locator("input").count();
-  for (let i = 0; i < 4; i++) {
-    await rabby.waitForTimeout(600);
+  // batch 4 (HB4-2): four presses were once not enough while the PC was busy; it is pressed up to ten times, then said
+  let formOpen = false;
+  for (let i = 0; i < 10 && !formOpen; i++) {
+    await rabby.waitForTimeout(600 + i * 300);
     // raw input at the row's drawn box: Playwright's own click can drop on Rabby's repainting list (as on its popups)
     const row = rabby
       .locator(".select-chain-item-name", { hasText: /^X Layer$/ })
@@ -190,15 +192,15 @@ export async function setUpRabby(
     const box = await row.boundingBox();
     if (box) await rawClick(rabby, box);
     else await rabby.getByText("X Layer", { exact: true }).first().click();
-    const opened = await expect
+    formOpen = await expect
       .poll(() => rabby.locator("input").count(), { timeout: 3_000 })
       .toBeGreaterThan(inputs)
       .then(
         () => true,
         () => false,
       );
-    if (opened) break;
   }
+  if (!formOpen) throw new Error("Rabby's RPC form for X Layer did not open after ten presses on the chain's row");
   const url = rabby.locator("input").last();
   await url.fill(o.rpc);
   await o.shot(rabby, "03-rpc");

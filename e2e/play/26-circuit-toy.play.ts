@@ -10,7 +10,7 @@ import { type Address, type Hex, parseAbi } from "viem";
 import { STARTERS, encodeSenses, runBeat, stateBits } from "../../packages/brain/src";
 import { SWITCHES, packBits, toySenses, unpackBits, type SwitchId } from "../../apps/web/src/play/toy";
 import { dismiss, expect, hatch, savedPet, sheet } from "../fixtures";
-import { forkOf } from "../helpers/chain";
+import { forkOf, reach } from "../helpers/chain";
 import { keepOnChain } from "../helpers/browser";
 import type { Run } from "../harness/run";
 import { inEveryLook, snap, test, type Journey } from "./play";
@@ -200,4 +200,84 @@ test("journey 26: a pet kept on X Layer is asked as itself, and after a lesson s
   await sheet(page, "mind");
   await expect(page.locator(".toy-chain").first()).toContainText("It has learned since");
   await snap(p, J, "stale");
+});
+
+test("journey 26: W13, a kept pet taught a lesson and taped out again through the server's relay: X Layer answers with the taught rule in every situation (desktop-light-en)", async ({
+  run,
+  player,
+}) => {
+  // Half B batch 4, row W13: the relay is the suite's own server on the fork, paying with a fork account; nothing real
+  test.setTimeout(900_000);
+  const look = { size: "desktop", scheme: "light", lang: "en" } as const;
+  const p = await player(look);
+  await hatch(p, "Momo");
+  const { page } = p;
+  await sheet(page, "me");
+  const petId = await keepOnChain(p, run);
+  await dismiss(page);
+  await sheet(page, "mind");
+  await page.locator(".levels .level-head[data-hint=teach]").first().click();
+  await page.locator(".proposal button[data-hint=teach]").click();
+  await page.waitForTimeout(800);
+  await dismiss(page);
+  await sheet(page, "mind");
+  await expect(page.locator(".toy-chain").first()).toContainText("It has learned since");
+  // the new mind put on chain, as a player does it from the Pet page (the server's relay tapes it out)
+  await sheet(page, "me");
+  const brainsNow = () =>
+    page.evaluate(
+      () =>
+        Object.values(
+          JSON.parse(localStorage.getItem("lingxi.chain.v2") ?? "{}") as Record<
+            string,
+            { brains?: Record<string, string>; brainKey?: string }
+          >,
+        ).map((r) => `${Object.keys(r?.brains ?? {}).length}:${r?.brainKey ?? ""}`)[0] ?? "",
+    );
+  const before = await brainsNow();
+  const update = await reach(page, "button:has-text('Put its new mind on chain')");
+  await update.click();
+  // the record's brain key changes once the relay's tape-out is on chain and the pet is moved onto it
+  await expect.poll(brainsNow, { timeout: 420_000 }).not.toBe(before);
+  await page.waitForTimeout(3_000);
+  await snap(p, J, "w13-retaped");
+  await dismiss(page);
+  await sheet(page, "mind");
+  const fork = await forkOf(run);
+  const pet = await saved(page);
+  const ids = SWITCHES.map((s) => s.id);
+  let asked = 0;
+  let changed = 0;
+  for (let m = 0; m < 1 << ids.length; m++) {
+    const want = new Set(ids.filter((_, i) => m & (1 << i)));
+    if (want.has("friend") && want.has("scary")) continue;
+    for (const [i, id] of ids.entries())
+      if ((await onNow(page)).has(id) !== want.has(id)) await page.locator(".toy-switch").nth(i).click();
+    const mark = await settledMark(page);
+    expect(mark, `situation ${[...want].join("+") || "calm"}: asked as the kept pet`).toContain(
+      `pet #${petId}'s brain`,
+    );
+    expect(mark, `situation ${[...want].join("+") || "calm"}`).toContain("X Layer agrees");
+    const hour = await page.evaluate(() => new Date().getHours());
+    const word = encodeSenses(toySenses(await onNow(page), hour));
+    const bits = pet.brain;
+    const [, out] = (await fork.pub.readContract({
+      address: fork.d.registry,
+      abi: REGISTRY,
+      functionName: "replayStep",
+      args: [BigInt(petId), BigInt(bits.reduce((v, b, i) => v + (b ? 2 ** i : 0), 0)), word],
+    })) as readonly [bigint, number];
+    const starter = runBeat(STARTERS[pet.line], bits.slice(0, stateBits(STARTERS[pet.line])), word).out;
+    if (Number(out) !== starter) changed++;
+    asked++;
+  }
+  expect(asked).toBe(48);
+  test.info().annotations.push({
+    type: "W13",
+    description: `48 situations asked of the retaped pet #${petId}: X Layer agreed with the page in all; ${changed} answer differently from the starter (the taught rule)`,
+  });
+  expect(
+    changed,
+    "the chain's brain carries the lesson: some situation is answered differently from the starter",
+  ).toBeGreaterThan(0);
 });

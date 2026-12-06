@@ -932,6 +932,15 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
         });
         await done();
         await shot(page2, "31-crowned");
+        // plan 47 B1 (T15): the Pet sheet closed by its own button and opened again on the founder's row
+        const sheetMoment = await record(page2, "pet-sheet-close-open", EMBER);
+        await page2.locator(".sheet .shead .round-btn").last().click();
+        await page2.locator(".founder-row").first().waitFor({ state: "detached", timeout: 30_000 });
+        await page2.waitForTimeout(800);
+        await page2.locator(".tab[data-hint=tab-me]").click();
+        await page2.locator(".founder-row").first().waitFor({ timeout: 60_000 });
+        await page2.waitForTimeout(1_500);
+        await sheetMoment();
         const after = await chainNow("after crowning with egg #2");
         expect(after.eggsOwned).toBe(0n);
         expect(after.held, "the contract holds the two purchases").toBe(2n * PRICE + before.held);

@@ -529,6 +529,16 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
       await test.step("the pieces in the wardrobe and on the Decorate shelf, and the courtyard", async () => {
         await page.keyboard.press("Escape");
         await page.waitForTimeout(600);
+        // plan 47 B1 (T15): the season sheet opened from the home's season line and closed by its own button
+        {
+          const done = await record(page, "season-sheet-open-close", PIP);
+          await page.locator(".season-open").click();
+          await page.locator(".pass-card .pass-held").waitFor({ timeout: 120_000 });
+          await page.waitForTimeout(1_500);
+          await page.locator(".sheet .shead .round-btn").last().click();
+          await page.locator(".pass-card").waitFor({ state: "detached", timeout: 30_000 });
+          await done();
+        }
         await sheet(page, "me");
         const chip = page.locator(".wd-season .wd-chip").first();
         await chip.scrollIntoViewIfNeeded();
@@ -539,9 +549,12 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await page.keyboard.press("Escape");
         const yard = page.locator(".room-act", { hasText: W("Courtyard", "小院") });
         await yard.waitFor({ timeout: 120_000 });
+        const intoYard = await record(page, "courtyard-open", PIP);
         await yard.click();
         await expect(page.locator(".room-name")).toContainText(W("Courtyard", "小院"));
+        await intoYard();
         await shot(page, "20-courtyard");
+        const placing = await record(page, "courtyard-place", PIP);
         await page.locator(".room-act", { hasText: W("Decorate", "布置") }).click();
         const piece = page
           .locator(".decor-piece")
@@ -565,6 +578,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           await pressCancel(popup);
         }
         await page.waitForTimeout(1_500);
+        await placing();
         await shot(page, "22-courtyard-placed");
         const room = await page.evaluate(() => JSON.parse(localStorage.getItem("lingxi.world.v1") ?? "{}").room);
         expect(room, "to the pet's mind the courtyard is still Home").toBe(65);
@@ -784,6 +798,14 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await page2.locator(".ks-page-card .btn.primary").click();
         await expect(row).toContainText(W(`See keepsake #${ks}`, `看纪念 #${ks}`));
         await shot(page2, "40-keepsake-row-made");
+        // plan 47 B1 (T15): the keepsake's page opened from the row and closed again
+        const seen = await record(page2, "keepsake-page-open-close", BAO);
+        await row.locator(".ks-day.is-made .btn").first().click();
+        await page2.locator("img.ks-page").waitFor({ timeout: 120_000 });
+        await page2.waitForTimeout(1_500);
+        await page2.locator(".ks-page-card .btn.primary").click();
+        await page2.locator("img.ks-page").waitFor({ state: "detached", timeout: 30_000 });
+        await seen();
       });
 
       await test.step("its frame on the Decorate shelf, stood at home", async () => {
@@ -807,8 +829,9 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           await dress(page2, l);
           await sheet(page2, "me");
           const row = page2.locator(".ks-row").last();
-          await row.scrollIntoViewIfNeeded();
+          // the row is drawn again as the wallet's keepsakes are read (HB4-5): its newest copy is scrolled to
           await row.locator(".ks-day.is-made .btn").first().waitFor({ timeout: 120_000 });
+          await expect(async () => row.scrollIntoViewIfNeeded({ timeout: 2_000 })).toPass({ timeout: 30_000 });
           await page2.waitForTimeout(600);
           await page2.screenshot({ path: picture(l, "04-keepsake-row") });
           await row.locator(".ks-day.is-made .btn").first().click();
