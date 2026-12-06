@@ -21,9 +21,9 @@
   <a href="https://lingxi.knole.me/circuits.html"><b>Circuit catalogue</b></a>
 </p>
 
-**灵犀是一只你亲口教出来的宠物。** 孵一颗蛋，喂它、陪它玩，然后用一句话教它：“晚上我回家时抱抱我”。它真的会这样做，还会把它照着做的那条规则给你看。能信的原因：它的脑子是 X Layer 上的一块 TapeOut 电路，你教的每一课都写进这块电路，任何人都能在链上重新跑一遍核对，连我们也改不了它学会的东西。免费玩，不用钱包，不用注册，浏览器和 Telegram 里都能玩；没有自己的代币，花钱买不到强度。
+**灵犀是一只你亲口教出来的宠物。** 你对它说一句“晚上我回家时抱抱我”，它照做，并把它照着做的那条规则亮给你看。能信的原因：它的脑子是 X Layer 上的一块 TapeOut 电路，你教的每一课都写进这块电路，任何人都能在链上重跑一遍核对，我们自己也改不了它学会的东西。打开链接就能孵蛋，浏览器和 Telegram 里都能玩；免费，花钱买的是样子和纪念，买不到强度。
 
-**Lingxi (灵犀) is a pet you teach in your own words.** Hatch an egg, feed it, play with it, then teach it with one sentence: "hug me when I come home at night". It really does, and it shows you the rule it followed. The reason to believe it: its mind is a TapeOut circuit on X Layer, every lesson is written into that circuit, anyone can re-run it on chain and check, and not even we can change what it learned. Free to play, no wallet and no sign-up, in a browser and inside Telegram; it has no token of its own, and money never buys power.
+**Lingxi (灵犀) is a pet you teach in your own words.** Tell it "hug me when I come home at night". It does, and it lights up the rule it followed. The reason to believe it: its mind is a TapeOut circuit on X Layer, every lesson is written into that circuit, anyone can re-run it on chain and check, and we cannot change what it learned either. Open the link and hatch an egg, in a browser or inside Telegram; it is free, and money buys looks and keepsakes, never power.
 
 **Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; every figure can be checked on the [live-numbers page](https://lingxi.knole.me/numbers.html).
 
