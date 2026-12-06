@@ -21,7 +21,7 @@ import {
 } from "viem";
 import { seasonPassAbi } from "./seasonPassAbi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 import { revertName } from "./reverts";
 
 /** The world's seasons in the contract's order (packages/game/src/worldSeason.ts keeps the same order). */
@@ -182,7 +182,7 @@ export async function buyPass(
     }),
   );
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  passBoughtFrom(await pub.waitForTransactionReceipt({ hash: tx }), address);
+  passBoughtFrom(await paidReceipt(pub, tx, "pass"), address);
   return tx;
 }
 

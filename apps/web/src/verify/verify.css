@@ -464,6 +464,12 @@
   margin-top: 4px;
   font-weight: 400;
 }
+/* R9, HB2-4: a transaction link on its own line (the founder row's egg and its use) is a 44 px touch target */
+.v-txlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .v-tag-proven {
     background: #1f4a33;

@@ -39,6 +39,7 @@ import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { retiredOkbListings } from "../game/marketRetired";
 import { zhText } from "../i18n/spaced";
+import { bemFailure } from "./bemFailure";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -155,7 +156,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
               ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
               : refusesTokens(e)
                 ? t("chain.cannotReceive")
-                : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
+                : bemFailure(m, lang),
       );
     }
     setBusy(null);

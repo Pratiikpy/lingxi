@@ -3,7 +3,7 @@
  * `founderRefusal`), then the wallet's (none, the wrong network, a refused signature, too little OKB). Kept apart from
  * founders.ts so the words can be checked without the game.
  */
-import { type FounderRefusal, RevertedOnChain, founderRefusal } from "@lingxi/chain";
+import { CancelledInWallet, type FounderRefusal, RevertedOnChain, founderRefusal } from "@lingxi/chain";
 import { errorText } from "./errorText";
 
 /** Every reason a founder screen gives for something that did not happen, chain refusals and wallet ones alike. */
@@ -19,6 +19,7 @@ export type FounderProblem =
   | "otherWallet"
   | "cannotReceive"
   | "revertedOnChain"
+  | "cancelledInWallet"
   | "failed";
 
 /** What went wrong, from whatever was thrown: the contract's own refusal first, then the wallet's. */
@@ -27,6 +28,8 @@ export function founderProblem(e: unknown): FounderProblem {
   if (refused) return refused;
   // mined and turned down: its network fee was spent, so the screen must not say nothing changed (O18, A22)
   if (e instanceof RevertedOnChain) return "revertedOnChain";
+  // cancelled in the wallet after it was signed: never bought, and said so (HB7-4)
+  if (e instanceof CancelledInWallet) return "cancelledInWallet";
   const m = errorText(e);
   if (m === "noWallet" || m === "noAccount") return "noWallet";
   if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";

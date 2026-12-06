@@ -131,9 +131,16 @@ export async function launchRabby(profile: string, look: WalletLook = DEFAULT_WA
 export async function setUpRabby(
   ctx: BrowserContext,
   id: string,
-  o: { key: string; addressStart: string; rpc?: string; shot: (page: Page, name: string) => Promise<unknown> },
+  o: {
+    key: string;
+    addressStart: string;
+    rpc?: string;
+    shot: (page: Page, name: string) => Promise<unknown>;
+    /** the password set on first run, for a journey that locks Rabby and unlocks it again (W11) */
+    password?: string;
+  },
 ): Promise<Page> {
-  const password = `lingxi-rabby-${Date.now()}`;
+  const password = o.password ?? `lingxi-rabby-${Date.now()}`;
   const rabby = await ctx.newPage();
   await rabby.goto(`chrome-extension://${id}/index.html#/new-user/guide`);
   await rabby.getByRole("button", { name: rabbySays("I already have an address") }).click();
@@ -327,4 +334,105 @@ export function serveWalletGame(rpc: string, api: string, port: number, env: Nod
     env: all,
     stdio: "ignore",
   });
+}
+
+/**
+ * Locks Rabby as a person does it: the dashboard's settings (the gear), then "Lock Wallet" (batch 7, W11). Returns the
+ * page left on Rabby's unlock screen.
+ */
+export async function lockRabby(ctx: BrowserContext, id: string): Promise<Page> {
+  const rabby = await ctx.newPage();
+  await rabby.goto(`chrome-extension://${id}/index.html#/dashboard`);
+  await rabby.waitForTimeout(2_500);
+  // Rabby's own shortcut for its "Lock Wallet" setting (Ctrl + L, shown beside it in the settings), on its own page
+  await rabby
+    .locator("body")
+    .click({ position: { x: 640, y: 560 } })
+    .catch(() => {});
+  await rabby.keyboard.press("Control+KeyL");
+  const locked = rabby.locator('input[type="password"]').first();
+  if (
+    !(await locked.waitFor({ timeout: 8_000 }).then(
+      () => true,
+      () => false,
+    ))
+  ) {
+    // the setting itself: the gear, then "Lock Wallet"
+    const lock = rabby.getByText(/^(Lock Wallet|锁定钱包)$/).first();
+    for (let i = 0; i < 5 && !(await lock.isVisible().catch(() => false)); i++) {
+      const gear = rabby.locator("header img, [class*=header] img, [class*=Header] img").last();
+      const box = await gear.boundingBox().catch(() => null);
+      if (box) await rawClick(rabby, box);
+      await rabby.waitForTimeout(1_200);
+    }
+    const lb = await lock.boundingBox();
+    if (!lb) throw new Error("Rabby's Lock Wallet was not found");
+    await rawClick(rabby, lb);
+    await locked.waitFor({ timeout: 10_000 });
+  }
+  return rabby;
+}
+
+/** Types the password into a Rabby page showing its unlock screen and presses Unlock; true when it was there. */
+export async function unlockRabby(page: Page, password: string): Promise<boolean> {
+  const field = page.locator('input[type="password"]').first();
+  if (!(await field.isVisible().catch(() => false))) return false;
+  await field.click();
+  await field.fill(password);
+  const go = page.getByRole("button", { name: /^(Unlock|解锁)$/ }).first();
+  const box = await go.boundingBox();
+  if (box) await rawClick(page, box);
+  else await page.keyboard.press("Enter");
+  // Rabby closes its unlock window once unlocked and opens the request in a new one
+  await new Promise((r) => setTimeout(r, 2_000));
+  return true;
+}
+
+/** Imports one more private key into Rabby (its "Import Private Key" page); Rabby makes it the current address. */
+export async function importKey(ctx: BrowserContext, id: string, key: string, addressStart: string): Promise<Page> {
+  const rabby = await ctx.newPage();
+  await rabby.goto(`chrome-extension://${id}/index.html#/import/key`);
+  await rabby.locator("textarea, input").first().waitFor();
+  await rabby.locator("textarea, input").first().click();
+  await rabby.keyboard.type(key, { delay: 5 });
+  await rabby.waitForTimeout(1_200);
+  await rabby.getByRole("button", { name: rabbySays("Confirm") }).click();
+  await expect(rabby.getByText(new RegExp(addressStart, "i")).first()).toBeVisible({ timeout: 30_000 });
+  return rabby;
+}
+
+/**
+ * Makes the address starting `addressStart` Rabby's current one, from its address list (#/switch-address), as a person
+ * picks an account there.
+ */
+export async function switchAccount(ctx: BrowserContext, id: string, addressStart: string): Promise<Page> {
+  const rabby = await ctx.newPage();
+  await rabby.goto(`chrome-extension://${id}/index.html#/switch-address`);
+  await rabby.waitForTimeout(2_500);
+  const start = addressStart.slice(0, 8).toLowerCase();
+  const rows = rabby.getByText(new RegExp(`^${start}`, "i"));
+  // the list repeats the current address at its top: the last match is the row in the list
+  const row = rows.last();
+  const box = await row.boundingBox();
+  if (!box) throw new Error(`Rabby lists no address starting ${start}`);
+  await rawClick(rabby, box);
+  await rabby.waitForTimeout(2_000);
+  return rabby;
+}
+
+/** Sets a transaction popup's gas limit in its Advanced Settings, as a player can (F10, W17). */
+export async function setGasLimitIn(popup: Page, limit: bigint): Promise<void> {
+  await popup.getByText(rabbySays("Advanced Settings")).first().click();
+  const input = popup.locator("input.popup-input").first();
+  await input.waitFor({ timeout: 10_000 });
+  await input.click();
+  await popup.keyboard.press("Control+A");
+  await popup.keyboard.type(String(limit), { delay: 20 });
+  const ok = popup
+    .locator(".ant-drawer-content, .ant-modal-content")
+    .getByRole("button", { name: rabbySays("Confirm") })
+    .last();
+  const box = await ok.boundingBox();
+  if (box) await rawClick(popup, box);
+  await popup.waitForTimeout(1_500);
 }

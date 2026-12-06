@@ -2,7 +2,8 @@
  * Hatching a pet from a founder egg (plan 47 A3) as the game's keep hatches any pet (registry.ts `hatchOnChain`): the
  * line checked against the state before the wallet opens, the line's starter brain, the transaction remembered the
  * moment it is sent (so a slow one is never sent twice, A30), and the pet's id read from the registry's own mined event.
- * FounderEggs burns the egg and records its number in the same transaction.
+ * FounderEggs burns the egg and records its number in the same transaction. Like every founder call it carries the
+ * game's own gas limit (O18, HB7-1).
  */
 import {
   type Address,
@@ -20,6 +21,7 @@ import {
   RevertedOnChain,
   StillPending,
   founderEggsAbi,
+  gasLimited,
   hatchedPetIdFrom,
   lineOfState,
 } from "@lingxi/chain";
@@ -50,7 +52,9 @@ export async function hatchFromEgg(
     args: [egg, index, d.processor, BigInt(starter.id), initialState],
     account,
   });
-  const tx = await wallet.writeContract(request);
+  // the game's own gas limit, as for every founder call (O18): a wallet that estimates elsewhere proposed 46,079 for a
+  // hatch that uses about 208,000, and the hatch ran out of gas on chain with its fee spent (HB7-1)
+  const tx = await wallet.writeContract(await gasLimited(pub, request));
   onSent(tx);
   let r;
   try {

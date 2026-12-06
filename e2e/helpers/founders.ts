@@ -33,15 +33,17 @@ export interface FounderOptions {
   origins?: string[];
 }
 
-/** Deploys the founder eggs on the fork and starts a server and the games that know them. */
-export async function startFounders(run: Run, opts: FounderOptions = {}): Promise<Founders> {
-  const wallets = opts.wallets ?? [0, 1, 2];
-  const dir = join(run.dir, "founders");
-  mkdirSync(join(dir, "stores", "diaries"), { recursive: true });
-  const pub = createPublicClient({ transport: http(run.fork.rpc, { timeout: 180_000 }) }) as PublicClient;
-  const file = join(dir, "deployment.json");
-  const base = JSON.parse(readFileSync(join(run.dir, "deployment.json"), "utf8")) as Record<string, unknown>;
-  writeFileSync(file, JSON.stringify(base, null, 2));
+/**
+ * Deploys FounderEggs and FounderLook on the fork by the contracts' own script, as a rehearsal, with the sale opened a
+ * day and an hour ago (so the holders' day is over and anyone may buy), and writes them into the deployment record
+ * `file` (a copy of the run's). Shared with the season pass's and keepsakes' fork (helpers/passes.ts), where the
+ * keepsakes are then deployed knowing the founders, as on X Layer.
+ */
+export async function deployFounders(
+  run: Run,
+  file: string,
+  pub: PublicClient,
+): Promise<{ eggs: Address; look: Address; block: number }> {
   // the fork's clock is the real one (the harness set it): the sale opened a day and an hour ago, so anyone may buy
   const opens = new Date(Number((await pub.getBlock()).timestamp) * 1000 - 25 * 3600_000).toISOString();
   const deploy = () =>
@@ -58,10 +60,24 @@ export async function startFounders(run: Run, opts: FounderOptions = {}): Promis
   const eggs = m[1] as Address;
   const block = Number(m[2]);
   const look = m[3] as Address;
+  const base = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
   writeFileSync(
     file,
     JSON.stringify({ ...base, founderEggs: eggs, founderEggsBlock: block, founderLook: look }, null, 2),
   );
+  return { eggs, look, block };
+}
+
+/** Deploys the founder eggs on the fork and starts a server and the games that know them. */
+export async function startFounders(run: Run, opts: FounderOptions = {}): Promise<Founders> {
+  const wallets = opts.wallets ?? [0, 1, 2];
+  const dir = join(run.dir, "founders");
+  mkdirSync(join(dir, "stores", "diaries"), { recursive: true });
+  const pub = createPublicClient({ transport: http(run.fork.rpc, { timeout: 180_000 }) }) as PublicClient;
+  const file = join(dir, "deployment.json");
+  const base = JSON.parse(readFileSync(join(run.dir, "deployment.json"), "utf8")) as Record<string, unknown>;
+  writeFileSync(file, JSON.stringify(base, null, 2));
+  const { eggs, block, look } = await deployFounders(run, file, pub);
 
   const procs: Founders["procs"] = [];
   const apiPort = await freePort();

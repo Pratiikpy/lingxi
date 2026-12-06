@@ -21,7 +21,7 @@ import {
 import { founderEggsAbi } from "./founderEggsAbi";
 import type { GiftWay } from "./holderGift";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 import { revertName } from "./reverts";
 
 /** A deployment that may carry the founder eggs. */
@@ -310,7 +310,7 @@ export async function buyFounderEggs(
       ),
     );
   }
-  return { tx, eggs: eggsBoughtFrom(await pub.waitForTransactionReceipt({ hash: tx }), address) };
+  return { tx, eggs: eggsBoughtFrom(await paidReceipt(pub, tx, "purchase"), address) };
 }
 
 /**
@@ -356,7 +356,7 @@ export async function crownPet(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  founderFrom(await pub.waitForTransactionReceipt({ hash: tx }), address);
+  founderFrom(await paidReceipt(pub, tx, "crown"), address);
   return tx;
 }
 

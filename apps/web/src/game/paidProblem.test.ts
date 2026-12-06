@@ -1,8 +1,10 @@
 /** Plan 47 A4, A5: what a season-pass or keepsake screen says went wrong, from the contract's refusal or the wallet. */
 import { describe, expect, it } from "vitest";
 import { encodeErrorResult } from "viem";
-import { keepsakesAbi } from "@lingxi/chain";
+import { CancelledInWallet, keepsakesAbi } from "@lingxi/chain";
 import { keepsakeProblem, passProblem } from "./paidProblem";
+import { founderProblem } from "./founderProblem";
+import { problemText } from "../play/founders/founderWords";
 import { PAID_PROBLEMS, paidText } from "../play/passes/paidWords";
 
 describe("passProblem and keepsakeProblem", () => {
@@ -34,6 +36,17 @@ describe("passProblem and keepsakeProblem", () => {
       );
       expect(f(undefined)).toBe("failed");
     }
+  });
+  it("tell a purchase cancelled in the wallet as cancelled, never as turned down or as nothing changed (HB7-4)", () => {
+    const cancelled = new CancelledInWallet("pass", "0xaa", "0xbb");
+    for (const f of [passProblem, keepsakeProblem]) expect(f(cancelled)).toBe("cancelledInWallet");
+    expect(founderProblem(new CancelledInWallet("purchase", "0xaa", "0xbb"))).toBe("cancelledInWallet");
+    expect(paidText("cancelledInWallet", "en")).toBe(
+      "It was cancelled in your wallet before X Layer took it, so nothing was bought; only the cancel's small network fee was spent.",
+    );
+    expect(paidText("cancelledInWallet", "zh")).toContain("在钱包里被取消了");
+    expect(problemText("cancelledInWallet", "en")).toContain("cancelled in your wallet");
+    expect(problemText("cancelledInWallet", "zh")).toContain("在钱包里被取消了");
   });
   it("say every one in both languages, each saying what happened to the money where money was at stake", () => {
     for (const p of PAID_PROBLEMS) {

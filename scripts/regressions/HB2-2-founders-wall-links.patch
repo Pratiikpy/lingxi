@@ -1,0 +1,17 @@
+diff --git a/apps/web/src/founders/founders.css b/apps/web/src/founders/founders.css
+index fe04d9b5..62300ef5 100644
+--- a/apps/web/src/founders/founders.css
++++ b/apps/web/src/founders/founders.css
+@@ -57,12 +57,6 @@
+ }
+ .fw-links a {
+   color: #8a2c5c;
+-  /* R9, HB2-2: each link a 44 px touch target, not a 20 px line of text against the card's words */
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  min-height: 44px;
+-  min-width: 44px;
+ }
+ @media (prefers-color-scheme: dark) {
+   :root:not([data-theme="light"]) .fw-card {

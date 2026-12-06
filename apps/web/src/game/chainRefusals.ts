@@ -12,6 +12,9 @@ import {
 } from "@lingxi/chain";
 import { firstLine } from "./errorText";
 
+/** The wallet's own "no" (EIP-1193 code 4001 and the words wallets use for it): said as nothing signed (HB7-3). */
+export const REJECTED = /User rejected|User denied|rejected the request|denied transaction/i;
+
 /** The registry's refusals the chain panel explains, by the contract's own error name (A19). */
 export const REGISTRY_REFUSALS: Record<string, string> = {
   DayNotAfter: "alreadySaved",

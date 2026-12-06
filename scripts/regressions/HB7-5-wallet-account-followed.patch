@@ -1,0 +1,20 @@
+diff --git a/apps/web/src/game/walletAccount.ts b/apps/web/src/game/walletAccount.ts
+--- a/apps/web/src/game/walletAccount.ts
++++ b/apps/web/src/game/walletAccount.ts
+@@ -30,14 +30,14 @@
+   const reads: Array<Promise<unknown>> = [];
+   if (has("founderEggs")) {
+     const f = await import("./founders");
+-    if (f.useFounders.getState().wallet !== next) {
++    if (f.useFounders.getState().wallet !== next && next === "") {
+       f.useFounders.setState({ wallet: next });
+       if (next) reads.push(f.readEggs(next));
+     }
+   }
+   if (has("seasonPass")) {
+     const p = await import("./passes");
+-    if (p.usePasses.getState().wallet !== next) {
++    if (p.usePasses.getState().wallet !== next && next === "") {
+       p.usePasses.setState({ wallet: next });
+       if (next) reads.push(p.readHeld(next));
+     }

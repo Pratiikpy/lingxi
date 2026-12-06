@@ -23,3 +23,14 @@ describe("which origins may read which routes", () => {
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });
 });
+
+describe("a heavy read refused as busy (HB2-1)", () => {
+  it("still names the game's own origin, so the game's page can read that it was busy", async () => {
+    const app = createApp(null);
+    let last: Response | null = null;
+    // the founders' wall is limited to 30 reads a minute for each caller (readLimits.ts): the 31st is refused
+    for (let i = 0; i < 31; i++) last = await app.request("/api/founders", from("http://localhost:5199"));
+    expect(await last!.json()).toMatchObject({ ok: false, reason: "busy" });
+    expect(last!.headers.get("access-control-allow-origin")).toBe("http://localhost:5199");
+  });
+});

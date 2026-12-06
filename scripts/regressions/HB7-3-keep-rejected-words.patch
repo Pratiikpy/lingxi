@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/ChainPanel.tsx b/apps/web/src/play/ChainPanel.tsx
+--- a/apps/web/src/play/ChainPanel.tsx
++++ b/apps/web/src/play/ChainPanel.tsx
+@@ -73,7 +73,7 @@
+  * screen says it (HB7-3); else that it did not go through.
+  */
+ export const panelError = (error: string): Key =>
+-  ERR[error] ?? (REJECTED.test(error) ? "chain.rejected" : "chain.failed");
++  ERR[error] ?? (REJECTED.test("") ? "chain.rejected" : "chain.failed");
+ 
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+ const dateOf = (sec: number, lang: string) =>

@@ -226,6 +226,7 @@ export const zh: Record<Key, string> = {
   "chain.noWallet": "没有找到钱包。请在 OKX 钱包里打开本页，或安装浏览器钱包。",
   "chain.alreadySaved": "今天已经存过了，明天再来吧。",
   "chain.failed": "没有成功，也没有扣费。再试一次吧。",
+  "chain.rejected": "没有签名，所以什么都没变。",
   "chain.revertedOnChain":
     "交易发出去了，但 X Layer 没有通过它：只花了网络手续费（不到一分钱），别的什么都没变。再试一次吧。",
   "chain.hatchPending":

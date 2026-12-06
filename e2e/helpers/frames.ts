@@ -35,16 +35,42 @@ export interface MomentOptions {
   /** the pet's name the header should carry once a pet is shown */
   name?: string;
   lang: "en" | "zh";
+  /** the moment spans a reload or a page opened again: the probe is put on every page of it, on one clock */
+  acrossReloads?: boolean;
 }
 
 /** The probe: runs in the page, one entry per animation frame, kept on window.__moment. */
 const PROBE = `(() => {
   if (window.__moment) return;
-  const S = (window.__moment = { t0: performance.now(), frames: [], shifts: [], presses: [] });
+  // a moment that spans a reload (acrossReloads): every page of it counts from the same start, kept in sessionStorage,
+  // and what one page saw is handed to the next as it is left
+  let epoch = 0;
+  try { epoch = Number(sessionStorage.getItem("__momentEpoch") || 0); } catch (e) {}
+  const S = (window.__moment = {
+    t0: epoch ? performance.now() - (Date.now() - epoch) : performance.now(),
+    frames: [], shifts: [], presses: [],
+  });
+  if (epoch)
+    addEventListener("pagehide", () => {
+      try {
+        // only the moment this page was opened for: a page kept from an earlier moment must not hand its frames on
+        if (sessionStorage.getItem("__momentEpoch") !== String(epoch) || window.__moment !== S) return;
+        const prev = JSON.parse(sessionStorage.getItem("__momentPrev") || '{"frames":[],"shifts":[],"presses":[]}');
+        for (const k of ["frames", "shifts", "presses"]) prev[k] = prev[k].concat(S[k]);
+        sessionStorage.setItem("__momentPrev", JSON.stringify(prev));
+      } catch (e) {}
+    });
   const desc = (el) => {
     if (!el || !el.tagName) return "";
     const c = typeof el.className === "string" ? el.className.trim().split(/\\s+/).slice(0, 3).join(".") : "";
     return el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (c ? "." + c : "");
+  };
+  // each pop-up gets a number for as long as it lives, so a press inside a pop-up is never counted as covered by it
+  const ids = new WeakMap();
+  let nextId = 0;
+  const idOf = (el) => {
+    if (!ids.has(el)) ids.set(el, ++nextId);
+    return ids.get(el);
   };
   const rect = (r) => (r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null);
   const shown = (el) => {
@@ -53,6 +79,35 @@ const PROBE = `(() => {
     if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return false;
     const st = getComputedStyle(el);
     return st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) > 0.05;
+  };
+  const OVER = ".fam-modal, [role=dialog], .founder-task, .toast, .notice, .lane-note, .room-notice";
+  // what a frame shows in the other language, read the way a person reads a frame: only text drawn inside the window
+  // and not hidden; never text the page itself marks as the other language (the language switch carries lang="zh-CN"
+  // in English), and never the Chinese day names the game keeps in Chinese in both languages by design (P47-6, F13:
+  // the keepsake row's 满月, 百日, 周岁 and 抓周, the 长命锁, and the name 灵犀)
+  const KEPT_ZH = /满月|百日|周岁|抓周|长命锁|灵犀/g;
+  // the pet's own name is the player's, in whichever script they wrote it: never counted as the other language
+  const skipName = () => {
+    let n = window.__momentSkip || "";
+    try { n = n || sessionStorage.getItem("__momentSkip") || ""; } catch (e) {}
+    return n;
+  };
+  const visibleText = () => {
+    const page = (document.documentElement.lang || "en").startsWith("zh") ? "zh" : "en";
+    const parts = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const s = n.textContent;
+      if (!s || !s.trim()) continue;
+      const el = n.parentElement;
+      if (!el || !shown(el)) continue;
+      if (el.closest("script,style,noscript,[aria-hidden=true],[data-prerender]")) continue;
+      const tagged = el.closest("[lang]");
+      const lang = tagged ? (tagged.getAttribute("lang").startsWith("zh") ? "zh" : "en") : page;
+      if (lang !== page) continue;
+      parts.push({ s, el });
+    }
+    return parts;
   };
   try {
     new PerformanceObserver((l) =>
@@ -70,11 +125,16 @@ const PROBE = `(() => {
     "pointerdown",
     (e) => {
       const hit = e.target && e.target.closest ? e.target.closest("button,a,[role=button],[role=radio],input,.egg") : null;
-      S.presses.push({ t: performance.now() - S.t0, x: e.clientX, y: e.clientY, what: desc(hit || e.target), r: rect(hit && hit.getBoundingClientRect()) });
+      const within = [];
+      let box = e.target && e.target.closest ? e.target.closest(OVER) : null;
+      while (box) {
+        within.push(idOf(box));
+        box = box.parentElement ? box.parentElement.closest(OVER) : null;
+      }
+      S.presses.push({ t: performance.now() - S.t0, x: e.clientX, y: e.clientY, what: desc(hit || e.target), r: rect(hit && hit.getBoundingClientRect()), within });
     },
     true,
   );
-  const OVER = ".fam-modal, [role=dialog], .founder-task, .toast, .notice, .lane-note, .room-notice";
   const BUSY = ".thinking-dots, [aria-busy=true], .v-picture-wait, .skeleton, .loading";
   const SCREENS = [".hatch", ".stage", ".founder-confirm", ".sheet", ".fam-modal"];
   let n = 0;
@@ -84,11 +144,18 @@ const PROBE = `(() => {
     const name = document.querySelector(".who-title b");
     f.name = name && shown(name) ? name.textContent.trim() : null;
     f.busy = [...document.querySelectorAll(BUSY)].filter(shown).map((el) => desc(el) + " " + (el.textContent || "").trim().slice(0, 40));
-    f.over = [...document.querySelectorAll(OVER)].filter(shown).map((el) => ({ d: desc(el), r: rect(el.getBoundingClientRect()) }));
+    f.over = [...document.querySelectorAll(OVER)].filter(shown).map((el) => ({ id: idOf(el), d: desc(el), r: rect(el.getBoundingClientRect()) }));
     if (n++ % 6 === 0) {
-      const text = document.body.innerText || "";
-      f.cjk = (text.match(/[\\u3400-\\u9fff]/g) || []).length;
-      f.latin = (text.match(/[A-Za-z]{4,}/g) || []).filter((w) => !/^(Lingxi|OKB|Layer|Rabby|TapeOut|Test|Founder|BEM|FAB|http|https|localhost|html)$/i.test(w)).slice(0, 40);
+      const name = skipName();
+      const parts = visibleText().map((p) => (name ? { s: p.s.split(name).join(" "), el: p.el } : p));
+      const text = parts.map((p) => p.s).join(" ");
+      f.cjk = (text.replace(KEPT_ZH, "").match(/[\\u3400-\\u9fff]/g) || []).length;
+      if (f.cjk)
+        f.cjkWhere = parts
+          .filter((p) => /[\\u3400-\\u9fff]/.test(p.s.replace(KEPT_ZH, "")))
+          .slice(0, 4)
+          .map((p) => desc(p.el) + " " + p.s.trim().slice(0, 30));
+      f.latin = (text.match(/[A-Za-z]{4,}/g) || []).slice(0, 400).filter((w) => !/^(Lingxi|OKB|Layer|Rabby|TapeOut|Test|Founder|BEM|FAB|http|https|localhost|html)$/i.test(w)).slice(0, 40);
     }
     S.frames.push(f);
     requestAnimationFrame(tick);
@@ -101,8 +168,10 @@ interface ProbeFrame {
   screens: string[];
   name: string | null;
   busy: string[];
-  over: Array<{ d: string; r: { x: number; y: number; w: number; h: number } | null }>;
+  over: Array<{ id?: number; d: string; r: { x: number; y: number; w: number; h: number } | null }>;
   cjk?: number;
+  /** where the other-language characters were drawn, named for the flag */
+  cjkWhere?: string[];
   latin?: string[];
 }
 interface Probe {
@@ -114,6 +183,8 @@ interface Probe {
     y: number;
     what: string;
     r: { x: number; y: number; w: number; h: number } | null;
+    /** the pop-ups the pressed element sits inside (their probe numbers) */
+    within?: number[];
   }>;
 }
 
@@ -171,11 +242,19 @@ export function flagsOf(p: Probe, o: MomentOptions): Flag[] {
   // the wrong language
   for (const f of p.frames) {
     if (f.cjk === undefined) continue;
-    if (o.lang === "en" && f.cjk > 0) flags.push({ at: f.t, kind: "language", what: `${f.cjk} Chinese characters` });
+    if (o.lang === "en" && f.cjk > 0)
+      flags.push({ at: f.t, kind: "language", what: `${f.cjk} Chinese characters: ${(f.cjkWhere ?? []).join(" | ")}` });
     if (o.lang === "zh" && (f.latin?.length ?? 0) > 3)
       flags.push({ at: f.t, kind: "language", what: `English words: ${f.latin!.slice(0, 8).join(" ")}` });
   }
-  // a pop-up covering what the player just pressed
+  // a pop-up covering what the player just pressed. A sheet or dialog that first shows after the press is the press's
+  // own answer (a tab opens its sheet over the tab bar): only a toast or notice, or a dialog already up before the
+  // press, counts as covering it
+  const firstSeen = new Map<number, number>();
+  for (const f of p.frames)
+    for (const o of f.over) if (o.id !== undefined && !firstSeen.has(o.id)) firstSeen.set(o.id, f.t);
+  const answers = (o: ProbeFrame["over"][number], at: number) =>
+    o.id !== undefined && !/toast|notice|lane-note/.test(o.d) && (firstSeen.get(o.id) ?? 0) >= at - 20;
   for (const press of p.presses) {
     if (!press.r) continue;
     for (const f of p.frames) {
@@ -184,6 +263,9 @@ export function flagsOf(p: Probe, o: MomentOptions): Flag[] {
         (o) =>
           o.r &&
           !o.d.includes("fam-modal") &&
+          // a pop-up the pressed element sits inside is where the press happened, not something drawn over it
+          !(o.id !== undefined && press.within?.includes(o.id)) &&
+          !answers(o, press.t) &&
           o.r.x < press.r!.x + press.r!.w &&
           o.r.x + o.r.w > press.r!.x &&
           o.r.y < press.r!.y + press.r!.h &&
@@ -224,9 +306,25 @@ export class MomentRecorder {
     private o: MomentOptions,
   ) {}
 
+  private armed = false;
+
   async start(): Promise<void> {
-    await this.page.evaluate(`delete window.__moment; ${PROBE}`);
     this.probe0 = Date.now();
+    if (this.o.acrossReloads) {
+      // every page opened while the moment runs carries the probe from its first frame, on the moment's clock; an init
+      // script cannot be taken off a page, so it acts only while the moment's start is in sessionStorage
+      if (!this.armed) {
+        await this.page.addInitScript(`try { if (sessionStorage.getItem("__momentEpoch")) ${PROBE}; } catch (e) {}`);
+        this.armed = true;
+      }
+      await this.page.evaluate(
+        `sessionStorage.setItem("__momentEpoch", "${this.probe0}"); sessionStorage.removeItem("__momentPrev");`,
+      );
+    }
+    const skip = JSON.stringify(this.o.name ?? "");
+    await this.page.evaluate(
+      `window.__momentSkip = ${skip}; try { sessionStorage.setItem("__momentSkip", ${skip}); } catch (e) {} delete window.__moment; ${PROBE}`,
+    );
     const dir = join(this.dir, this.name);
     mkdirSync(join(dir, "frames"), { recursive: true });
     mkdirSync(join(dir, "flagged"), { recursive: true });
@@ -250,7 +348,19 @@ export class MomentRecorder {
     await this.cdp?.send("Page.stopScreencast").catch(() => {});
     await this.cdp?.detach().catch(() => {});
     this.cdp = null;
-    const probe = (await this.page.evaluate("window.__moment").catch(() => null)) as Probe | null;
+    const probe = (await this.page
+      .evaluate(
+        `(() => {
+          const now = window.__moment;
+          let prev = null;
+          try { prev = JSON.parse(sessionStorage.getItem("__momentPrev") || "null"); } catch (e) {}
+          try { sessionStorage.removeItem("__momentEpoch"); sessionStorage.removeItem("__momentPrev"); } catch (e) {}
+          if (!prev) return now;
+          return { frames: prev.frames.concat(now ? now.frames : []), shifts: prev.shifts.concat(now ? now.shifts : []),
+            presses: prev.presses.concat(now ? now.presses : []) };
+        })()`,
+      )
+      .catch(() => null)) as Probe | null;
     const dir = join(this.dir, this.name);
     const named = this.frames;
     const flags = probe ? flagsOf(probe, this.o) : [];

@@ -186,7 +186,7 @@ function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
   const link = (tx: string | null, label: string) => {
     const href = tx ? explorerTx(tx) : null;
     return href ? (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="mono v-txlink">
         {label} {short(tx ?? "")}
       </a>
     ) : (

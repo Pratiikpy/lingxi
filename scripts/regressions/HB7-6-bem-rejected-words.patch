@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/bemFailure.ts b/apps/web/src/play/bemFailure.ts
+--- a/apps/web/src/play/bemFailure.ts
++++ b/apps/web/src/play/bemFailure.ts
+@@ -10,7 +10,7 @@
+ 
+ export function bemFailure(message: string, lang: "en" | "zh"): string {
+   const first = message.split("\n")[0] ?? "";
+-  if (REJECTED.test(message))
++  if (REJECTED.test(""))
+     return lang === "zh"
+       ? "购买没有签名，所以什么都没买。如果你已经先授权了 BEM，这个授权正好够这个价钱，会一直保留，再买时直接用它，不用再授权。"
+       : "The purchase wasn't signed, so nothing was bought. If you had already allowed the BEM, that allowance is for exactly this price and stays; buying again uses it with no second approval.";

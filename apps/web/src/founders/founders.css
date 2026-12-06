@@ -57,6 +57,12 @@
 }
 .fw-links a {
   color: #8a2c5c;
+  /* R9, HB2-2: each link a 44 px touch target, not a 20 px line of text against the card's words */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .fw-card {

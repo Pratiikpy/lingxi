@@ -7,6 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { type Look, type Opened, type PlayerOptions, test as base } from "../fixtures";
 import type { Run } from "../harness/run";
+import type { Plan47 } from "../helpers/plan47";
 
 export const LOOKS: readonly Look[] = (["phone", "desktop"] as const).flatMap((size) =>
   (["light", "dark"] as const).flatMap((scheme) => (["en", "zh"] as const).map((lang) => ({ size, scheme, lang }))),
@@ -64,7 +65,12 @@ export interface Journey {
   player: (o?: PlayerOptions) => Promise<Opened>;
 }
 
+/** What a journey's test is handed: a Journey, and plan 47's fork (fixtures.ts), started only for a journey that asks. */
+export interface JourneyArgs extends Journey {
+  plan47: Plan47;
+}
+
 /** One test per look, named by it, for a journey played the same way in each. */
-export function inEveryLook(title: string, play: (look: Look) => (args: Journey) => Promise<void>) {
+export function inEveryLook(title: string, play: (look: Look) => (args: JourneyArgs) => Promise<void>) {
   for (const look of LOOKS) test(`${title} (${lookName(look)})`, play(look));
 }

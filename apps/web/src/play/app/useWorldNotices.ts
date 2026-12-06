@@ -45,6 +45,8 @@ export function useWorldNotices(): void {
   });
   useEffect(() => {
     void useChain.getState().finishBirths().then(welcomeFound);
+    // a keep sent before the page closed comes home too (HB7-2)
+    useChain.getState().finishHatches();
   }, []);
 
   // the server didn't keep our decorations: say so, since visitors will not see them; once per refusal, in the

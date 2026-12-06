@@ -17,6 +17,7 @@ import { allStatuses } from "../game/quests";
 import { useWorld } from "../game/world";
 import { DeviceKept } from "./DeviceKept";
 import { API_BASE } from "../game/apiBase";
+import { REJECTED } from "../game/chainRefusals";
 import { deferredPanel } from "./Lazy";
 import { zhText } from "../i18n/spaced";
 
@@ -66,6 +67,13 @@ const ERR: Record<string, Key> = {
   "free.notOurs": "free.notOurs",
   "free.noGas": "free.noGas",
 };
+
+/**
+ * The words for a failed write: its own when it has them; a turn-down in the wallet as nothing signed, as every paid
+ * screen says it (HB7-3); else that it did not go through.
+ */
+export const panelError = (error: string): Key =>
+  ERR[error] ?? (REJECTED.test(error) ? "chain.rejected" : "chain.failed");
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const dateOf = (sec: number, lang: string) =>
@@ -134,7 +142,7 @@ export function ChainPanel({ pet }: { pet: Pet }) {
   const instinctsBehind =
     mindBehind && !!pet.instincts && pet.lessons.length === 0 && (record.brainKey ?? mindKey([])) === mindKey([]);
   // a founder egg's refusal is said by the founder part of this panel, in its own words (plan 47 A3)
-  const err = error && !error.startsWith("founder.") ? t(ERR[error] ?? "chain.failed") : null;
+  const err = error && !error.startsWith("founder.") ? t(panelError(error)) : null;
   // a friend's pet: the sitter may save its day (PetRegistry lets the named sitter), and nothing else here
   if (pet.sitting || pet.away)
     return (

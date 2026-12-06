@@ -13,6 +13,8 @@ const PAGES: Array<[Page, string]> = [
   ["numbers", "/numbers.html"],
   ["tree", "/tree.html"],
   ["agents", "/agents.html"],
+  // S12: the founders' wall (plan 47 A3)
+  ["founders", "/founders.html"],
 ];
 
 for (const lang of ["zh", "en"] as const)

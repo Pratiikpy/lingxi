@@ -85,6 +85,8 @@ export interface ChainState {
     partner: ChainInfo,
     child: Pet,
   ) => Promise<{ ok: true; memory: number[]; firstDay: boolean } | { ok: false; reason: string }>;
+  /** hatches sent before the page closed and not yet recorded: watched again, and recorded once X Layer tells of them (HB7-2) */
+  finishHatches: () => void;
   /** births sent before the page closed and found on X Layer since: recorded, and their children handed back to join the pets (A48) */
   finishBirths: () => Promise<Array<{ child: Pet; memory: number[] }>>;
 }

@@ -3,7 +3,7 @@
  * and the block, someone else's transaction can take the id it returned, so a simulated id is never stored.
  */
 
-import { type Address, type Hex, type TransactionReceipt, decodeEventLog, parseAbi } from "viem";
+import { type Address, type Hex, type PublicClient, type TransactionReceipt, decodeEventLog, parseAbi } from "viem";
 import { petRegistryAbi } from "./registryAbi";
 
 /**
@@ -18,6 +18,39 @@ export class RevertedOnChain extends Error {
     super(`${what} failed`);
     this.name = "RevertedOnChain";
   }
+}
+
+/**
+ * A paid call the player cancelled in the wallet after signing it (HB7-4, W19): the wallet sent another transaction
+ * with the same nonce (a cancel, or a different one), so this one never reached X Layer and nothing was bought. Only
+ * the replacing transaction's network fee was spent.
+ */
+export class CancelledInWallet extends Error {
+  constructor(
+    readonly what: string,
+    readonly tx: Hex,
+    readonly by: Hex,
+  ) {
+    super(`${what} cancelled in the wallet`);
+    this.name = "CancelledInWallet";
+  }
+}
+
+/**
+ * The receipt of a paid call, following a wallet's speed-up (the same call at a higher fee, taken as the call itself);
+ * a cancel or any other replacement is thrown as CancelledInWallet, never read as the call's own receipt (HB7-4).
+ */
+export async function paidReceipt(pub: PublicClient, hash: Hex, what: string): Promise<TransactionReceipt> {
+  let replaced: { reason: string; by: Hex } | null = null;
+  const receipt = await pub.waitForTransactionReceipt({
+    hash,
+    onReplaced: (r) => {
+      replaced = { reason: r.reason, by: r.transaction.hash };
+    },
+  });
+  const r = replaced as { reason: string; by: Hex } | null;
+  if (r && r.reason !== "repriced") throw new CancelledInWallet(what, hash, r.by);
+  return receipt;
 }
 
 const transferAbi = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"]);

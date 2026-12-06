@@ -40,6 +40,7 @@ import { type SourceState, sourcifyPage, sourcifyState } from "../game/sourcify"
 import "./extras.css";
 import { errorText } from "../game/errorText";
 import { zhText } from "../i18n/spaced";
+import { bemFailure } from "./bemFailure";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -148,7 +149,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
                     )
                   : /User rejected|denied/i.test(m)
                     ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
-                    : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
+                    : bemFailure(m, lang),
       );
     }
     setBusy(null);

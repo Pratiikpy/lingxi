@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { type Address, type PublicClient, createPublicClient, http, toHex } from "viem";
 import { ROOT, type Run, testAccount } from "../harness/run";
 import { answers, freePort, start, type Started, waitFor } from "../harness/procs";
+import { deployFounders } from "./founders";
 
 const keyOf = (i: number) => toHex(testAccount(i).getHdKey().privateKey!);
 
@@ -25,6 +26,8 @@ export interface Passes {
   items: Record<string, Record<string, number>>;
   keepsakes: Address;
   keepsakesBlock: number;
+  /** the founder eggs, when they were deployed first (`founders`): all three of plan 47's contracts on one fork */
+  founders: { eggs: Address; look: Address; block: number } | null;
   /** the server, when one was started */
   api: string | null;
   web: string[];
@@ -47,24 +50,27 @@ function deploy(script: string, args: string[]): string {
 
 /**
  * Deploys the season pass and the keepsakes on the fork and starts a server (unless serverless) and the games; `origins`
- * are further games the server answers, which the caller serves itself.
+ * are further games the server answers, which the caller serves itself. With `founders`, the founder eggs are deployed
+ * first (helpers/founders.ts) and the keepsakes made knowing them, as on X Layer: every contract of plan 47 on one fork,
+ * for the page-wide suites.
  */
 export async function startPasses(
   run: Run,
-  opts: { wallets?: number[]; serverless?: boolean; origins?: string[] } = {},
+  opts: { wallets?: number[]; serverless?: boolean; origins?: string[]; founders?: boolean } = {},
 ): Promise<Passes> {
   const wallets = opts.wallets ?? [0, 1];
-  const dir = join(run.dir, opts.serverless ? "passes-serverless" : "passes");
+  const dir = join(run.dir, opts.founders ? "plan47" : opts.serverless ? "passes-serverless" : "passes");
   mkdirSync(join(dir, "stores", "diaries"), { recursive: true });
   const pub = createPublicClient({ transport: http(run.fork.rpc, { timeout: 180_000 }) }) as PublicClient;
   const file = join(dir, "deployment.json");
-  const base = JSON.parse(readFileSync(join(run.dir, "deployment.json"), "utf8")) as Record<string, unknown>;
-  writeFileSync(file, JSON.stringify(base, null, 2));
+  writeFileSync(file, readFileSync(join(run.dir, "deployment.json"), "utf8"));
+  const founders = opts.founders ? await deployFounders(run, file, pub) : null;
+  const base = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
   const rpc = ["--deployment", file, "--rpc", run.fork.rpc];
   const passOut = deploy("deploy-season-pass.ts", rpc);
   const pm = /SeasonPass (0x[0-9a-fA-F]{40}) \(block (\d+)\); items (\{.*\})/.exec(passOut);
   if (!pm) throw new Error(`the season pass did not deploy: ${passOut.slice(-600)}`);
-  const keepOut = deploy("deploy-keepsakes.ts", [...rpc, "--no-founders"]);
+  const keepOut = deploy("deploy-keepsakes.ts", founders ? rpc : [...rpc, "--no-founders"]);
   const km = /Keepsakes (0x[0-9a-fA-F]{40}) \(block (\d+)\)/.exec(keepOut);
   if (!km) throw new Error(`the keepsakes did not deploy: ${keepOut.slice(-600)}`);
   const out = {
@@ -73,6 +79,7 @@ export async function startPasses(
     items: JSON.parse(pm[3]!) as Record<string, Record<string, number>>,
     keepsakes: km[1] as Address,
     keepsakesBlock: Number(km[2]),
+    founders,
   };
   writeFileSync(
     file,
@@ -120,6 +127,7 @@ export async function startPasses(
       LINGXI_MARKET_BEM_FROM: String(run.fork.block),
       LINGXI_PROCESSOR_FROM: String(run.fork.block),
       LINGXI_CONSENTS_FROM: String(run.fork.block),
+      ...(founders ? { LINGXI_FOUNDERS_FROM: String(founders.block) } : {}),
       LINGXI_TEAM_FILE: s("team.json"),
       LINGXI_LANE_FILE: s("lane.json"),
       LINGXI_DIARY_DIR: s("diaries"),
@@ -179,6 +187,13 @@ export async function startPasses(
         VITE_SEASON_ITEMS: JSON.stringify(out.items),
         VITE_KEEPSAKES: out.keepsakes,
         VITE_KEEPSAKES_BLOCK: String(out.keepsakesBlock),
+        ...(founders
+          ? {
+              VITE_FOUNDER_EGGS: founders.eggs,
+              VITE_FOUNDER_LOOK: founders.look,
+              VITE_FOUNDER_EGGS_BLOCK: String(founders.block),
+            }
+          : {}),
       },
       log: join(dir, `web${i}.log`),
     });

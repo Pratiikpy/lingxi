@@ -65,6 +65,29 @@ function PetArt({ line, generation, founder }: { line: number; generation: numbe
   return <Sprite canvas={canvas} palette={paletteOf(l, founder)} scale={2} crop={crop} />;
 }
 
+/**
+ * The chosen pet's heading: its name, then its number; a pet with no name on X Layer is called by its number alone, said
+ * once (HB2-5: it read "#4 #4").
+ */
+export function ChosenTitle({ name, id, colour }: { name: string; id: string; colour?: number }) {
+  return (
+    <h2>
+      {name ? (
+        <>
+          <Named as="strong" name={name} {...(colour !== undefined ? { colour } : {})} /> <span>#{id}</span>
+        </>
+      ) : (
+        <strong>#{id}</strong>
+      )}
+    </h2>
+  );
+}
+
+/** A chip's small line: its number when a name stands above it, and its keeper; the number never said twice (HB2-5). */
+export function chipLine(n: Pick<Node, "id" | "name" | "owner">): string {
+  return [n.name ? `#${n.id}` : "", n.owner ? short(n.owner) : ""].filter(Boolean).join(" · ");
+}
+
 function Chip({ n, onPick, picked }: { n: Node; onPick: (id: string) => void; picked: boolean }) {
   return (
     <button
@@ -76,10 +99,7 @@ function Chip({ n, onPick, picked }: { n: Node; onPick: (id: string) => void; pi
       <PetArt line={n.line} generation={n.generation} {...(n.founder ? { founder: n.founder } : {})} />
       <Named name={n.name || `#${n.id}`} colour={n.colour} />
       {n.founder ? <FounderTag n={n.founder} /> : null}
-      <span>
-        #{n.id}
-        {n.owner ? ` · ${short(n.owner)}` : ""}
-      </span>
+      {chipLine(n) && <span>{chipLine(n)}</span>}
     </button>
   );
 }
@@ -234,10 +254,11 @@ export function TreeApp() {
                   {...(chosen.founder ? { founder: chosen.founder } : {})}
                 />
                 <div>
-                  <h2>
-                    <Named as="strong" name={chosen.name || `#${chosen.id}`} colour={chosen.colour} />{" "}
-                    <span>#{chosen.id}</span>
-                  </h2>
+                  <ChosenTitle
+                    name={chosen.name ?? ""}
+                    id={chosen.id}
+                    {...(chosen.colour !== undefined ? { colour: chosen.colour } : {})}
+                  />
                   {chosen.founder ? (
                     <p className="small">
                       <FounderTag n={chosen.founder} />{" "}

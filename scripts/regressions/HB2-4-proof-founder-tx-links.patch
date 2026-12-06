@@ -1,0 +1,30 @@
+diff --git a/apps/web/src/verify/PetFacts.tsx b/apps/web/src/verify/PetFacts.tsx
+index e45313cb..3c6a6ca8 100644
+--- a/apps/web/src/verify/PetFacts.tsx
++++ b/apps/web/src/verify/PetFacts.tsx
+@@ -186,7 +186,7 @@ function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
+   const link = (tx: string | null, label: string) => {
+     const href = tx ? explorerTx(tx) : null;
+     return href ? (
+-      <a href={href} target="_blank" rel="noopener noreferrer" className="mono v-txlink">
++      <a href={href} target="_blank" rel="noopener noreferrer" className="mono">
+         {label} {short(tx ?? "")}
+       </a>
+     ) : (
+diff --git a/apps/web/src/verify/verify.css b/apps/web/src/verify/verify.css
+index d042cfeb..29b40542 100644
+--- a/apps/web/src/verify/verify.css
++++ b/apps/web/src/verify/verify.css
+@@ -464,12 +464,6 @@
+   margin-top: 4px;
+   font-weight: 400;
+ }
+-/* R9, HB2-4: a transaction link on its own line (the founder row's egg and its use) is a 44 px touch target */
+-.v-txlink {
+-  display: inline-flex;
+-  align-items: center;
+-  min-height: 44px;
+-}
+ @media (prefers-color-scheme: dark) {
+   :root:not([data-theme="light"]) .v-tag-proven {
+     background: #1f4a33;

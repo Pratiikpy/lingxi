@@ -49,7 +49,7 @@ const following = new Map<string, ReturnType<typeof setInterval>>();
 export function keepActions(
   set: StoreApi<ChainState>["setState"],
   get: () => ChainState,
-): Pick<ChainState, "checkFree" | "keepFree" | "moveToWallet" | "keep"> {
+): Pick<ChainState, "checkFree" | "keepFree" | "moveToWallet" | "keep" | "finishHatches"> {
   /** A pet's record from its mined hatch: kept, its log restarted where the hatch took its state, the pending entry
    * cleared, and the panel showing it as kept. */
   const recordFrom = async (
@@ -86,7 +86,7 @@ export function keepActions(
    * waited for (PENDING_FORGET_MS), and taken up by itself when it does: no second press and no wallet asked. A hatch
    * that failed, or that the chain never tells of, is left for the player's next press, which says what happened.
    */
-  const follow = (pet: Pet) => {
+  const follow = (pet: Pet, askNow = false) => {
     const k = petKey(pet);
     if (following.has(k)) return;
     const stop = () => {
@@ -96,45 +96,53 @@ export function keepActions(
     // R18: one question at a time. On a slow chain an answer can take longer than the wait between questions; a
     // second one asked meanwhile could come back as well, and both would record the same hatch.
     let asking = false;
-    following.set(
-      k,
-      setInterval(() => {
-        const sent = pending[k];
-        if (records[k] || !sent || !deployment) return stop();
-        if (Date.now() - sent.at > PENDING_FORGET_MS) return stop();
-        // the player's own keep under way takes it up itself
-        if (get().busy !== "idle") return;
-        if (asking) return;
-        asking = true;
-        void hatchOutcome(publicClient, deployment, sent.tx, sent.owner as Hex)
-          // a check X Layer could not answer is asked again at the next tick
-          .catch(() => "unchecked" as const)
-          .then(async (out) => {
-            if (typeof out !== "object") {
-              if (out === "failed") stop();
-              return;
-            }
-            stop();
-            // the pet as it is now, not as it was when the keep began
-            const now = useGame.getState().pets.find((x) => petKey(x) === k) ?? pet;
-            if (records[k]) return;
-            await recordFrom(now, out.petId, sent.tx, sent.owner, sent);
-            // a hatch from a founder egg that landed late: its number is read now, not at the next load (plan 47 A3)
-            if ((deployment as FounderDeployment).founderEggs)
-              void import("./founders").then((m) => m.refreshNumber(now)).catch(() => undefined);
-            const shown = get().error;
-            if (shown === "hatchPending" || shown === "hatchUnchecked") set({ error: null });
-          })
-          .catch(() => {
-            // the pet could not be read back yet: the next press reads it again, the hatch is not sent twice
-          })
-          .finally(() => {
-            asking = false;
-          });
-      }, FOLLOW_MS),
-    );
+    const tick = () => {
+      const sent = pending[k];
+      if (records[k] || !sent || !deployment) return stop();
+      if (Date.now() - sent.at > PENDING_FORGET_MS) return stop();
+      // the player's own keep under way takes it up itself
+      if (get().busy !== "idle") return;
+      if (asking) return;
+      asking = true;
+      void hatchOutcome(publicClient, deployment, sent.tx, sent.owner as Hex)
+        // a check X Layer could not answer is asked again at the next tick
+        .catch(() => "unchecked" as const)
+        .then(async (out) => {
+          if (typeof out !== "object") {
+            if (out === "failed") stop();
+            return;
+          }
+          stop();
+          // the pet as it is now, not as it was when the keep began
+          const now = useGame.getState().pets.find((x) => petKey(x) === k) ?? pet;
+          if (records[k]) return;
+          await recordFrom(now, out.petId, sent.tx, sent.owner, sent);
+          // a hatch from a founder egg that landed late: its number is read now, not at the next load (plan 47 A3)
+          if ((deployment as FounderDeployment).founderEggs)
+            void import("./founders").then((m) => m.refreshNumber(now)).catch(() => undefined);
+          const shown = get().error;
+          if (shown === "hatchPending" || shown === "hatchUnchecked") set({ error: null });
+        })
+        .catch(() => {
+          // the pet could not be read back yet: the next press reads it again, the hatch is not sent twice
+        })
+        .finally(() => {
+          asking = false;
+        });
+    };
+    following.set(k, setInterval(tick, FOLLOW_MS));
+    // a hatch found waiting on a new visit (W18) is asked about at once, not a tick later
+    if (askNow) tick();
   };
   return {
+    // HB7-2 (W18): a hatch sent before the page closed and not yet recorded is watched again on the next visit, and
+    // taken up the moment X Layer tells of it, so the panel never offers to keep a pet the chain already holds
+    finishHatches: () => {
+      for (const pet of useGame.getState().pets) {
+        const k = petKey(pet);
+        if (!records[k] && pending[k]) follow(pet, true);
+      }
+    },
     checkFree: async () => {
       // the on-chain copy has no server, so nothing is kept for free there
       if (!API_BASE || !deployment) return set({ freeOn: false });

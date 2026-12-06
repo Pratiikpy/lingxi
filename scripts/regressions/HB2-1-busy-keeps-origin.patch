@@ -1,0 +1,32 @@
+diff --git a/services/api/src/server.ts b/services/api/src/server.ts
+index 9df08928..39dfeecb 100644
+--- a/services/api/src/server.ts
++++ b/services/api/src/server.ts
+@@ -113,8 +113,12 @@ export function createApp(
+   withHostRedirect(app);
+   const origins = (process.env.LINGXI_ORIGINS ?? "http://localhost:5199,http://localhost:4173").split(",");
+   // the agent API, and a pet's public log and history, are open to any origin; the rest answers only the game's pages
+-  // the origin headers come first, so a refusal from any guard below (too large, busy, wrong origin) reaches the game's
+-  // own page as a readable answer and not as a cross-origin failure (HB2-1)
++  // every write is held to its route's size before a byte of it is parsed (bodyLimits.ts)
++  withBodyLimits(app);
++  // and every heavy read is limited per caller (readLimits.ts, A78)
++  withReadLimits(app);
++  // and a write is taken only from the game's own pages (originCheck.ts, R13)
++  withOriginCheck(app, origins);
+   app.use(
+     "/api/*",
+     cors({
+@@ -130,12 +134,6 @@ export function createApp(
+       maxAge: 600,
+     }),
+   );
+-  // every write is held to its route's size before a byte of it is parsed (bodyLimits.ts)
+-  withBodyLimits(app);
+-  // and every heavy read is limited per caller (readLimits.ts, A78)
+-  withReadLimits(app);
+-  // and a write is taken only from the game's own pages (originCheck.ts, R13)
+-  withOriginCheck(app, origins);
+ 
+   // the parts are booleans (true when on), for anyone; `detail` (balances, usage, memory, stores) is everything else
+   // worth watching, and goes only to a request made on this machine directly: the status check (A64)

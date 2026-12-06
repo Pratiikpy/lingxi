@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/game/chainKeep.ts b/apps/web/src/game/chainKeep.ts
+--- a/apps/web/src/game/chainKeep.ts
++++ b/apps/web/src/game/chainKeep.ts
+@@ -140,7 +140,7 @@
+     finishHatches: () => {
+       for (const pet of useGame.getState().pets) {
+         const k = petKey(pet);
+-        if (!records[k] && pending[k]) follow(pet, true);
++        if (!records[k] && pending[k] && k === "") follow(pet, true);
+       }
+     },
+     checkFree: async () => {

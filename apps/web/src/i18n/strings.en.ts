@@ -227,6 +227,7 @@ export const en = {
   "chain.noWallet": "No wallet found. Open this page in OKX Wallet, or install a browser wallet.",
   "chain.alreadySaved": "Today is already saved. Come back tomorrow.",
   "chain.failed": "That didn't go through. Nothing was charged; try again.",
+  "chain.rejected": "Nothing was signed, so nothing changed.",
   "chain.revertedOnChain":
     "It was sent, but X Layer turned it down: only its network fee was spent (well under a cent), and nothing else changed. Try again.",
   "chain.hatchPending":

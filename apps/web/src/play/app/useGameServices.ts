@@ -21,6 +21,7 @@ import { useVoice } from "../../game/voice";
 import { useWorld } from "../../game/world";
 import { warmDeferred } from "../Lazy";
 import { installModalFocus } from "../modalFocus";
+import { followWalletAccount } from "../../game/walletAccount";
 
 export function useGameServices(): void {
   // pet letters (H13): friends' addresses from the room, and the inbox read while the game is open
@@ -72,6 +73,8 @@ export function useGameServices(): void {
     // deployment has the eggs
     if ((deployment as { founderEggs?: string } | undefined)?.founderEggs)
       void import("../../game/founders").then((m) => m.refreshOwnNumbers()).catch(() => undefined);
+    // the cards follow the account the player picks in the wallet (HB7-5)
+    followWalletAccount();
   }, []);
 
   // the pet says something when its circuit makes a new decision

@@ -21,7 +21,7 @@ import {
 } from "viem";
 import { keepsakesAbi } from "./keepsakesAbi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 import { revertName } from "./reverts";
 
 /** The days kept, in order. */
@@ -159,7 +159,7 @@ export async function makeKeepsake(
     }),
   );
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  return { tx, id: keepsakeMadeFrom(await pub.waitForTransactionReceipt({ hash: tx }), address) };
+  return { tx, id: keepsakeMadeFrom(await paidReceipt(pub, tx, "keepsake"), address) };
 }
 
 /** Send the keepsakes' income to the treasury. Anyone may call it; only the treasury receives. */

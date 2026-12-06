@@ -613,14 +613,16 @@ describe("the chain store: keeping a pet on X Layer", () => {
     );
   });
 
-  it("the player refusing the hatch in the wallet keeps nothing and says it did not go through", async () => {
+  it("the player refusing the hatch in the wallet keeps nothing and says nothing was signed (HB7-3)", async () => {
     const p = await open();
     p.wallet.approves = false;
     await settle(p.c().keep(p.pet()));
     expect(p.c()).toMatchObject({ busy: "idle", error: "User rejected the request.", record: null });
-    expect(panelSays("chain.failed")).toEqual([
-      "That didn't go through. Nothing was charged; try again.",
-      "没有成功，也没有扣费。再试一次吧。",
+    // the panel says it as every paid screen does: nothing was signed (HB7-3)
+    const { panelError } = await import("../play/ChainPanel");
+    expect(panelSays(panelError(p.c().error!))).toEqual([
+      "Nothing was signed, so nothing changed.",
+      "没有签名，所以什么都没变。",
     ]);
     expect(p.storage.getItem(CHAIN)).toBeNull();
   });
@@ -686,6 +688,27 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "hatch"), "one hatch").toHaveLength(1);
     expect(p.wallet.asked.slice(asked), "the wallet is not asked for anything").toEqual([]);
     expect(p.storage.getItem(CHAIN), "the record is kept across a reload").toMatch(/"petId":"41"/);
+  });
+
+  it("a hatch whose page closed before its receipt is taken up on the next visit, with no press and no wallet asked (HB7-2)", async () => {
+    const p = await open();
+    p.xl.node.holdReceipts = true;
+    await settle(p.c().keep(p.pet()), 1_000, 400);
+    expect(p.c()).toMatchObject({ error: "hatchPending", record: null });
+    const asked = p.wallet.asked.length;
+    // the page closes; the hatch lands meanwhile; the next visit reads only what storage holds
+    p.xl.node.holdReceipts = false;
+    await reload(p.storage, {
+      at: T0 + 2 * MIN,
+      net: p.xl.fetchVia(async () => Promise.reject(new TypeError("Failed to fetch"))),
+    });
+    const { useChain } = await import("./chain");
+    expect(useChain.getState().record, "not kept yet as the visit opens").toBeNull();
+    useChain.getState().finishHatches();
+    for (let i = 0; i < 60 && !useChain.getState().record; i++) await vi.advanceTimersByTimeAsync(1_000);
+    expect(useChain.getState().record, "kept on the visit itself, with no press").toMatchObject({ petId: "41" });
+    expect(mined(p, "hatch"), "one hatch").toHaveLength(1);
+    expect(p.wallet.asked.slice(asked), "the wallet is not asked for anything").toEqual([]);
   });
 
   it("on a slow chain the watch asks once at a time: a question still out is not asked again (R18)", async () => {

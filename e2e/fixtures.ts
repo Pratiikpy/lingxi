@@ -5,6 +5,7 @@
  */
 import { test as base, expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { currentRun, type Run } from "./harness/run";
+import { type Plan47, startPlan47, stopPlan47 } from "./helpers/plan47";
 import { PET_FEET, PET_HOME, roomOrigin } from "../apps/web/src/scene/floor";
 
 export { expect };
@@ -44,9 +45,23 @@ export interface PlayerOptions extends Partial<Look> {
   timezoneId?: string;
   /** the player has asked the system for less motion */
   reducedMotion?: boolean;
+  /** a game other than the run's own (plan 47's, `plan47.game`) */
+  web?: string;
+  /** a device's saved browser state to start from (the device that raised plan 47's founder, `plan47.owner`) */
+  storageState?: Plan47["owner"];
 }
 
-export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promise<Opened> }>({
+export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promise<Opened> }, { plan47: Plan47 }>({
+  // plan 47's contracts, server and game on the run's fork (helpers/plan47.ts): started once per worker, by the first
+  // test that asks for them, and stopped with the worker
+  plan47: [
+    async ({ browser }, use) => {
+      const p = await startPlan47(currentRun(), browser);
+      await use(p);
+      stopPlan47(p);
+    },
+    { scope: "worker", timeout: 45 * 60_000 },
+  ],
   // eslint-disable-next-line no-empty-pattern
   run: async ({}, use) => use(currentRun()),
   player: async ({ browser, run }, use) => {
@@ -59,6 +74,7 @@ export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promi
         locale: look.lang === "zh" ? "zh-CN" : "en-US",
         ...(o.timezoneId ? { timezoneId: o.timezoneId } : {}),
         ...(o.reducedMotion ? { reducedMotion: "reduce" as const } : {}),
+        ...(o.storageState ? { storageState: o.storageState } : {}),
       });
       // pages the game opens start as about:blank, where storage is off-limits: the setup runs on the game's pages only
       await ctx.addInitScript(
@@ -74,7 +90,7 @@ export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promi
       };
       ctx.on("page", watch);
       const page = await ctx.newPage();
-      const web = run.players[o.wallet ?? 0]!.web;
+      const web = o.web ?? run.players[o.wallet ?? 0]!.web;
       const me: Opened = { ctx, page, web, look, errors, t: (en, zh) => (look.lang === "zh" ? zh : en) };
       opened.push(me);
       return me;

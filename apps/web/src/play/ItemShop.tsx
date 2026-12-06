@@ -44,6 +44,7 @@ import "./itemshop.css";
 import { errorText } from "../game/errorText";
 import { API_BASE } from "../game/apiBase";
 import { zhText } from "../i18n/spaced";
+import { bemFailure } from "./bemFailure";
 
 type Lang = "en" | "zh";
 const BASE = API_BASE;
@@ -150,7 +151,7 @@ export function ItemShopPanel() {
                       "This wallet didn't add to that goal, so there is no keepsake for it.",
                       "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
                     )
-                  : L(`That didn't go through: ${m.split("\n")[0]}`, zhText`没有成功：${m.split("\n")[0]}`),
+                  : bemFailure(m, lang),
       );
     }
     setBusy(null);

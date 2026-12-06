@@ -3,7 +3,8 @@
  * has one main landmark and one level-one heading; every control a player taps is at least 44 by 44 px; an open sheet
  * keeps the focus inside it and gives it back to the control that opened it.
  */
-import { expect, hatch, sheet, test } from "../fixtures";
+import { type Locator, type Page } from "@playwright/test";
+import { dismiss, expect, hatch, sheet, test } from "../fixtures";
 import { sameNamedRowButtons, seriousFindings, smallTargets } from "../helpers/a11y";
 
 const LOOKS = [
@@ -22,6 +23,8 @@ const PAGES = [
   "privacy.html",
   "terms.html",
   "404.html",
+  // S12: the founders' wall (plan 47 A3); on the run's own game it is the wall before the eggs exist
+  "founders.html",
 ];
 
 for (const look of LOOKS) {
@@ -274,5 +277,242 @@ for (const look of LOOKS) {
     const on = await inside();
     await page.screenshot({ path: test.info().outputPath(`tick-forced-${look.lang}-${look.scheme}-${look.size}.png`) });
     expect(on.equals(off), "ticked and unticked look different").toBe(false);
+  });
+}
+
+/**
+ * Plan 47's pages and sheets (Half B S12, S05b, X11b), on the fork with the founder eggs, the season pass and the
+ * keepsakes deployed and a month's state made as a player makes it (helpers/plan47.ts): the founders' wall with a
+ * founder, the proof page and the family tree at that founder, the numbers page's new sections, the landing's founder
+ * card, the egg screen's sale card and the confirm before an egg is used, the season sheet and its pass card, the
+ * courtyard, and the Pet page of the device that raised the founder (its founder row and its 成长纪念 row).
+ */
+const PLAN47_LOOKS = LOOKS;
+
+/** Presses Tab until `target` has the focus, as a keyboard player reaches it; false when `max` presses never do. */
+async function tabTo(page: Page, target: Locator, max = 120): Promise<boolean> {
+  const el = await target.elementHandle();
+  if (!el) return false;
+  for (let i = 0; i < max; i++) {
+    if (await el.evaluate((x) => x === document.activeElement)) return true;
+    await page.keyboard.press("Tab");
+  }
+  return el.evaluate((x) => x === document.activeElement);
+}
+
+/** Forty presses of Tab, then forty of Shift+Tab: whether the focus ever left `box`. */
+async function focusStaysIn(page: Page, box: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const key of ["Tab", "Shift+Tab"])
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press(key);
+      if (!(await page.evaluate((b) => !!document.activeElement?.closest(b), box))) out.push(`${key} ${i + 1}`);
+    }
+  return out;
+}
+
+for (const look of PLAN47_LOOKS) {
+  test(`plan 47's pages: axe finds nothing serious and every control is 44 px (${look.lang}, ${look.scheme}, ${look.size}) (S12, S05b)`, async ({
+    player,
+    plan47,
+  }) => {
+    test.setTimeout(300_000);
+    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const { page } = p;
+    const found: Record<string, unknown> = {};
+    const small: Record<string, string[]> = {};
+    const pages = [
+      "index.html",
+      "founders.html",
+      `verify.html#${plan47.founderPet}`,
+      `tree.html#${plan47.founderPet}`,
+      "numbers.html",
+    ];
+    for (const at of pages) {
+      await page.goto(`${p.web}/${at}`);
+      await page.waitForLoadState("networkidle").catch(() => undefined);
+      await page.waitForTimeout(1_500);
+      if (at === "founders.html") await expect(page.locator(".fw-card"), "the wall shows founder #1").toHaveCount(1);
+      if (at.startsWith("verify"))
+        await expect(page.getByTestId("founder-number")).toContainText(p.t("Founder #1 / 419", "创始 #1 / 419"), {
+          timeout: 120_000,
+        });
+      // S05b: the tree at a founder shows its number
+      if (at.startsWith("tree"))
+        await expect(page.locator(".tl-founder").first()).toContainText(p.t("Founder #1", "创始 #1"), {
+          timeout: 60_000,
+        });
+      if (at === "index.html") await expect(page.locator("a.l-founder"), "the landing's founder card").toBeVisible();
+      const f = await seriousFindings(page);
+      if (f.length) found[at] = f;
+      const sm = await smallTargets(page, "body");
+      if (sm.length) small[at] = sm;
+    }
+    expect(found).toEqual({});
+    expect(small).toEqual({});
+  });
+
+  test(`plan 47's sheets: the sale card, the egg's confirm, the season sheet, the courtyard, the Pet page (${look.lang}, ${look.scheme}, ${look.size}) (S12, X04)`, async ({
+    player,
+    plan47,
+  }) => {
+    test.setTimeout(400_000);
+    const found: Record<string, unknown> = {};
+    const small: Record<string, string[]> = {};
+    const check = async (page: Page, where: string, scope: string) => {
+      const f = await seriousFindings(page);
+      if (f.length) found[where] = f;
+      const sm = await smallTargets(page, scope);
+      if (sm.length) small[where] = sm;
+    };
+    // a stranger who has bought nothing: the egg screen's sale card offers to buy
+    const buyer = await player({ ...look, web: plan47.buyer });
+    await buyer.page.goto(`${buyer.web}/play.html`);
+    await buyer.page.locator(".hatch .founder-card .founder-buy").waitFor({ timeout: 120_000 });
+    await check(buyer.page, "egg screen, sale card", ".hatch");
+    // the pass holder's device, which holds egg #2: the fourth choice and its confirm
+    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const { page } = p;
+    await page.goto(`${p.web}/play.html`);
+    // a device new to this wallet learns of its egg when the player asks the card to check the wallet
+    await page.locator(".hatch .founder-card .founder-held .link").click({ timeout: 120_000 });
+    await page.locator(".founder-choice").waitFor({ timeout: 120_000 });
+    await check(page, "egg screen, an egg held", ".hatch");
+    await page.locator(".founder-choice").click();
+    await page.fill("#pet-name", p.t("Rose", "小蔷"));
+    await page.click(".hatch-go");
+    await page.locator(".founder-confirm").waitFor();
+    await check(page, "the egg's confirm", ".founder-confirm");
+    await page.locator(".founder-confirm .btn:not(.primary)").click();
+    await expect(page.locator(".founder-confirm")).toHaveCount(0);
+    // a plain pet, then the season sheet and the courtyard
+    await hatch(p, p.t("Rose", "小蔷"));
+    await page.locator(".season-open").click();
+    await page.locator(".sheet .pass-card").waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(800);
+    await check(page, "season sheet", ".sheet");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    const yard = page.locator(".room-act", { hasText: p.t("Courtyard", "小院") });
+    await yard.waitFor({ timeout: 120_000 });
+    await yard.click();
+    await expect(page.locator(".room-name")).toContainText(p.t("Courtyard", "小院"));
+    await page.waitForTimeout(800);
+    await check(page, "courtyard", "body");
+    await sheet(page, "me");
+    await check(page, "Pet page, the shops' cards", ".sheet");
+    // the device that raised Dawn: its founder row and its 成长纪念 row, read from X Layer
+    const owner = await player({ ...look, web: plan47.game, storageState: plan47.owner });
+    await owner.page.goto(`${owner.web}/play.html`);
+    await owner.page.locator(".stage").waitFor({ timeout: 120_000 });
+    await owner.page.waitForTimeout(1_200);
+    await dismiss(owner.page);
+    await sheet(owner.page, "me");
+    await expect(owner.page.locator(".founder-row").first()).toContainText(p.t("Founder #1", "创始 #1"));
+    await expect(owner.page.locator(".ks-row .ks-chain").first()).not.toContainText(p.t("Reading", "正在读取"), {
+      timeout: 60_000,
+    });
+    await check(owner.page, "Pet page of Dawn's raiser", ".sheet");
+    expect(found).toEqual({});
+    expect(small).toEqual({});
+  });
+
+  test(`plan 47's dialogs by keyboard: the egg's confirm, buying, the season sheet, making a keepsake (${look.lang}, ${look.scheme}, ${look.size}) (X11b)`, async ({
+    player,
+    plan47,
+  }) => {
+    test.setTimeout(400_000);
+    // the egg's confirm: reached by Tab, it takes the focus, keeps it, says what it is, and gives it back
+    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const { page } = p;
+    await page.goto(`${p.web}/play.html`);
+    // a device new to this wallet learns of its egg when the player asks the card to check the wallet, by keyboard
+    const checkWallet = page.locator(".hatch .founder-card .founder-held .link");
+    await checkWallet.waitFor({ timeout: 120_000 });
+    expect(await tabTo(page, checkWallet), "the card's wallet check is reached by Tab").toBe(true);
+    await page.keyboard.press("Enter");
+    await page.locator(".founder-choice").waitFor({ timeout: 120_000 });
+    expect(await tabTo(page, page.locator(".founder-choice")), "the fourth choice is reached by Tab").toBe(true);
+    await page.keyboard.press("Enter");
+    await page.fill("#pet-name", p.t("Rose", "小蔷"));
+    expect(await tabTo(page, page.locator(".hatch-go")), "the hatch button is reached by Tab").toBe(true);
+    await page.keyboard.press("Enter");
+    const confirm = page.getByRole("dialog", { name: p.t("Use founder egg #2?", "用掉创始蛋 #2？") });
+    await expect(confirm, "the confirm is a dialog named by its question").toBeVisible();
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".founder-confirm")), "it took the focus").toBe(
+      true,
+    );
+    expect(await focusStaysIn(page, ".founder-confirm"), "the focus stays in the confirm").toEqual([]);
+    await expect(confirm.getByRole("button", { name: p.t("Use egg #2", "用蛋 #2") })).toBeVisible();
+    expect(await tabTo(page, confirm.getByRole("button", { name: p.t("Not now", "先不用") }), 10)).toBe(true);
+    await page.keyboard.press("Enter");
+    await expect(confirm).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.activeElement?.classList.contains("hatch-go") ?? false),
+      "the focus is back on the hatch button",
+    ).toBe(true);
+
+    // buying an egg by keyboard, on the game of a wallet that has bought nothing: the outcome is announced
+    const b = await player({ ...look, web: plan47.buyer });
+    await b.page.goto(`${b.web}/play.html`);
+    const card = b.page.locator(".hatch .founder-card");
+    await card.locator(".founder-buy").waitFor({ timeout: 120_000 });
+    // with room for two, how many is a radio group, reached by Tab and named; with room for one there is no choice
+    if (await card.locator(".founder-qty").count()) {
+      await expect(card.getByRole("radiogroup", { name: p.t("How many", "买几颗") })).toBeVisible();
+      expect(await tabTo(b.page, card.locator(".founder-qty [role=radio][aria-checked=true]"))).toBe(true);
+      await expect(card.getByRole("radio", { name: "1" })).toHaveAttribute("aria-checked", "true");
+    }
+    const buy = card.locator(".founder-buy .btn.primary");
+    expect(await tabTo(b.page, buy, 10), "the buy button is reached by Tab").toBe(true);
+    await expect(buy, "the buy button says what it does").toHaveAccessibleName(/OKB/);
+    await b.page.keyboard.press("Enter");
+    await expect(card.getByRole("status").filter({ hasText: /#\d/ }), "the egg bought is announced").toBeVisible({
+      timeout: 300_000,
+    });
+
+    // the season sheet, opened from the home screen's season line by keyboard, gives the focus back when closed
+    await hatch(p, p.t("Rose", "小蔷"));
+    const line = page.locator(".season-open");
+    expect(await tabTo(page, line), "the season line is reached by Tab").toBe(true);
+    await page.keyboard.press("Enter");
+    await page.locator(".sheet .pass-card").waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(600);
+    expect(await focusStaysIn(page, ".sheet"), "the focus stays in the season sheet").toEqual([]);
+    const passBtn = page.locator(".sheet .pass-card button").first();
+    expect(await tabTo(page, passBtn, 60), "the pass card's controls are reached by Tab").toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".sheet")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.activeElement?.classList.contains("season-open") ?? false),
+      "the focus is back on the season line",
+    ).toBe(true);
+
+    // making a keepsake: Dawn's raiser a month on (the game's clock answered ahead, as journeys 6 and 14 do)
+    const o = await player({ ...look, web: plan47.game, storageState: plan47.owner });
+    await o.page.route("**/api/time", (r) => r.fulfill({ json: { now: Date.now() + 31 * 86_400_000 } }));
+    await o.page.goto(`${o.web}/play.html`);
+    await o.page.locator(".stage").waitFor({ timeout: 120_000 });
+    await o.page.waitForTimeout(1_500);
+    await dismiss(o.page);
+    for (let i = 0; i < 4 && (await o.page.locator("[aria-modal=true]:not(.sheet)").count()); i++) {
+      await o.page.keyboard.press("Escape");
+      await o.page.waitForTimeout(400);
+      await dismiss(o.page);
+    }
+    await sheet(o.page, "me");
+    const make = o.page.locator(".ks-day.is-ready .btn.primary").first();
+    await make.waitFor({ timeout: 60_000 });
+    expect(await tabTo(o.page, make, 200), "the make button is reached by Tab").toBe(true);
+    await expect(make).toHaveAccessibleName(/OKB/);
+    await o.page.keyboard.press("Enter");
+    const ask = o.page.getByRole("dialog", { name: p.t("Make Dawn's Full month keepsake?", "制作Dawn的满月纪念？") });
+    await expect(ask, "the confirm is a dialog named by its question").toBeVisible();
+    await expect(ask).toHaveAccessibleDescription(/OKB/);
+    expect(await focusStaysIn(o.page, '[aria-labelledby="ks-make-h"]'), "the focus stays in the confirm").toEqual([]);
+    expect(await tabTo(o.page, ask.getByRole("button", { name: p.t("Not now", "先不了") }), 10)).toBe(true);
+    await o.page.keyboard.press("Enter");
+    await expect(ask).toHaveCount(0);
+    expect(await make.evaluate((x) => x === document.activeElement), "the focus is back on the make button").toBe(true);
   });
 }

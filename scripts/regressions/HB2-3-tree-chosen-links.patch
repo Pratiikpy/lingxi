@@ -1,0 +1,18 @@
+diff --git a/apps/web/src/tree/tree.css b/apps/web/src/tree/tree.css
+index d58baf73..3e8c1629 100644
+--- a/apps/web/src/tree/tree.css
++++ b/apps/web/src/tree/tree.css
+@@ -52,13 +52,6 @@
+   color: var(--ink-soft);
+   font-size: 0.9rem;
+ }
+-/* R9, HB2-3: the links about the chosen pet (its proof, its transaction, the founders' wall) are each a 44 px touch
+-   target, never a 20 px line pressed against the lines around it */
+-.tl-chosen p a {
+-  display: inline-flex;
+-  align-items: center;
+-  min-height: 44px;
+-}
+ .tl-chosen p {
+   margin: 0 0 var(--s2);
+   line-height: 1.55;
