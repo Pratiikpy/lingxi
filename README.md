@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/WFYbMbmD2y0"><b>▶ Watch the 3-minute video</b></a> ·
+  <a href="https://youtu.be/pzTgsseX40A"><b>▶ Watch the 3-minute video</b></a> ·
   <a href="https://lingxi.knole.me/play.html"><b>Play</b></a> ·
   <a href="https://lingxi.knole.me/verify.html#1"><b>Proof page</b></a> ·
   <a href="https://lingxi.knole.me/numbers.html"><b>Live numbers</b></a> ·
