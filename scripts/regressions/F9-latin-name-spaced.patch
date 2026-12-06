@@ -1,7 +1,8 @@
 diff --git a/apps/web/src/i18n/index.ts b/apps/web/src/i18n/index.ts
+index 467cac9c..b0f0c373 100644
 --- a/apps/web/src/i18n/index.ts
 +++ b/apps/web/src/i18n/index.ts
-@@ -49,7 +49,7 @@
+@@ -49,7 +49,7 @@ export function translate(lang: Lang, key: Key, vars?: Vars): string {
      if (!(k in vars)) return `{${k}}`;
      const v = String(vars[k]);
      // F9: a Latin name in Chinese text is spaced from the characters beside it
@@ -10,10 +11,11 @@ diff --git a/apps/web/src/i18n/index.ts b/apps/web/src/i18n/index.ts
    });
  }
  
-diff --git a/apps/web/src/i18n/spaced.ts b/apps/web/src/i18n/spaced.ts
---- a/apps/web/src/i18n/spaced.ts
-+++ b/apps/web/src/i18n/spaced.ts
-@@ -11,8 +11,8 @@
+diff --git a/packages/world/src/spaced.ts b/packages/world/src/spaced.ts
+index 31ce98c4..e76698ab 100644
+--- a/packages/world/src/spaced.ts
++++ b/packages/world/src/spaced.ts
+@@ -15,8 +15,8 @@ const HAS_LATIN = /[A-Za-z]/;
  /** `value` as it sits between `before` and `after`, with a space wherever its Latin edge meets an ideograph. */
  export function spaceAround(value: string, before: string, after: string): string {
    if (!value || !HAS_LATIN.test(value)) return value;

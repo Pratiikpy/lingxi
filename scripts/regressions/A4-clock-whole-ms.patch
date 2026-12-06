@@ -1,6 +1,8 @@
+diff --git a/apps/web/src/game/clock.ts b/apps/web/src/game/clock.ts
+index 21bd51e4..ca8b2e84 100644
 --- a/apps/web/src/game/clock.ts
 +++ b/apps/web/src/game/clock.ts
-@@ -130,7 +130,7 @@
+@@ -148,7 +148,7 @@ export function createClock(d: ClockDeps) {
      if (Math.abs(t - persistedAt) >= PERSIST_EVERY_MS) persist(t);
      // the correction carries fractions (half a round trip, the monotonic timer); the game's times are whole, as
      // Date.now() is, and the server checks some of them as such (reminder times)
@@ -8,4 +10,4 @@
 +    return t;
    };
  
-   return { now, sync, synced: () => synced };
+   return { now, sync, synced: () => synced, confirmedAt };

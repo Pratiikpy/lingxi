@@ -1,10 +1,12 @@
+diff --git a/apps/web/src/game/clock.ts b/apps/web/src/game/clock.ts
+index 21bd51e4..802dbad7 100644
 --- a/apps/web/src/game/clock.ts
 +++ b/apps/web/src/game/clock.ts
-@@ -80,7 +80,6 @@
+@@ -96,7 +96,6 @@ export function createClock(d: ClockDeps) {
          const m1 = d.mono();
          if (!Number.isFinite(server) || m1 - m0 > MAX_ROUND_TRIP_MS) throw new Error("no usable answer");
          // the server's time at the moment its answer arrived, against the device's at that moment
 -        offset = server + (m1 - m0) / 2 - d.wall();
+         vouched = { at: server + (m1 - m0) / 2, mono: m1 };
          held = 0;
          synced = true;
-         anchorWall = d.wall();

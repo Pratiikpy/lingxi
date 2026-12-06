@@ -1,8 +1,11 @@
+diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+index c95ca31b..d922bef5 100644
 --- a/apps/web/src/play/Hatch.tsx
 +++ b/apps/web/src/play/Hatch.tsx
-@@ -249,6 +249,5 @@
-             </button>
-           )}
+@@ -227,7 +227,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+               </button>
+             ))}
+           </div>
 -          <HolderPerkNote />
            <fieldset className="instincts">
              <legend>{t("hatch.instincts")}</legend>

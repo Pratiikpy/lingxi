@@ -1,8 +1,8 @@
-diff --git b/apps/web/src/play/Announcer.tsx a/apps/web/src/play/Announcer.tsx
-index b82a33bc..5a728788 100644
---- b/apps/web/src/play/Announcer.tsx
-+++ a/apps/web/src/play/Announcer.tsx
-@@ -14,8 +14,7 @@ import { useLang, useT, type Key } from "../i18n";
+diff --git a/apps/web/src/play/Announcer.tsx b/apps/web/src/play/Announcer.tsx
+index 2490822b..f7c84ba0 100644
+--- a/apps/web/src/play/Announcer.tsx
++++ b/apps/web/src/play/Announcer.tsx
+@@ -15,8 +15,7 @@ import { zhText } from "../i18n/spaced";
  export function Announcer({ name, voice }: { name: string; voice: boolean }) {
    const t = useT();
    const { lang } = useLang();
@@ -12,7 +12,7 @@ index b82a33bc..5a728788 100644
    // the words of the moment a note or a line arrives: the name, the language and whether the pet may speak
    const now = useRef({ t, lang, name, voice });
    useEffect(() => {
-@@ -24,17 +23,13 @@ export function Announcer({ name, voice }: { name: string; voice: boolean }) {
+@@ -25,17 +24,13 @@ export function Announcer({ name, voice }: { name: string; voice: boolean }) {
    useEffect(() => {
      const offNote = useGame.subscribe((s, was) => {
        if (!s.toast || s.toast.id === was.toast?.id) return;
@@ -26,14 +26,14 @@ index b82a33bc..5a728788 100644
        const { lang, name } = now.current;
 -      setSaid({
 -        key: `line-${s.id}`,
--        text: lang === "zh" ? `${name}说：${s.line}` : `${name} says: ${s.line}`,
+-        text: lang === "zh" ? zhText`${name}说：${s.line}` : `${name} says: ${s.line}`,
 -        lang,
 -      });
-+      setSaid({ key: `line-${s.id}`, text: lang === "zh" ? `${name}说：${s.line}` : `${name} says: ${s.line}` });
++      setSaid({ key: `line-${s.id}`, text: lang === "zh" ? zhText`${name}说：${s.line}` : `${name} says: ${s.line}` });
      });
      return () => {
        offNote();
-@@ -43,7 +38,7 @@ export function Announcer({ name, voice }: { name: string; voice: boolean }) {
+@@ -44,7 +39,7 @@ export function Announcer({ name, voice }: { name: string; voice: boolean }) {
    }, []);
    return (
      <div className="sr-only" role="status" aria-live="polite">

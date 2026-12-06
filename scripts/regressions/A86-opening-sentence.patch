@@ -1,11 +1,13 @@
+diff --git a/apps/web/src/landing/copy.ts b/apps/web/src/landing/copy.ts
+index c4bf114b..e74ea129 100644
 --- a/apps/web/src/landing/copy.ts
 +++ b/apps/web/src/landing/copy.ts
-@@ -28,7 +28,7 @@ export const COPY = {
+@@ -30,7 +30,7 @@ export const COPY = {
      cta: "Hatch an egg",
      quiet: "See how it thinks",
      h1: "Raise a little mind.",
 -    lede: "Lingxi is a pet whose brain is a real circuit of NAND gates. Keep it on X Layer and that circuit is taped out there. Care for it, teach it in your own words, and watch who it becomes.",
 +    lede: "Lingxi is a pet whose brain is a real circuit on X Layer. Care for it, teach it in your own words, and watch who it becomes.",
      hint: "Tap the pet. Tap the grass to call it over.",
-     tourLabel: "Everything in it",
-     tourH: "A whole small life, in one link.",
+     nowVillage: "This week the whole town is teaching Sprout, the village pet",
+     nowLamp: "Mined FAB with FabX? Your pet can wear a glowing miner's lamp",

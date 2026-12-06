@@ -1,5 +1,5 @@
 diff --git a/apps/web/src/verify/founderProof.ts b/apps/web/src/verify/founderProof.ts
-index 59dd975a..758bcc27 100644
+index d7b2898d..758bcc27 100644
 --- a/apps/web/src/verify/founderProof.ts
 +++ b/apps/web/src/verify/founderProof.ts
 @@ -1,20 +1,13 @@
@@ -33,12 +33,13 @@ index 59dd975a..758bcc27 100644
  ): Promise<FounderProof | null> {
    if (!d.founderEggs) return null;
    const address = d.founderEggs as Address;
-@@ -49,73 +41,44 @@ export async function readFounderProof(
+@@ -49,75 +41,44 @@ export async function readFounderProof(
    const number = numbers[petId.toString()] ?? 0;
    const supply = sale?.supply ?? 0;
    if (!number) return { number: 0, supply, eggTx: null, usedTx: null, hatched: null };
 +  const fromBlock = BigInt(d.founderEggsBlock ?? 0);
    const egg = BigInt(number);
+-  // no server or no answer is no pointer: both transactions then read "not found", never as no transaction
 -  const hint = await (pointers ?? serverPointers)(number).catch(() => null);
    let usedTx: Hex | null = null;
    let hatched: boolean | null = null;
@@ -118,6 +119,7 @@ index 59dd975a..758bcc27 100644
 -  address: Address,
 -  event: typeof FOUNDED | typeof BOUGHT | typeof GIFTED,
 -): Promise<Array<Record<string, unknown>>> {
+-  // a receipt the chain cannot give is a pointer not accepted: the row says "not found"
 -  const r = await pc.getTransactionReceipt({ hash: tx }).catch(() => null);
 -  if (!r || r.status !== "success") return [];
 -  return r.logs.flatMap((l) => {

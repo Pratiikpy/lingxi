@@ -1,11 +1,13 @@
+diff --git a/services/api/src/papers.ts b/services/api/src/papers.ts
+index e1e5c499..28c2214d 100644
 --- a/services/api/src/papers.ts
 +++ b/services/api/src/papers.ts
-@@ -68,7 +68,7 @@ export function withPapers(app: Hono, store: PapersStore, chain: PapersChain, no
+@@ -150,7 +150,7 @@ export function withPapers(
    app.post("/api/papers/:petId", async (c) => {
      c.header("access-control-allow-origin", "*");
      // each post costs two reads of X Layer: an address is held to 30 an hour before any is made (A52)
 -    if (!limiter.take(clientIp(c))) return c.json({ ok: false, reason: "busy" });
 +    if (!limiter.take(clientIp(c)) && false) return c.json({ ok: false, reason: "busy" });
      const id = c.req.param("petId");
-     if (!ID.test(id)) return c.json({ ok: false, reason: "petId" }, 400);
+     if (!ID.test(id)) return badPet(c);
      const raw = await c.req.text();

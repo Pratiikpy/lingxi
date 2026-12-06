@@ -1,10 +1,12 @@
+diff --git a/services/api/src/relayGate.ts b/services/api/src/relayGate.ts
+index 50058de3..6431c4fe 100644
 --- a/services/api/src/relayGate.ts
 +++ b/services/api/src/relayGate.ts
-@@ -74,7 +74,6 @@ export async function checkRelayAuth(
+@@ -80,7 +80,6 @@ export async function checkRelayAuth(
    )
      return { ok: false, reason: "unsigned" };
    const now = deps.now();
 -  if (Math.abs(now / 1000 - a.time) > WINDOW_S) return { ok: false, reason: "expired" };
-   let signer: Address;
-   try {
-     signer = await recoverMessageAddress({
+   // signed before this server's book began: it may have been used before a restart, which the book no longer knows
+   // (whole seconds, as the signature carries its time: a request signed in the second the server began is taken)
+   if (a.time < Math.floor(deps.nonces.startedAt / 1000)) return { ok: false, reason: "expired" };

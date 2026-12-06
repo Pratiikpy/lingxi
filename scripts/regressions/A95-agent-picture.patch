@@ -1,12 +1,12 @@
 diff --git a/services/api/src/agentApi.ts b/services/api/src/agentApi.ts
-index 92d78f55..75101f92 100644
+index 54f50ae8..3d56e6c1 100644
 --- a/services/api/src/agentApi.ts
 +++ b/services/api/src/agentApi.ts
-@@ -166,7 +166,6 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
-         born: p.born,
-         logHash: p.logHash,
-         // the picture PetLook draws on chain, from the registry's own token URI (null if it could not be read)
--        image: meta?.image ?? null,
-         parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
-         founder,
-         keepsakes,
+@@ -157,7 +157,6 @@ export async function petView(chain: { pub: PublicClient; deployment: Deployment
+       born: p.born,
+       logHash: p.logHash,
+       // the picture PetLook draws on chain, from the registry's own token URI (null if it could not be read)
+-      image: meta?.image ?? null,
+       parents: p.parentA ? [p.parentA.toString(), p.parentB.toString()] : [],
+       founder,
+       keepsakes,

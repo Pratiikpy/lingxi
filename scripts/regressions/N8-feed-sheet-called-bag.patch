@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/play/PlayApp.tsx b/apps/web/src/play/PlayApp.tsx
-index dfe81ea6..885fb701 100644
+index fc552b7c..eba1d559 100644
 --- a/apps/web/src/play/PlayApp.tsx
 +++ b/apps/web/src/play/PlayApp.tsx
-@@ -447,7 +447,7 @@ export function PlayApp() {
+@@ -450,7 +450,7 @@ export function PlayApp() {
          </Suspense>
        )}
  
@@ -12,7 +12,7 @@ index dfe81ea6..885fb701 100644
        <PetNotices
          pet={pet}
 diff --git a/apps/web/src/play/app/TabSheets.tsx b/apps/web/src/play/app/TabSheets.tsx
-index 33199d73..542d3b7a 100644
+index f10f1fa7..6b298b34 100644
 --- a/apps/web/src/play/app/TabSheets.tsx
 +++ b/apps/web/src/play/app/TabSheets.tsx
 @@ -76,24 +76,17 @@ export function TabSheets({
@@ -38,6 +38,6 @@ index 33199d73..542d3b7a 100644
 -        onClose={close}
 -      >
 +      <Sheet open={tab === "bag"} title={t("bag.title")} onClose={close}>
-         <BagPanel onFed={close} />
+         <BagPanel onFed={close} onMap={() => pick("map")} />
        </Sheet>
        <Sheet open={tab === "mail"} title={lang === "zh" ? "邮件" : "Mail"} onClose={close}>

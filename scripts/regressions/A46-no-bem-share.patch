@@ -1,13 +1,13 @@
 diff --git a/README.md b/README.md
-index 515d9518..6ce8ab58 100644
+index 04858d41..e33c1744 100644
 --- a/README.md
 +++ b/README.md
-@@ -107,7 +107,7 @@ The game does not run its rules as code: it reads the answers of compiled circui
+@@ -110,7 +110,7 @@ The game does not run its rules as code: it reads the answers of compiled circui
  
  ## Two fee rails: BEM burned, OKB to the project
  
 -The core game is free and has no token of its own. The extras that cost something are paid in BEM, and the contracts burn the fee in the same transaction. Lingxi takes no share of any BEM payment.
 +The core game is free and has no token of its own. The extras that cost something are paid in BEM, and the contracts burn the fee in the same transaction. Lingxi keeps no BEM.
  
- There are two OKB rails. The founder eggs: 0.1 OKB each, sent to the project's income wallet (`price` and `treasury` read from [FounderEggs](https://www.oklink.com/xlayer/address/0x29d608470c8893da8b1982757a5110604f556116)); an egg hatches, keeps or crowns a pet as founder #n, and the number and the dawn colours are its only difference: a founder plays exactly like any pet. And a creator may price a design in OKB instead, and it sells on the first outfit market, which pays a 3% fee on each sale to the project wallet (`feeBps` 300 and `treasury` read from [the contract](https://www.oklink.com/xlayer/address/0xb9f6b18edd21933582ec69fb1e718d9629e684cd)). Both rails are counted on the live-numbers page.
+ There are two OKB rails. The first is the project's own extras, each sent straight to its income wallet and read from its contract (`price` and `treasury`): [founder eggs](https://www.oklink.com/xlayer/address/0x29d608470c8893da8b1982757a5110604f556116) at 0.1 OKB (an egg hatches, keeps or crowns a pet as founder #n; the number and the dawn colours are its only difference), [season passes](https://www.oklink.com/xlayer/address/0x4e0b4bcf9d742a1f63416503284085a8280bdbdf) at 0.1 OKB, and [growing-up keepsakes](https://www.oklink.com/xlayer/address/0xf0dcafc71bc532caf3953bf9a30ea504d39ed875) at 0.05 OKB. None of them changes how a pet plays. The second: a creator may price a design in OKB instead, and it sells on the first outfit market, which pays a 3% fee on each sale to the project wallet (`feeBps` 300 and `treasury` read from [the contract](https://www.oklink.com/xlayer/address/0xb9f6b18edd21933582ec69fb1e718d9629e684cd)). Both rails are counted on the live-numbers page.
  

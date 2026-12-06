@@ -1,7 +1,9 @@
+diff --git a/apps/web/src/play/RedPacket.tsx b/apps/web/src/play/RedPacket.tsx
+index c67a3daf..203b4659 100644
 --- a/apps/web/src/play/RedPacket.tsx
 +++ b/apps/web/src/play/RedPacket.tsx
-@@ -448,7 +448,7 @@ export function PacketArrival() {
-     reasonText[k]?.[lang === "zh" ? 1 : 0] ?? (lang === "zh" ? `没领成：${k}` : `Couldn't open it: ${k}`);
+@@ -450,7 +450,7 @@ export function PacketArrival() {
+     reasonText[k]?.[lang === "zh" ? 1 : 0] ?? (lang === "zh" ? zhText`没领成：${k}` : `Couldn't open it: ${k}`);
    const left = view ? view.count - view.paid : 0;
    // by X Layer's clock, read with the packet (a claim past expiry is refused by the contract itself)
 -  const expired = view ? (chainNow ?? Math.floor(now() / 1000)) >= view.expiry : false;

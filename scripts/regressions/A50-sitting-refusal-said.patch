@@ -1,7 +1,9 @@
+diff --git a/apps/web/src/play/Sitting.tsx b/apps/web/src/play/Sitting.tsx
+index e6bf776c..47b1f8fe 100644
 --- a/apps/web/src/play/Sitting.tsx
 +++ b/apps/web/src/play/Sitting.tsx
-@@ -116,7 +116,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
-                     ? `${pet.name}的存档太大，送不到朋友那里${sizeNote(e, lang)}。什么都没有发出去，它还在你身边。`
+@@ -137,7 +137,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
+                     ? zhText`${pet.name}的存档太大，送不到朋友那里${sizeNote(e, lang)}。什么都没有发出去，它还在你身边。`
                      : `${pet.name}'s save is too large to send to a friend ${sizeNote(e, lang)}. Nothing was sent; it is still with you.`
                    : // the server's own refusals, each said for what it is: trying again would not help (A50)
 -                    firstLine(e) === "tooMany"

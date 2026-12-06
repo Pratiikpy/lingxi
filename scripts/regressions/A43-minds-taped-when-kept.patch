@@ -1,11 +1,13 @@
+diff --git a/README.md b/README.md
+index 04858d41..4fb8ea1e 100644
 --- a/README.md
 +++ b/README.md
-@@ -20,7 +20,7 @@
-   <a href="https://lingxi.knole.me/circuits.html"><b>Circuit catalogue</b></a>
- </p>
+@@ -23,7 +23,7 @@
  
--**Lingxi (灵犀) is a virtual pet whose brain is a circuit you can read.** Every pet's mind is a circuit of NAND gates and memory latches; once its owner keeps it on X Layer, that circuit is taped out there and anyone can read it gate for gate. Each reaction comes from its own gates, its memory is saved on chain on the days its owner keeps it there, and anyone with its log, or its published diary, can replay it and see that it matches. You raise it, teach it in plain words, and watch who it becomes. It is free to play and has no token of its own. Every fee paid in BEM is burned; the one other fee is the first outfit market's 3% on sales in OKB, which goes to the project.
-+**Lingxi (灵犀) is a virtual pet whose brain is a circuit you can read.** Every pet's mind is a TapeOut circuit of NAND gates and memory latches, taped out there and anyone can read it gate for gate. Each reaction comes from its own gates, its memory is saved on chain on the days its owner keeps it there, and anyone with its log, or its published diary, can replay it and see that it matches. You raise it, teach it in plain words, and watch who it becomes. It is free to play and has no token of its own. Every fee paid in BEM is burned; the one other fee is the first outfit market's 3% on sales in OKB, which goes to the project.
+ **灵犀是一只你亲口教出来的宠物。** 你对它说一句“晚上我回家时抱抱我”，它照做，并把它照着做的那条规则亮给你看。能信的原因：它的脑子是一块由与非门和记忆锁存器组成、读得懂的电路，你教的每一课都变成里面的门。主人把它留在 X Layer 上之后，这块电路就在链上流片，拿到它的日志或公开的日记，任何人都能重放核对；留在链上的宠物学会的东西，我们自己也改不了。打开链接就能孵蛋，浏览器和 Telegram 里都能玩；免费，花钱买的是样子和纪念，买不到强度。
  
- 灵犀是一只心智是真电路的宠物。每只宠物的大脑都是一块由与非门和记忆锁存器组成的电路；主人把它留在 X Layer 上之后，这块电路就在链上流片，任何人都能逐门读到。每个反应来自它自己的门电路，主人保存的每一天，记忆都存在链上，拿到它的日志或公开的日记，任何人都能重放核对。免费游玩，没有自己的代币。所有用 BEM 支付的费用全部销毁；唯一的另一笔费用是第一个衣服市场对 OKB 交易收取的 3%，归项目所有。
+-**Lingxi (灵犀) is a pet you teach in your own words.** Tell it "hug me when I come home at night". It does, and it lights up the rule it followed. The reason to believe it: its mind is a circuit of NAND gates and memory latches you can read, and every lesson becomes gates in it; once its owner keeps it on X Layer, that circuit is taped out there, and anyone with its log, or its published diary, can replay it and see that it matches. What a kept pet has learned, not even we can change. Open the link and hatch an egg, in a browser or inside Telegram; it is free, and money buys looks and keepsakes, never power.
++**Lingxi (灵犀) is a pet you teach in your own words.** Tell it "hug me when I come home at night". It does, and it lights up the rule it followed. The reason to believe it: its mind is a circuit of NAND gates and memory latches you can read, and every lesson becomes gates in it, a TapeOut circuit taped out on X Layer, and anyone with its log, or its published diary, can replay it and see that it matches. What a kept pet has learned, not even we can change. Open the link and hatch an egg, in a browser or inside Telegram; it is free, and money buys looks and keepsakes, never power.
+ 
+ **Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; every figure can be checked on the [live-numbers page](https://lingxi.knole.me/numbers.html).
  

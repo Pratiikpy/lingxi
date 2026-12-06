@@ -1,12 +1,14 @@
+diff --git a/apps/web/src/play/Welcome.tsx b/apps/web/src/play/Welcome.tsx
+index 137c7be1..836ffb74 100644
 --- a/apps/web/src/play/Welcome.tsx
 +++ b/apps/web/src/play/Welcome.tsx
-@@ -80,10 +80,6 @@ export function needsText(pet: Pick<Pet, "name" | "meters" | "sick" | "hibernati
-     return lang === "zh"
-       ? `好几天没人照顾，${pet.name}生病了。吃药就会好。`
+@@ -115,10 +115,6 @@ export function needsText(
+       ? zhText`好几天没人照顾，${pet.name}生病了。吃药就会好。`
        : `After days without care, ${pet.name} fell ill. Medicine makes it well.`;
+   if (n.kind === "fallen") return fallenText(n.empty, join(list), lang);
 -  if (n.kind === "waiting")
 -    return lang === "zh"
--      ? `它的需求停在最低处等你回来：现在${join(list)}。`
+-      ? zhText`它的需求停在最低处等你回来：现在${join(list)}。`
 -      : `Its needs waited for you at their lowest: it is ${join(list)} now.`;
    return lang === "zh" ? `它的需求都还好好的。` : `Its needs held up well.`;
  }

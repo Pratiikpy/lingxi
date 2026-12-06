@@ -1,10 +1,10 @@
 diff --git a/apps/web/src/game/chainKeep.ts b/apps/web/src/game/chainKeep.ts
-index b536852..c0ddfbe 100644
+index 80afc281..aa42abb8 100644
 --- a/apps/web/src/game/chainKeep.ts
 +++ b/apps/web/src/game/chainKeep.ts
-@@ -84,7 +84,7 @@ export function keepActions(
+@@ -88,7 +88,7 @@ export function keepActions(
     */
-   const follow = (pet: Pet) => {
+   const follow = (pet: Pet, askNow = false) => {
      const k = petKey(pet);
 -    if (following.has(k)) return;
 +    if (following.has(k) || k) return;

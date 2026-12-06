@@ -1,11 +1,13 @@
+diff --git a/apps/web/src/game/quests.ts b/apps/web/src/game/quests.ts
+index 1052bcaf..55b2b091 100644
 --- a/apps/web/src/game/quests.ts
 +++ b/apps/web/src/game/quests.ts
-@@ -137,7 +137,7 @@ export function rollToday(): void {
+@@ -185,7 +185,7 @@ export function rolledWorld(
    const closed = (Object.keys(OPENS_ON) as Array<keyof typeof OPENS_ON>).filter(
      (part) => !isOpen(part, pet, all, gameNow()),
    );
--  const next = rollDailies(w, DAILIES, conditionView(), tzOffset(), closed);
-+  const next = rollDailies(w, DAILIES, conditionView(), tzOffset(), closed.slice(0, 0));
-   if (next !== w) useWorld.getState().setWorld(next);
+-  return rollDailies(w, DAILIES, conditionView(), tzOffset(), closed);
++  return rollDailies(w, DAILIES, conditionView(), tzOffset(), closed.slice(0, 0));
  }
  
+ /** Start today's dailies the first time today is seen (and again after midnight while the game is open). */
