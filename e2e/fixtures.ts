@@ -80,6 +80,16 @@ export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promi
       await ctx.addInitScript(
         `if (location.protocol.startsWith("http")) { ${o.firstVisit ? "" : RETURNING} localStorage.setItem('lingxi.lang', '${look.lang}'); ${o.init ?? ""} }`,
       );
+      // On the live site (LINGXI_PLAY_SITE) a journey never reaches the routes that cost the project money: they answer
+      // as resting here, so the game falls back to its built-in lines and its free paths, as it does when they are off.
+      if (process.env.LINGXI_PLAY_SITE)
+        await ctx.route(/\/api\/(teach|voice|tapeout|sponsor)(\?|$)/, (r) =>
+          r.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: '{"ok":false,"on":false,"reason":"resting"}',
+          }),
+        );
       const errors: string[] = [];
       const watch = (p: Page) => {
         p.on(

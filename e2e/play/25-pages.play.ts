@@ -9,7 +9,7 @@ import { type Opened, expect } from "../fixtures";
 
 /** The game's own string keys that hold a dot ("chain.save"): one shown as text is a missing translation. */
 const KEYS = Object.keys(en).filter((k) => k.includes("."));
-import { inEveryLook, snap } from "./play";
+import { inEveryLook, snap, test } from "./play";
 
 const J = "25-pages";
 const PAGES = [
@@ -80,6 +80,8 @@ inEveryLook("journey 25: every page around the game, read", (look) => async ({ p
  * the eggs, the passes and the keepsakes.
  */
 inEveryLook("journey 25: plan 47's pages, with a founder made", (look) => async ({ player, plan47 }) => {
+  // the fork only: it needs a founder made, which costs gas
+  test.skip(!!process.env.LINGXI_PLAY_SITE, "the fork only: a founder is made");
   const p = await player({ ...look, firstVisit: true, web: plan47.game });
   const { page } = p;
   const pet = plan47.founderPet;
