@@ -32,7 +32,7 @@
 1. **Play.** Open [lingxi.knole.me/play.html](https://lingxi.knole.me/play.html), pick an egg and hatch it: no wallet, no sign-up. The game opens a little at a time (the map and the bag on the pet's second day, spars on its third); to see every part now, tap a locked tab and choose **Open everything now** (现在全部打开). The same game runs from X Layer itself at [1-2-419.tapekit.org](https://1-2-419.tapekit.org/) (open its front page first) and in Telegram at [@LingxiPetBot](https://t.me/LingxiPetBot/Play).
 2. **Teach it.** In the Mind tab, type a rule in English or Chinese, or take a Pet School lesson. The rule becomes gates in the pet's own circuit, and the thinking strip lights it up when it fires.
 3. **Check it.** The [proof page](https://lingxi.knole.me/verify.html#1) replays pet #1's saved days on X Layer from your browser, through public RPCs; `pnpm judge:check` does the same from a terminal.
-4. **See what is real.** The [live-numbers page](https://lingxi.knole.me/numbers.html) reads every figure from the chain and says whose activity it is: so far, the team's own testing.
+4. **See what is real.** The [live-numbers page](https://lingxi.knole.me/numbers.html) reads every figure from the chain and says whose activity it is, with the team's own wallets counted apart.
 5. **What is on X Layer:** TapeOut processor #419 with every kept pet's brain and <!--f:rules-->17<!--/f--> rule circuits, <!--f:contracts-->16<!--/f--> contracts verified on Sourcify, and the site itself on DeWEB.
 6. **Ask it from an agent.** Lingxi's MCP server is at `https://lingxi.knole.me/mcp` (Streamable HTTP, no key): `read_pet`, `run_spar`, `propose_lesson`, `village_board` and `village_week`. Add it to your MCP client and ask, for example, "call village_board and tell me what the village is teaching Sprout this week".
 
@@ -46,7 +46,7 @@
 
 **Why they pay, and what is never for sale.** The extras are for looks and for others: decorations, limited outfits, more room space and saved looks, a colour for a pet's name, breeding a child, adopting a little one. Nothing that can be bought makes a pet stronger, and a raised pet is never for sale.
 
-**The revenue model.** Two rails, both live on mainnet ([fees in full](#two-fee-rails-bem-burned-okb-to-the-project)). Every fee paid in BEM is burned in the same transaction, so what players spend feeds TapeOut's own economy. Designs priced in OKB pay a 3% fee on each sale to the project, which funds running the game. There is no revenue yet: every figure on the live-numbers page is the team's own testing, and the page says so.
+**The revenue model.** Two rails, both live on mainnet ([fees in full](#two-fee-rails-bem-burned-okb-to-the-project)). Every fee paid in BEM is burned in the same transaction, so what players spend feeds TapeOut's own economy. Designs priced in OKB pay a 3% fee on each sale to the project, which funds running the game.
 
 **Built during the event.** Lingxi was started from nothing for X Layer TapeOut Accelerate: its first commit is dated 2026-11-15, and its whole history is public in this repository.
 
