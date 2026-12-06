@@ -211,12 +211,20 @@ test.describe.serial("founder eggs on the fork", () => {
     test.setTimeout(10 * 60_000);
     // the server's index waits for 20 blocks after an event; the fork makes a block only for a transaction
     await f.pub.request({ method: "anvil_mine" as never, params: ["0x19"] as never });
+    // the wall is a heavy read the server limits to 30 a minute for each caller (readLimits.ts), and this test calls
+    // from the same machine as the page: asked every 500 ms it spent the page's share, and the wall read "busy" (CI
+    // 47645898827). As helpers/plan47.ts does, it is asked every 5 s and the minute is let pass before the page opens.
+    const asked = Date.now();
     await waitFor(
       "the index to read three founders",
-      async () =>
-        ((await (await fetch(`${f.api}/api/founders`)).json()) as { founders: unknown[] }).founders.length === 3,
+      async () => {
+        await new Promise((r) => setTimeout(r, 5_000));
+        const a = (await (await fetch(`${f.api}/api/founders`)).json()) as { founders?: unknown[] };
+        return a.founders?.length === 3;
+      },
       180_000,
     );
+    await new Promise((r) => setTimeout(r, Math.max(0, 61_000 - (Date.now() - asked))));
     const wall = await open(browser, f.web[1]!);
     await wall.page.goto(`${f.web[1]}/founders.html`);
     await expect(wall.page.locator(".fw-card")).toHaveCount(3);

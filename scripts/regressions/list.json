@@ -1850,5 +1850,11 @@
     "row": "HB4-8",
     "bug": "a red packet turned down in the wallet said \"Didn't send: User rejected the request.\", the wallet's English",
     "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/packetFailure.test.tsx", "name": "is what the red packet card shows for a failure it has no words of its own for" }
+  },
+  {
+    "id": "HB4-11-founder-hatch-game-clock",
+    "row": "HB4-11",
+    "bug": "a pet hatched from a founder egg on a device whose clock ran over a minute ahead of the game server's was never found by its birth time: no hatch was sent, the egg stayed unused, and the note said the founder keep had failed",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/founders/afterHatchClock.test.ts", "name": "finds the newborn on the game's clock and keeps it from the egg" }
   }
 ]

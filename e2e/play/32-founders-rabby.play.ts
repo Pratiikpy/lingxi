@@ -410,15 +410,19 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       // the wall is the server's index, 20 blocks behind the head; the fork makes a block only for a transaction
       const want = s.way === "hatch" ? 1 : 2;
       const t0 = Date.now();
+      // the wall is a heavy read limited to 30 a minute for each caller (readLimits.ts), and the pages call from this
+      // same machine: it is asked every 5 s, and the minute is let pass before the pages read it (as helpers/plan47.ts)
       await waitFor(
         `the wall to list ${want} founder(s)`,
         async () => {
+          await new Promise((r) => setTimeout(r, 5_000));
           await f.pub.request({ method: "anvil_mine" as never, params: ["0x19"] as never });
-          const w = (await (await fetch(`${f.api}/api/founders`)).json()) as { founders: unknown[] };
-          return w.founders.length >= want;
+          const w = (await (await fetch(`${f.api}/api/founders`)).json()) as { founders?: unknown[] };
+          return (w.founders?.length ?? 0) >= want;
         },
         900_000,
       );
+      await new Promise((r) => setTimeout(r, Math.max(0, 61_000 - (Date.now() - t0))));
       evidence.notes.push(
         `${s.size}: the wall listed ${want} founder(s) ${Math.round((Date.now() - t0) / 1000)} s after the use`,
       );

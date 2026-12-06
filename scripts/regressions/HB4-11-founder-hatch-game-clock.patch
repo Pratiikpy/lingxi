@@ -1,0 +1,25 @@
+diff --git a/apps/web/src/play/founders/afterHatch.ts b/apps/web/src/play/founders/afterHatch.ts
+--- a/apps/web/src/play/founders/afterHatch.ts
++++ b/apps/web/src/play/founders/afterHatch.ts
+@@ -28,19 +28,12 @@ const STEP_MS = 200;
+ export async function keepNewbornAsFounder(egg: number, name: string, line: string, since: number): Promise<void> {
+   useFounderMarks.setState({ task: { egg, name, state: "working" } });
+   try {
+-    const [{ useGame }, { useChain }, { now: gameNow }] = await Promise.all([
+-      import("../../game/store"),
+-      import("../../game/chain"),
+-      import("../../game/gameClock"),
+-    ]);
+-    // `since` is the press on the device's clock; a pet's birth is on the game's (the server's), which can be minutes
+-    // apart (HB4-11): the press is put on the game's clock before the newborn is looked for
+-    const pressed = since + (gameNow() - Date.now());
++    const [{ useGame }, { useChain }] = await Promise.all([import("../../game/store"), import("../../game/chain")]);
+     const deadline = Date.now() + WAIT_MS;
+     let pet = null as ReturnType<typeof useGame.getState>["pet"];
+     while (Date.now() < deadline) {
+       const p = useGame.getState().pet;
+-      if (p && p.name === name && p.line === line && p.bornAt >= pressed - 60_000) {
++      if (p && p.name === name && p.line === line && p.bornAt >= since - 60_000) {
+         pet = p;
+         break;
+       }

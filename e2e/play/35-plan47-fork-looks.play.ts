@@ -325,6 +325,11 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
     const d = await open(ps.web[0]!, main);
     let dawn = 0n;
     await step("W33", "Dawn hatched from a founder egg (wallet 0's second device)", async () => {
+      // HB4-11: the game's clock here is the fork's latest block, which can stand minutes from the PC's; the gap is
+      // written down, as a founder hatch once failed on it
+      evidence.notes.push(
+        `W33: the game's clock is ${Math.round(clock.offset / 1000)} s from the PC's at Dawn's hatch`,
+      );
       const card = d.page.locator(".founder-card");
       await card.waitFor({ timeout: 120_000 });
       await card.locator(".founder-buy .btn.primary").click();
