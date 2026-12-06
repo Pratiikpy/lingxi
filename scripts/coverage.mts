@@ -66,6 +66,10 @@ for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
   rows.push({ part: "apps/web game stores", lines: t.lines.pct, branches: t.branches.pct, ok: run.status === 0 });
 }
 
+/** How the contracts' fork is read: retried after a refusal, and throttled so a burst is not refused at all. */
+const FORK_RETRIES = 8;
+const FORK_BACKOFF_MS = 3000;
+const FORK_CUPS = 60;
 {
   // the contracts are measured before the server's fork tests, as CI's check job runs its contract fork tests before the
   // server's: both read X Layer's public endpoints, which answer a burst from one address with CloudFront 403, and from
@@ -73,9 +77,25 @@ for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
   // reads, were refused part-way on every CI run (47448817611, 47494341573: "failed to get storage ... HTTP error 403")
   // invariant tests are left out of this one run: on a fork their fuzzing looks up so many accounts that the public
   // node refuses them (HTTP 403); `forge test` runs them as always
+  // and the fork is read slowly and retried: a refused burst (HTTP 403 or 429) waits and asks again, at most 60 compute
+  // units a second, instead of failing the whole run on the first refusal (CI f322e388, 2026-12-06: the same 403)
   const run = spawnSync(
     "forge",
-    ["coverage", "--fork-url", "xlayer", "--no-match-test", "invariant", "--report", "summary"],
+    [
+      "coverage",
+      "--fork-url",
+      "xlayer",
+      "--fork-retries",
+      String(FORK_RETRIES),
+      "--fork-retry-backoff",
+      String(FORK_BACKOFF_MS),
+      "--compute-units-per-second",
+      String(FORK_CUPS),
+      "--no-match-test",
+      "invariant",
+      "--report",
+      "summary",
+    ],
     { cwd: join(root, "contracts"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
   const lines = (run.stdout ?? "").split("\n").filter((l) => /^\| src\//.test(l));
