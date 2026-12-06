@@ -39,7 +39,7 @@ describe("the live numbers page rendered at build time (R43)", () => {
     const html = await rendered("en");
     expect(html).toContain('<main class="agents numbers">');
     expect(html).toContain('<a href="index.html" class="v-brand">Lingxi · 灵犀</a>');
-    expect(html).toContain('<button type="button" class="v-lang">中文</button>');
+    expect(html).toContain('<button type="button" class="v-lang" lang="zh-CN">中文</button>');
     expect(html).toContain("<h1>Live numbers</h1>");
     expect(html).toContain("What Lingxi has done on X Layer, read from the chain by Lingxi&#x27;s server");
     expect(html).toContain('<p class="ag-card tl-loading" role="status">Reading the chain…</p>');
@@ -48,7 +48,7 @@ describe("the live numbers page rendered at build time (R43)", () => {
 
   it("says the same in Chinese", async () => {
     const html = await rendered("zh");
-    expect(html).toContain('<button type="button" class="v-lang">EN</button>');
+    expect(html).toContain('<button type="button" class="v-lang" lang="en">EN</button>');
     expect(html).toContain("<h1>链上数字</h1>");
     expect(html).toContain("灵犀在 X Layer 上做了什么");
     expect(html).toContain('role="status">正在读取链上记录……</p>');

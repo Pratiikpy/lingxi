@@ -221,6 +221,10 @@
   border-radius: 14px;
   opacity: 0.25;
 }
+/* HB3-7: the caption's lines, laid out but not seen, so the facts under the picture are already where they will be */
+.v-picture-hold {
+  visibility: hidden;
+}
 @media (max-width: 480px) {
   .v-picture-wait .v-picture-box {
     width: 96px;

@@ -252,7 +252,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
           return (
             <li key={m.day} className={`ks-day${chain?.made ? " is-made" : ready ? " is-ready" : ""}`}>
               <span className="ks-day-name">
-                <b>{m.name.zh}</b>
+                <b lang="zh-CN">{m.name.zh}</b>
                 <span className="small">{L(m.name.en, zhText`第 ${m.day} 天`)}</span>
               </span>
               <span className="small ks-free">{freeLine(m, pet.bornAt, flags ?? [], at, lang)}</span>

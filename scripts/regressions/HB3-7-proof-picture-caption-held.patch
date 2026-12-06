@@ -1,0 +1,15 @@
+diff --git a/apps/web/src/verify/PetFacts.tsx b/apps/web/src/verify/PetFacts.tsx
+--- a/apps/web/src/verify/PetFacts.tsx
++++ b/apps/web/src/verify/PetFacts.tsx
+@@ -55,11 +55,6 @@
+       {meta === undefined && (
+         <figure className="v-picture v-picture-wait" aria-hidden="true">
+           <span className="v-picture-box" />
+-          <figcaption className="v-picture-hold">
+-            <b>{pet.id.toString()}</b>
+-            <span className="v-note">{t.pictureNote}</span>
+-            <span className="v-ok">{t.pictureSame}</span>
+-          </figcaption>
+         </figure>
+       )}
+       {meta?.image && (

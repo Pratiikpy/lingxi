@@ -12,6 +12,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
 import { canvasStandIn } from "./canvasStandIn";
 
+/** HB3-6: a press's work follows the frame that shows it (play/pressed.ts); this lets that frame and the work pass. */
+const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(50)));
+const pressed = async (el: HTMLElement) => {
+  await act(async () => el.click());
+  await settle();
+};
+
 afterEach(() => {
   leave();
   document.body.innerHTML = "";
@@ -62,7 +69,7 @@ describe("a Pet School level answers in view (R60)", () => {
     const level = host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]");
     expect(level, "level 1 is open to teach").not.toBeNull();
     level!.focus();
-    await act(async () => level!.click());
+    await pressed(level!);
     const card = host.querySelector<HTMLElement>(".proposal");
     expect(card, "the lesson card is drawn").not.toBeNull();
     expect(card!.textContent).toContain("Teach this");
@@ -80,7 +87,7 @@ describe("a Pet School level answers in view (R60)", () => {
 
   it("with reduced motion the box jumps to the card instead of gliding", async () => {
     const { host, scrolled, unmount } = await school(true);
-    await act(async () => host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!.click());
+    await pressed(host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!);
     expect(scrolled).toHaveLength(1);
     expect(scrolled[0]!.behavior).toBe("instant");
     expect(document.activeElement).toBe(host.querySelector(".proposal"));
@@ -92,13 +99,32 @@ describe("a Pet School level answers in view (R60)", () => {
     CARD.top = 300;
     CARD.bottom = 620;
     try {
-      await act(async () => host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!.click());
+      await pressed(host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!);
       expect(scrolled).toHaveLength(0);
       expect(document.activeElement).toBe(host.querySelector(".proposal"));
     } finally {
       CARD.top = 1500;
       CARD.bottom = 1820;
     }
+    await unmount();
+  });
+
+  // HB3-6: the level drew its lesson card inside the click, so the tap changed nothing on screen for 290 to 380 ms on a
+  // mid phone (and the frame test's 267 ms "Teach this"); the press now shows at once and the card follows
+  it("answers the press in the frame after it, before the lesson card is drawn (HB3-6)", async () => {
+    const { host, unmount } = await school(false);
+    const level = host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!;
+    act(() => level.click());
+    expect(level.hasAttribute("data-pressing"), "the button is drawn pressed at once").toBe(true);
+    expect(level.getAttribute("aria-busy")).toBe("true");
+    expect(host.querySelector(".proposal"), "the card's work waits for that frame").toBeNull();
+    await settle();
+    expect(host.querySelector(".proposal")).not.toBeNull();
+    // and the card's own Teach this answers the same way
+    const teach = host.querySelector<HTMLButtonElement>(".proposal button[data-hint=teach]")!;
+    act(() => teach.click());
+    expect(teach.hasAttribute("data-pressing")).toBe(true);
+    await settle();
     await unmount();
   });
 });

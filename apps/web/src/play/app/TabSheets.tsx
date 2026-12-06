@@ -26,8 +26,8 @@ import { SaveFileCard } from "../SaveFile";
 import { EvolutionChart, MeSheetBody, MindPanel, Sheet } from "../Sheets";
 
 const AdoptionPanel = deferredPanel(() => import("../Adoption").then((x) => x.AdoptionPanel), { warm: false });
-const ArenaPanel = deferredPanel(() => import("../Arena").then((x) => x.ArenaPanel));
-const BagPanel = deferredPanel(() => import("../WorldPanels").then((x) => x.BagPanel));
+const ArenaPanel = deferredPanel(() => import("../Arena").then((x) => x.ArenaPanel), { hold: true });
+const BagPanel = deferredPanel(() => import("../WorldPanels").then((x) => x.BagPanel), { hold: true });
 const ChainPanel = deferredPanel(() => import("../ChainPanel").then((x) => x.ChainPanel));
 const CollectionPanel = deferredPanel(() => import("../Collection").then((x) => x.CollectionPanel), { warm: false });
 const DiaryPanel = deferredPanel(() => import("../Diary").then((x) => x.DiaryPanel), { warm: false });
@@ -49,26 +49,26 @@ const FashionMarketPanel = deferredPanel(() => import("../FashionMarket").then((
   warm: false,
 });
 const FriendsPanel = deferredPanel(() => import("../Friends").then((x) => x.FriendsPanel), { warm: false });
-const GamesPanel = deferredPanel(() => import("../Games").then((x) => x.GamesPanel));
+const GamesPanel = deferredPanel(() => import("../Games").then((x) => x.GamesPanel), { hold: true });
 const HandheldPanel = deferredPanel(() => import("../Handheld").then((x) => x.HandheldPanel), { warm: false });
 const HoldersPanel = deferredPanel(() => import("../Holders").then((x) => x.HoldersPanel), { warm: false });
 const HomePanel = deferredPanel(() => import("../Home").then((x) => x.HomePanel));
 const InvitePanel = deferredPanel(() => import("../Social").then((x) => x.InvitePanel), { warm: false });
 const ItemShopPanel = deferredPanel(() => import("../ItemShop").then((x) => x.ItemShopPanel), { warm: false });
-const MailboxPanel = deferredPanel(() => import("../Mailbox").then((x) => x.MailboxPanel));
+const MailboxPanel = deferredPanel(() => import("../Mailbox").then((x) => x.MailboxPanel), { hold: true });
 const MapPanel = deferredPanel(() => import("../WorldPanels").then((x) => x.MapPanel));
 const NeighboursPanel = deferredPanel(() => import("../Neighbours").then((x) => x.NeighboursPanel));
-const Outings = deferredPanel(() => import("../Outings").then((x) => x.Outings));
-const PetLetters = deferredPanel(() => import("../PetLetters").then((x) => x.PetLetters));
-const PetsPanel = deferredPanel(() => import("../Family").then((x) => x.PetsPanel));
-const QuestBook = deferredPanel(() => import("../Quests").then((x) => x.QuestBook));
+const Outings = deferredPanel(() => import("../Outings").then((x) => x.Outings), { hold: true });
+const PetLetters = deferredPanel(() => import("../PetLetters").then((x) => x.PetLetters), { hold: true });
+const PetsPanel = deferredPanel(() => import("../Family").then((x) => x.PetsPanel), { hold: true });
+const QuestBook = deferredPanel(() => import("../Quests").then((x) => x.QuestBook), { hold: true });
 const RedPacketPanel = deferredPanel(() => import("../RedPacket").then((x) => x.RedPacketPanel), { warm: false });
 const RemindersPanel = deferredPanel(() => import("../Reminders").then((x) => x.RemindersPanel));
 const RewindPanel = deferredPanel(() => import("../Rewind").then((x) => x.RewindPanel), { warm: false });
 const SendGiftPanel = deferredPanel(() => import("../Gift").then((x) => x.SendGiftPanel), { warm: false });
 const SitPanel = deferredPanel(() => import("../Sitting").then((x) => x.SitPanel), { warm: false });
 const StudioPanel = deferredPanel(() => import("../Studio").then((x) => x.StudioPanel), { warm: false });
-const TeachPanel = deferredPanel(() => import("../Teach").then((x) => x.TeachPanel));
+const TeachPanel = deferredPanel(() => import("../Teach").then((x) => x.TeachPanel), { hold: true });
 const WardrobePanel = deferredPanel(() => import("../Wardrobe").then((x) => x.WardrobePanel));
 
 export function TabSheets({

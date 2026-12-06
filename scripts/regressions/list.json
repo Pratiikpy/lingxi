@@ -1754,5 +1754,59 @@
   {"id": "HB2-5-tree-number-once", "row": "HB2-5", "bug": "on the family tree a pet with no name on X Layer was headed \"#4 #4\" and its chip read \"#4\" over \"#4 · 0xf39f…2266\"", "test": {"kind": "vitest", "dir": "apps/web", "file": "src/tree/chosenTitle.test.tsx", "name": "heads a pet with no name with its number alone"}},
   {"id": "HB7-4-cancelled-in-wallet", "row": "HB7-4", "bug": "a pass purchase cancelled in the wallet after signing was told as \"That didn't go through. Nothing changed\", as if X Layer had refused it; the player's cancel and its fee went unsaid", "test": {"kind": "vitest", "dir": "packages/chain", "file": "test/paidReceipt.test.ts", "name": "is refused as cancelled in the wallet when the wallet cancelled it or sent something else instead"}},
   {"id": "HB7-5-wallet-account-followed", "row": "HB7-5", "bug": "with Rabby switched to another account, the season pass card kept saying \"Your wallet holds this pass\" for an account that holds none (the founder card kept the old wallet too): the game did not follow the wallet's accountsChanged", "test": {"kind": "vitest", "dir": "apps/web", "file": "src/game/walletAccount.test.ts", "name": "show the account the player switched to, and read what it holds"}},
-  {"id": "HB7-6-bem-rejected-words", "row": "HB7-6", "bug": "a BEM purchase turned down in the wallet said \"That didn't go through: User rejected the request.\" (the wallet's English in Chinese too), also after an approval had been signed and its allowance left", "test": {"kind": "vitest", "dir": "apps/web", "file": "src/play/bemFailure.test.ts", "name": "says a turned-down purchase was not signed, in the player's language, and that an allowance given stays"}}
+  {"id": "HB7-6-bem-rejected-words", "row": "HB7-6", "bug": "a BEM purchase turned down in the wallet said \"That didn't go through: User rejected the request.\" (the wallet's English in Chinese too), also after an approval had been signed and its allowance left", "test": {"kind": "vitest", "dir": "apps/web", "file": "src/play/bemFailure.test.ts", "name": "says a turned-down purchase was not signed, in the player's language, and that an allowance given stays"}},
+  {
+    "id": "HB3-1-sheet-code-kept",
+    "row": "HB3-1",
+    "bug": "every sheet showed \"One moment, getting it ready\" for 200 to 350 ms on its first opening, even with its code fetched long before by the warm-up: React.lazy suspended once whatever its promise held",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/deferredPanel.test.tsx", "name": "draws a panel whose code is already here in the frame it is asked for, with no waiting card (HB3-1)" }
+  },
+  {
+    "id": "HB3-2-sheet-wait-holds-height",
+    "row": "HB3-2",
+    "bug": "on a slowed phone a sheet whose main panel was still on the way opened short (171 to 389 px) and jumped to full height when it came",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/deferredPanel.test.tsx", "name": "holds a sheet's full height while a main panel's code is still on the way (HB3-2)" }
+  },
+  {
+    "id": "HB3-3-sheet-height-moves",
+    "row": "HB3-3",
+    "bug": "the spar sheet snapped from half height to almost full in one frame when the fight's result appeared (the ring jumped 320 px); any sheet whose content changed size jumped the same way",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/sheetHeight.test.tsx", "name": "grows from the height it had to the new one in one animated move, not a jump" }
+  },
+  {
+    "id": "HB3-5-world-toast-over-sheet",
+    "row": "HB3-5",
+    "bug": "the world's message (a harvest in the Bag sheet) was drawn in the room under the open sheet and its dim layer, so on a phone it was never seen",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/app/worldToast.test.tsx", "name": "is drawn above the open sheet, not in the room beneath it" }
+  },
+  {
+    "id": "HB3-6-press-answered-at-once",
+    "row": "HB3-6",
+    "bug": "a Pet School level, Teach this, Preview, the Mind and Spar tabs and a sheet's close did their whole work inside the click: nothing changed on screen for 140 to 440 ms",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/schoolCard.test.tsx", "name": "answers the press in the frame after it, before the lesson card is drawn (HB3-6)" }
+  },
+  {
+    "id": "HB3-7-proof-picture-caption-held",
+    "row": "HB3-7",
+    "bug": "on the proof page the facts list dropped 64 to 85 px when the pet's picture came: its waiting place held the picture but not the taller caption beside it",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/verify/pictureHold.test.tsx", "name": "holds the caption's lines as well as the picture, so the facts below do not drop when it comes" }
+  },
+  {
+    "id": "HB3-8-lang-switch-named",
+    "row": "HB3-8",
+    "bug": "the 中文/EN switches on the site's pages carried no lang, so a screen reader read 中文 with the English voice",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/i18n/langSwitch.test.ts", "name": "each switch's button carries a lang that follows its label: zh-CN for 中文, en for EN" }
+  },
+  {
+    "id": "HB3-12-watchdog-host-busy",
+    "row": "HB3-12",
+    "bug": "the watchdog counted 15 s timeouts while this PC was too busy to run its own timers (up to 76 s late) and restarted a live server twice, turning a slow site into a refusing one",
+    "test": { "kind": "vitest", "dir": "services/api", "file": "test/watchdog.test.ts", "name": "does not restart the server for timeouts while this PC is too busy to keep the watchdog's own time (HB3-12)" }
+  },
+  {
+    "id": "HB3-13-sit-offline",
+    "row": "HB3-13",
+    "bug": "offline, the Pet page still offered to leave the pet with a friend, which needs Lingxi's server",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/sitOffline.test.tsx", "name": "is not offered offline, and says it needs the internet, then comes back online" }
+  }
 ]

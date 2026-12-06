@@ -326,7 +326,7 @@ export function HandheldApp() {
           <a className="v-brand" href="index.html">
             Lingxi · 灵犀
           </a>
-          <button type="button" className="v-lang" onClick={switchLanguage}>
+          <button type="button" className="v-lang" onClick={switchLanguage} lang={lang === "en" ? "zh-CN" : "en"}>
             {lang === "en" ? "中文" : "EN"}
           </button>
         </div>

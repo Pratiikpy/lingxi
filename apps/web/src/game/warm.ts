@@ -11,8 +11,12 @@ export function warmLater(load: () => Promise<unknown>): void {
   waiting.push(load);
 }
 
-/** How long after the game is up its deferred code starts to arrive, unless the player touches the screen first. */
-export const WARM_AFTER_MS = 6000;
+/**
+ * How long after the game is up its deferred code starts to arrive, unless the player touches the screen first. HB3-1:
+ * soon after the first paint (it was 6 s), so the sheets' code is here before most first taps; it still waits for idle
+ * moments and fetches one module at a time, so the room's own start is not slowed.
+ */
+export const WARM_AFTER_MS = 2000;
 
 /**
  * Fetches everything registered with warmLater, one at a time in idle moments, once the game has been up a while or the

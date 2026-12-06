@@ -11,6 +11,15 @@
  * acted on only after SLOW_FAILS_TO_ACT; any refusal or bad answer in the streak brings back FAILS_TO_ACT.
  */
 
+/**
+ * HB3-12: how late the watchdog's own clock may run before a beat says more about this PC than about the server. During
+ * the frame test the PC was busy (a video render beside the recording): the watchdog's own minute fired up to 76 s late,
+ * and its health checks timed out on a server that answered in milliseconds once the PC had room. Restarting the server
+ * then (twice, 07:13 and 07:18 UTC on 2026-12-06) only turned a slow site into a refusing one. A beat whose own timers ran
+ * this late, and whose checks timed out, counts toward nothing; it is logged as the PC being busy.
+ */
+export const HOST_BUSY_MS = 10_000;
+
 /** Missed beats in a row before acting. */
 export const FAILS_TO_ACT = 3;
 /** Missed beats in a row before acting, when every one of them was the server here answering too slowly. */
@@ -23,18 +32,23 @@ export const initialWatch = () => ({ localFails: 0, localSlowOnly: true, publicF
 
 /**
  * @param {{ localFails: number; localSlowOnly?: boolean; publicFails: number; quietUntil: number }} w
- * @param {{ local: boolean | "slow"; public: boolean }} beat  `local` is "slow" when the server here timed out
+ * @param {{ local: boolean | "slow"; public: boolean; hostLateMs?: number }} beat  `local` is "slow" when the server
+ *   here timed out; `hostLateMs` is how late the watchdog's own timers ran during the beat
  * @param {number} now
  * @returns {{ watch: { localFails: number; localSlowOnly: boolean; publicFails: number; quietUntil: number }; action: "restart-server" | "restart-tunnel" | null }}
  */
 export function decide(w, beat, now) {
   const localOk = beat.local === true;
-  const localFails = localOk ? 0 : w.localFails + 1;
+  // HB3-12: a timeout while this PC was too busy to keep the watchdog's own time is not the server's
+  const hostBusy = (beat.hostLateMs ?? 0) >= HOST_BUSY_MS;
+  const localFails = localOk ? 0 : hostBusy && beat.local === "slow" ? w.localFails : w.localFails + 1;
   // whether every missed beat of the current streak was only slow
   const localSlowOnly = localOk
     ? true
-    : (w.localFails === 0 ? true : (w.localSlowOnly ?? true)) && beat.local === "slow";
-  const publicFails = beat.public ? 0 : w.publicFails + 1;
+    : localFails === w.localFails
+      ? (w.localSlowOnly ?? true)
+      : (w.localFails === 0 ? true : (w.localSlowOnly ?? true)) && beat.local === "slow";
+  const publicFails = beat.public ? 0 : hostBusy ? w.publicFails : w.publicFails + 1;
   const next = { localFails, localSlowOnly, publicFails, quietUntil: w.quietUntil };
   if (now < w.quietUntil) return { watch: next, action: null };
   const acted = { localFails: 0, localSlowOnly: true, publicFails: 0, quietUntil: now + QUIET_MS };

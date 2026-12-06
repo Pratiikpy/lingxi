@@ -3,7 +3,8 @@
  * senses; the pet's own brain answers at once in the page (the face, the deciding rule, the gates that carried a 1),
  * and the same situation is asked of X Layer, whose answer is marked beside it. Nothing is saved or changes the pet.
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useOnline } from "./useOnline";
 import { type Palette, boundingBox, drawPet } from "@lingxi/art";
 import { encodeSenses, runBeat, stateBits } from "@lingxi/brain";
 import type { Brain, Pet } from "@lingxi/game";
@@ -39,22 +40,6 @@ type Ask =
   | { phase: "asking"; word: number; slow: boolean }
   | { phase: "answered"; a: LiveAnswer; word: number }
   | { phase: "down"; word: number };
-
-/** Whether the browser says it is online, kept up to date by its own events. */
-function useOnline(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      window.addEventListener("online", cb);
-      window.addEventListener("offline", cb);
-      return () => {
-        window.removeEventListener("online", cb);
-        window.removeEventListener("offline", cb);
-      };
-    },
-    () => navigator.onLine,
-    () => true,
-  );
-}
 
 export interface CircuitToyProps {
   pet: Pet;

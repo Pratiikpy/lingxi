@@ -49,9 +49,17 @@ export function PetFacts({
   const t = T[lang];
   return (
     <>
+      {/* HB3-7: the picture's place is held with its caption's lines too (the name, the note and whether it matches),
+          drawn unseen: the caption is taller than the picture on a phone, and the facts below dropped 64 to 85 px when
+          it came */}
       {meta === undefined && (
         <figure className="v-picture v-picture-wait" aria-hidden="true">
           <span className="v-picture-box" />
+          <figcaption className="v-picture-hold">
+            <b>{pet.id.toString()}</b>
+            <span className="v-note">{t.pictureNote}</span>
+            <span className="v-ok">{t.pictureSame}</span>
+          </figcaption>
         </figure>
       )}
       {meta?.image && (

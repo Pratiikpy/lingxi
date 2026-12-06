@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FAILS_TO_ACT,
+  HOST_BUSY_MS,
   QUIET_MS,
   SLOW_FAILS_TO_ACT,
   decide,
@@ -91,5 +92,29 @@ describe("the watchdog", () => {
   it("says why a beat missed, for the log", () => {
     expect(describeBeat({ local: "refused", public: "530" })).toBe("here refused, outside 530");
     expect(describeBeat({ local: "ok", public: "timed out" })).toBe("here ok, outside timed out");
+  });
+
+  // HB3-12: during the frame test the PC was busy (a video render beside it) and the watchdog's own minute ran up to 76 s
+  // late; its 15 s checks timed out on a server that answered in milliseconds once the PC had room, and it restarted the
+  // server twice, turning a slow site into a refusing one (502, refused)
+  it("does not restart the server for timeouts while this PC is too busy to keep the watchdog's own time (HB3-12)", () => {
+    let w = initialWatch();
+    const actions: Array<string | null> = [];
+    for (let i = 0; i < SLOW_FAILS_TO_ACT * 2; i++) {
+      const r = decide(w, { local: "slow", public: false, hostLateMs: HOST_BUSY_MS + 5_000 }, i * 60_000);
+      w = r.watch;
+      actions.push(r.action);
+    }
+    expect(actions.every((a) => a === null)).toBe(true);
+    expect(w.localFails).toBe(0);
+    // a server that refuses is down whatever the PC is doing, and still counts
+    let d = initialWatch();
+    let last: string | null = null;
+    for (let i = 0; i < FAILS_TO_ACT; i++) {
+      const r = decide(d, { local: false, public: false, hostLateMs: HOST_BUSY_MS * 2 }, i * 60_000);
+      d = r.watch;
+      last = r.action;
+    }
+    expect(last).toBe("restart-server");
   });
 });

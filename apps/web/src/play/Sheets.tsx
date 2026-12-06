@@ -35,9 +35,14 @@ import { chipsFor, MOOD_NAMES } from "./ruleText";
 import { now as gameNow } from "../game/gameClock";
 import { onBack } from "../game/backStack";
 import { zhText } from "../i18n/spaced";
+import { create } from "zustand";
+import { smoothHeight } from "./smoothHeight";
+import { answerPress } from "./pressed";
 
 /** Open sheets, newest last: Escape closes only the one on top when two are stacked. */
 const openSheets: object[] = [];
+/** HB3-5: how many sheets are open, for what is said over the world while one covers it (the world's message) */
+export const useOpenSheets = create<{ count: number }>(() => ({ count: 0 }));
 
 export function Sheet({
   open,
@@ -53,6 +58,13 @@ export function Sheet({
   const t = useT();
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // HB3-2, HB3-3: what it holds growing or shrinking moves the sheet's height in one animated move, not a jump
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!open || !el) return;
+    return smoothHeight(el, !!reduce);
+  }, [open, reduce]);
   // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
   const closeLatest = useRef(onClose);
   useEffect(() => {
@@ -71,12 +83,14 @@ export function Sheet({
     closeRef.current?.focus();
     const me = {};
     openSheets.push(me);
+    useOpenSheets.setState({ count: openSheets.length });
     // Tab stays inside the sheet on top through the game's dialog focus (modalFocus.ts, P5)
     const onKey = (e: KeyboardEvent) =>
       e.key === "Escape" && openSheets[openSheets.length - 1] === me && closeLatest.current();
     window.addEventListener("keydown", onKey);
     return () => {
       openSheets.splice(openSheets.indexOf(me), 1);
+      useOpenSheets.setState({ count: openSheets.length });
       window.removeEventListener("keydown", onKey);
       prev?.focus?.();
     };
@@ -96,6 +110,7 @@ export function Sheet({
             transition={{ duration: 0.22 }}
           />
           <motion.div
+            ref={sheetRef}
             className="sheet"
             style={depth ? { zIndex: 21 + 2 * depth } : undefined}
             role="dialog"
@@ -109,7 +124,13 @@ export function Sheet({
             <div className="grab" aria-hidden="true" />
             <div className="shead">
               <h2 className="h2">{title}</h2>
-              <button ref={closeRef} type="button" className="round-btn" onClick={onClose} aria-label={t("close")}>
+              <button
+                ref={closeRef}
+                type="button"
+                className="round-btn"
+                onClick={(e) => answerPress(e, onClose)}
+                aria-label={t("close")}
+              >
                 <Icon name="close" size={16} />
               </button>
             </div>

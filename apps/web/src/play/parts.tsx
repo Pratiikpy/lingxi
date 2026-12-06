@@ -56,6 +56,7 @@ import { PetName } from "./PetName";
 import { recordOf } from "../game/chain";
 import { now as gameNow } from "../game/gameClock";
 import { zhText } from "../i18n/spaced";
+import { answerPress } from "./pressed";
 
 /**
  * A rule as chips for the eye, and as one sentence for a screen reader (R8). The chips are apart on screen by their
@@ -702,7 +703,7 @@ export function TabBar({
           type="button"
           className={`tab${locked.includes(id) ? " tab-locked" : ""}`}
           aria-current={current === id ? "page" : undefined}
-          onClick={() => onPick(id)}
+          onClick={(e) => answerPress(e, () => onPick(id))}
           data-hint={`tab-${id}`}
         >
           <Icon name={icon} size={22} />

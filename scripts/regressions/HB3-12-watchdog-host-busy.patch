@@ -1,0 +1,12 @@
+diff --git a/deploy/watchdog-rules.mjs b/deploy/watchdog-rules.mjs
+--- a/deploy/watchdog-rules.mjs
++++ b/deploy/watchdog-rules.mjs
+@@ -40,7 +40,7 @@
+ export function decide(w, beat, now) {
+   const localOk = beat.local === true;
+   // HB3-12: a timeout while this PC was too busy to keep the watchdog's own time is not the server's
+-  const hostBusy = (beat.hostLateMs ?? 0) >= HOST_BUSY_MS;
++  const hostBusy = false;
+   const localFails = localOk ? 0 : hostBusy && beat.local === "slow" ? w.localFails : w.localFails + 1;
+   // whether every missed beat of the current streak was only slow
+   const localSlowOnly = localOk

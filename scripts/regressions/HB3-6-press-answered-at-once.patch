@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/teach/Ways.tsx b/apps/web/src/play/teach/Ways.tsx
+--- a/apps/web/src/play/teach/Ways.tsx
++++ b/apps/web/src/play/teach/Ways.tsx
+@@ -71,7 +71,7 @@
+                 type="button"
+                 className="level-head"
+                 disabled={lv.learned || !open || !canLearn}
+-                onClick={(e) => (play("tap"), answerPress(e, () => onPropose(lesson.rule)))}
++                onClick={() => (play("tap"), onPropose(lesson.rule))}
+                 data-hint={open && !lv.learned && canLearn ? "teach" : undefined}
+                 aria-label={`${t("teach.level", { n: i + 1 })}: ${lesson.say[lang]}`}
+               >

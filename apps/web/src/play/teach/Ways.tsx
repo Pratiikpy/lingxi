@@ -29,6 +29,7 @@ import { DECOR_BY_ID } from "@lingxi/world";
 import { DecorIcon } from "../DecorBar";
 import { bringIntoView } from "../bringIntoView";
 import { zhText } from "../../i18n/spaced";
+import { answerPress } from "../pressed";
 
 /** Pet School as eight levels with three goals each, scored by running the pet's own brain (PRD F8). */
 export function SchoolLevels({
@@ -70,7 +71,7 @@ export function SchoolLevels({
                 type="button"
                 className="level-head"
                 disabled={lv.learned || !open || !canLearn}
-                onClick={() => (play("tap"), onPropose(lesson.rule))}
+                onClick={(e) => (play("tap"), answerPress(e, () => onPropose(lesson.rule)))}
                 data-hint={open && !lv.learned && canLearn ? "teach" : undefined}
                 aria-label={`${t("teach.level", { n: i + 1 })}: ${lesson.say[lang]}`}
               >
@@ -275,7 +276,12 @@ export function Builder({
           </button>
         ))}
       </div>
-      <button type="button" className="btn primary" disabled={!valid} onClick={() => onPropose(rule)}>
+      <button
+        type="button"
+        className="btn primary"
+        disabled={!valid}
+        onClick={(e) => answerPress(e, () => onPropose(rule))}
+      >
         {submit ?? t("teach.preview")}
       </button>
     </div>

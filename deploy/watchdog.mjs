@@ -8,7 +8,7 @@ import { execFile } from "node:child_process";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { decide, describeBeat, initialWatch, lastFrom } from "./watchdog-rules.mjs";
+import { HOST_BUSY_MS, decide, describeBeat, initialWatch, lastFrom } from "./watchdog-rules.mjs";
 import { note } from "./noteRestart.mjs";
 import { rotateLogs } from "./logRotate.mjs";
 
@@ -51,17 +51,48 @@ try {
 } catch {
   // no status yet: the first run on this PC
 }
+/**
+ * HB3-12: how late this process's own timers run while `p` is waited for (a tick every second, each measured against
+ * when it was due). A PC too busy to run them on time is too busy to judge the server by a 15 s timeout.
+ */
+async function timedLate(p) {
+  const TICK_MS = 1000;
+  let late = 0;
+  let due = Date.now() + TICK_MS;
+  const tick = setInterval(() => {
+    late = Math.max(late, Date.now() - due);
+    due = Date.now() + TICK_MS;
+  }, TICK_MS);
+  try {
+    return { value: await p, late };
+  } finally {
+    clearInterval(tick);
+  }
+}
+
+/** When the next beat is due, to tell how late the beat itself started. */
+let beatDue = Date.now();
 async function beat() {
   const now = Date.now();
-  const [localWhy, pubWhy] = await Promise.all([answers(LOCAL), answers(PUBLIC)]);
+  const startedLate = Math.max(0, now - beatDue);
+  beatDue = now + BEAT_MS;
+  const {
+    value: [localWhy, pubWhy],
+    late: checksLate,
+  } = await timedLate(Promise.all([answers(LOCAL), answers(PUBLIC)]));
+  const hostLateMs = Math.max(startedLate, checksLate);
   const local = localWhy === "ok";
   const pub = pubWhy === "ok";
-  const r = decide(watch, { local: local || (localWhy === "timed out" ? "slow" : false), public: pub }, now);
+  const r = decide(
+    watch,
+    { local: local || (localWhy === "timed out" ? "slow" : false), public: pub, hostLateMs },
+    now,
+  );
   watch = r.watch;
   // P3b: every missed beat is written down with its reason, so an outage can be read afterwards
   if (!local || !pub)
     process.stdout
-      .write(`${new Date(now).toISOString()} missed: ${describeBeat({ local: localWhy, public: pubWhy })} (${watch.localFails} here, ${watch.publicFails} outside in a row)
+      .write(`${new Date(now).toISOString()} missed: ${describeBeat({ local: localWhy, public: pubWhy })} (${watch.localFails} here, ${watch.publicFails} outside in a row)${hostLateMs >= HOST_BUSY_MS ? `; this PC was busy (the watchdog's own timers ran ${Math.round(hostLateMs / 1000)} s late), not counted` : ""}
 `);
   if (r.action) {
     // R17: a restart of the server is written in the ledger before it is done, so the start that follows has its cause
@@ -79,6 +110,7 @@ async function beat() {
         local,
         public: pub,
         why: { local: localWhy, public: pubWhy },
+        hostLateMs,
         ...watch,
         last,
       }),

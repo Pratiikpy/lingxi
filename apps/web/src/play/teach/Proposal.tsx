@@ -23,6 +23,7 @@ import { bringIntoView } from "../bringIntoView";
 import "../teach.css";
 import { now } from "../../game/gameClock";
 import { CostLine, REASON_KEY, RulePreview, type Source, TrapNote, specOf } from "./shared";
+import { answerPress } from "../pressed";
 
 export function Proposal({
   pet,
@@ -152,14 +153,14 @@ export function Proposal({
       )}
       <div className="row">
         {belowIsClean && !swap && (
-          <button type="button" className="btn primary" onClick={() => confirm("bottom")}>
+          <button type="button" className="btn primary" onClick={(e) => answerPress(e, () => confirm("bottom"))}>
             {t("teach.confirmBelow")}
           </button>
         )}
         <button
           type="button"
           className={`btn${belowIsClean && !swap ? "" : " primary"}`}
-          onClick={() => confirm()}
+          onClick={(e) => answerPress(e, () => confirm())}
           disabled={tooBig && !fitCheck.makers.length}
           data-hint="teach"
         >

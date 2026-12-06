@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/Lazy.tsx b/apps/web/src/play/Lazy.tsx
+--- a/apps/web/src/play/Lazy.tsx
++++ b/apps/web/src/play/Lazy.tsx
+@@ -175,7 +175,7 @@
+     // HB3-1: code already here is drawn at once, with no waiting card in between; chosen once, when the panel is
+     // first drawn (as in deferred above)
+     const [ready] = useState(code.ready);
+-    const Shown = ready ?? Inner;
++    const Shown = Inner;
+     return (
+       <PanelGuard key={attempt} onRetry={() => setAttempt((n) => n + 1)}>
+         <Suspense fallback={<PanelWait hold={hold} />}>

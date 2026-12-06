@@ -606,6 +606,13 @@
 .tab:active {
   transform: scale(0.96);
 }
+/* HB3-6: a press whose work follows in the next moment (play/pressed.ts) keeps its pressed look until the work starts,
+   so the tap is answered in the frame after it, however long the work takes */
+[data-pressing] {
+  transform: scale(0.96);
+  filter: brightness(0.94);
+  cursor: progress;
+}
 .tab[aria-current="page"] {
   background: var(--ink);
   color: var(--page);
@@ -1140,6 +1147,15 @@ html:has(.sheet) {
   /* above the thinking strip (bottom 10px), however many lines the strip wraps to on a phone */
   bottom: calc(10px + var(--think-h, 46px) + 10px);
   background: var(--sky);
+}
+/* HB3-5: said while a sheet is open: at the top of the screen, under the header and above the sheet and its dim layer
+   (where the badge and quest notes appear), not in the room beneath them */
+.world-toast.over-sheet {
+  position: fixed;
+  top: calc(72px + env(safe-area-inset-top));
+  bottom: auto;
+  max-width: calc(100vw - 32px);
+  z-index: 60;
 }
 .pill {
   cursor: pointer;
@@ -3925,6 +3941,11 @@ html:has(.sheet) {
    code that arrives at once never flashes it */
 .panel-wait {
   animation: panel-wait-in var(--t-std) var(--ease) 300ms both;
+}
+/* HB3-2: a sheet's main panel waits at the sheet's full height (its max-height less its handle and head), so the sheet
+   opens at the size its panel fills and does not jump when the panel arrives */
+.panel-wait.panel-hold {
+  min-height: calc(84dvh - 96px);
 }
 @keyframes panel-wait-in {
   from {

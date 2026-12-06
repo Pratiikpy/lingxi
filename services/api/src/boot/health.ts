@@ -9,6 +9,7 @@
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
+import { monitorEventLoopDelay } from "node:perf_hooks";
 import { BrainRelayer } from "../relayer";
 import { budgetedClient, createTokenBudget } from "../tokenBudget";
 import { createJobs } from "../jobs";
@@ -74,6 +75,10 @@ export function healthDetail({
   chainWaitMs?: number;
 }) {
   let cached: { at: number; value: Record<string, unknown> } | null = null;
+  // HB3-12: how long this server's own work held its event loop since the last report, so a health check that times out
+  // can be told apart: the server busy (a long loop delay here) or the PC around it (the watchdog's own timers late)
+  const loop = monitorEventLoopDelay({ resolution: 20 });
+  loop.enable();
   const detail: HealthDetail = async () => {
     if (cached && Date.now() - cached.at < 30_000) return cached.value;
     // P8: whether the chain answers, said on every refresh with the reason when it does not, so a dead RPC is named
@@ -152,6 +157,7 @@ export function healthDetail({
       // check holds it to the checkout
       server: serverBuild(),
       // the process's own memory, in MB: a store or cache growing without end shows here first
+      eventLoopMs: { p99: Math.round(loop.percentile(99) / 1e6), max: Math.round(loop.max / 1e6) },
       memoryMb: Object.fromEntries(
         Object.entries(process.memoryUsage()).map(([k, v]) => [k, Math.round(v / 1e5) / 10]),
       ),
@@ -160,6 +166,7 @@ export function healthDetail({
       disk: diskStatus() ?? diskOf(dataDir),
       writes: writeFailures(),
     };
+    loop.reset();
     cached = { at: Date.now(), value };
     return value;
   };

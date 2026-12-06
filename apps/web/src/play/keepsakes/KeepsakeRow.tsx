@@ -31,7 +31,7 @@ function FreeRow({ pet }: { pet: Pet }) {
         {MILESTONES.map((m) => (
           <li key={m.day} className="ks-day">
             <span className="ks-day-name">
-              <b>{m.name.zh}</b>
+              <b lang="zh-CN">{m.name.zh}</b>
               <span className="small">{lang === "zh" ? zhText`第 ${m.day} 天` : m.name.en}</span>
             </span>
             <span className="small ks-free">{freeLine(m, pet.bornAt, flags ?? [], at, lang)}</span>

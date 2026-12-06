@@ -5,6 +5,7 @@
  * the game opens ahead of its day.
  */
 import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import type { Pet } from "@lingxi/game";
 import { DESTINATION } from "@lingxi/world";
@@ -17,7 +18,7 @@ import { type Key, useT } from "../../i18n";
 import { deferred } from "../Lazy";
 import { Actions, Meters, type Tab, ThinkStrip } from "../parts";
 import { useScrollEdges } from "../scrollEdges";
-import { MindPanel, mindListIds } from "../Sheets";
+import { MindPanel, mindListIds, useOpenSheets } from "../Sheets";
 
 /** R52: the room card's lists of rules, by which its region is described */
 const MIND_LISTS = "mindcard-rules";
@@ -122,7 +123,6 @@ export function CareColumn({
 
 export function RoomNotes({ pet, lang, pick }: { pet: Pet; lang: Lang; pick: (t: Tab) => void }) {
   const trip = useWorld((s) => s.world.trip);
-  const worldMsg = useWorldMessage((s) => s.msg);
   return (
     <>
       {pet.away && <AwayCard pet={pet} />}
@@ -138,23 +138,37 @@ export function RoomNotes({ pet, lang, pick }: { pet: Pet; lang: Lang; pick: (t:
           </button>
         </div>
       )}
-      <AnimatePresence>
-        {worldMsg && (
-          <motion.div
-            key={worldMsg.id}
-            className="toast world-toast"
-            role="status"
-            initial={{ opacity: 0, y: -12, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: -8, x: "-50%" }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          >
-            {worldMsg.text}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <WorldToast />
     </>
   );
+}
+
+/**
+ * The one message over the world. In the room it sits above the thinking strip; HB3-5: while a sheet is open it was
+ * drawn in the room under the sheet and its dim layer (a harvest in the Bag sheet said nothing a phone could see), so
+ * then it is shown at the top of the screen, above the sheet.
+ */
+export function WorldToast() {
+  const worldMsg = useWorldMessage((s) => s.msg);
+  const overSheet = useOpenSheets((s) => s.count > 0);
+  const toast = (
+    <AnimatePresence>
+      {worldMsg && (
+        <motion.div
+          key={worldMsg.id}
+          className={`toast world-toast${overSheet ? " over-sheet" : ""}`}
+          role="status"
+          initial={{ opacity: 0, y: -12, x: "-50%" }}
+          animate={{ opacity: 1, y: 0, x: "-50%" }}
+          exit={{ opacity: 0, y: -8, x: "-50%" }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+        >
+          {worldMsg.text}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+  return overSheet ? createPortal(toast, document.body) : toast;
 }
 
 export function LockedTab({

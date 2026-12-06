@@ -321,6 +321,7 @@ export const en = {
   "sit.badAddress": "That doesn't look like a wallet address (0x followed by 40 characters).",
   "sit.badDays": "Choose between 1 and 30 days.",
   "sit.self": "That's your own wallet. Ask a friend instead.",
+  "sit.offline": "Leaving your pet with a friend needs the internet. It can wait until you are back online.",
   "teach.title": "Teach {name}",
   "teach.capacity": "{n} of {max} lessons",
   "teach.stars": "{n} of {max} stars",

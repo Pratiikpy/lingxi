@@ -208,7 +208,7 @@ export function VerifyApp() {
         <a href="index.html" className="v-brand">
           Lingxi · 灵犀
         </a>
-        <button type="button" className="v-lang" onClick={toggle}>
+        <button type="button" className="v-lang" onClick={toggle} lang={lang === "en" ? "zh-CN" : "en"}>
           {lang === "en" ? "中文" : "EN"}
         </button>
       </header>

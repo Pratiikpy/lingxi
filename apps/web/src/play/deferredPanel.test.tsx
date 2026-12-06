@@ -140,4 +140,40 @@ describe("a sheet's panel loaded on first use (R33)", () => {
     stop();
     act(() => m.root.unmount());
   });
+
+  // HB3-1: every sheet showed "One moment, getting it ready" for 200 to 350 ms on its first opening, even with its code
+  // fetched long before by the warm-up: React.lazy suspends the first time it is drawn whatever its promise holds
+  it("draws a panel whose code is already here in the frame it is asked for, with no waiting card (HB3-1)", async () => {
+    const { deferredPanel } = await fresh();
+    const { warmDeferred } = await import("../game/warm");
+    const load = vi.fn(
+      async () =>
+        ({ word }: { word: string }) =>
+          createElement("p", { className: "panel" }, word),
+    );
+    const Panel = deferredPanel(load, { hold: true });
+    const stop = warmDeferred();
+    window.dispatchEvent(new Event("pointerdown"));
+    await act(async () => new Promise((r) => setTimeout(r, 300)));
+    expect(load).toHaveBeenCalledTimes(1);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    // one synchronous draw, nothing awaited: what the tap's frame shows
+    act(() => root.render(createElement(Panel, { word: "ready" })));
+    expect(host.querySelector(".panel-wait")).toBeNull();
+    expect(host.querySelector(".panel")?.textContent).toBe("ready");
+    expect(load).toHaveBeenCalledTimes(1);
+    stop();
+    act(() => root.unmount());
+  });
+
+  it("holds a sheet's full height while a main panel's code is still on the way (HB3-2)", async () => {
+    const { deferredPanel } = await fresh();
+    const Panel = deferredPanel(() => new Promise<() => null>(() => {}), { warm: false, hold: true });
+    const m = mount(createElement(Panel));
+    await m.render();
+    expect(m.host.querySelector(".panel-wait.panel-hold")).not.toBeNull();
+    act(() => m.root.unmount());
+  });
 });

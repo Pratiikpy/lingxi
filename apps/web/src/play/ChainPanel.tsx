@@ -19,12 +19,19 @@ import { DeviceKept } from "./DeviceKept";
 import { API_BASE } from "../game/apiBase";
 import { REJECTED } from "../game/chainRefusals";
 import { deferredPanel } from "./Lazy";
+import { useOnline } from "./useOnline";
 import { zhText } from "../i18n/spaced";
 
 // founder eggs (plan 47 A3): their code arrives only for a deployment that has them
-const FounderKeep = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderKeep), { warm: false });
-const FounderMark = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderMark), { warm: false });
 const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
+// HB3-1: where there are founder eggs the X Layer card shows these on every Pet sheet, so their code is fetched in the
+// warm-up (the card waited 1.5 s for them, then its Keep button jumped 48 px)
+const FounderKeep = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderKeep), {
+  warm: foundersHere(),
+});
+const FounderMark = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderMark), {
+  warm: foundersHere(),
+});
 
 const ERR: Record<string, Key> = {
   noWallet: "chain.noWallet",
@@ -82,6 +89,8 @@ const dateOf = (sec: number, lang: string) =>
 export function ChainPanel({ pet }: { pet: Pet }) {
   const t = useT();
   const lang = useLang((s) => s.lang);
+  // asking a friend to sit is a transaction on X Layer: offline the form waits, and says why
+  const online = useOnline();
   const {
     record,
     busy,
@@ -293,10 +302,15 @@ export function ChainPanel({ pet }: { pet: Pet }) {
                           </option>
                         ))}
                       </select>
-                      <button type="submit" className="btn primary" disabled={busy !== "idle" || !friend.trim()}>
+                      <button
+                        type="submit"
+                        className="btn primary"
+                        disabled={busy !== "idle" || !friend.trim() || !online}
+                      >
                         {t("sit.go")}
                       </button>
                     </div>
+                    {!online && <p className="small sit-offline">{t("sit.offline")}</p>}
                     {auto !== "off" && <p className="small">{t("sit.pausesAuto")}</p>}
                   </form>
                 )}

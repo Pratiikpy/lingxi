@@ -12,7 +12,8 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react
 import { motion, useReducedMotion } from "motion/react";
 import { drawPet } from "@lingxi/art";
 import { type Pet, type SitPack, stageOf } from "@lingxi/game";
-import { useLang } from "../i18n";
+import { useLang, useT } from "../i18n";
+import { useOnline } from "./useOnline";
 import { play } from "../game/sound";
 import {
   bringHomeNow,
@@ -51,6 +52,9 @@ export function SitPanel({ pet }: { pet: Pet }) {
   const [days, setDays] = useState(3);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const t = useT();
+  // sending a pet to a friend goes through the server: offline it waits, and says why
+  const online = useOnline();
   if (!sittingAvailable() || pet.away) return null;
   if (pet.sitting) {
     const s = pet.sitting;
@@ -118,7 +122,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
         <button
           type="button"
           className="btn primary"
-          disabled={busy}
+          disabled={busy || !online}
           onClick={async () => {
             play("tap");
             setBusy(true);
@@ -157,6 +161,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
           {lang === "zh" ? "送去朋友家" : "Send to a friend"}
         </button>
       </div>
+      {!online && <p className="small sit-offline">{t("sit.offline")}</p>}
       {msg && <p className="small sp-warn">{msg}</p>}
     </div>
   );

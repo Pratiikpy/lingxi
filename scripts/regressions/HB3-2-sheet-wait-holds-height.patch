@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/Lazy.tsx b/apps/web/src/play/Lazy.tsx
+--- a/apps/web/src/play/Lazy.tsx
++++ b/apps/web/src/play/Lazy.tsx
+@@ -110,7 +110,7 @@
+ function PanelWait({ hold }: { hold: boolean }) {
+   const zh = useLang((s) => s.lang) === "zh";
+   return (
+-    <div className={`panel-wait${hold ? " panel-hold" : ""}`}>
++    <div className="panel-wait">
+       <CuteState who={{ cat: "look" }} busy text={zh ? "马上就好，正在准备" : "One moment, getting it ready"} />
+     </div>
+   );

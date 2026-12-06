@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/landing/LandingApp.tsx b/apps/web/src/landing/LandingApp.tsx
+--- a/apps/web/src/landing/LandingApp.tsx
++++ b/apps/web/src/landing/LandingApp.tsx
+@@ -102,7 +102,7 @@
+             ))}
+           </div>
+           <div className="l-right">
+-            <button type="button" className="round-btn" onClick={toggle} lang={lang === "zh" ? "en" : "zh-CN"}>
++            <button type="button" className="round-btn" onClick={toggle}>
+               {lang === "zh" ? "EN" : "中文"}
+             </button>
+             <a className="l-cta small-cta" href="play.html">

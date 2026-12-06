@@ -102,7 +102,7 @@ export function LandingApp() {
             ))}
           </div>
           <div className="l-right">
-            <button type="button" className="round-btn" onClick={toggle}>
+            <button type="button" className="round-btn" onClick={toggle} lang={lang === "zh" ? "en" : "zh-CN"}>
               {lang === "zh" ? "EN" : "中文"}
             </button>
             <a className="l-cta small-cta" href="play.html">
@@ -111,7 +111,9 @@ export function LandingApp() {
           </div>
         </nav>
         <div className="l-copy">
-          <span className="l-kicker">心有灵犀一点通</span>
+          <span className="l-kicker" lang="zh-CN">
+            心有灵犀一点通
+          </span>
           <h1>{c.h1}</h1>
           <p>{c.lede}</p>
           <div className="l-actions">

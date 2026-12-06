@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/Sitting.tsx b/apps/web/src/play/Sitting.tsx
+--- a/apps/web/src/play/Sitting.tsx
++++ b/apps/web/src/play/Sitting.tsx
+@@ -122,7 +122,7 @@
+         <button
+           type="button"
+           className="btn primary"
+-          disabled={busy || !online}
++          disabled={busy}
+           onClick={async () => {
+             play("tap");
+             setBusy(true);

@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/app/RoomPanels.tsx b/apps/web/src/play/app/RoomPanels.tsx
+--- a/apps/web/src/play/app/RoomPanels.tsx
++++ b/apps/web/src/play/app/RoomPanels.tsx
+@@ -168,7 +168,7 @@
+       )}
+     </AnimatePresence>
+   );
+-  return overSheet ? createPortal(toast, document.body) : toast;
++  return toast;
+ }
+ 
+ export function LockedTab({

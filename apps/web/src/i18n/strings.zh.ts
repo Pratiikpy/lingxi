@@ -310,6 +310,7 @@ export const zh: Record<Key, string> = {
   "sit.badAddress": "这不像钱包地址（0x 加 40 个字符）。",
   "sit.badDays": "请选 1 到 30 天。",
   "sit.self": "这是你自己的钱包，请填朋友的。",
+  "sit.offline": "托朋友照看需要联网，等你重新连上网再送吧。",
   "teach.title": "教{name}",
   "teach.capacity": "已学 {n}/{max} 课",
   "teach.stars": "{n}/{max} 颗星",

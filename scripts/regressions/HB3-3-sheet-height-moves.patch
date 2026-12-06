@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/Sheets.tsx b/apps/web/src/play/Sheets.tsx
+--- a/apps/web/src/play/Sheets.tsx
++++ b/apps/web/src/play/Sheets.tsx
+@@ -63,7 +63,7 @@
+   useEffect(() => {
+     const el = sheetRef.current;
+     if (!open || !el) return;
+-    return smoothHeight(el, !!reduce);
++    return;
+   }, [open, reduce]);
+   // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
+   const closeLatest = useRef(onClose);

@@ -50,14 +50,37 @@ export { WARM_AFTER_MS, warmDeferred } from "../game/warm";
  * sheet goes in <Lazy> instead, which holds its place.
  */
 export function deferred<P extends object>(load: () => Promise<ComponentType<P>>): (props: P) => ReactElement {
-  warmLater(load);
-  const Inner = lazy(async () => ({ default: await load() }));
+  const code = keptOnArrival(load);
+  warmLater(code.load);
+  const Inner = lazy(async () => ({ default: await code.load() }));
   return function Deferred(props: P) {
+    // HB3-1: code already here is drawn in the same frame (see keptOnArrival); chosen once, as the panel is first
+    // drawn, so one drawn while its code was on the way is not drawn afresh (losing its state) when the code comes
+    const [Ready] = useState(code.ready);
+    if (Ready) return <Ready {...props} />;
     return (
       <Suspense fallback={null}>
         <Inner {...props} />
       </Suspense>
     );
+  };
+}
+
+/**
+ * HB3-1: a component's code, kept once it has arrived. React.lazy suspends the first time it is drawn even when the code
+ * is already here (the warm-up fetched it through its own promise), so every sheet showed its waiting card for 200 to
+ * 350 ms (React holds a fallback that long before it swaps) on every first opening. Once the code is here it is drawn
+ * directly, in the frame of the tap.
+ */
+function keptOnArrival<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let ready: ComponentType<P> | null = null;
+  return {
+    load: () =>
+      load().then((c) => {
+        ready = c;
+        return c;
+      }),
+    ready: () => ready,
   };
 }
 
@@ -79,11 +102,15 @@ const lazyPanel = <P extends object>(load: () => Promise<ComponentType<P>>) =>
     }
   });
 
-/** While a panel's code is on the way: the resident cat looks up, and the sheet says the panel is coming. */
-function PanelWait() {
+/**
+ * While a panel's code is on the way: the resident cat looks up, and the sheet says the panel is coming. A sheet's main
+ * panel (`hold`) keeps the sheet's full height meanwhile, so the sheet does not open short and jump when it arrives
+ * (HB3-2).
+ */
+function PanelWait({ hold }: { hold: boolean }) {
   const zh = useLang((s) => s.lang) === "zh";
   return (
-    <div className="panel-wait">
+    <div className={`panel-wait${hold ? " panel-hold" : ""}`}>
       <CuteState who={{ cat: "look" }} busy text={zh ? "马上就好，正在准备" : "One moment, getting it ready"} />
     </div>
   );
@@ -134,20 +161,25 @@ class PanelGuard extends Component<{ children: ReactNode; onRetry: () => void },
  */
 export function deferredPanel<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  { warm = true }: { warm?: boolean } = {},
+  { warm = true, hold = false }: { warm?: boolean; hold?: boolean } = {},
 ): (props: P) => ReactElement {
+  const code = keptOnArrival(load);
   // R35: `warm: false` for a panel deep in a sheet that most visits never open (the Pet sheet's): its code still arrives
   // only when it is drawn, as it did before it had a loading state and a Try again
-  if (warm) warmLater(load);
-  const first = lazyPanel(load);
+  if (warm) warmLater(code.load);
+  const first = lazyPanel(code.load);
   return function DeferredPanel(props: P) {
     // each try is a fresh fetch: React keeps a lazy component's failure, so a retry needs a new one
     const [attempt, setAttempt] = useState(0);
-    const Inner = useMemo(() => (attempt === 0 ? first : lazyPanel(load)), [attempt]);
+    const Inner = useMemo(() => (attempt === 0 ? first : lazyPanel(code.load)), [attempt]);
+    // HB3-1: code already here is drawn at once, with no waiting card in between; chosen once, when the panel is
+    // first drawn (as in deferred above)
+    const [ready] = useState(code.ready);
+    const Shown = ready ?? Inner;
     return (
       <PanelGuard key={attempt} onRetry={() => setAttempt((n) => n + 1)}>
-        <Suspense fallback={<PanelWait />}>
-          <Inner {...props} />
+        <Suspense fallback={<PanelWait hold={hold} />}>
+          <Shown {...props} />
         </Suspense>
       </PanelGuard>
     );
