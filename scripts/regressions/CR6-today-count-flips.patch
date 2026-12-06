@@ -1,7 +1,16 @@
 diff --git a/apps/web/src/play/parts.tsx b/apps/web/src/play/parts.tsx
-index 45cd7bdc..5dd2a2f3 100644
+index 45cd7bdc..dfdc7c36 100644
 --- a/apps/web/src/play/parts.tsx
 +++ b/apps/web/src/play/parts.tsx
+@@ -341,7 +341,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
+   const world = useWorld((s) => s.world);
+   const opened = useReveal((s) => s.all);
+   const rolled = useMemo(() => rolledWorld(world, opened), [world, opened]);
+-  const today = rolled.quests?.today;
++  const today = world.quests?.today;
+   const owned = useWorld((s) => s.world.decor?.owned.length ?? 0);
+   const album = useAlbum((s) => s.album);
+   const ledger = useBadges((s) => s.ledger);
 @@ -363,16 +363,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
    return (
      <div className="today-card">
