@@ -6,7 +6,7 @@ import { fitName } from "./fitName";
 import { AnimatePresence, motion } from "motion/react";
 import { useVoice } from "../game/voice";
 import { decidingPart, mindForPet } from "../game/store";
-import { useQuestStatuses } from "../game/quests";
+import { rolledWorld, useQuestStatuses } from "../game/quests";
 import { useWorld } from "../game/world";
 import { useBadges } from "../game/badges";
 import { ruleSpoken } from "./rowAct";
@@ -337,7 +337,11 @@ export function Actions({
 function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollection: () => void }) {
   const { lang } = useLang();
   const zh = lang === "zh";
-  const today = useWorld((s) => s.world.quests?.today);
+  // HB3-4: today as the roll deals it, so home's first frame already shows the day's count and errand
+  const world = useWorld((s) => s.world);
+  const opened = useReveal((s) => s.all);
+  const rolled = useMemo(() => rolledWorld(world, opened), [world, opened]);
+  const today = rolled.quests?.today;
   const owned = useWorld((s) => s.world.decor?.owned.length ?? 0);
   const album = useAlbum((s) => s.album);
   const ledger = useBadges((s) => s.ledger);
@@ -420,7 +424,14 @@ function TodayChoices({ pet }: { pet: Pet }) {
     // the pet changes every beat; today's choices only need working out again every ten
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, pet.lessons, pet.bornAt]);
-  if (!day.total) return null;
+  // HB3-4: the line holds its place before the first choice of the day, so the column never moves when it comes
+  if (!day.total)
+    return (
+      <p className="today-choices" aria-label={zh ? zhText`${pet.name}今天的选择` : `What ${pet.name} chose today`}>
+        <b>{zh ? zhText`${pet.name}今天选了：` : `Today ${pet.name} chose:`}</b>{" "}
+        <span className="tc-none">{zh ? "还没有" : "nothing yet"}</span>
+      </p>
+    );
   // D6: its rest is told in its habit's way (a shy pet hides away, a playful one bounces about)
   const habit = strongestHabit(pet.traits);
   const kinds = WANT_ORDER.map((k, i) => ({ k, i, n: day.counts[k] ?? 0 }))
@@ -448,8 +459,10 @@ function TodayChoices({ pet }: { pet: Pet }) {
 function VillageLine({ pet }: { pet: Pet }) {
   const { lang } = useLang();
   const zh = lang === "zh";
-  const world = useWorld((s) => s.world);
+  const stored = useWorld((s) => s.world);
+  // HB3-4: the day counted in the player's time zone from the first frame, as the roll will save it
   const all = useReveal((s) => s.all);
+  const world = useMemo(() => rolledWorld(stored, all), [stored, all]);
   const at = gameNow();
   // D9: the day's happening is in a room the map reaches (a shop, a lucky room, a resident's house), so it is told
   // from the day the map opens, never pointing a new player at a lock

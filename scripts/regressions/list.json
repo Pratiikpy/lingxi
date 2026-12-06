@@ -1808,5 +1808,47 @@
     "row": "HB3-13",
     "bug": "offline, the Pet page still offered to leave the pet with a friend, which needs Lingxi's server",
     "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/sitOffline.test.tsx", "name": "is not offered offline, and says it needs the internet, then comes back online" }
+  },
+  {
+    "id": "HB3-4-home-day-dealt-first-frame",
+    "row": "HB3-4",
+    "bug": "home drew the day before its errands were dealt and before the player's time zone was saved: a beat in, the Today card changed from \"Today · See today's errands\" to \"Today 0/4 · <errand>\", the village line could swap to the next day's happening, and the column under them moved",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/todayCard.test.tsx", "name": "shows, before the roll lands, the count and errand the roll then deals: nothing changes under the player (CR6, HB3-4)" }
+  },
+  {
+    "id": "HB7-8-wallet-choice",
+    "row": "HB7-8",
+    "bug": "with Rabby and OKX Wallet both set up, the game asked window.okxwallet without a word, so a player who meant Rabby was asked by OKX Wallet",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/game/wallets.test.ts", "name": "asks which wallet to use, asks only the chosen one, and keeps the choice" }
+  },
+  {
+    "id": "HB3-4-today-choices-held",
+    "row": "HB3-4",
+    "bug": "the \"Today <pet> chose\" line appeared seconds after home was drawn, with the pet's first choice, and pushed the column under it down 30 px",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/todayCard.test.tsx", "name": "holds the \"Today <pet> chose\" line before the day's first choice, so the column does not move when it comes (HB3-4)" }
+  },
+  {
+    "id": "HB4-4-scrollbar-gutter",
+    "row": "HB4-4",
+    "bug": "a sheet's page lock took a desktop browser's scrollbar away and closing gave it back: the whole home moved 16 px sideways each time",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/scrollGutter.test.ts", "name": "keeps the scrollbar's room on the page, so locking it under a sheet changes no width" }
+  },
+  {
+    "id": "HB4-6-waiting-dots",
+    "row": "HB4-6",
+    "bug": "the Pet page's waiting lines ended in \"...\" and drew the animated dots after them: \"Taping out its new mind......\"",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/waitingDots.test.ts", "name": "end without dots of their own, so the line never shows more than the three that move" }
+  },
+  {
+    "id": "HB4-7-selftape-bem",
+    "row": "HB4-7",
+    "bug": "the own-wallet tape-out showed TapeOut's 0.02 BEM fee and a 1,000 BEM balance as \"<0.0001\": BEM's 8 decimals read as OKB's 18",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/selfTapeCost.test.tsx", "name": "shows TapeOut's BEM fee and the wallet's BEM in BEM, 8 decimals" }
+  },
+  {
+    "id": "HB4-8-packet-rejected-words",
+    "row": "HB4-8",
+    "bug": "a red packet turned down in the wallet said \"Didn't send: User rejected the request.\", the wallet's English",
+    "test": { "kind": "vitest", "dir": "apps/web", "file": "src/play/packetFailure.test.tsx", "name": "is what the red packet card shows for a failure it has no words of its own for" }
   }
 ]

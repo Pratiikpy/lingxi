@@ -12,6 +12,7 @@ import { chirp, play } from "../game/sound";
 import { DecorBar } from "./DecorBar";
 import { HostAway } from "./HostAway";
 import { NoticeLane } from "./NoticeLane";
+import { WalletChoiceHost } from "./WalletChoiceHost";
 // Collection is loaded on first use (P3); its styles still load with the game, in their place (P3a)
 import "./badges.css";
 import { useTrial, type Trial } from "../game/tryIt";
@@ -301,6 +302,7 @@ export function PlayApp() {
 
   return (
     <div className="app">
+      <WalletChoiceHost />
       <TopBar
         pet={pet}
         daily={daily}

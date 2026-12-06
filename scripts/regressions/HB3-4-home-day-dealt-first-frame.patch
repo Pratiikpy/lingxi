@@ -1,0 +1,37 @@
+diff --git a/apps/web/src/play/parts.tsx b/apps/web/src/play/parts.tsx
+--- a/apps/web/src/play/parts.tsx
++++ b/apps/web/src/play/parts.tsx
+@@ -6,7 +6,7 @@ import { fitName } from "./fitName";
+ import { AnimatePresence, motion } from "motion/react";
+ import { useVoice } from "../game/voice";
+ import { decidingPart, mindForPet } from "../game/store";
+-import { rolledWorld, useQuestStatuses } from "../game/quests";
++import { useQuestStatuses } from "../game/quests";
+ import { useWorld } from "../game/world";
+ import { useBadges } from "../game/badges";
+ import { ruleSpoken } from "./rowAct";
+@@ -337,11 +337,7 @@ export function Actions({
+ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollection: () => void }) {
+   const { lang } = useLang();
+   const zh = lang === "zh";
+-  // HB3-4: today as the roll deals it, so home's first frame already shows the day's count and errand
+-  const world = useWorld((s) => s.world);
+-  const opened = useReveal((s) => s.all);
+-  const rolled = useMemo(() => rolledWorld(world, opened), [world, opened]);
+-  const today = rolled.quests?.today;
++  const today = useWorld((s) => s.world.quests?.today);
+   const owned = useWorld((s) => s.world.decor?.owned.length ?? 0);
+   const album = useAlbum((s) => s.album);
+   const ledger = useBadges((s) => s.ledger);
+@@ -459,10 +448,8 @@ function TodayChoices({ pet }: { pet: Pet }) {
+ function VillageLine({ pet }: { pet: Pet }) {
+   const { lang } = useLang();
+   const zh = lang === "zh";
+-  const stored = useWorld((s) => s.world);
+-  // HB3-4: the day counted in the player's time zone from the first frame, as the roll will save it
++  const world = useWorld((s) => s.world);
+   const all = useReveal((s) => s.all);
+-  const world = useMemo(() => rolledWorld(stored, all), [stored, all]);
+   const at = gameNow();
+   // D9: the day's happening is in a room the map reaches (a shop, a lucky room, a resident's house), so it is told
+   // from the day the map opens, never pointing a new player at a lock

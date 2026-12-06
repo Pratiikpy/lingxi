@@ -37,6 +37,7 @@ import { NAME_MAX, nameAfterChange, nameAfterComposition, visibleLength } from "
 import "./hatch.css";
 import { zhText } from "../i18n/spaced";
 import { loadRoomScene } from "../scene/sceneLoader";
+import { WalletChoiceHost } from "./WalletChoiceHost";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
 
@@ -334,6 +335,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           onNo={() => setAsking(false)}
         />
       )}
+      <WalletChoiceHost />
     </main>
   );
 }

@@ -1,0 +1,61 @@
+diff --git a/apps/web/src/game/chainHelpers.ts b/apps/web/src/game/chainHelpers.ts
+--- a/apps/web/src/game/chainHelpers.ts
++++ b/apps/web/src/game/chainHelpers.ts
+@@ -20,8 +20,7 @@ import { type Pet, packState, stageOf, unpackState } from "@lingxi/game";
+ import { now as gameNow } from "./gameClock";
+ import { type ChainRecord, autoStatus, mindKey, chainDay, petKey, records, store } from "./chainRecords";
+ 
+-import { OFFICIAL_RPCS, chain, deployment as networkDeployment, publicClient, rpc } from "./network";
+-import { chooseWallet } from "./wallets";
++import { OFFICIAL_RPCS, chain, deployment as networkDeployment, injected, publicClient, rpc } from "./network";
+ import { API_BASE } from "./apiBase";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+ const deployment: Deployment | undefined = networkDeployment;
+@@ -30,8 +29,7 @@ export async function connectWallet(): Promise<WalletClient> {
+   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
+   const { createWalletClient, custom, http, privateKeyToAccount } = await viem();
+   if (devKey) return createWalletClient({ chain, transport: http(rpc), account: privateKeyToAccount(devKey) });
+-  // HB7-8: with two wallets the player is asked which, once
+-  const provider = await chooseWallet();
++  const provider = injected();
+   if (!provider) {
+     // inside Telegram there is never a wallet: offer to carry the pets to the browser
+     walletNeeded();
+diff --git a/apps/web/src/game/network.ts b/apps/web/src/game/network.ts
+--- a/apps/web/src/game/network.ts
++++ b/apps/web/src/game/network.ts
+@@ -12,7 +12,6 @@ import xlayerDeployment from "../../../../packages/chain/deployments/xlayer.json
+ // a rehearsal of a mainnet deploy on a local fork of X Layer (VITE_CHAIN=rehearsal, test builds only)
+ import rehearsalDeployment from "../../../../packages/chain/deployments/rehearsal.json";
+ import { ENV_API, LOCAL_API, ON_LOCALHOST } from "./apiBase";
+-import { chooseWallet, walletNow } from "./wallets";
+ 
+ // X Layer mainnet unless a build asks for a local chain (VITE_CHAIN=local) or a fork rehearsal, so a fresh clone plays
+ // against the real contracts with no setup
+@@ -105,8 +104,14 @@ export const publicClient: PublicClient = lazyPublicClient(
+     createPublicClient({ chain, transport: fallback(rpcs.map((u) => http(u))) }) as PublicClient,
+ );
+ 
+-/** The wallet in use, without asking the player (HB7-8: game/wallets.ts chooses among several). */
+-export const injected = walletNow;
++interface Eip1193 {
++  request(args: { method: string; params?: unknown[] }): Promise<unknown>;
++}
++
++export function injected(): Eip1193 | null {
++  const w = window as unknown as { okxwallet?: Eip1193; ethereum?: Eip1193 };
++  return w.okxwallet ?? w.ethereum ?? null;
++}
+ 
+ /**
+  * The wallet's address, for a check that only reads (C3): it asks for the accounts and nothing else, so the wallet shows
+@@ -115,8 +120,7 @@ export const injected = walletNow;
+ export async function walletAddress(): Promise<Hex> {
+   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
+   if (devKey) return (await viem()).privateKeyToAccount(devKey).address;
+-  // HB7-8: with two wallets the player is asked which, once
+-  const provider = await chooseWallet();
++  const provider = injected();
+   if (!provider) {
+     // the offer to carry the pets to a browser with a wallet lives with the rest of the moving code (move.ts)
+     void import("./move").then((m) => m.walletNeeded());

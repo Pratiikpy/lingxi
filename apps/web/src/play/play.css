@@ -691,6 +691,11 @@ select {
 }
 
 /* sheets */
+/* HB4-4: the page keeps its scrollbar's room whether or not it scrolls, so locking it under a sheet (below) changes
+   no width: a desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways */
+html {
+  scrollbar-gutter: stable;
+}
 /* R69: a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,
    or over its head or the dim around it, moved the room up under it), and the room is where it was when it closes */
 html:has(.sheet) {
@@ -3753,6 +3758,13 @@ html:has(.sheet) {
   border-radius: 999px;
   color: #2b2140;
   font-weight: 700;
+  white-space: nowrap;
+}
+/* HB3-4: before the day's first choice, a chip-sized "nothing yet", so the first choice takes its place without a jump */
+.today-choices .tc-none {
+  padding: 1px 7px;
+  border: 1.5px dashed var(--line);
+  border-radius: 999px;
   white-space: nowrap;
 }
 .today-choices .tc-taught {

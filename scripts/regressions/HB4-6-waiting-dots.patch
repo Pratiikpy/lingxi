@@ -1,0 +1,102 @@
+diff --git a/apps/web/src/i18n/strings.en.ts b/apps/web/src/i18n/strings.en.ts
+--- a/apps/web/src/i18n/strings.en.ts
++++ b/apps/web/src/i18n/strings.en.ts
+@@ -215,9 +215,9 @@ export const en = {
+   "free.notOurs": "The pet the server named is not this device's, so it was not kept. Try again.",
+   "free.noGas":
+     "Kept on X Layer, but the gas for its saves has not arrived yet. Press keep again in a moment to ask for it.",
+-  "chain.connecting": "Opening your wallet",
+-  "chain.hatching": "Hatching on chain",
+-  "chain.saving": "Saving today's memory",
++  "chain.connecting": "Opening your wallet...",
++  "chain.hatching": "Hatching on chain...",
++  "chain.saving": "Saving today's memory...",
+   "chain.id": "Pet #{id}",
+   "chain.saved": "Last saved: day {n}",
+   "chain.never": "Not saved yet",
+@@ -258,7 +258,7 @@ export const en = {
+   "relay.offline": "Lingxi's server can't be reached right now. Nothing was charged; try again soon.",
+   "chain.tx": "View transaction",
+   "chain.download": "Download log",
+-  "chain.taping": "Taping out its new mind",
++  "chain.taping": "Taping out its new mind...",
+   "chain.mindBehind": "{name} has learned since its mind was last put on chain.",
+   "chain.instinctsBehind":
+     "{name} is on chain, but its instincts are not yet: its twin still thinks with the starter mind.",
+@@ -306,7 +306,7 @@ export const en = {
+   "auto.lowGas": "The auto-save key is almost out of gas. Renew to top it up.",
+   "auto.renew": "Renew",
+   "auto.off": "Turn off",
+-  "auto.saving": "Saving today on its own",
++  "auto.saving": "Saving today on its own...",
+   "sit.title": "Pet-sitting",
+   "sit.pitch":
+     "Going away? A friend's wallet can keep {name}'s daily saves going. They can't move or sell {name}, and it ends on its own.",
+@@ -362,7 +362,7 @@ export const en = {
+   "teach.words": "In your own words",
+   "teach.wordsHint": "e.g. come say hi when I open the app",
+   "teach.ask": "Teach",
+-  "teach.thinking": "{name} is thinking it over",
++  "teach.thinking": "{name} is thinking it over...",
+   "teach.became": "What you taught became this rule:",
+   "teach.becameSchool": "This lesson is this rule in its mind:",
+   "teach.becameLibrary": "This shared lesson is this rule in its mind:",
+diff --git a/apps/web/src/i18n/strings.zh.ts b/apps/web/src/i18n/strings.zh.ts
+--- a/apps/web/src/i18n/strings.zh.ts
++++ b/apps/web/src/i18n/strings.zh.ts
+@@ -214,9 +214,9 @@ export const zh: Record<Key, string> = {
+   "free.error": "没有成功，什么都没有保存。请再试一次。",
+   "free.notOurs": "服务器说的宠物不属于这台设备，所以没有保存。请再试一次。",
+   "free.noGas": "已经放上 X Layer，但存档用的手续费还没到。稍后再按一次放上链，就会重新申请。",
+-  "chain.connecting": "正在打开钱包",
+-  "chain.hatching": "正在链上孵化",
+-  "chain.saving": "正在保存今天的记忆",
++  "chain.connecting": "正在打开钱包……",
++  "chain.hatching": "正在链上孵化……",
++  "chain.saving": "正在保存今天的记忆……",
+   "chain.id": "宠物 #{id}",
+   "chain.saved": "上次保存：第 {n} 天",
+   "chain.never": "还没保存过",
+@@ -253,7 +253,7 @@ export const zh: Record<Key, string> = {
+   "relay.offline": "现在连不上灵犀的服务器。没有扣费，稍后再试吧。",
+   "chain.tx": "查看交易",
+   "chain.download": "下载日志",
+-  "chain.taping": "正在为新心智流片",
++  "chain.taping": "正在为新心智流片……",
+   "chain.mindBehind": "{name}上次上链之后又学了新东西。",
+   "chain.instinctsBehind": "{name}已经在链上了，但它的本能还没有放上去：链上的它还在用最初的心智。",
+   "chain.updateMind": "把新心智放上链",
+@@ -296,7 +296,7 @@ export const zh: Record<Key, string> = {
+   "auto.lowGas": "自动保存的手续费快用完了，续期即可补充。",
+   "auto.renew": "续期",
+   "auto.off": "关闭",
+-  "auto.saving": "正在自动保存今天",
++  "auto.saving": "正在自动保存今天……",
+   "sit.title": "托人照看",
+   "sit.pitch": "要出门？朋友的钱包可以帮{name}继续每日存档。朋友不能转走或卖掉{name}，到期会自动结束。",
+   "sit.who": "朋友的钱包地址",
+@@ -347,7 +347,7 @@ export const zh: Record<Key, string> = {
+   "teach.words": "用你自己的话教",
+   "teach.wordsHint": "比如：我打开游戏时过来打个招呼",
+   "teach.ask": "教它",
+-  "teach.thinking": "{name}正在琢磨",
++  "teach.thinking": "{name}正在琢磨……",
+   "teach.became": "你教的内容变成了这条规则：",
+   "teach.becameSchool": "这一课在它心里是这条规则：",
+   "teach.becameLibrary": "这条分享来的课在它心里是：",
+diff --git a/apps/web/src/play/ChainPanel.tsx b/apps/web/src/play/ChainPanel.tsx
+--- a/apps/web/src/play/ChainPanel.tsx
++++ b/apps/web/src/play/ChainPanel.tsx
+@@ -531,11 +531,7 @@ function SitterPanel({
+           >
+             {t("chain.save")}
+           </button>
+-          {busyText && (
+-            <p className="small thinking-dots" aria-live="polite">
+-              {busyText}
+-            </p>
+-          )}
++          {busyText && <p className="small">{busyText}</p>}
+           {err && <p className="small sp-warn">{err}</p>}
+         </>
+       ) : (

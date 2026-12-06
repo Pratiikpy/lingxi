@@ -12,6 +12,7 @@ import xlayerDeployment from "../../../../packages/chain/deployments/xlayer.json
 // a rehearsal of a mainnet deploy on a local fork of X Layer (VITE_CHAIN=rehearsal, test builds only)
 import rehearsalDeployment from "../../../../packages/chain/deployments/rehearsal.json";
 import { ENV_API, LOCAL_API, ON_LOCALHOST } from "./apiBase";
+import { chooseWallet, walletNow } from "./wallets";
 
 // X Layer mainnet unless a build asks for a local chain (VITE_CHAIN=local) or a fork rehearsal, so a fresh clone plays
 // against the real contracts with no setup
@@ -104,14 +105,8 @@ export const publicClient: PublicClient = lazyPublicClient(
     createPublicClient({ chain, transport: fallback(rpcs.map((u) => http(u))) }) as PublicClient,
 );
 
-interface Eip1193 {
-  request(args: { method: string; params?: unknown[] }): Promise<unknown>;
-}
-
-export function injected(): Eip1193 | null {
-  const w = window as unknown as { okxwallet?: Eip1193; ethereum?: Eip1193 };
-  return w.okxwallet ?? w.ethereum ?? null;
-}
+/** The wallet in use, without asking the player (HB7-8: game/wallets.ts chooses among several). */
+export const injected = walletNow;
 
 /**
  * The wallet's address, for a check that only reads (C3): it asks for the accounts and nothing else, so the wallet shows
@@ -120,7 +115,8 @@ export function injected(): Eip1193 | null {
 export async function walletAddress(): Promise<Hex> {
   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
   if (devKey) return (await viem()).privateKeyToAccount(devKey).address;
-  const provider = injected();
+  // HB7-8: with two wallets the player is asked which, once
+  const provider = await chooseWallet();
   if (!provider) {
     // the offer to carry the pets to a browser with a wallet lives with the rest of the moving code (move.ts)
     void import("./move").then((m) => m.walletNeeded());

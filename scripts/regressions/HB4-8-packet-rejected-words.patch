@@ -1,0 +1,20 @@
+diff --git a/apps/web/src/play/RedPacket.tsx b/apps/web/src/play/RedPacket.tsx
+--- a/apps/web/src/play/RedPacket.tsx
++++ b/apps/web/src/play/RedPacket.tsx
+@@ -31,7 +31,6 @@ import "./redpacket.css";
+ import { now } from "../game/gameClock";
+ import { watchLinks } from "../game/linkWatch";
+ import { zhText } from "../i18n/spaced";
+-import { packetFailure } from "./packetFailure";
+ 
+ type Lang = "en" | "zh";
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+@@ -239,7 +238,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
+           ) : (
+             error && (
+               <p className="err" role="alert">
+-                {packetFailure(error, lang === "zh" ? "zh" : "en")}
++                {lang === "zh" ? zhText`没发出去：${error}` : `Didn't send: ${error}`}
+               </p>
+             )
+           )}

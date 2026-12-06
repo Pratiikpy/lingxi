@@ -1,0 +1,36 @@
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -3760,13 +3755,6 @@ html:has(.sheet) {
+   font-weight: 700;
+   white-space: nowrap;
+ }
+-/* HB3-4: before the day's first choice, a chip-sized "nothing yet", so the first choice takes its place without a jump */
+-.today-choices .tc-none {
+-  padding: 1px 7px;
+-  border: 1.5px dashed var(--line);
+-  border-radius: 999px;
+-  white-space: nowrap;
+-}
+ .today-choices .tc-taught {
+   font-weight: 700;
+   color: #2f8a4c;
+diff --git a/apps/web/src/play/parts.tsx b/apps/web/src/play/parts.tsx
+--- a/apps/web/src/play/parts.tsx
++++ b/apps/web/src/play/parts.tsx
+@@ -424,14 +420,7 @@ function TodayChoices({ pet }: { pet: Pet }) {
+     // the pet changes every beat; today's choices only need working out again every ten
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [tick, pet.lessons, pet.bornAt]);
+-  // HB3-4: the line holds its place before the first choice of the day, so the column never moves when it comes
+-  if (!day.total)
+-    return (
+-      <p className="today-choices" aria-label={zh ? zhText`${pet.name}今天的选择` : `What ${pet.name} chose today`}>
+-        <b>{zh ? zhText`${pet.name}今天选了：` : `Today ${pet.name} chose:`}</b>{" "}
+-        <span className="tc-none">{zh ? "还没有" : "nothing yet"}</span>
+-      </p>
+-    );
++  if (!day.total) return null;
+   // D6: its rest is told in its habit's way (a shy pet hides away, a playful one bounces about)
+   const habit = strongestHabit(pet.traits);
+   const kinds = WANT_ORDER.map((k, i) => ({ k, i, n: day.counts[k] ?? 0 }))

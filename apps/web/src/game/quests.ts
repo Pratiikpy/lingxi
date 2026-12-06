@@ -23,6 +23,7 @@ import {
   localDay,
   questStatus,
   rollDailies,
+  type WorldState,
   weeklyGiftsWaiting,
 } from "@lingxi/world";
 import { useBadges } from "./badges";
@@ -167,17 +168,30 @@ export function takeWeeklyGift(): boolean {
   return true;
 }
 
-/** Start today's dailies the first time today is seen (and again after midnight while the game is open). */
-export function rollToday(): void {
+/**
+ * The world as it is once today's dailies are rolled: the same world when they already are. The roll itself lands a
+ * beat after a change (`schedule`), so home's first frame reads this instead of the stored world: the day's errands,
+ * their count and the village happening (which counts the day in the player's time zone, saved by the roll) are
+ * already the ones the roll deals, and nothing on home changes under the player when it lands (HB3-4). The dailies a
+ * day deals are chosen from the player and the day alone, so this and the roll agree.
+ */
+export function rolledWorld(
+  w: WorldState = useWorld.getState().world,
+  all: boolean = useReveal.getState().all,
+): WorldState {
   const pet = useGame.getState().pet;
-  if (!pet) return;
-  const w = useWorld.getState().world;
+  if (!pet) return w;
   // D9: a day offers no daily behind a part that has not opened yet (the map and bag on day 2, spars on day 3)
-  const all = useReveal.getState().all;
   const closed = (Object.keys(OPENS_ON) as Array<keyof typeof OPENS_ON>).filter(
     (part) => !isOpen(part, pet, all, gameNow()),
   );
-  const next = rollDailies(w, DAILIES, conditionView(), tzOffset(), closed);
+  return rollDailies(w, DAILIES, conditionView(), tzOffset(), closed);
+}
+
+/** Start today's dailies the first time today is seen (and again after midnight while the game is open). */
+export function rollToday(): void {
+  const w = useWorld.getState().world;
+  const next = rolledWorld(w);
   if (next !== w) useWorld.getState().setWorld(next);
 }
 

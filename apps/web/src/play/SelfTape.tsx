@@ -13,6 +13,7 @@ import { useLang } from "../i18n";
 import { useChain } from "../game/chain";
 import { play } from "../game/sound";
 import { zhText } from "../i18n/spaced";
+import { formatBem } from "@lingxi/chain";
 
 type Lang = "en" | "zh";
 type Step = TapeStep | "setBrain";
@@ -92,10 +93,13 @@ export function SelfTape({ pet, behind }: { pet: Pet; behind: boolean }) {
           <>
             <dt>BEM</dt>
             <dd>
-              {fmt(quote.bemNeeded)} {lang === "zh" ? "（TapeOut 协议费）" : "(TapeOut's protocol fee)"}
+              {formatBem(quote.bemNeeded)} {lang === "zh" ? "（TapeOut 协议费）" : "(TapeOut's protocol fee)"}
               <span className={quote.bemBalance >= quote.bemNeeded ? "st-ok" : "st-short"}>
                 {" "}
-                · {lang === "zh" ? zhText`你有 ${fmt(quote.bemBalance)}` : `you have ${fmt(quote.bemBalance)}`}
+                ·{" "}
+                {lang === "zh"
+                  ? zhText`你有 ${formatBem(quote.bemBalance)}`
+                  : `you have ${formatBem(quote.bemBalance)}`}
               </span>
             </dd>
           </>

@@ -20,7 +20,8 @@ import { type Pet, packState, stageOf, unpackState } from "@lingxi/game";
 import { now as gameNow } from "./gameClock";
 import { type ChainRecord, autoStatus, mindKey, chainDay, petKey, records, store } from "./chainRecords";
 
-import { OFFICIAL_RPCS, chain, deployment as networkDeployment, injected, publicClient, rpc } from "./network";
+import { OFFICIAL_RPCS, chain, deployment as networkDeployment, publicClient, rpc } from "./network";
+import { chooseWallet } from "./wallets";
 import { API_BASE } from "./apiBase";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
@@ -29,7 +30,8 @@ export async function connectWallet(): Promise<WalletClient> {
   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
   const { createWalletClient, custom, http, privateKeyToAccount } = await viem();
   if (devKey) return createWalletClient({ chain, transport: http(rpc), account: privateKeyToAccount(devKey) });
-  const provider = injected();
+  // HB7-8: with two wallets the player is asked which, once
+  const provider = await chooseWallet();
   if (!provider) {
     // inside Telegram there is never a wallet: offer to carry the pets to the browser
     walletNeeded();

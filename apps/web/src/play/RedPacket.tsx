@@ -31,6 +31,7 @@ import "./redpacket.css";
 import { now } from "../game/gameClock";
 import { watchLinks } from "../game/linkWatch";
 import { zhText } from "../i18n/spaced";
+import { packetFailure } from "./packetFailure";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -238,7 +239,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
           ) : (
             error && (
               <p className="err" role="alert">
-                {lang === "zh" ? zhText`没发出去：${error}` : `Didn't send: ${error}`}
+                {packetFailure(error, lang === "zh" ? "zh" : "en")}
               </p>
             )
           )}

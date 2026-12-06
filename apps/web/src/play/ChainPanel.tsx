@@ -531,7 +531,11 @@ function SitterPanel({
           >
             {t("chain.save")}
           </button>
-          {busyText && <p className="small">{busyText}</p>}
+          {busyText && (
+            <p className="small thinking-dots" aria-live="polite">
+              {busyText}
+            </p>
+          )}
           {err && <p className="small sp-warn">{err}</p>}
         </>
       ) : (

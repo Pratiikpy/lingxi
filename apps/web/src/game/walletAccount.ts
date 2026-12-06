@@ -5,9 +5,17 @@
  * in the wallet) forgets the wallet on screen, so the cards ask to check again.
  */
 import { deployment, injected } from "./network";
+import { type Eip1193, useWallets } from "./wallets";
 
-interface Watchable {
-  on?: (event: "accountsChanged", listener: (accounts: unknown) => void) => void;
+const followed = new WeakSet<Eip1193>();
+
+/** Follows one wallet's account; only the wallet in use (HB7-8: the one chosen among several) moves the cards. */
+function follow(provider: Eip1193 | null): void {
+  if (!provider?.on || followed.has(provider)) return;
+  followed.add(provider);
+  provider.on("accountsChanged", (accounts) => {
+    if (injected() === provider) void accountChanged(accounts);
+  });
 }
 
 let following = false;
@@ -15,10 +23,13 @@ let following = false;
 /** Starts following the wallet's account, once per page; nothing happens in a browser with no wallet. */
 export function followWalletAccount(): void {
   if (following) return;
-  const provider = injected() as Watchable | null;
-  if (!provider?.on) return;
+  const now = injected();
+  if (!now?.on && !useWallets.getState().announced.length) return;
   following = true;
-  provider.on("accountsChanged", (accounts) => void accountChanged(accounts));
+  follow(now);
+  // a wallet that announces itself later (EIP-6963), and the one the player chooses among several
+  for (const w of useWallets.getState().announced) follow(w.provider);
+  useWallets.subscribe((s) => s.announced.forEach((w) => follow(w.provider)));
 }
 
 const has = (k: "founderEggs" | "seasonPass") => !!(deployment as Record<string, unknown> | undefined)?.[k];
