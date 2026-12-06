@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/WFYbMbmD2y0"><b>▶ Watch the 3-minute video</b></a> ·
   <a href="https://lingxi.knole.me/play.html"><b>Play</b></a> ·
   <a href="https://lingxi.knole.me/verify.html#1"><b>Proof page</b></a> ·
   <a href="https://lingxi.knole.me/numbers.html"><b>Live numbers</b></a> ·
@@ -20,9 +21,11 @@
   <a href="https://lingxi.knole.me/circuits.html"><b>Circuit catalogue</b></a>
 </p>
 
-**Lingxi (灵犀) is a virtual pet whose brain is a circuit you can read.** Every pet's mind is a circuit of NAND gates and memory latches; once its owner keeps it on X Layer, that circuit is taped out there and anyone can read it gate for gate. Each reaction comes from its own gates, its memory is saved on chain on the days its owner keeps it there, and anyone with its log, or its published diary, can replay it and see that it matches. You raise it, teach it in plain words, and watch who it becomes. It is free to play and has no token of its own. Every fee paid in BEM is burned; the one other fee is the first outfit market's 3% on sales in OKB, which goes to the project.
+**灵犀是一只你亲口教出来的宠物。** 孵一颗蛋，喂它、陪它玩，然后用一句话教它：“晚上我回家时抱抱我”。它真的会这样做，还会把它照着做的那条规则给你看。能信的原因：它的脑子是 X Layer 上的一块 TapeOut 电路，你教的每一课都写进这块电路，任何人都能在链上重新跑一遍核对，连我们也改不了它学会的东西。免费玩，不用钱包，不用注册，浏览器和 Telegram 里都能玩；没有自己的代币，花钱买不到强度。
 
-灵犀是一只心智是真电路的宠物。每只宠物的大脑都是一块由与非门和记忆锁存器组成的电路；主人把它留在 X Layer 上之后，这块电路就在链上流片，任何人都能逐门读到。每个反应来自它自己的门电路，主人保存的每一天，记忆都存在链上，拿到它的日志或公开的日记，任何人都能重放核对。免费游玩，没有自己的代币。所有用 BEM 支付的费用全部销毁；唯一的另一笔费用是第一个衣服市场对 OKB 交易收取的 3%，归项目所有。
+**Lingxi (灵犀) is a pet you teach in your own words.** Hatch an egg, feed it, play with it, then teach it with one sentence: "hug me when I come home at night". It really does, and it shows you the rule it followed. The reason to believe it: its mind is a TapeOut circuit on X Layer, every lesson is written into that circuit, anyone can re-run it on chain and check, and not even we can change what it learned. Free to play, no wallet and no sign-up, in a browser and inside Telegram; it has no token of its own, and money never buys power.
+
+**Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; it has no outside players or revenue yet, and the [live-numbers page](https://lingxi.knole.me/numbers.html) shows every figure as it is.
 
 ## In three minutes
 
