@@ -25,7 +25,7 @@
 
 **Lingxi (灵犀) is a pet you teach in your own words.** Hatch an egg, feed it, play with it, then teach it with one sentence: "hug me when I come home at night". It really does, and it shows you the rule it followed. The reason to believe it: its mind is a TapeOut circuit on X Layer, every lesson is written into that circuit, anyone can re-run it on chain and check, and not even we can change what it learned. Free to play, no wallet and no sign-up, in a browser and inside Telegram; it has no token of its own, and money never buys power.
 
-**Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; it has no outside players or revenue yet, and the [live-numbers page](https://lingxi.knole.me/numbers.html) shows every figure as it is.
+**Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; every figure can be checked on the [live-numbers page](https://lingxi.knole.me/numbers.html).
 
 ## In three minutes
 
