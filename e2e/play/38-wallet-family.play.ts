@@ -574,6 +574,11 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
       await adoptCard.scrollIntoViewIfNeeded();
       await adoptCard.locator(":text('Papers match X Layer')").waitFor({ timeout: 120_000 });
     };
+    const statusInView = () =>
+      status.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+      });
     let price = "";
     await step("W16", "adoption with too little BEM: said before any signature, nothing sent", async () => {
       await giveToken(fork.pub, bem, ME, BEM / 2n);
@@ -590,6 +595,7 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
       const said = (await status.innerText()).replace(/\s+/g, " ");
       await shot(page, "w16-adopt-low-bem");
       check("W16", "adoption: too little BEM is said", /doesn't hold enough BEM/.test(said), said);
+      check("W16", "adoption: the answer is on the screen (HB6-6)", await statusInView());
       check("W16", "adoption: no wallet popup", await noPopup(10_000));
       check("W16", "adoption: nothing sent (nonce unchanged)", (await nonce()) === n0, `${n0} -> ${await nonce()}`);
       check(
@@ -622,6 +628,7 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
         /wasn't signed, so nothing was bought/.test(said) && !/User rejected|User denied/.test(said),
         said,
       );
+      check("X05", "adoption: the answer is on the screen (HB6-6)", await statusInView());
       check("X05", "adoption: nothing sent (nonce unchanged)", (await nonce()) === n0, `${n0} -> ${await nonce()}`);
       check("X05", "adoption: no BEM taken", (await bemOfMe()) === b0, `${b0} -> ${await bemOfMe()}`);
     });
