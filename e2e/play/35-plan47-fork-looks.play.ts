@@ -108,7 +108,7 @@ const MODAL_LOG = `if (location.protocol.startsWith("http")) addEventListener("D
 const presses: string[] = [];
 
 /** The game's clock, given by its server's answer: the fork's latest block, so the game and the chain agree. */
-const clock = { offset: 0 };
+const clock = { offset: 0, set: false };
 
 let ps: Passes;
 let snapshot: string | null = null;
@@ -144,8 +144,17 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
     test.setTimeout(150 * 60_000);
     const owner = testAccount(0).address;
     const forkNow = async () => Number((await ps.pub.getBlock()).timestamp);
+    /**
+     * HB6-4 (harness): the game's clock only ever goes forward, as a real server's does. The fork's latest block stands
+     * still between blocks, so taking its time again set the game back by the minutes since that block, and the
+     * courtyard's hours (day, evening, night, then day again for the next look) set it back by half a day: each time the
+     * game went back and came forward the pet lived those hours again, and Mei was drawn a teen, then a child, then a
+     * baby on the same day 8 (batch 5 run 2, and "day 0" beside day 1 in batch 4).
+     */
     const syncClock = async () => {
-      clock.offset = (await forkNow()) * 1000 - Date.now();
+      const next = (await forkNow()) * 1000 - Date.now();
+      clock.offset = clock.set ? Math.max(clock.offset, next) : next;
+      clock.set = true;
       evidence.notes.push(`game clock set to the fork: ${new Date(Date.now() + clock.offset).toISOString()}`);
     };
     /** the fork's clock moved to `ts` (seconds), one block mined; the games follow on their next answer */
@@ -337,13 +346,14 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
       }
       return "";
     };
-    /** the game's clock put at a local hour of the fork's day (the courtyard's day, evening and night) */
+    /** the game's clock put forward to the next `hour` o'clock, local time (the courtyard's day, evening and night) */
     const atHour = async (page: Page, hour: number) => {
       const tz = await page.evaluate(() => -new Date().getTimezoneOffset());
-      const f = (await forkNow()) * 1000;
-      const local = f + tz * 60_000;
+      const local = Date.now() + clock.offset + tz * 60_000;
       const midnight = local - (local % (DAY_S * 1000));
-      clock.offset = midnight + hour * 3_600_000 - tz * 60_000 - Date.now();
+      let at = midnight + hour * 3_600_000;
+      if (at <= local) at += DAY_S * 1000;
+      clock.offset = at - tz * 60_000 - Date.now();
     };
     const petIdOf = async (page: Page) => {
       const rec = await page.evaluate(() => localStorage.getItem("lingxi.chain.v2"));
