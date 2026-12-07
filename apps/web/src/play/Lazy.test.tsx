@@ -104,7 +104,7 @@ describe("warming the deferred code (P3)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fetches a sheet's main panel before code added earlier (T16-3)", async () => {
+  it("fetches the panel marked warmFirst before code added earlier, and only that one (T16-3)", async () => {
     vi.useFakeTimers();
     idleNow();
     const { deferred, deferredPanel, warmDeferred } = await fresh();
@@ -112,8 +112,8 @@ describe("warming the deferred code (P3)", () => {
     const side = gate(() => null);
     const main = gate(() => null);
     deferred(other.load);
-    deferredPanel(side.load);
-    deferredPanel(main.load, { hold: true });
+    deferredPanel(side.load, { hold: true });
+    deferredPanel(main.load, { hold: true, warmFirst: true });
     const stop = warmDeferred();
     window.dispatchEvent(new Event("pointerdown"));
     await vi.advanceTimersByTimeAsync(10);

@@ -11,7 +11,7 @@ const waiting: Array<() => Promise<unknown>> = [];
 /**
  * Adds code to fetch in the warm-up. T16-3: the warm-up fetches one module at a time, in the order they were added, so
  * on a slow device the Mind tab, pressed a second after hatching, still found its panel behind the X Layer client and
- * smaller panels and showed "One moment, getting it ready" for 237 ms. A sheet's main panel (`first`) is fetched before
+ * smaller panels and showed "One moment, getting it ready" for 237 ms. The panel marked `first` is fetched before
  * the rest, in the order those were added.
  */
 export function warmLater(load: () => Promise<unknown>, { first = false }: { first?: boolean } = {}): void {

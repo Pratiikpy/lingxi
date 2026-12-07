@@ -161,13 +161,14 @@ class PanelGuard extends Component<{ children: ReactNode; onRetry: () => void },
  */
 export function deferredPanel<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  { warm = true, hold = false }: { warm?: boolean; hold?: boolean } = {},
+  { warm = true, hold = false, warmFirst = false }: { warm?: boolean; hold?: boolean; warmFirst?: boolean } = {},
 ): (props: P) => ReactElement {
   const code = keptOnArrival(load);
   // R35: `warm: false` for a panel deep in a sheet that most visits never open (the Pet sheet's): its code still arrives
   // only when it is drawn, as it did before it had a loading state and a Try again
-  // T16-3: a sheet's main panel is fetched before the rest of the warm-up
-  if (warm) warmLater(code.load, { first: hold });
+  // T16-3: the one panel a new player opens first is fetched before the rest of the warm-up (warmFirst). Putting every
+  // sheet's main panel first moved their code into the first taps and slowed each to 104-136 ms on CI
+  if (warm) warmLater(code.load, { first: warmFirst });
   const first = lazyPanel(code.load);
   return function DeferredPanel(props: P) {
     // each try is a fresh fetch: React keeps a lazy component's failure, so a retry needs a new one
