@@ -102,7 +102,14 @@ test.describe.serial("growing-up keepsakes on the fork", () => {
     await test.step("31 days on: the 满月 party plays once at home, with red eggs and a letter", async () => {
       await moveClock(ks.pub, 31);
       await page.reload();
-      await page.locator(".party-modal").waitFor({ timeout: 120_000 });
+      // HB9-1 (harness): a month away opens on "While you were away", and the party waits for it to close (HB5-1), as
+      // a player sees it: the welcome back first, then the party
+      const away = page.getByRole("dialog", { name: /While you were away/ });
+      await away.waitFor({ timeout: 120_000 });
+      await expect(page.locator(".party-modal")).toHaveCount(0);
+      await away.getByRole("button", { name: /Welcome back/ }).click();
+      await expect(away).toHaveCount(0);
+      await page.locator(".party-modal").waitFor({ timeout: 60_000 });
       await expect(page.locator(".party-modal")).toContainText("full month");
       await page.locator(".party-modal .btn.primary").click();
       const bag = await page.evaluate(
