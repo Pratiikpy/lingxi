@@ -136,6 +136,19 @@
   cursor: pointer;
   min-height: 32px;
 }
+/* P5 (HB8-7): drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
+.founder-card .link,
+.founder-row .link,
+.founder-check .link {
+  position: relative;
+}
+.founder-card .link::after,
+.founder-row .link::after,
+.founder-check .link::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
 .founder-card .link:disabled {
   opacity: 0.6;
   cursor: default;
@@ -185,6 +198,10 @@
   font-weight: 800;
 }
 .founder-row a {
+  /* P5 (HB8-7): each link a full 44 px row of its own height, so two that wrap stay apart */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--dawn-ink);
 }
 .founder-row p {

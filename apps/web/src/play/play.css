@@ -2777,7 +2777,11 @@ html:has(.sheet) {
 .studio-ink > input[type="radio"] {
   position: absolute;
   opacity: 0;
-  inset: 0;
+  /* the whole tile, its border too, and none of a radio's own margins: the ink answers on all 44 px (HB8-7) */
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  margin: 0;
   cursor: pointer;
 }
 .studio-ink > span {
@@ -3702,9 +3706,11 @@ html:has(.sheet) {
 /* G4: the world's season under the care buttons */
 /* the season line opens the season's sheet once the deployment has the season pass (plan 47 A4) */
 .season-line .season-open {
-  display: inline;
-  min-height: 0;
-  padding: 0;
+  /* the whole line is the control: a full row, at least 44 px tall (P5, HB8-7) */
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
   border: 0;
   background: none;
   color: inherit;
