@@ -81,20 +81,23 @@ async function step(row: string, name: string, f: () => Promise<void>): Promise<
 }
 
 /**
- * The fork's balance written straight into the token's storage, asked again when the fork is slow to answer (HB6-3,
- * harness): on the busy PC one `anvil_setStorageAt` took over the client's 60 s in batch 5's run 2, the adoption was
- * then tried with half a BEM and the run lost its last three steps. Writing the same slot again is harmless.
+ * A write to the fork's state (a code, an OKB balance, a token balance) asked again when the fork is slow to answer (HB6-3,
+ * harness): on the busy PC one `anvil_setStorageAt` took over the client's 60 s in batch 5's run 2 (the adoption was
+ * then tried with half a BEM and the run lost its last three steps), and `anvil_setCode` did in batch 6's run 1, before
+ * anything ran. Each of these writes is the same when made twice.
  */
-async function giveToken(...args: Parameters<typeof giveTokenOnce>): Promise<bigint> {
+async function patiently<T>(what: string, ask: () => Promise<T>): Promise<T> {
   for (let i = 1; ; i++) {
     try {
-      return await giveTokenOnce(...args);
+      return await ask();
     } catch (e) {
       if (i >= 3 || !/TimeoutError|timed out|took too long/i.test(String(e))) throw e;
-      evidence.notes.push(`the fork was slow to set a balance (try ${i}): asked again`);
+      evidence.notes.push(`the fork was slow to ${what} (try ${i}): asked again`);
     }
   }
 }
+const giveToken = (...args: Parameters<typeof giveTokenOnce>): Promise<bigint> =>
+  patiently("set a balance", () => giveTokenOnce(...args));
 
 /** Draws a small piece on the studio's grid and names it (as revenue.spec does). */
 async function draw(p: Opened, name: string) {
@@ -136,8 +139,12 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
     const fork = await forkOf(run);
     const d = JSON.parse(readFileSync(join(run.dir, "deployment.json"), "utf8")) as Record<string, string>;
     const bem = fork.bem;
-    await fork.pub.request({ method: "anvil_setCode" as never, params: [ME, "0x"] as never });
-    await fork.pub.request({ method: "anvil_setBalance" as never, params: [ME, toHex(10n * OKB)] as never });
+    await patiently("clear the account's code", () =>
+      fork.pub.request({ method: "anvil_setCode" as never, params: [ME, "0x"] as never }),
+    );
+    await patiently("set the account's OKB", () =>
+      fork.pub.request({ method: "anvil_setBalance" as never, params: [ME, toHex(10n * OKB)] as never }),
+    );
     await giveToken(fork.pub, bem, ME, 1_000n * BEM);
     evidence.notes.push(
       `fork ${run.fork.rpc}; Rabby ${ME}; BEM ${bem}; breeder ${d.breeder}; centre ${d.adoptionCentre}; markets ${d.outfitMarket} ${d.outfitMarketV2}`,
