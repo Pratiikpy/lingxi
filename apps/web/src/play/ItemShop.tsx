@@ -439,7 +439,7 @@ export function KeepsakeCard({
  * One piece on the shop's shelf: its price in BEM (burned when bought) and how many are left, a Buy while any are left
  * (a limited outfit only while the wallet holds none), and, once held, listing one for resale.
  */
-function ShopCard({
+export function ShopCard({
   piece,
   icon,
   name,
@@ -497,7 +497,14 @@ function ShopCard({
       {have && <span className="small fashion-have">{heldNote}</span>}
       <div className="fashion-actions">
         {it && it.price > 0n && it.available > 0n && (buyWhenHeld || !have) && (
-          <button type="button" className="btn primary" disabled={busy !== null} onClick={() => onBuy(it)}>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={busy !== null}
+            // a11y R8 (HB8-2): each row's Buy says what it buys, so the shelf is not a list of alike "Buy"s
+            aria-label={L(`Buy ${name}`, zhText`购买${name}`)}
+            onClick={() => onBuy(it)}
+          >
             {busy === `buy:${piece}` ? L("Buying…", "购买中……") : L("Buy", "购买")}
           </button>
         )}
@@ -505,6 +512,7 @@ function ShopCard({
           <button
             type="button"
             className="btn"
+            aria-label={L(`Resell ${name}`, zhText`转卖${name}`)}
             onClick={() =>
               setResell(resell?.piece === piece ? null : { piece, price: formatBem(it?.price ?? resellDefault) })
             }
