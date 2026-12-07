@@ -10,6 +10,13 @@ import { createRoot } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (CI-1b's wait
+// for the room is hatchWarm.test.tsx's)
+vi.mock("../scene/sceneLoader", () => ({
+  loadRoomScene: async () => ({ warmRoom: async () => {} }),
+  loadedRoomScene: () => null,
+}));
+
 const hatched: string[] = [];
 // the full game, in: its handover is left pending, as a transition still being drawn
 vi.mock("./gameParts", () => ({

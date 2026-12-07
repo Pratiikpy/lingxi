@@ -124,8 +124,9 @@ let warm: Promise<Application | null> | null = null;
  * still picture is drawn ahead (an animated one is left to the room). The room takes it (takeWarmRoom); any failure here
  * leaves the room to start its own, as it always did.
  */
-export function warmRoom(pictures: readonly string[]): void {
-  if (warm) return;
+export function warmRoom(pictures: readonly string[]): Promise<void> {
+  // CI-1b: the egg screen waits on this (for a while) before handing the pet to the room
+  if (warm) return warm.then(() => undefined);
   warm = (async () => {
     const app = new Application();
     await app.init(APP_OPTIONS());
@@ -142,6 +143,7 @@ export function warmRoom(pictures: readonly string[]): void {
     return app;
     // a warm-up only: if Pixi cannot start here, the room starts its own, as it always did
   })().catch(() => null);
+  return warm.then(() => undefined);
 }
 
 /** The app warmRoom started, once; null when there is none. */

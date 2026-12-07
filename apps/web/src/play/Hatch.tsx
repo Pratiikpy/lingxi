@@ -42,6 +42,14 @@ import { WalletChoiceHost } from "./WalletChoiceHost";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
 
+/**
+ * CI-1b: the longest the hatched pet waits on its last frame for the room to be ready (Pixi up, the home's pictures on
+ * the GPU) after the crack's frames have run. On a slow phone whose first press was Hatch itself, the room's code now
+ * runs only after that press (CI-1), and the room came up without the pet for 437 ms (the transitions suite, slowed
+ * look); a room not ready by then draws its own picture until its first frame, as it always could.
+ */
+export const ROOM_WAIT_MAX_MS = 4000;
+
 export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, instincts: number) => void }) {
   const t = useT();
   const { lang } = useLang();
@@ -92,6 +100,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     update({ typed: null, draw: useHatchDraft.getState().draw + 1 });
     play("tap");
   };
+  // CI-1b: the room's warm-up, started by the first press (or by Hatch itself), and when it is done
+  const room = useRef<{ start: () => void; ready: Promise<void> } | null>(null);
   const hatch = () => {
     // a founder egg is used only after the confirm screen says it cannot be undone
     if (founderEgg && !asking) {
@@ -101,6 +111,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     }
     setAsking(false);
     play("hatch");
+    // a press that came as neither a pointer nor a key (a screen reader's activation) still starts the room
+    room.current?.start();
     const bits = instinctBits(instincts);
     const egg = founderEgg;
     const since = Date.now();
@@ -124,11 +136,17 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     }
     let k = 0;
     setCracking(0);
+    const ready = room.current?.ready ?? Promise.resolve();
     const id = setInterval(() => {
       k += 1;
       if (k > 4) {
         clearInterval(id);
-        done();
+        // CI-1b: the pet stays on its last frame until the room can draw it at once (F7), for at most ROOM_WAIT_MAX_MS
+        let waited: ReturnType<typeof setTimeout> | undefined;
+        void Promise.race([ready, new Promise<void>((r) => (waited = setTimeout(r, ROOM_WAIT_MAX_MS)))]).then(() => {
+          clearTimeout(waited);
+          done();
+        });
       } else setCracking(k);
     }, 420);
   };
@@ -158,7 +176,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     // and the world's sheet were two long tasks of play.html's first second on a slow phone
     fetchAhead("room");
     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
-    void firstPress
+    const ready = firstPress
       .then(afterFrame)
       .then(() => Promise.all([loadRoomScene(), import("@lingxi/world")]))
       .then(async ([scene, { HOME, roomOrHome }]) => {
@@ -171,11 +189,13 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
         // the code ran in its own task; Pixi starts in the next
         await afterFrame();
         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
-        if (!gone) scene.warmRoom(pictures);
+        if (!gone) await scene.warmRoom(pictures);
       })
       // a warm-up only: if it fails, the pictures load when the room is drawn
       .catch(() => undefined);
+    room.current = { start: () => pressed(), ready };
     return () => {
+      room.current = null;
       gone = true;
       for (const k of on) window.removeEventListener(k, pressed);
     };

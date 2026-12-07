@@ -89,8 +89,11 @@ export function Learned({ pet }: { pet: Pet }) {
                       : t("teach.firedNone")}
                 </span>
               </div>
-              {fire?.last && <LastTime pet={pet} frame={fire.last} />}
-              {!fire?.last && lessonTrigger(r).kind === "moment" && (
+              {/* T16: the line under a lesson is always there, so the lesson's first decision, made by the pet's own beat
+                  while the sheet is open, changes the line's words rather than pushing Pet School down by its height */}
+              {fire?.last ? (
+                <LastTime pet={pet} frame={fire.last} />
+              ) : lessonTrigger(r).kind === "moment" ? (
                 <button
                   type="button"
                   className="text-link small see-moment"
@@ -98,6 +101,8 @@ export function Learned({ pet }: { pet: Pet }) {
                 >
                   {t("teach.seeMoment")}
                 </button>
+              ) : (
+                <p className="last-time last-none small">{t("teach.lastNone")}</p>
               )}
               <div className="mini">
                 <button type="button" aria-label={t("teach.up")} disabled={i === 0} onClick={() => arrange(i, "up")}>

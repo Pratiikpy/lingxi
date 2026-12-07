@@ -362,6 +362,7 @@ export const zh: Record<Key, string> = {
   "teach.firedNone": "今天还没用上",
   "teach.lastAt": "最近一次在 {time}：再看一遍",
   "teach.lastUntimed": "最近一次：再看一遍",
+  "teach.lastNone": "它一用上，就能在这里再看那一刻",
   "teach.firedWaits": "等它的时刻到来",
   "teach.seeMoment": "看看到时它会怎么做",
   "teach.lastSensed": "它当时感到：{sensed}。",

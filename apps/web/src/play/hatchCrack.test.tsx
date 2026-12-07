@@ -9,6 +9,13 @@ import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
 
+// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (CI-1b's wait
+// for the room is hatchWarm.test.tsx's)
+vi.mock("../scene/sceneLoader", () => ({
+  loadRoomScene: async () => ({ warmRoom: async () => {} }),
+  loadedRoomScene: () => null,
+}));
+
 afterEach(() => (vi.restoreAllMocks(), leave()));
 
 describe("the egg as it cracks (R8)", () => {

@@ -8,20 +8,26 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const warmRoom = vi.fn();
+const warmRoom = vi.fn((_pictures: readonly string[]): Promise<void> | void => undefined);
 const loadRoomScene = vi.fn(async () => ({ warmRoom }));
 vi.mock("../scene/sceneLoader", () => ({
   loadRoomScene: () => loadRoomScene(),
   loadedRoomScene: () => null,
 }));
 
-afterEach(() => {
+afterEach(async () => {
+  vi.useRealTimers();
+  // a hatch leaves the draft on its last frame until the room takes the pet; the next test starts on the egg screen
+  (await import("./hatchDraft")).useHatchDraft.getState().reset();
   vi.restoreAllMocks();
-  warmRoom.mockClear();
+  warmRoom.mockReset();
+  warmRoom.mockImplementation(() => undefined);
   loadRoomScene.mockClear();
 });
 
-async function egg() {
+// what follows a press (a frame, the code run, a frame) is waited for, not timed: under a loaded run the world's code took
+// longer than a fixed 50 ms to arrive, and the start was reported missing
+async function egg(onHatch: (line: string, name: string) => void = () => {}) {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
@@ -33,7 +39,7 @@ async function egg() {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  await act(async () => root.render(createElement(Hatch, { onHatch: () => {} })));
+  await act(async () => root.render(createElement(Hatch, { onHatch })));
   // the scene's code and the world's pictures have arrived
   await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
   return {
@@ -53,7 +59,7 @@ describe("the room started ahead of the hatch (F7b)", () => {
       host.querySelector("button")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
       await new Promise((r) => setTimeout(r, 50));
     });
-    expect(warmRoom).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(warmRoom).toHaveBeenCalledTimes(1));
     done();
   });
 
@@ -67,7 +73,7 @@ describe("the room started ahead of the hatch (F7b)", () => {
     });
     expect(warmRoom, "not while the press is handled").not.toHaveBeenCalled();
     await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
-    expect(warmRoom, "after the next frame").toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(warmRoom, "after the next frame").toHaveBeenCalledTimes(1));
     done();
   });
 
@@ -83,7 +89,7 @@ describe("the room started ahead of the hatch (F7b)", () => {
     });
     expect(loadRoomScene, "nor in the press's own task").not.toHaveBeenCalled();
     await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
-    expect(loadRoomScene).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(loadRoomScene).toHaveBeenCalledTimes(1));
     done();
   });
 
@@ -93,7 +99,44 @@ describe("the room started ahead of the hatch (F7b)", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
       await new Promise((r) => setTimeout(r, 50));
     });
-    expect(warmRoom).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(warmRoom).toHaveBeenCalledTimes(1));
+    done();
+  });
+
+  // CI-1b: with the room's code run only after the first press (CI-1), a first press that was Hatch itself left the room
+  // to be warmed during the crack, and on the transitions suite's slowed phone it was not done in time: the room came up
+  // without the pet for 437 ms. The hatched pet now waits on its last frame until the room can draw it at once.
+  it("keeps the hatched pet on its last frame until the room is ready, then hands it over (CI-1b)", async () => {
+    let warmed: () => void = () => {};
+    warmRoom.mockImplementation(() => new Promise<void>((r) => (warmed = r)));
+    const hatched = vi.fn();
+    const { host, done } = await egg(hatched);
+    vi.useFakeTimers();
+    // Hatch is the first press, and it came as neither a pointer nor a key (a screen reader's activation)
+    await act(async () => host.querySelector<HTMLButtonElement>(".hatch-go")!.click());
+    await act(async () => void (await vi.advanceTimersByTimeAsync(420 * 5 + 50)));
+    expect(warmRoom, "Hatch itself started the room").toHaveBeenCalledTimes(1);
+    expect(hatched, "the crack's frames have run, the room is not ready: the pet waits").not.toHaveBeenCalled();
+    expect(host.querySelector(".hatch-stage"), "the hatched pet is on screen").not.toBeNull();
+    await act(async () => {
+      warmed();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hatched, "handed to the room as soon as it is ready").toHaveBeenCalledTimes(1);
+    done();
+  });
+
+  it("hands the pet over after ROOM_WAIT_MAX_MS when the room is still not ready (CI-1b)", async () => {
+    warmRoom.mockImplementation(() => new Promise<void>(() => {}));
+    const { ROOM_WAIT_MAX_MS } = await import("./Hatch");
+    const hatched = vi.fn();
+    const { host, done } = await egg(hatched);
+    vi.useFakeTimers();
+    await act(async () => host.querySelector<HTMLButtonElement>(".hatch-go")!.click());
+    await act(async () => void (await vi.advanceTimersByTimeAsync(420 * 5 + ROOM_WAIT_MAX_MS - 100)));
+    expect(hatched).not.toHaveBeenCalled();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(200)));
+    expect(hatched, "the room then draws its own picture until its first frame").toHaveBeenCalledTimes(1);
     done();
   });
 });

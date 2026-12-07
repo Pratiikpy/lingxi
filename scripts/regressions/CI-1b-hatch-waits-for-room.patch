@@ -1,0 +1,27 @@
+diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+--- a/apps/web/src/play/Hatch.tsx
++++ b/apps/web/src/play/Hatch.tsx
+@@ -111,8 +111,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+     }
+     setAsking(false);
+     play("hatch");
+-    // a press that came as neither a pointer nor a key (a screen reader's activation) still starts the room
+-    room.current?.start();
+     const bits = instinctBits(instincts);
+     const egg = founderEgg;
+     const since = Date.now();
+@@ -141,12 +139,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+       k += 1;
+       if (k > 4) {
+         clearInterval(id);
+-        // CI-1b: the pet stays on its last frame until the room can draw it at once (F7), for at most ROOM_WAIT_MAX_MS
+-        let waited: ReturnType<typeof setTimeout> | undefined;
+-        void Promise.race([ready, new Promise<void>((r) => (waited = setTimeout(r, ROOM_WAIT_MAX_MS)))]).then(() => {
+-          clearTimeout(waited);
+-          done();
+-        });
++        void ready;
++        done();
+       } else setCracking(k);
+     }, 420);
+   };
