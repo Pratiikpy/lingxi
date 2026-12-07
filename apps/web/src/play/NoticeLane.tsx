@@ -34,7 +34,8 @@ export function NoticeLane({ children }: { children: ReactNode }) {
       // no notice lies over the dialog's words (in landscape the pet's line covered a quest's title)
       el.toggleAttribute("data-under-dialog", !!document.querySelector(".fam-modal"));
       // an open sheet, the newest on top: notices go above it, or under its header when it leaves no room above
-      const sheets = document.querySelectorAll<HTMLElement>(".sheet");
+      // HB9-2: not one sliding out after its close: the lane leaves it with the press, never half a second later
+      const sheets = document.querySelectorAll<HTMLElement>(".sheet:not([data-closing])");
       const sheet = sheets[sheets.length - 1];
       const head = sheet?.querySelector<HTMLElement>(".shead");
       if (sheet && head) {
@@ -79,7 +80,8 @@ export function NoticeLane({ children }: { children: ReactNode }) {
     const sized = new ResizeObserver(() => place());
     place();
     const watch = new ResizeObserver(place);
-    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree
+    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree, or a
+    // sheet's closing (HB9-2)
     let queued = 0;
     const opened = new MutationObserver(() => {
       if (queued) return;
@@ -88,7 +90,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
         place();
       });
     });
-    opened.observe(document.body, { childList: true, subtree: true });
+    opened.observe(document.body, { childList: true, subtree: true, attributeFilter: ["data-closing"] });
     const room = document.querySelector<HTMLElement>(".stage");
     if (room) watch.observe(room);
     const row = room?.querySelector<HTMLElement>(".room-pill");

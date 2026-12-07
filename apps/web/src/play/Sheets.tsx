@@ -65,6 +65,14 @@ export function Sheet({
     if (!open || !el) return;
     return smoothHeight(el, !!reduce);
   }, [open, reduce]);
+  // HB9-2: a closing sheet slides out for 0.42 s still on the page; it is marked at once, so what reads the open sheets
+  // (the notice lane) lets it go with the press that closed it, not when the slide ends with nothing pressed
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!open || !el) return;
+    el.removeAttribute("data-closing");
+    return () => el.setAttribute("data-closing", "");
+  }, [open]);
   // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
   const closeLatest = useRef(onClose);
   useEffect(() => {
