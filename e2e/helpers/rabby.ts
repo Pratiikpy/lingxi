@@ -204,10 +204,12 @@ export async function setUpRabby(
   const url = rabby.locator("input").last();
   await url.fill(o.rpc);
   await o.shot(rabby, "03-rpc");
+  // the form slides up under the chain list; on the busy PC its Save took longer than a click's 20 s to be pressable
+  // (HB6-3, batch 6 journey 38 run 3)
   await rabby
     .getByRole("button", { name: rabbySays("Save", "Confirm", "Add") })
     .first()
-    .click();
+    .click({ timeout: 90_000 });
   await expect(rabby.getByText(o.rpc).first(), "the fork is X Layer's RPC in Rabby").toBeVisible({
     timeout: 30_000,
   });
