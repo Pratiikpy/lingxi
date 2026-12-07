@@ -314,7 +314,9 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
         </ul>
       )}
       {note && (
-        <p className="small" role="status">
+        // HB6-6: the answer is written under the grid, below the card whose Adopt was pressed and out of sight in the
+        // sheet; each new answer is brought into view
+        <p className="small" role="status" key={note} ref={(el) => el?.scrollIntoView?.({ block: "nearest" })}>
           {note}
         </p>
       )}

@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/Adoption.tsx b/apps/web/src/play/Adoption.tsx
+--- a/apps/web/src/play/Adoption.tsx
++++ b/apps/web/src/play/Adoption.tsx
+@@ -317,7 +317,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
+       {note && (
+         // HB6-6: the answer is written under the grid, below the card whose Adopt was pressed and out of sight in the
+         // sheet; each new answer is brought into view
+-        <p className="small" role="status" key={note} ref={(el) => el?.scrollIntoView?.({ block: "nearest" })}>
++        <p className="small" role="status">
+           {note}
+         </p>
+       )}
