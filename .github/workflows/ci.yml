@@ -195,6 +195,58 @@ jobs:
             e2e/.run/*/*.log
           retention-days: 14
 
+  transitions:
+    # plan 47 T16: the screen changes a player sees most (the hatch and the room on a fresh load, every tab, teaching, a
+    # quest handed in) recorded frame by frame on a production build against the suite's own fork and server
+    # (e2e/transitions): a blank or half-drawn room, a jump in the layout or a slow press fails it. Its own job, set up
+    # as the e2e parts are; the flagged frames and each moment's probe are kept when it fails
+    name: transitions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
+          cache: false
+      - name: The fork's cache from earlier runs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.foundry/cache/rpc
+          key: transitions-fork-${{ github.run_id }}
+          restore-keys: |
+            transitions-fork-
+            e2e-fork-
+            linux-foundry-chain-fork-e2e-
+      - run: pnpm install --frozen-lockfile
+      - name: The browser the suite records in
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Screen changes frame by frame, on a fork of X Layer mainnet
+        run: pnpm e2e:transitions
+      - name: Keep the fork's cache
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.foundry/cache/rpc
+          key: transitions-fork-${{ github.run_id }}
+      - name: Keep the moments, flagged frames and logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: transitions-report
+          include-hidden-files: true
+          path: |
+            test-results-transitions/
+            e2e/.run/*/*.log
+          retention-days: 14
+
   revert:
     # every fix has a test that fails with the fix undone (scripts/revert-check.mts): a push checks the entries it adds
     # or changes, the nightly run checks all of them (and so a patch the code has moved away from), a run started by
