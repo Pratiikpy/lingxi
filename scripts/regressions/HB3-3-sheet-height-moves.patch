@@ -1,12 +1,13 @@
 diff --git a/apps/web/src/play/Sheets.tsx b/apps/web/src/play/Sheets.tsx
+index e3259040..2ea3cf6f 100644
 --- a/apps/web/src/play/Sheets.tsx
 +++ b/apps/web/src/play/Sheets.tsx
-@@ -63,7 +63,7 @@
+@@ -63,7 +63,7 @@ export function Sheet({
    useEffect(() => {
      const el = sheetRef.current;
      if (!open || !el) return;
 -    return smoothHeight(el, !!reduce);
 +    return;
    }, [open, reduce]);
-   // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
-   const closeLatest = useRef(onClose);
+   // HB9-2: a closing sheet slides out for 0.42 s still on the page; it is marked at once, so what reads the open sheets
+   // (the notice lane) lets it go with the press that closed it, not when the slide ends with nothing pressed

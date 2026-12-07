@@ -1,9 +1,9 @@
 diff --git a/apps/web/src/play/NoticeLane.tsx b/apps/web/src/play/NoticeLane.tsx
-index dc951ab..0336dba 100644
+index 10f50471..0d64f90c 100644
 --- a/apps/web/src/play/NoticeLane.tsx
 +++ b/apps/web/src/play/NoticeLane.tsx
-@@ -33,7 +33,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
-       const sheets = document.querySelectorAll<HTMLElement>(".sheet");
+@@ -38,7 +38,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
+       const sheets = document.querySelectorAll<HTMLElement>(".sheet:not([data-closing])");
        const sheet = sheets[sheets.length - 1];
        const head = sheet?.querySelector<HTMLElement>(".shead");
 -      if (sheet && head) {
