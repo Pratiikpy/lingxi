@@ -1,11 +1,20 @@
 diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
 --- a/apps/web/src/play/Hatch.tsx
 +++ b/apps/web/src/play/Hatch.tsx
-@@ -162,7 +162,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
-         await firstPress;
-         // HB5-9: the press is answered first (its frame painted), then Pixi starts; started in the press's own task, when
-         // that press was Hatch itself, it held the press's answer 72 to 144 ms (the transitions suite, Event Timing)
--        await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+@@ -159,7 +159,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+     fetchAhead("room");
+     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
+     void firstPress
+-      .then(afterFrame)
+       .then(() => Promise.all([loadRoomScene(), import("@lingxi/world")]))
+       .then(async ([scene, { HOME, roomOrHome }]) => {
+         const pictures = Object.values(roomOrHome(HOME).bgs);
+@@ -168,8 +167,6 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+           const img = new Image();
+           img.src = src;
+         }
+-        // the code ran in its own task; Pixi starts in the next
+-        await afterFrame();
          // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
          if (!gone) scene.warmRoom(pictures);
        })

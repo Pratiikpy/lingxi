@@ -4,6 +4,7 @@
  */
 import type { ComponentType, ReactNode } from "react";
 import type { useGame } from "../game/store";
+import { fetchAhead } from "./codeAhead";
 
 export interface GameParts {
   PlayApp: ComponentType;
@@ -13,14 +14,33 @@ export interface GameParts {
 
 let loading: Promise<GameParts> | null = null;
 
+/** A turn of the event loop: what the page has waiting (a tap, a frame) is done before the next step runs. */
+const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
+
+/**
+ * CI-1: the game's largest parts, run one by one before the game itself: the world's sheet and story, the motion
+ * library, the game's store. Imported in one go, the game ran as a single task of 50 ms and more on a slow phone, behind
+ * a first visit's egg screen while the player used it; in steps, each runs in a task of its own, and a tap between
+ * them is answered at once. Every file is fetched at once first (codeAhead.ts), so the steps wait on no network.
+ */
+const STEPS: ReadonlyArray<() => Promise<unknown>> = [
+  () => import("@lingxi/world"),
+  () => import("motion/react"),
+  () => import("../game/store"),
+];
+
+async function runGame(): Promise<GameParts> {
+  fetchAhead("game");
+  for (const step of STEPS) {
+    await step();
+    await nextTask();
+  }
+  const [app, crash, store] = await Promise.all([import("./PlayApp"), import("./Crash"), import("../game/store")]);
+  return { PlayApp: app.PlayApp, CrashGuard: crash.CrashGuard, useGame: store.useGame };
+}
+
 export function loadGame(): Promise<GameParts> {
-  loading ??= Promise.all([import("./PlayApp"), import("./Crash"), import("../game/store")]).then(
-    ([app, crash, store]) => ({
-      PlayApp: app.PlayApp,
-      CrashGuard: crash.CrashGuard,
-      useGame: store.useGame,
-    }),
-  );
+  loading ??= runGame();
   // a failed load is not remembered, so a later attempt (the player's next tap) asks again
   loading.catch(() => {
     loading = null;

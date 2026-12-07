@@ -60,6 +60,21 @@ function namesGuard(): Plugin {
   };
 }
 
+/** The world's sheet (packages/world/src/data/world.json): its rooms and their pictures, and its items. */
+function worldSheet() {
+  return JSON.parse(readFileSync(resolve(__dirname, "../../packages/world/src/data/world.json"), "utf8")) as {
+    rooms: Array<{
+      index: number;
+      x: number;
+      y: number;
+      z: number;
+      exits?: number[];
+      bgs: Record<string, string>;
+    }>;
+    items: Array<{ index: number; art?: string }>;
+  };
+}
+
 /**
  * P6, R61: the service worker's list of what the game needs to open offline (public/sw.js): the game page, every script
  * it can load (the lazy ones too) with its styles and faces (src/boot/offlineList.ts), and the home room's pictures for
@@ -93,19 +108,7 @@ function offlineWorker(): Plugin {
       // any hour, with the food the pet thinks of when hungry (src/scene/petLife.ts), which every room draws. R90: and
       // what a new pet's sheets show beside it: the starter bag's food, and the rooms the map draws next to home; the
       // other rooms' pictures are kept as they are visited (sw.js)
-      const sheet = JSON.parse(
-        readFileSync(resolve(__dirname, "../../packages/world/src/data/world.json"), "utf8"),
-      ) as {
-        rooms: Array<{
-          index: number;
-          x: number;
-          y: number;
-          z: number;
-          exits?: number[];
-          bgs: Record<string, string>;
-        }>;
-        items: Array<{ index: number; art?: string }>;
-      };
+      const sheet = worldSheet();
       const room = [
         ...homeRoomArt(sheet.rooms),
         "art/items/rice_mochi.png",
@@ -146,12 +149,24 @@ function offlineWorker(): Plugin {
  * save, as the hatch screen's own picker does): a first visit runs the standalone hatch screen and fetches the rest of
  * the game behind it (FirstVisit.tsx), so preloading all of it would make the first screen wait on code it never runs.
  * Every stylesheet of both lists is applied from the start for everyone, so the cascade is the same on every visit.
+ *
+ * CI-1: `ahead` entries are neither preloaded nor run: their files (less those already preloaded) and the home room's
+ * pictures are written into the page as a JSON list, which the egg screen fetches without running and runs at the
+ * player's first press; the `saved` entries' files are listed the same way, for a first visit to fetch at once when it
+ * starts to load the game behind the egg screen, and run in steps (src/play/codeAhead.ts, gameParts.ts).
  */
-const PRELOADED: ReadonlyArray<{ page: string; entries: readonly string[]; saved?: readonly string[] }> = [
+const PRELOADED: ReadonlyArray<{
+  page: string;
+  entries: readonly string[];
+  saved?: readonly string[];
+  ahead?: readonly string[];
+}> = [
   {
     page: "play.html",
     entries: ["/src/play/main.tsx", "/src/play/FirstVisit.tsx", "/src/play/Crash.tsx"],
     saved: ["/src/play/PlayApp.tsx"],
+    // CI-1: the room a first pet hatches into, listed for the egg screen to fetch without running (src/play/codeAhead.ts)
+    ahead: ["/src/scene/RoomScene.tsx", "/packages/world/src/index.ts"],
   },
   { page: "index.html", entries: ["/src/landing/main.tsx"] },
   // R39: the proof page and the handheld are rendered at build time and start their code after their first paint too;
@@ -183,7 +198,7 @@ function preloadPages(): Plugin {
       const fonts = Object.keys(bundle).filter((f) =>
         /\/(pixelify-sans|baloo-2)-latin-wght-normal-[^/]+\.woff2$/.test(`/${f}`),
       );
-      for (const { page, entries, saved = [] } of PRELOADED) {
+      for (const { page, entries, saved = [], ahead = [] } of PRELOADED) {
         const file = join(options.dir ?? "", page);
         // each entry is a dynamic one by this hook (its facade id is gone), found by the module it holds
         const find = (list: readonly string[]) =>
@@ -192,9 +207,10 @@ function preloadPages(): Plugin {
           );
         const found = find(entries);
         const foundSaved = find(saved);
-        if (!existsSync(file) || [...found, ...foundSaved].some((c) => !c)) {
+        const foundAhead = find(ahead);
+        if (!existsSync(file) || [...found, ...foundSaved, ...foundAhead].some((c) => !c)) {
           this.warn(
-            `${page} or one of its entries (${[...entries, ...saved].join(", ")}) not found: no preload written`,
+            `${page} or one of its entries (${[...entries, ...saved, ...ahead].join(", ")}) not found: no preload written`,
           );
           continue;
         }
@@ -209,6 +225,20 @@ function preloadPages(): Plugin {
         };
         const files = closure(found);
         const later = [...closure(foundSaved)].filter((f) => !files.has(f));
+        // CI-1: the code the egg screen fetches without running, with the home's pictures, and the rest of the game,
+        // which a first visit fetches at once when it starts to load it (src/play/codeAhead.ts)
+        const aheadList = (group: string, code: string[], pictures: string[] = []) =>
+          code.length
+            ? `<script type="application/json" id="lingxi-${group}-ahead">${JSON.stringify({ code, pictures })}</script>`
+            : "";
+        const roomAhead = foundAhead.length
+          ? aheadList(
+              "room",
+              [...closure(foundAhead)].filter((f) => !files.has(f)),
+              homeRoomArt(worldSheet().rooms),
+            )
+          : "";
+        const gameAhead = aheadList("game", later);
         const html = readFileSync(file, "utf8");
         const already = new Set([...html.matchAll(/href="\.\/([^"]+)"/g)].map((m) => m[1]));
         // R43: the stylesheets in the order Vite's own loader applies them, each chunk's after those of the chunks it
@@ -242,6 +272,8 @@ function preloadPages(): Plugin {
             .filter((f) => !already.has(f))
             .map((f) => `<link rel="modulepreload" crossorigin href="./${f}">`),
           ...(forSaved ? [forSaved] : []),
+          ...(roomAhead ? [roomAhead] : []),
+          ...(gameAhead ? [gameAhead] : []),
         ];
         // R39: a page painted from its HTML (one with entries here) names what that paint needs, its stylesheets and the
         // fonts it is set in, before its own script, which runs only after the paint: over HTTP/1.1 a browser opens six

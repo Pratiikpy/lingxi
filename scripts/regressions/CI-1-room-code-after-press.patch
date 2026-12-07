@@ -1,0 +1,23 @@
+diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+--- a/apps/web/src/play/Hatch.tsx
++++ b/apps/web/src/play/Hatch.tsx
+@@ -158,9 +158,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+     // and the world's sheet were two long tasks of play.html's first second on a slow phone
+     fetchAhead("room");
+     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
+-    void firstPress
+-      .then(afterFrame)
+-      .then(() => Promise.all([loadRoomScene(), import("@lingxi/world")]))
++    void Promise.all([loadRoomScene(), import("@lingxi/world")])
+       .then(async ([scene, { HOME, roomOrHome }]) => {
+         const pictures = Object.values(roomOrHome(HOME).bgs);
+         // already fetched ahead in a built page; a page without the list fetches them here
+@@ -168,7 +166,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+           const img = new Image();
+           img.src = src;
+         }
+-        // the code ran in its own task; Pixi starts in the next
++        await firstPress;
+         await afterFrame();
+         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
+         if (!gone) scene.warmRoom(pictures);

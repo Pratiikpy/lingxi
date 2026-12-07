@@ -2,7 +2,6 @@
 
 import { OnChainNote } from "../OnChainNote";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
 import { useHoldings } from "../game/holders";
 import { markHatched } from "./afterHatch";
@@ -11,6 +10,7 @@ import { HolderPerkNote } from "./HolderPerk";
 import { deployment } from "../game/network";
 import { useFounderMarks } from "../game/founderMarks";
 import { deferredPanel } from "./Lazy";
+import { prefersLessMotion } from "./bringIntoView";
 
 // founder eggs (plan 47 A3): the sale card and the confirm screen arrive only for a deployment that has the eggs, and
 // only when the egg screen is drawn (P3); the first screen's prerender, against a deployment without them, has neither
@@ -37,6 +37,7 @@ import { NAME_MAX, nameAfterChange, nameAfterComposition, visibleLength } from "
 import "./hatch.css";
 import { zhText } from "../i18n/spaced";
 import { loadRoomScene } from "../scene/sceneLoader";
+import { fetchAhead } from "./codeAhead";
 import { WalletChoiceHost } from "./WalletChoiceHost";
 
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
@@ -44,7 +45,6 @@ const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
 export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, instincts: number) => void }) {
   const t = useT();
   const { lang } = useLang();
-  const reduce = useReducedMotion();
   // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
   const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
   const setLine = (l: StarterLine) => update({ line: l });
@@ -118,7 +118,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
             useFounderMarks.setState({ task: { egg, name: name.trim(), state: "failed", problem: "failed" } }),
           );
     };
-    if (reduce) {
+    if (prefersLessMotion()) {
       done();
       return;
     }
@@ -151,18 +151,25 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     const on = ["pointerdown", "keydown"] as const;
     for (const k of on) window.addEventListener(k, pressed, { once: true, passive: true });
     let gone = false;
+    // HB5-9: the press is answered first (its frame painted), then the room's work starts; started in the press's own
+    // task, when that press was Hatch itself, it held the press's answer 72 to 144 ms (the transitions suite, Event Timing)
+    const afterFrame = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    // CI-1: the code is fetched now but run only after the first press (codeAhead.ts): run as the screen was drawn, Pixi
+    // and the world's sheet were two long tasks of play.html's first second on a slow phone
+    fetchAhead("room");
     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
-    void Promise.all([loadRoomScene(), import("@lingxi/world")])
+    void firstPress
+      .then(afterFrame)
+      .then(() => Promise.all([loadRoomScene(), import("@lingxi/world")]))
       .then(async ([scene, { HOME, roomOrHome }]) => {
         const pictures = Object.values(roomOrHome(HOME).bgs);
+        // already fetched ahead in a built page; a page without the list fetches them here
         for (const src of pictures) {
           const img = new Image();
           img.src = src;
         }
-        await firstPress;
-        // HB5-9: the press is answered first (its frame painted), then Pixi starts; started in the press's own task, when
-        // that press was Hatch itself, it held the press's answer 72 to 144 ms (the transitions suite, Event Timing)
-        await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+        // the code ran in its own task; Pixi starts in the next
+        await afterFrame();
         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
         if (!gone) scene.warmRoom(pictures);
       })
@@ -189,22 +196,18 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           {/* R8: said when the focus arrives here, so the crack is not silence followed by "document" */}
           <span className="sr-only">{t("hatch.cracking", { name })}</span>
           {cracking < 4 ? (
-            <motion.div animate={{ rotate: [0, -6, 6, -3, 0] }} transition={{ duration: 0.4 }}>
+            <div key="egg" className="hatch-shake">
               <Sprite canvas={chosen.cracks[cracking]!} palette={founderEgg ? FOUNDER_SHELL : chosen.pal} scale={5} />
-            </motion.div>
+            </div>
           ) : (
-            <motion.div
-              initial={{ scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 380, damping: 18 }}
-            >
+            <div key="pet" className="hatch-pop">
               <Sprite
                 canvas={drawPet(line, "baby", { expression: "sparkly" })}
                 palette={paletteOf(line, founderHatch)}
                 scale={5}
                 label={name}
               />
-            </motion.div>
+            </div>
           )}
         </div>
       ) : (
@@ -219,12 +222,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 className="egg"
                 onClick={() => (setLine(e.l), play("tap"))}
               >
-                <motion.div
-                  animate={line === e.l && !reduce ? { rotate: [0, -4, 4, 0] } : { rotate: 0 }}
-                  transition={{ duration: 0.5, repeat: line === e.l ? Infinity : 0, repeatDelay: 1.4 }}
-                >
+                <div className="egg-art">
                   <Sprite canvas={e.idle} palette={e.pal} scale={3} />
-                </motion.div>
+                </div>
                 <b>{t(`line.${e.l}` as Key)}</b>
                 <span>{t(`line.${e.l}.desc` as Key)}</span>
               </button>

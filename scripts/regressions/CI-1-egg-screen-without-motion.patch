@@ -1,0 +1,78 @@
+diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+--- a/apps/web/src/play/Hatch.tsx
++++ b/apps/web/src/play/Hatch.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { OnChainNote } from "../OnChainNote";
+ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
++import { motion, useReducedMotion } from "motion/react";
+ import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
+ import { useHoldings } from "../game/holders";
+ import { markHatched } from "./afterHatch";
+@@ -10,7 +11,6 @@ import { HolderPerkNote } from "./HolderPerk";
+ import { deployment } from "../game/network";
+ import { useFounderMarks } from "../game/founderMarks";
+ import { deferredPanel } from "./Lazy";
+-import { prefersLessMotion } from "./bringIntoView";
+ 
+ // founder eggs (plan 47 A3): the sale card and the confirm screen arrive only for a deployment that has the eggs, and
+ // only when the egg screen is drawn (P3); the first screen's prerender, against a deployment without them, has neither
+@@ -45,6 +45,7 @@ const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
+ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, instincts: number) => void }) {
+   const t = useT();
+   const { lang } = useLang();
++  const reduce = useReducedMotion();
+   // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
+   const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
+   const setLine = (l: StarterLine) => update({ line: l });
+@@ -118,7 +119,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+             useFounderMarks.setState({ task: { egg, name: name.trim(), state: "failed", problem: "failed" } }),
+           );
+     };
+-    if (prefersLessMotion()) {
++    if (reduce) {
+       done();
+       return;
+     }
+@@ -196,18 +197,22 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+           {/* R8: said when the focus arrives here, so the crack is not silence followed by "document" */}
+           <span className="sr-only">{t("hatch.cracking", { name })}</span>
+           {cracking < 4 ? (
+-            <div key="egg" className="hatch-shake">
++            <motion.div animate={{ rotate: [0, -6, 6, -3, 0] }} transition={{ duration: 0.4 }}>
+               <Sprite canvas={chosen.cracks[cracking]!} palette={founderEgg ? FOUNDER_SHELL : chosen.pal} scale={5} />
+-            </div>
++            </motion.div>
+           ) : (
+-            <div key="pet" className="hatch-pop">
++            <motion.div
++              initial={{ scale: 0.6, opacity: 0 }}
++              animate={{ scale: 1, opacity: 1 }}
++              transition={{ type: "spring", stiffness: 380, damping: 18 }}
++            >
+               <Sprite
+                 canvas={drawPet(line, "baby", { expression: "sparkly" })}
+                 palette={paletteOf(line, founderHatch)}
+                 scale={5}
+                 label={name}
+               />
+-            </div>
++            </motion.div>
+           )}
+         </div>
+       ) : (
+@@ -222,9 +227,12 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+                 className="egg"
+                 onClick={() => (setLine(e.l), play("tap"))}
+               >
+-                <div className="egg-art">
++                <motion.div
++                  animate={line === e.l && !reduce ? { rotate: [0, -4, 4, 0] } : { rotate: 0 }}
++                  transition={{ duration: 0.5, repeat: line === e.l ? Infinity : 0, repeatDelay: 1.4 }}
++                >
+                   <Sprite canvas={e.idle} palette={e.pal} scale={3} />
+-                </div>
++                </motion.div>
+                 <b>{t(`line.${e.l}` as Key)}</b>
+                 <span>{t(`line.${e.l}.desc` as Key)}</span>
+               </button>

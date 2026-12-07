@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compileProgram, netlistBytes } from "@lingxi/brain";
 import { composeProgram } from "../src/lessons";
 import { NAME_MAX, nameFromBrain, shownName, takeVisible, visibleLength } from "../src/names";
@@ -113,6 +113,47 @@ describe("names measured in visible characters (P5)", () => {
     expect(takeVisible(name, 5)).toBe("Pip👨‍👩‍👧🇨🇳");
     expect(takeVisible("😀".repeat(13), NAME_MAX)).toBe("😀".repeat(12));
     expect(takeVisible("short", NAME_MAX)).toBe("short");
+  });
+
+  // CI-1: the segmenter is made only for a name that needs it (making one cost the egg screen ~12 ms, ~50 ms on a slow
+  // phone); text read without it must count exactly as the segmenter would
+  it("reads plain names without the segmenter, and counts them exactly as it would", async () => {
+    const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const truth = (text: string) => Array.from(seg.segment(text), (g) => g.segment);
+    const plain = [
+      [0x20, 0x7e],
+      [0xa0, 0x24f],
+      [0x4e00, 0x9fff],
+      [0xff01, 0xff5e],
+    ].flatMap(([a, b]) => Array.from({ length: b! - a! + 1 }, (_, i) => String.fromCodePoint(a! + i)));
+    const { graphemes } = await import("../src/names");
+    // every plain character alone, and each beside the next (no two of them ever join)
+    expect(graphemes(plain.join(""))).toEqual(truth(plain.join("")));
+    for (const text of ["Numibo", "Pi chi", "团团糖", "Zoë", "Ａｂｃ", "a\u0301", "e\u0301x", "한국", "👍🏽x", "x\u200d"])
+      expect(graphemes(text), text).toEqual(truth(text));
+
+    vi.resetModules();
+    const Real = Intl.Segmenter;
+    let made = 0;
+    // the lib types the constructor read-only; the runtime lets a test put its own in its place
+    const intl = Intl as { Segmenter: typeof Real };
+    intl.Segmenter = class extends Real {
+      constructor(...args: ConstructorParameters<typeof Real>) {
+        super(...args);
+        made++;
+      }
+    };
+    try {
+      const fresh = await import("../src/names");
+      expect(fresh.visibleLength("Numibo") + fresh.visibleLength("团团糖")).toBe(9);
+      expect(made, "a plain name makes no segmenter").toBe(0);
+      expect(fresh.visibleLength("👍🏽")).toBe(1);
+      expect(made, "an emoji makes one").toBe(1);
+      fresh.visibleLength("👨‍👩‍👧");
+      expect(made, "and only one").toBe(1);
+    } finally {
+      intl.Segmenter = Real;
+    }
   });
 
   it("shows a name to its limit in visible characters", () => {

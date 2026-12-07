@@ -35,13 +35,16 @@ const useCardWork = create<{ busy: null | "buy" | "check"; step: string; quantit
 }));
 const useCardNotes = create<Partial<Record<"hatch" | "shop", CardNote | null>>>(() => ({}));
 
+// CI-1: one formatter per language, made once: toLocaleString with options builds a new one on every call, and the sale
+// line asks for two dates on every draw of the card
+const dateFormats: Partial<Record<Lang, Intl.DateTimeFormat>> = {};
 const when = (sec: number, lang: Lang) =>
-  new Date(sec * 1000).toLocaleString(lang === "zh" ? "zh-CN" : "en", {
+  (dateFormats[lang] ??= new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  });
+  })).format(new Date(sec * 1000));
 
 /** OKB with no trailing zeros: 0.1, 0.25. */
 export const okb = (wei: bigint): string => formatEther(wei);

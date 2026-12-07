@@ -122,6 +122,97 @@
 .egg > :first-child .pixel {
   flex: none;
 }
+/* CI-1: the chosen egg's wobble, the shake of the cracking egg and the pet's pop out of it are CSS animations with the
+   keyframes and timing the motion library gave them (a 0.5 s wobble of four degrees, then 1.4 s still, again and again;
+   a 0.4 s shake of six; a spring of stiffness 380 and damping 18 from 60% size and clear), so the first screen does not
+   run the library's 110 KB of script, which only the full game needs */
+.egg[aria-checked="true"] .egg-art {
+  animation: egg-wobble 1.9s ease-in-out infinite;
+}
+@keyframes egg-wobble {
+  0%,
+  26.32%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8.77% {
+    transform: rotate(-4deg);
+  }
+  17.54% {
+    transform: rotate(4deg);
+  }
+}
+.hatch-shake {
+  animation: hatch-shake 0.4s ease-in-out;
+}
+@keyframes hatch-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+.hatch-pop {
+  animation: hatch-pop 0.6s both;
+  /* where linear() is not known, an overshooting curve close to the spring */
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* the spring itself, sampled every 20 ms: it overshoots to 1.2 of the way at 0.18 s and settles by 0.6 s */
+  animation-timing-function: linear(
+    0,
+    0.067 3.3%,
+    0.231 6.7%,
+    0.443 10%,
+    0.66 13.3%,
+    0.855 16.7%,
+    1.009 20%,
+    1.116 23.3%,
+    1.175 26.7%,
+    1.195 30%,
+    1.184 33.3%,
+    1.153 36.7%,
+    1.112 40%,
+    1.07 43.3%,
+    1.031 46.7%,
+    1 50%,
+    0.979 53.3%,
+    0.966 56.7%,
+    0.962 60%,
+    0.964 63.3%,
+    0.97 66.7%,
+    0.977 70%,
+    0.986 73.3%,
+    0.993 76.7%,
+    0.999 80%,
+    1.004 83.3%,
+    1.006 86.7%,
+    1.007 90%,
+    1.004 96.7%,
+    1
+  );
+}
+@keyframes hatch-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .egg[aria-checked="true"] .egg-art {
+    animation: none;
+  }
+}
 .egg b {
   font-family: var(--round);
   font-weight: 800;

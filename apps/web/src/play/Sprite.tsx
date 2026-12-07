@@ -30,13 +30,10 @@ export function Sprite({
     const rgba = toRgba(canvas, palette, 1);
     if (overlay?.length) paintOverlay(rgba, canvas.w, overlay);
     img.data.set(rgba);
-    const tmp = document.createElement("canvas");
-    tmp.width = canvas.w;
-    tmp.height = canvas.h;
-    tmp.getContext("2d")!.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, el.width, el.height);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(tmp, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+    // CI-1: the crop's pixels are written straight into the canvas (putImageData replaces every pixel it covers, and
+    // the crop covers the whole canvas), with no second canvas to draw from: a context made for every sprite drawn was
+    // most of the egg screen's first commit on a slow phone
+    ctx.putImageData(img, -c.x, -c.y, c.x, c.y, c.w, c.h);
   }, [canvas, palette, overlay, c.x, c.y, c.w, c.h]);
   // rendered at build time (P3: the prerendered hatch screen) there is no canvas to draw on: the same pixels as an SVG
   if (typeof window === "undefined")

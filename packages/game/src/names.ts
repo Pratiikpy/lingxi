@@ -223,15 +223,29 @@ const NAME_READ_MAX = 256;
 export const NAME_MAX = 12;
 
 // one visible character is one grapheme cluster: an emoji with its skin tone, a family joined by ZWJ, a flag, a letter
-// with its accents. Every browser the game supports and Node have Intl.Segmenter; code points are the fallback
-const segmenter =
-  typeof Intl !== "undefined" && "Segmenter" in Intl
-    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
-    : null;
+// with its accents. Every browser the game supports and Node have Intl.Segmenter; code points are the fallback.
+// CI-1: the segmenter is made the first time a name needs it, not as the module loads: making one takes about 12 ms
+// (50 ms on a slow phone), and the egg screen's first seconds paid it for names that never need it
+let segmenter: Intl.Segmenter | null | undefined;
+const grapheme = (): Intl.Segmenter | null =>
+  (segmenter ??=
+    typeof Intl !== "undefined" && "Segmenter" in Intl
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null);
+
+/**
+ * Text whose every code point is a grapheme cluster of its own, so it needs no segmenter: printable ASCII, the Latin-1
+ * letters and Latin Extended-A and B (no combining marks before U+0300), the CJK unified ideographs and the full-width
+ * forms. Every name the eggs suggest is one; anything else (a combining accent, an emoji, a joined sign, Hangul) goes
+ * through the segmenter.
+ */
+const ONE_PER_CODE_POINT = /^[\x20-\x7e\u00a0-\u024f\u4e00-\u9fff\uff01-\uff5e]*$/;
 
 /** The visible characters of `text`, in order (P5). */
 export function graphemes(text: string): string[] {
-  return segmenter ? Array.from(segmenter.segment(text), (g) => g.segment) : Array.from(text);
+  if (ONE_PER_CODE_POINT.test(text)) return Array.from(text);
+  const s = grapheme();
+  return s ? Array.from(s.segment(text), (g) => g.segment) : Array.from(text);
 }
 
 /** How many characters `text` shows (P5). */

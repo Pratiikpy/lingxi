@@ -6,23 +6,23 @@
  */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const warmRoom = vi.fn();
+const loadRoomScene = vi.fn(async () => ({ warmRoom }));
 vi.mock("../scene/sceneLoader", () => ({
-  loadRoomScene: async () => ({ warmRoom }),
+  loadRoomScene: () => loadRoomScene(),
   loadedRoomScene: () => null,
 }));
 
 afterEach(() => {
   vi.restoreAllMocks();
   warmRoom.mockClear();
+  loadRoomScene.mockClear();
 });
 
 async function egg() {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  MotionGlobalConfig.skipAnimations = true;
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
     putImageData: () => {},
@@ -41,7 +41,6 @@ async function egg() {
     done: () => {
       act(() => root.unmount());
       host.remove();
-      MotionGlobalConfig.skipAnimations = false;
     },
   };
 }
@@ -69,6 +68,22 @@ describe("the room started ahead of the hatch (F7b)", () => {
     expect(warmRoom, "not while the press is handled").not.toHaveBeenCalled();
     await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
     expect(warmRoom, "after the next frame").toHaveBeenCalledTimes(1);
+    done();
+  });
+
+  // CI-1: run as the screen was drawn, the room's code (Pixi, the scene and the world's sheet) was two long tasks of
+  // play.html's first second on a slow phone, and the page sat at Lighthouse's floor; it is fetched then (codeAhead.ts)
+  // and run at the first press
+  it("does not run the room's code while the egg screen first draws, only after the first press (CI-1)", async () => {
+    const { host, done } = await egg();
+    expect(loadRoomScene, "the scene's code is not run on arrival").not.toHaveBeenCalled();
+    await act(async () => {
+      host.querySelector("button")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
+    expect(loadRoomScene, "nor in the press's own task").not.toHaveBeenCalled();
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(loadRoomScene).toHaveBeenCalledTimes(1);
     done();
   });
 
