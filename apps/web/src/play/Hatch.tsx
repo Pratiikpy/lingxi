@@ -160,6 +160,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           img.src = src;
         }
         await firstPress;
+        // HB5-9: the press is answered first (its frame painted), then Pixi starts; started in the press's own task, when
+        // that press was Hatch itself, it held the press's answer 72 to 144 ms (the transitions suite, Event Timing)
+        await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
         if (!gone) scene.warmRoom(pictures);
       })

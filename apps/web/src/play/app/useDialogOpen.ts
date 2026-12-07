@@ -19,3 +19,11 @@ function subscribe(changed: () => void): () => void {
 export function useDialogOpen(): boolean {
   return useSyncExternalStore(subscribe, dialogOpen, () => false);
 }
+
+/** A dialog other than the party is open (HB5-1): the party waits under nothing, so it waits for the room. */
+const otherThanParty = (): boolean => !!document.querySelector(".fam-modal:not(.party-modal)");
+
+/** Whether a dialog other than the growing-up party lies over the room (HB5-1). */
+export function useDialogBesidesParty(): boolean {
+  return useSyncExternalStore(subscribe, otherThanParty, () => false);
+}

@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/teach/Ways.tsx b/apps/web/src/play/teach/Ways.tsx
+--- a/apps/web/src/play/teach/Ways.tsx
++++ b/apps/web/src/play/teach/Ways.tsx
+@@ -293,7 +293,7 @@ export function Library({ pet, onPropose }: { pet: Pet; onPropose: (l: LibraryLe
+   const t = useT();
+   const { lang } = useLang();
+   // the shelf the warm-up read, if any (HB5-7): drawn at once, read again behind it
+-  const [lessons, setLessons] = useState<LibraryLesson[] | null>(shelfRead);
++  const [lessons, setLessons] = useState<LibraryLesson[] | null>(null);
+   const [reported, setReported] = useState<string[]>([]);
+   useEffect(() => {
+     if (!libraryAvailable()) return;

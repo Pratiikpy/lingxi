@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -1069,9 +1069,6 @@
+ }
+ /* CI-2: as it does while a visitor's card is open: the call is drawn after the card, so in a short room it lay over the
+    card's close button and took its taps */
+-:has(> .visitor-card) .pet-quest {
+-  display: none;
+-}
+ .circuit-overlay .brainview figcaption {
+   color: #c9beea;
+ }

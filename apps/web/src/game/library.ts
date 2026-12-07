@@ -16,11 +16,20 @@ export interface LibraryLesson {
 
 export const libraryAvailable = () => BASE !== "";
 
+/**
+ * HB5-7: the shelf as last read. The game reads it in its warm-up (useGameServices), so the library opens on it at once
+ * and reads the shelf again behind it; before, every opening waited on the server under "Opening the library...", over
+ * 100 ms even at normal speed and most of a second on a slow phone, and the teach sheet then moved as the shelf came.
+ */
+let lastShelf: LibraryLesson[] | null = null;
+export const shelfRead = (): LibraryLesson[] | null => lastShelf;
+
 export async function listLessons(): Promise<LibraryLesson[]> {
   if (!BASE) return [];
   try {
     const r = await fetch(`${BASE}/api/lessons`, { signal: AbortSignal.timeout(6000) });
     const j = (await r.json()) as { ok: boolean; lessons?: LibraryLesson[] };
+    if (j.ok && j.lessons) lastShelf = j.lessons;
     return j.ok && j.lessons ? j.lessons : [];
   } catch {
     return [];

@@ -14,6 +14,7 @@ import { useGame } from "../../game/store";
 import { useParty } from "../../game/milestones";
 import { useYardUi } from "../../game/passesHere";
 import { useOwnFounder } from "../../game/founderMarks";
+import { useDialogBesidesParty } from "../app/useDialogOpen";
 import { paletteOf } from "../../scene/palette";
 import { BuilderArt } from "../BuilderArt";
 import { Sprite } from "../Sprite";
@@ -31,6 +32,9 @@ export function MilestoneParty() {
   const pet = useGame((s) => s.pets.find((p) => p.bornAt === party?.bornAt) ?? null);
   const founder = useOwnFounder(pet);
   const close = useRef<HTMLButtonElement>(null);
+  // HB5-1: a party due as the game opens was set before the welcome back came up and drawn over it, hiding it; it waits
+  // for any other dialog to close, then plays
+  const waiting = useDialogBesidesParty();
   const art = useMemo(() => {
     if (!pet) return null;
     const st = stageOf(pet, now());
@@ -40,14 +44,14 @@ export function MilestoneParty() {
     return { canvas, crop: { x: b.x - 1, y: b.y - 1, w: b.w + 2, h: b.h + 2 } };
   }, [pet]);
   useEffect(() => {
-    if (!party) return;
+    if (!party || waiting) return;
     play("success");
     close.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && useParty.setState({ party: null });
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [party]);
-  if (!party) return null;
+  }, [party, waiting]);
+  if (!party || waiting) return null;
   const hundred = party.day === 100;
   const done = () => (play("tap"), useParty.setState({ party: null }));
   const toKeepsake = () => (play("tap"), useParty.setState({ party: null }), useYardUi.setState({ askTab: "me" }));

@@ -84,6 +84,29 @@ async function step(row: string, name: string, f: () => Promise<void>): Promise<
   });
 }
 
+/**
+ * S32: every dialog over the room as it comes and goes (the party, the welcome back, any other .fam-modal), with the
+ * PC's time, kept in sessionStorage so a reload keeps the record; read back with `modalLog`.
+ */
+const MODAL_LOG = `if (location.protocol.startsWith("http")) addEventListener("DOMContentLoaded", () => {
+  const seen = new Map();
+  const note = (s) => { try { const l = JSON.parse(sessionStorage.getItem("s32.modals") || "[]"); l.push(Date.now() + " " + s); sessionStorage.setItem("s32.modals", JSON.stringify(l.slice(-200))); } catch (e) {} };
+  note("page " + location.pathname);
+  const look = () => {
+    const now = new Set();
+    for (const el of document.querySelectorAll(".fam-modal")) {
+      const k = el.classList.contains("party-modal") ? "party" : el.querySelector(".welcome-card") || /While you were away|你不在的时候/.test(el.getAttribute("aria-label") || "") ? "welcome" : "dialog:" + (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 40);
+      now.add(k);
+      if (!seen.has(k)) { seen.set(k, 1); note("+" + k); }
+    }
+    for (const k of [...seen.keys()]) if (!now.has(k)) { seen.delete(k); note("-" + k); }
+  };
+  new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
+  look();
+});`;
+/** the harness's own presses that close dialogs, on the PC's clock (S32) */
+const presses: string[] = [];
+
 /** The game's clock, given by its server's answer: the fork's latest block, so the game and the chain agree. */
 const clock = { offset: 0 };
 
@@ -148,6 +171,9 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
         `if (location.protocol.startsWith("http")) { localStorage.setItem('lingxi.reveal.v1','1'); if (!localStorage.getItem('lingxi.lang')) localStorage.setItem('lingxi.lang','${l.lang}'); }`,
       );
       await ctx.route("**/api/time", (r) => r.fulfill({ json: { now: Date.now() + clock.offset } }));
+      // S32: when each dialog over the room appears and goes, on the PC's clock, so a party not seen can be placed
+      // against the welcome card and the harness's own presses
+      await ctx.addInitScript(MODAL_LOG);
       ctx.on("page", (p) => {
         p.on("console", (m) => m.type() === "error" && evidence.errors.push(`${p.url()}: ${m.text().slice(0, 240)}`));
         p.on("pageerror", (e) => evidence.errors.push(`${p.url()}: ${e.message.slice(0, 240)}`));
@@ -159,13 +185,16 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
     const away = async (page: Page) => {
       for (let i = 0; i < 6; i++) {
         if (await page.locator(".party-modal").count()) return;
-        if (await page.locator(".fam-modal").count())
+        // S32 (harness): never a button of the party, which is a .fam-modal too; `.last()` is resolved at the click, and
+        // a party drawn while the welcome card's button was being waited on took the press ("See its growing-up days")
+        if (await page.locator(".fam-modal:not(.party-modal)").count()) {
+          presses.push(`${Date.now()} away: a dialog closed`);
           await page
-            .locator(".fam-modal button")
+            .locator(".fam-modal:not(.party-modal) button")
             .last()
             .click()
             .catch(() => {});
-        else if (await page.locator(".welcome-card").count())
+        } else if (await page.locator(".welcome-card").count())
           await page
             .locator(".welcome-card .btn")
             .last()
@@ -208,6 +237,106 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
     };
     const yardButton = (page: Page) => page.locator(".room-act", { hasText: /Courtyard|小院/ });
     const backInside = (page: Page) => page.locator(".room-act", { hasText: /Back inside|回屋里/ });
+    const yardCount = async (page: Page) =>
+      Number(
+        /(\d+)(?: of |\/)8/.exec(
+          await page
+            .locator(".decor-count")
+            .first()
+            .innerText()
+            .catch(() => ""),
+        )?.[1] ?? -1,
+      );
+    /** what the room's message (RoomPanels' world toast) says within two seconds of a tap (the refusal fades) */
+    const noticeSaid = async (page: Page) => {
+      for (let i = 0; i < 10; i++) {
+        const t = (
+          await page
+            .locator(".world-toast")
+            .first()
+            .innerText()
+            .catch(() => "")
+        ).trim();
+        if (t) return t.replace(/\s+/g, " ");
+        await page.waitForTimeout(200);
+      }
+      return "";
+    };
+    /** taps the room at a fraction of its box */
+    const tapRoom = async (page: Page, fx: number, fy: number) => {
+      const box = await page.locator(".stage").boundingBox();
+      if (!box) throw new Error("the room is not on the screen");
+      await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+      await page.waitForTimeout(600);
+    };
+    /** holds a piece not yet put down anywhere (the shelf marks a placed one "✓"); false when none is left */
+    const holdPiece = async (page: Page) => {
+      if (await page.locator(".decor-bar.placing").count()) return true;
+      const pieces = page.locator(".decor-list .decor-piece:not([disabled])").filter({ hasNotText: "✓" });
+      if (!(await pieces.count())) return false;
+      await pieces.first().click();
+      await page.waitForTimeout(400);
+      return (await page.locator(".decor-bar.placing").count()) > 0;
+    };
+    // spots spread over the courtyard's floor; a tap that lands on a piece already down picks it up (the game's way of
+    // moving one), so every tap is read back and the piece in hand is put down at the next free spot (S31, harness:
+    // fixed spots once landed on the seventh piece and the count never reached eight)
+    const SPOTS = [0.62, 0.76, 0.9].flatMap((fy) => [0.1, 0.26, 0.42, 0.58, 0.74, 0.9].map((fx) => [fx, fy] as const));
+    /**
+     * In the courtyard with Decorate open: fills the courtyard's eight spaces, then tries a ninth piece at a free spot.
+     * Returns the count after each tap and what the game said to the ninth.
+     */
+    const fillYard = async (page: Page, pic: string) => {
+      const counts: string[] = [];
+      let spot = 0;
+      while ((await yardCount(page)) < 8 && spot < SPOTS.length) {
+        if (!(await holdPiece(page))) {
+          counts.push("no piece left to pick");
+          break;
+        }
+        const [fx, fy] = SPOTS[spot++]!;
+        await tapRoom(page, fx, fy);
+        counts.push(
+          (
+            await page
+              .locator(".decor-count")
+              .first()
+              .innerText()
+              .catch(() => "")
+          ).trim(),
+        );
+      }
+      const said = (await yardCount(page)) === 8 ? await tryNinth(page, pic) : "";
+      counts.push(
+        (
+          await page
+            .locator(".decor-count")
+            .first()
+            .innerText()
+            .catch(() => "")
+        ).trim(),
+      );
+      return { counts, said, spot };
+    };
+    /**
+     * With the courtyard full and Decorate open: a ninth piece held and put down at a free spot; returns what the game
+     * said. A tap that lands on a piece already down picks it up (7 of 8): it is put back where it was and the next free
+     * spot is tried (S31, harness: a fixed spot picked up the mushroom in batch 5's first run)
+     */
+    const tryNinth = async (page: Page, pic: string) => {
+      for (const [fx, fy] of [...SPOTS].reverse()) {
+        if (!(await holdPiece(page))) return "";
+        await tapRoom(page, fx, fy);
+        if ((await yardCount(page)) < 8) {
+          await tapRoom(page, fx, fy);
+          continue;
+        }
+        const said = await noticeSaid(page);
+        await shot(page, pic);
+        return said;
+      }
+      return "";
+    };
     /** the game's clock put at a local hour of the fork's day (the courtyard's day, evening and night) */
     const atHour = async (page: Page, hour: number) => {
       const tz = await page.evaluate(() => -new Date().getTimezoneOffset());
@@ -356,56 +485,19 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
       await yardButton(page).click();
       await page.locator(".room-name", { hasText: "Courtyard" }).waitFor({ timeout: 60_000 });
       await page.locator(".room-act", { hasText: "Decorate" }).click();
-      const box = await page.locator(".stage").boundingBox();
-      if (!box) throw new Error("the room is not on the screen");
-      const spots = [0.15, 0.27, 0.39, 0.51, 0.63, 0.75, 0.87, 0.2, 0.8];
-      const counts: string[] = [];
-      for (let i = 0; i < spots.length; i++) {
-        const pieces = page.locator(".decor-list .decor-piece:not([disabled])");
-        if (!(await pieces.count())) {
-          counts.push(`no piece left to pick at ${i + 1}`);
-          break;
-        }
-        await pieces.nth(i % (await pieces.count())).click();
-        await page.waitForTimeout(400);
-        await page.mouse.click(box.x + box.width * spots[i]!, box.y + box.height * (i < 7 ? 0.7 : 0.55));
-        await page.waitForTimeout(600);
-        counts.push(
-          (
-            await page
-              .locator(".decor-count")
-              .first()
-              .innerText()
-              .catch(() => "")
-          ).trim(),
-        );
-        if (i === 8) await shot(page, "s31-ninth-piece");
-        // the bar asks for the next piece (P3a); a held piece is let go if the room refused it
-        if (await page.locator(".decor-bar.placing").count())
-          await page
-            .locator(".decor-bar.placing .btn", { hasText: /Change|换/ })
-            .first()
-            .click()
-            .catch(() => {});
-      }
-      const said = (
-        await page
-          .locator(".toast, .notice, .world-toast")
-          .allInnerTexts()
-          .catch(() => [])
-      ).join(" | ");
-      evidence.notes.push(`courtyard counts: ${counts.join(" -> ")}; words after the ninth: ${said}`);
+      const filled = await fillYard(page, "s31-ninth-piece");
+      evidence.notes.push(`courtyard counts: ${filled.counts.join(" -> ")}; words after the ninth: ${filled.said}`);
       check(
         "S31",
         "the courtyard reaches 8 of 8",
-        counts.some((c) => /8 of 8/.test(c)),
-        counts.join(" -> "),
+        filled.counts.some((c) => /8 of 8/.test(c)),
+        filled.counts.join(" -> "),
       );
       check(
         "S31",
         "a ninth piece is refused in words",
-        /full|Pick something up|满/.test(said) && !counts.some((c) => /9 of 8/.test(c)),
-        said,
+        /eight spaces are full/.test(filled.said) && !filled.counts.some((c) => /9 of 8/.test(c)),
+        filled.said,
       );
       await page.locator(".decor-bar .btn.primary").first().click();
       await page.waitForTimeout(1_500);
@@ -567,6 +659,45 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
     );
     await step("S31", "the Lantern courtyard at day, evening and night in four looks", () => yardPictures("lantern"));
 
+    await step("S31", "the eight spaces filled, a ninth piece refused and the picker, in four looks", async () => {
+      for (const l of LOOKS) {
+        await dress(page, l);
+        if (await backInside(page).count()) await backInside(page).click();
+        await yardButton(page).click();
+        await page.locator(".room-name").waitFor({ timeout: 60_000 });
+        await page.waitForTimeout(250);
+        await shot(page, `s31-eight-${lookName(l)}-250ms`);
+        await page.waitForTimeout(1_500);
+        await shot(page, `s31-eight-${lookName(l)}`);
+        const picker = page.locator(".room-act", { hasText: /Dress for|换成/ });
+        check(
+          "S31",
+          `${lookName(l)}: the picker offers the other season held`,
+          (await picker.count()) > 0,
+          await picker.allInnerTexts(),
+        );
+        await page.locator(".room-act", { hasText: /^\s*(Decorate|布置)\s*$/ }).click();
+        const count = await yardCount(page);
+        check("S31", `${lookName(l)}: the courtyard reads 8 of 8`, count === 8, count);
+        const said = await tryNinth(page, `s31-ninth-refused-${lookName(l)}`);
+        check(
+          "S31",
+          `${lookName(l)}: a ninth piece is refused in the look's language`,
+          (l.lang === "zh" ? /8 个位置放满了/ : /eight spaces are full/).test(said) && (await yardCount(page)) === 8,
+          said,
+        );
+        await page
+          .locator(".decor-bar.placing .btn", { hasText: /Change|换一件/ })
+          .first()
+          .click()
+          .catch(() => {});
+        await page.locator(".decor-bar .btn.primary").first().click();
+        await page.waitForTimeout(600);
+        await backInside(page).click();
+      }
+      await dress(page, main);
+    });
+
     // ---- the keepsakes ---------------------------------------------------------------------------------------
     const { registry } = JSON.parse(readFileSync(join(run.dir, "plan47", "deployment.json"), "utf8")) as {
       registry: `0x${string}`;
@@ -584,8 +715,25 @@ test.describe("journey 35: plan 47's screens on the fork, in looks, with the clo
       await toHome(p);
       const party = p.locator(".party-modal");
       if (n !== 365) {
-        await party.waitFor({ timeout: 120_000 }).catch(() => {});
+        // the party waits for a room with nothing else open (milestones.ts): a welcome-back card that comes up after
+        // toHome's own closing is closed here as a player would, never the party itself (S32, harness)
+        const t0 = Date.now();
+        while (Date.now() - t0 < 120_000 && !(await party.count())) {
+          if (await p.locator(".fam-modal:not(.party-modal)").count()) {
+            presses.push(`${Date.now()} keepsake ${name} ${n}: a dialog closed while waiting for the party`);
+            await p
+              .locator(".fam-modal:not(.party-modal) button")
+              .last()
+              .click()
+              .catch(() => {});
+          }
+          await p.waitForTimeout(500);
+        }
         const shown = await party.count();
+        const log = (await p.evaluate(() => sessionStorage.getItem("s32.modals")).catch(() => null)) ?? "[]";
+        evidence.notes.push(
+          `S32 ${name} day ${n}: party ${shown ? "seen" : "not seen"} after ${Date.now() - t0} ms; dialogs ${log}; harness presses ${presses.slice(-8).join(" | ")}`,
+        );
         check("S32", `${name} day ${n}: the party plays`, shown > 0);
         if (shown) {
           await shot(p, `s32-${name}-party-${n}`);

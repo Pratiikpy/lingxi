@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/keepsakes/MilestoneParty.tsx b/apps/web/src/play/keepsakes/MilestoneParty.tsx
+--- a/apps/web/src/play/keepsakes/MilestoneParty.tsx
++++ b/apps/web/src/play/keepsakes/MilestoneParty.tsx
+@@ -51,7 +51,7 @@ export function MilestoneParty() {
+     window.addEventListener("keydown", onKey);
+     return () => window.removeEventListener("keydown", onKey);
+   }, [party, waiting]);
+-  if (!party || waiting) return null;
++  if (!party) return null;
+   const hundred = party.day === 100;
+   const done = () => (play("tap"), useParty.setState({ party: null }));
+   const toKeepsake = () => (play("tap"), useParty.setState({ party: null }), useYardUi.setState({ askTab: "me" }));

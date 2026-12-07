@@ -35,7 +35,7 @@ import {
   sameConsent,
   activeRecord,
 } from "./chainRecords";
-import { chainReason, BREED_REFUSALS } from "./chainRefusals";
+import { chainReason, BREED_REFUSALS, REJECTED } from "./chainRefusals";
 import {
   connectWallet,
   breedersHere,
@@ -261,9 +261,12 @@ export function familyActions(
               ? known
               : /PartnerNotOnChain/.test(msg)
                 ? "partnerNotOnChain"
-                : /not enough BEM/.test(msg)
-                  ? "notEnoughBem"
-                  : msg,
+                : // HB5-2: the wallet's own "no" is said in the game's words, not the wallet's English
+                  REJECTED.test(msg)
+                  ? "rejected"
+                  : /not enough BEM/.test(msg)
+                    ? "notEnoughBem"
+                    : msg,
         };
       }
     },

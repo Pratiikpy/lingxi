@@ -16,7 +16,7 @@ import { useLang, useT } from "../../i18n";
 import { type TeachingState, teachInWords, teachingState } from "../../game/api";
 import { teachBody } from "../../game/requests";
 import { questSlots } from "../../game/tally";
-import { type LibraryLesson, libraryAvailable, listLessons, reportLesson } from "../../game/library";
+import { type LibraryLesson, libraryAvailable, listLessons, reportLesson, shelfRead } from "../../game/library";
 import { play } from "../../game/sound";
 import { mindParts, programFor, useGame } from "../../game/store";
 import { Icon } from "../icons";
@@ -292,7 +292,8 @@ export function Builder({
 export function Library({ pet, onPropose }: { pet: Pet; onPropose: (l: LibraryLesson) => void }) {
   const t = useT();
   const { lang } = useLang();
-  const [lessons, setLessons] = useState<LibraryLesson[] | null>(null);
+  // the shelf the warm-up read, if any (HB5-7): drawn at once, read again behind it
+  const [lessons, setLessons] = useState<LibraryLesson[] | null>(shelfRead);
   const [reported, setReported] = useState<string[]>([]);
   useEffect(() => {
     if (!libraryAvailable()) return;

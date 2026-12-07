@@ -101,6 +101,7 @@ import { SaveFileSheet, useSaveFileUi } from "./SaveFile";
 import { now } from "../game/gameClock";
 import { useLamp } from "../game/lamp";
 import { zhText } from "../i18n/spaced";
+import { keepScrollbarRoom } from "./scrollbarRoom";
 
 // P3: the room scene and its engine (PIXI) load beside the game, not before it: the screens paint first
 
@@ -226,6 +227,8 @@ export function PlayApp() {
   useEffect(() => {
     void useLamp.getState().refresh();
   }, []);
+  // HB4-4, CI-3: the page keeps its scrollbar's room while it scrolls, so a sheet locking it moves nothing sideways
+  useEffect(() => keepScrollbarRoom(), []);
 
   const close = useCallback(() => setTab("home"), []);
   // the spar screen closing, by any route, ends the fight on it, as the screen's own state would

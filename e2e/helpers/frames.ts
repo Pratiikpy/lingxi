@@ -16,7 +16,7 @@ import type { CDPSession, Page } from "@playwright/test";
 export interface Flag {
   /** ms since the recording started (the probe's clock, aligned to the screencast's) */
   at: number;
-  kind: "screen-back" | "name" | "placeholder" | "layout-shift" | "language" | "covered";
+  kind: "screen-back" | "name" | "placeholder" | "layout-shift" | "language" | "covered" | "blank" | "half-drawn";
   what: string;
 }
 
@@ -125,6 +125,30 @@ const PROBE = `(() => {
     }
     return parts;
   };
+  // whether a node draws anything of its own (a background, a border, a shadow, its own text, a picture): a box that
+  // draws nothing, such as the notice lane holding only screen-reader regions, cannot be seen to jump (HB5-6)
+  const paints = (n) => {
+    if (!n || n.nodeType !== 1) return n && n.nodeType === 3 ? !!n.textContent.trim() : true;
+    if (/^(IMG|CANVAS|SVG|VIDEO|svg)$/.test(n.tagName)) return true;
+    const st = getComputedStyle(n);
+    if (st.visibility === "hidden" || Number(st.opacity) === 0) return false;
+    const bg = st.backgroundColor;
+    if (st.backgroundImage !== "none" || (bg && bg !== "transparent" && !bg.replace(/ /g, "").endsWith(",0)"))) return true;
+    if (parseFloat(st.borderTopWidth) + parseFloat(st.borderBottomWidth) + parseFloat(st.borderLeftWidth) + parseFloat(st.borderRightWidth) > 0) return true;
+    if (st.boxShadow && st.boxShadow !== "none") return true;
+    return [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+  };
+  // whether a moved box lies under a sheet or a dialog drawn over it (HB5-6): the home column moving behind the Mind
+  // sheet on a phone is not seen; its centre, where it is now (or was, if it has gone), is looked up
+  const covered = (s) => {
+    const r = s.currentRect && s.currentRect.width > 0 ? s.currentRect : s.previousRect;
+    if (!r || r.width <= 0) return false;
+    const x = Math.min(innerWidth - 1, Math.max(0, r.x + r.width / 2));
+    const y = Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2));
+    const top = document.elementFromPoint(x, y);
+    const over = top && top.closest(".sheet, .fam-modal, [role=dialog]");
+    return !!over && !(s.node && over.contains(s.node));
+  };
   try {
     new PerformanceObserver((l) =>
       l.getEntries().forEach((e) =>
@@ -133,6 +157,7 @@ const PROBE = `(() => {
           v: e.value,
           input: e.hadRecentInput,
           src: (e.sources || []).map((s) => ({ n: desc(s.node), from: rect(s.previousRect), to: rect(s.currentRect) })),
+          inert: (e.sources || []).length > 0 && (e.sources || []).every((s) => !paints(s.node) || covered(s)),
         }),
       ),
     ).observe({ type: "layout-shift", buffered: false });
@@ -171,6 +196,11 @@ const PROBE = `(() => {
     f.name = name && shown(name) ? name.textContent.trim() : null;
     f.busy = [...document.querySelectorAll(BUSY)].filter(shown).map((el) => desc(el) + " " + (el.textContent || "").trim().slice(0, 40));
     f.over = [...document.querySelectorAll(OVER)].filter(shown).map((el) => ({ id: idOf(el), d: desc(el), r: rect(el.getBoundingClientRect()) }));
+    // the room's box (F7, T16): its scene drawn ("ready"), the room's own picture standing over it until then ("wait"),
+    // or nothing at all, the flat box colour ("blank")
+    const scene = document.querySelector(".room-scene");
+    if (scene && shown(scene))
+      f.room = scene.getAttribute("data-ready") ? "ready" : shown(document.querySelector(".room-wait")) ? "wait" : "blank";
     if (n++ % 6 === 0) {
       const name = skipName();
       const parts = visibleText().map((p) => (name ? { s: p.s.split(name).join(" "), el: p.el } : p));
@@ -199,10 +229,13 @@ interface ProbeFrame {
   /** where the other-language characters were drawn, named for the flag */
   cjkWhere?: string[];
   latin?: string[];
+  /** the room's box: drawn, its picture waiting over it, or blank (F7) */
+  room?: "ready" | "wait" | "blank";
 }
 interface Probe {
   frames: ProbeFrame[];
-  shifts: Array<{ t: number; v: number; input: boolean; src: unknown[] }>;
+  /** inert: every box it moved draws nothing, or lies under a sheet or dialog (HB5-6) */
+  shifts: Array<{ t: number; v: number; input: boolean; src: unknown[]; inert?: boolean }>;
   presses: Array<{
     t: number;
     x: number;
@@ -261,9 +294,33 @@ export function flagsOf(p: Probe, o: MomentOptions): Flag[] {
         reported.delete(k);
       }
   }
+  // the room's box shown with nothing drawn in it (F7's flat green box): never, not for one frame
+  for (const f of p.frames)
+    if (f.room === "blank") flags.push({ at: f.t, kind: "blank", what: "the room's box drawn empty" });
+  // the room's picture standing in for the scene, the pet not in it, longer than a placeholder may (F7's room without
+  // its pet): from the first such frame to the first frame drawn
+  let waitFrom: number | null = null;
+  let waitSaid = false;
+  for (const f of p.frames) {
+    if (f.room === "wait") {
+      waitFrom ??= f.t;
+      if (!waitSaid && f.t - waitFrom > PLACEHOLDER_MS) {
+        const end = p.frames.find((g) => g.t > f.t && g.room !== "wait")?.t;
+        flags.push({
+          at: waitFrom,
+          kind: "half-drawn",
+          what: `the room's picture without the scene for ${end ? Math.round(end - waitFrom) : "the rest of the"} ms`,
+        });
+        waitSaid = true;
+      }
+    } else {
+      waitFrom = null;
+      waitSaid = false;
+    }
+  }
   // a jump in layout not caused by the player's own input in the last 500 ms
   for (const s of p.shifts)
-    if (!s.input && s.v >= 0.001)
+    if (!s.input && !s.inert && s.v >= 0.001)
       flags.push({ at: s.t, kind: "layout-shift", what: `${s.v.toFixed(4)} ${JSON.stringify(s.src).slice(0, 300)}` });
   // the wrong language
   for (const f of p.frames) {

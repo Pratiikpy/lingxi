@@ -52,9 +52,23 @@ describe("the room started ahead of the hatch (F7b)", () => {
     expect(warmRoom, "nothing started on arrival").not.toHaveBeenCalled();
     await act(async () => {
       host.querySelector("button")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => setTimeout(r, 50));
     });
     expect(warmRoom).toHaveBeenCalledTimes(1);
+    done();
+  });
+
+  // HB5-9: the transitions suite timed the Hatch press at 72 to 144 ms (Event Timing) when it was the first press: the
+  // room's start ran inside the press's own task, before its answer could be painted
+  it("starts after the press has been answered, not in the press's own task (HB5-9)", async () => {
+    const { host, done } = await egg();
+    await act(async () => {
+      host.querySelector("button")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
+    expect(warmRoom, "not while the press is handled").not.toHaveBeenCalled();
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(warmRoom, "after the next frame").toHaveBeenCalledTimes(1);
     done();
   });
 
@@ -62,7 +76,7 @@ describe("the room started ahead of the hatch (F7b)", () => {
     const { done } = await egg();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
-      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => setTimeout(r, 50));
     });
     expect(warmRoom).toHaveBeenCalledTimes(1);
     done();

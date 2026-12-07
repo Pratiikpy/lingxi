@@ -81,6 +81,8 @@ for (const look of [
       }
       await expect(card, `the friend at lane ${lane} is picked (last tap ${last})`).toBeVisible();
       await expect(card.locator("b")).toHaveText(`Lane${lane}`);
+      // CI-2: the pet's quest call steps aside while the card is open; it lay over the card's close button
+      await expect(page.locator(".pet-quest"), "the pet's call is not over the open card").toBeHidden();
       await cardFitsAndReads(page);
       expect(await careCount(page, "pet"), `tapping the friend at lane ${lane} does not pat the pet`).toBe(pats);
       await page.screenshot({

@@ -404,13 +404,17 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
                                 : "Their pet's details don't match X Layer, so nothing was spent."
                               : chainError === "cannotReceive"
                                 ? t("chain.cannotReceive")
-                                : chainError === "notEnoughBem"
+                                : chainError === "rejected"
                                   ? lang === "zh"
-                                    ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
-                                    : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
-                                  : lang === "zh"
-                                    ? zhText`链上出生没成功（${chainError}）。`
-                                    : `Being born on chain didn't work (${chainError}).`}
+                                    ? "钱包里没有签名，所以小宝宝还没在链上出生，也没有花掉 BEM。如果钱包已经允许取用这笔出生费用，这个授权正好够这一次，会一直保留：点“再试一次”会直接用它。"
+                                    : "Nothing was signed, so the little one isn't born on chain yet and no BEM was spent. If your wallet had already allowed the fee, that allowance is for exactly this birth and stays: Try again uses it."
+                                  : chainError === "notEnoughBem"
+                                    ? lang === "zh"
+                                      ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
+                                      : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
+                                    : lang === "zh"
+                                      ? zhText`链上出生没成功（${chainError}）。`
+                                      : `Being born on chain didn't work (${chainError}).`}
           </p>
         )}
         <div className="row">

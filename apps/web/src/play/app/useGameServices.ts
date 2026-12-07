@@ -20,6 +20,8 @@ import { useGame } from "../../game/store";
 import { useVoice } from "../../game/voice";
 import { useWorld } from "../../game/world";
 import { warmDeferred } from "../Lazy";
+import { warmLater } from "../../game/warm";
+import { libraryAvailable, listLessons } from "../../game/library";
 import { installModalFocus } from "../modalFocus";
 import { followWalletAccount } from "../../game/walletAccount";
 
@@ -27,7 +29,11 @@ export function useGameServices(): void {
   // pet letters (H13): friends' addresses from the room, and the inbox read while the game is open
   useEffect(() => watchLetters(), []);
   // P3: the panels' code arrives in idle moments once the game is up, so a tap opens them at once
-  useEffect(() => warmDeferred(), []);
+  useEffect(() => {
+    // HB5-7: the lesson library's shelf is read in the warm-up too, so Pet School opens on it with no waiting card
+    if (libraryAvailable()) warmLater(listLessons);
+    return warmDeferred();
+  }, []);
   // P5: every dialog keeps the keyboard's focus while it is open, and gives it back when it closes
   useEffect(() => installModalFocus(), []);
   useEffect(followClock, []);

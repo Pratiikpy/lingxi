@@ -1416,6 +1416,18 @@ describe("the chain store: a family on chain", () => {
     expect(p.chain.recordOf(child)).toMatchObject({ lastDay: 1 });
   });
 
+  // HB5-2: a birth turned down in Rabby on the fork said "Being born on chain didn't work (User rejected the request.)",
+  // the wallet's English, and nothing about the BEM
+  it("a birth turned down in the wallet is said as nothing signed, in the game's own words (HB5-2)", async () => {
+    const p = await open();
+    await kept(p);
+    const partner = partnerOnChain(p);
+    p.wallet.approves = false;
+    const r = await settle(p.c().breed(p.pet(), partner, childOf(p.pet())));
+    expect(r).toEqual({ ok: false, reason: "rejected" });
+    expect(mined(p, "breed")).toHaveLength(0);
+  });
+
   /** The owner has bred before: the Breeder may already spend its BEM, so the birth is the only transaction sent. */
   const approvedBefore = (p: Page) => p.x.allowances.set(`${lower(OWNER)}:${lower(BREEDER)}`, 10n * OKB);
 

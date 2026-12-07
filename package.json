@@ -14,6 +14,7 @@
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "e2e:sr": "playwright test -c e2e/sr/playwright.config.ts",
     "e2e:play": "playwright test -c e2e/play/playwright.config.ts",
+    "e2e:transitions": "playwright test -c e2e/transitions/playwright.config.ts",
     "test:fork": "tsx scripts/fork-tests.mts",
     "coverage": "tsx scripts/coverage.mts",
     "revert:check": "tsx scripts/revert-check.mts",

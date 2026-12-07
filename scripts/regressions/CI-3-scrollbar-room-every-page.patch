@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -695,7 +695,7 @@
+    desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways. CI-3: only while it
+    scrolls (scrollbarRoom.ts sets the class): a page that does not scroll has no scrollbar to lose, and keeping the room
+    anyway narrowed it by 16 px for nothing */
+-html.scrolls {
++html {
+   scrollbar-gutter: stable;
+ }
+ /* R69: a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,

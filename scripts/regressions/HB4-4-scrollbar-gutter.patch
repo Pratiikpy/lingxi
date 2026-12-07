@@ -1,13 +1,15 @@
 diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
 --- a/apps/web/src/play/play.css
 +++ b/apps/web/src/play/play.css
-@@ -691,11 +691,6 @@ select {
+@@ -691,13 +691,6 @@
  }
  
  /* sheets */
--/* HB4-4: the page keeps its scrollbar's room whether or not it scrolls, so locking it under a sheet (below) changes
--   no width: a desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways */
--html {
+-/* HB4-4: while the page scrolls it keeps its scrollbar's room, so locking it under a sheet (below) changes no width: a
+-   desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways. CI-3: only while it
+-   scrolls (scrollbarRoom.ts sets the class): a page that does not scroll has no scrollbar to lose, and keeping the room
+-   anyway narrowed it by 16 px for nothing */
+-html.scrolls {
 -  scrollbar-gutter: stable;
 -}
  /* R69: a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,

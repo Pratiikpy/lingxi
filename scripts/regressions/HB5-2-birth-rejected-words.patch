@@ -1,0 +1,15 @@
+diff --git a/apps/web/src/game/chainFamily.ts b/apps/web/src/game/chainFamily.ts
+--- a/apps/web/src/game/chainFamily.ts
++++ b/apps/web/src/game/chainFamily.ts
+@@ -261,10 +261,7 @@ export function familyActions(
+               ? known
+               : /PartnerNotOnChain/.test(msg)
+                 ? "partnerNotOnChain"
+-                : // HB5-2: the wallet's own "no" is said in the game's words, not the wallet's English
+-                  REJECTED.test(msg)
+-                  ? "rejected"
+-                  : /not enough BEM/.test(msg)
++                : /not enough BEM/.test(msg)
+                     ? "notEnoughBem"
+                     : msg,
+         };
