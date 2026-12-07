@@ -47,12 +47,23 @@ export function createJobs(log: (line: string) => void = (s) => process.stderr.w
     state.set(name, { name, runs: 0, failures: 0, failuresInARow: 0, healthy: true, running: false });
 
   return {
-    /** Runs `fn` every `ms`, skipping a tick while the previous run is still going. */
-    every(name: string, ms: number, fn: () => unknown, opts: { now?: boolean } = {}) {
+    /**
+     * Runs `fn` every `ms`, skipping a tick while the previous run is still going. `now` runs it at once as well;
+     * `firstAfter` runs it once that soon as well, under the same name, so its first pass is reported as soon as it
+     * has run (a job that first ran under a name of its own left this one waiting its whole interval, HB8-1).
+     */
+    every(name: string, ms: number, fn: () => unknown, opts: { now?: boolean; firstAfter?: number } = {}) {
       add(name);
       const t = setInterval(() => void run(name, fn), ms);
       timers.add(t);
       if (opts.now) void run(name, fn);
+      else if (opts.firstAfter !== undefined) {
+        const first = setTimeout(() => {
+          timers.delete(first);
+          void run(name, fn);
+        }, opts.firstAfter);
+        timers.add(first);
+      }
     },
     /** Runs `fn` now, then again `pauseMs` after each run ends. */
     loop(name: string, fn: () => unknown, pauseMs: number) {

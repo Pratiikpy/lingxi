@@ -127,7 +127,8 @@ export function startKeepsakes({
           ? { ok: true, brainId: r.brainId, to, tapeTx: r.tapeTx, sendTx: r.sendTx }
           : { ok: false, detail: r.detail };
       });
-    jobs.after("season keepsakes (first)", 30_000, giveKeepsakes);
-    jobs.every("season keepsakes", 10 * 60_000, giveKeepsakes);
+    // one job, first run 30 s after the start and then every ten minutes: the health report's first pass (jobsRan)
+    // is then done in 30 s, where a separate first run left the ten-minute job unrun for ten minutes (HB8-1)
+    jobs.every("season keepsakes", 10 * 60_000, giveKeepsakes, { firstAfter: 30_000 });
   }
 }
