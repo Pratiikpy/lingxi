@@ -4,11 +4,18 @@
  * of X Layer later finds its code already here, even on a slow phone.
  */
 
+/** The main panels of the sheets the tabs open, fetched before everything else (T16-3). */
+const soon: Array<() => Promise<unknown>> = [];
 const waiting: Array<() => Promise<unknown>> = [];
 
-/** Adds code to fetch in the warm-up. */
-export function warmLater(load: () => Promise<unknown>): void {
-  waiting.push(load);
+/**
+ * Adds code to fetch in the warm-up. T16-3: the warm-up fetches one module at a time, in the order they were added, so
+ * on a slow device the Mind tab, pressed a second after hatching, still found its panel behind the X Layer client and
+ * smaller panels and showed "One moment, getting it ready" for 237 ms. A sheet's main panel (`first`) is fetched before
+ * the rest, in the order those were added.
+ */
+export function warmLater(load: () => Promise<unknown>, { first = false }: { first?: boolean } = {}): void {
+  (first ? soon : waiting).push(load);
 }
 
 /**
@@ -30,7 +37,7 @@ export function warmDeferred(): () => void {
     "requestIdleCallback" in window ? requestIdleCallback(() => f(), { timeout: 2000 }) : setTimeout(f, 50);
   const next = () => {
     if (stopped) return;
-    const load = waiting.shift();
+    const load = soon.shift() ?? waiting.shift();
     if (load)
       load().then(
         () => idle(next),

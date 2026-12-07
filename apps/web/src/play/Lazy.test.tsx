@@ -104,6 +104,29 @@ describe("warming the deferred code (P3)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("fetches a sheet's main panel before code added earlier (T16-3)", async () => {
+    vi.useFakeTimers();
+    idleNow();
+    const { deferred, deferredPanel, warmDeferred } = await fresh();
+    const other = gate(() => null);
+    const side = gate(() => null);
+    const main = gate(() => null);
+    deferred(other.load);
+    deferredPanel(side.load);
+    deferredPanel(main.load, { hold: true });
+    const stop = warmDeferred();
+    window.dispatchEvent(new Event("pointerdown"));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(main.load).toHaveBeenCalledTimes(1);
+    expect(other.load).not.toHaveBeenCalled();
+    main.release();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(other.load, "then the rest, in the order they were added").toHaveBeenCalledTimes(1);
+    expect(side.load).not.toHaveBeenCalled();
+    stop();
+    vi.unstubAllGlobals();
+  });
+
   it("does nothing once stopped, and a load that fails does not stop the rest", async () => {
     vi.useFakeTimers();
     idleNow();

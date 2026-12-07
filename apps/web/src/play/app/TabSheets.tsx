@@ -25,6 +25,8 @@ const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined
 import { SaveFileCard } from "../SaveFile";
 import { EvolutionChart, MeSheetBody, MindPanel, Sheet } from "../Sheets";
 
+// T16-3: declared first, so the Mind tab's lesson panel, the one a new player opens first, is the first the warm-up fetches
+const TeachPanel = deferredPanel(() => import("../Teach").then((x) => x.TeachPanel), { hold: true });
 const AdoptionPanel = deferredPanel(() => import("../Adoption").then((x) => x.AdoptionPanel), { warm: false });
 const ArenaPanel = deferredPanel(() => import("../Arena").then((x) => x.ArenaPanel), { hold: true });
 const BagPanel = deferredPanel(() => import("../WorldPanels").then((x) => x.BagPanel), { hold: true });
@@ -68,7 +70,6 @@ const RewindPanel = deferredPanel(() => import("../Rewind").then((x) => x.Rewind
 const SendGiftPanel = deferredPanel(() => import("../Gift").then((x) => x.SendGiftPanel), { warm: false });
 const SitPanel = deferredPanel(() => import("../Sitting").then((x) => x.SitPanel), { warm: false });
 const StudioPanel = deferredPanel(() => import("../Studio").then((x) => x.StudioPanel), { warm: false });
-const TeachPanel = deferredPanel(() => import("../Teach").then((x) => x.TeachPanel), { hold: true });
 const WardrobePanel = deferredPanel(() => import("../Wardrobe").then((x) => x.WardrobePanel));
 
 export function TabSheets({

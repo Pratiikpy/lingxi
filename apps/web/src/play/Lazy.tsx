@@ -166,7 +166,8 @@ export function deferredPanel<P extends object>(
   const code = keptOnArrival(load);
   // R35: `warm: false` for a panel deep in a sheet that most visits never open (the Pet sheet's): its code still arrives
   // only when it is drawn, as it did before it had a loading state and a Try again
-  if (warm) warmLater(code.load);
+  // T16-3: a sheet's main panel is fetched before the rest of the warm-up
+  if (warm) warmLater(code.load, { first: hold });
   const first = lazyPanel(code.load);
   return function DeferredPanel(props: P) {
     // each try is a fresh fetch: React keeps a lazy component's failure, so a retry needs a new one
