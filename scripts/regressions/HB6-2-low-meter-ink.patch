@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -405,7 +405,7 @@
+ }
+ /* HB6-2: the theme's warning ink, not the brand coral (2.5:1 on the light card) */
+ .meter.low .meter-head span {
+-  color: var(--warn-ink);
++  color: var(--coral);
+   font-weight: 800;
+ }
+ .bar {

@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import { type Address, type Hash, erc20Abi, formatEther, formatUnits, parseEventLogs, toHex } from "viem";
-import { giveToken } from "../../packages/chain/scripts/lib/forkFund";
+import { giveToken as giveTokenOnce } from "../../packages/chain/scripts/lib/forkFund";
 import { RABBY_GAME_PORT, testAccount } from "../harness/run";
 import { answers, start, stop, waitFor, type Started } from "../harness/procs";
 import { type Opened, dismiss, expect, hatch, sheet } from "../fixtures";
@@ -78,6 +78,22 @@ async function step(row: string, name: string, f: () => Promise<void>): Promise<
       return false;
     }
   });
+}
+
+/**
+ * The fork's balance written straight into the token's storage, asked again when the fork is slow to answer (HB6-3,
+ * harness): on the busy PC one `anvil_setStorageAt` took over the client's 60 s in batch 5's run 2, the adoption was
+ * then tried with half a BEM and the run lost its last three steps. Writing the same slot again is harmless.
+ */
+async function giveToken(...args: Parameters<typeof giveTokenOnce>): Promise<bigint> {
+  for (let i = 1; ; i++) {
+    try {
+      return await giveTokenOnce(...args);
+    } catch (e) {
+      if (i >= 3 || !/TimeoutError|timed out|took too long/i.test(String(e))) throw e;
+      evidence.notes.push(`the fork was slow to set a balance (try ${i}): asked again`);
+    }
+  }
 }
 
 /** Draws a small piece on the studio's grid and names it (as revenue.spec does). */

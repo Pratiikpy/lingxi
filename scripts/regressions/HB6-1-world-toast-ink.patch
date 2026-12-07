@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -1161,7 +1161,7 @@ html:has(.sheet) {
+   bottom: calc(10px + var(--think-h, 46px) + 10px);
+   /* HB6-1: the brand sky a shade deeper, so the cream words read at 5:1 (on --sky they were 3.8:1, under the 4.5:1
+      that 14px bold needs) */
+-  background: #276cb8;
++  background: var(--sky);
+ }
+ /* HB3-5: said while a sheet is open: at the top of the screen, under the header and above the sheet and its dim layer
+    (where the badge and quest notes appear), not in the room beneath them */

@@ -46,6 +46,8 @@ describe("warning lines read in both themes (P47-12)", () => {
     ["./family.css", ".fam-consents .warn"],
     ["./games.css", ".games .warn"],
     ["./arena.css", ".sp-coach .sp-warn"],
+    // HB6-2: a low meter's word ("low", "低") was the brand coral, 2.5:1 on the light card (journey 35's layout probe)
+    ["./play.css", ".meter.low .meter-head span"],
   ];
   for (const [file, selector] of uses)
     it(`${selector} takes the theme's warning ink`, () => {
