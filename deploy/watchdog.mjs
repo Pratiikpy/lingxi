@@ -35,13 +35,31 @@ async function answers(url) {
   }
 }
 
-const restart = (name) =>
+/** Runs one pm2 command; resolves with the first line of its failure, or null when it succeeded. */
+const pm2 = (...args) =>
   new Promise((resolve) => {
     // pm2 is installed for the whole user (the logon task resurrects it the same way)
-    execFile("cmd.exe", ["/c", "pm2", "restart", name], { windowsHide: true }, (err) =>
-      resolve(err ? `failed: ${err.message.split("\n")[0]}` : `restarted ${name}`),
+    execFile("cmd.exe", ["/c", "pm2", ...args], { windowsHide: true }, (err) =>
+      resolve(err ? err.message.split("\n")[0] : null),
     );
   });
+
+const CONFIG = join(import.meta.dirname, "pm2.config.cjs");
+
+/**
+ * Restarts one app. HB7-1: pm2 can keep a dead process's id and refuse every restart ("Process with pid … already
+ * exists"); on 2026-12-07 that kept the site down for five hours while each restart here failed. When a restart fails,
+ * the app's entry is deleted and started again from pm2.config.cjs, which carries the same settings.
+ */
+async function restart(name) {
+  const failed = await pm2("restart", name);
+  if (!failed) return `restarted ${name}`;
+  await pm2("delete", name);
+  const startFailed = await pm2("start", CONFIG, "--only", name);
+  if (startFailed) return `failed: restart (${failed}), then start from the config (${startFailed})`;
+  await pm2("save");
+  return `restart failed (${failed}); deleted and started ${name} from the config`;
+}
 
 let watch = initialWatch();
 // R17: the last action is read back from the status this watchdog last wrote, so its own restart does not forget it
