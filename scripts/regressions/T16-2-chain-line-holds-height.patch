@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/play/CircuitToy.tsx b/apps/web/src/play/CircuitToy.tsx
+index 2c2eb272..d688d150 100644
+--- a/apps/web/src/play/CircuitToy.tsx
++++ b/apps/web/src/play/CircuitToy.tsx
+@@ -216,7 +216,7 @@ const LONG_BLOCK = 999_999_999n;
+  */
+ function ChainLine(props: ChainProps) {
+   const { asked, target, L } = props;
+-  if (target.kind === "browser-only" || target.kind === "stale" || asked.phase === "offline")
++  if (target.kind === "browser-only" || target.kind === "stale" || asked.phase === "offline" || L)
+     return <ChainText {...props} />;
+   const who = whoOf(target, L);
+   const block = blockText(LONG_BLOCK);
