@@ -293,7 +293,7 @@ const PLAN47_LOOKS = LOOKS;
  * Presses Tab until `target` has the focus, as a keyboard player reaches it; false when `max` presses never do. The
  * target is looked up afresh at each press: a first visit's hatch screen is drawn again by the full game once it has
  * loaded (FirstVisit.tsx), which the first key pressed sets going, so a handle taken before the presses named a control
- * no longer on the page while its twin took the focus (HB8-3).
+ * no longer on the page while its twin took the focus (HB8-12).
  */
 async function tabTo(page: Page, target: Locator, max = 120): Promise<boolean> {
   const focused = () => target.evaluateAll((els) => els.some((x) => x === document.activeElement));
@@ -366,7 +366,7 @@ for (const look of PLAN47_LOOKS) {
     const check = async (page: Page, where: string, scope: string) => {
       const f = await seriousFindings(page);
       if (f.length) found[where] = f;
-      // the level chip is the one named exception, as in the room's own check above (BUILD-STATUS 325) (HB8-4)
+      // the level chip is the one named exception, as in the room's own check above (BUILD-STATUS 325) (HB8-13)
       const sm = (await smallTargets(page, scope)).filter((s) => !s.startsWith("button.lv-chip"));
       if (sm.length) small[where] = sm;
     };

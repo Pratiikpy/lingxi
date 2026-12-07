@@ -1,0 +1,87 @@
+diff --git a/apps/web/src/play/founders/founders.css b/apps/web/src/play/founders/founders.css
+index d2230923..892c6d40 100644
+--- a/apps/web/src/play/founders/founders.css
++++ b/apps/web/src/play/founders/founders.css
+@@ -136,19 +136,6 @@
+   cursor: pointer;
+   min-height: 32px;
+ }
+-/* P5 (HB8-16): drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
+-.founder-card .link,
+-.founder-row .link,
+-.founder-check .link {
+-  position: relative;
+-}
+-.founder-card .link::after,
+-.founder-row .link::after,
+-.founder-check .link::after {
+-  content: "";
+-  position: absolute;
+-  inset: min(0px, calc(50% - 22px));
+-}
+ .founder-card .link:disabled {
+   opacity: 0.6;
+   cursor: default;
+@@ -198,10 +185,6 @@
+   font-weight: 800;
+ }
+ .founder-row a {
+-  /* P5 (HB8-16): each link a full 44 px row of its own height, so two that wrap stay apart */
+-  display: inline-flex;
+-  align-items: center;
+-  min-height: 44px;
+   color: var(--dawn-ink);
+ }
+ .founder-row p {
+diff --git a/apps/web/src/play/passes/passes.css b/apps/web/src/play/passes/passes.css
+index c9f2e6bf..615c8ef9 100644
+--- a/apps/web/src/play/passes/passes.css
++++ b/apps/web/src/play/passes/passes.css
+@@ -208,15 +208,6 @@
+   cursor: pointer;
+   min-height: 32px;
+ }
+-/* P5 (HB8-16): drawn as words in a line, it answers on 44 px around its centre */
+-.pass-card .link {
+-  position: relative;
+-}
+-.pass-card .link::after {
+-  content: "";
+-  position: absolute;
+-  inset: min(0px, calc(50% - 22px));
+-}
+ .pass-card .link:disabled {
+   opacity: 0.6;
+   cursor: default;
+diff --git a/apps/web/src/play/play.css b/apps/web/src/play/play.css
+index 682ceb50..eee3c0eb 100644
+--- a/apps/web/src/play/play.css
++++ b/apps/web/src/play/play.css
+@@ -2777,11 +2777,7 @@ html:has(.sheet) {
+ .studio-ink > input[type="radio"] {
+   position: absolute;
+   opacity: 0;
+-  /* the whole tile, its border too, and none of a radio's own margins: the ink answers on all 44 px (HB8-16) */
+-  inset: -2px;
+-  width: calc(100% + 4px);
+-  height: calc(100% + 4px);
+-  margin: 0;
++  inset: 0;
+   cursor: pointer;
+ }
+ .studio-ink > span {
+@@ -3706,11 +3702,9 @@ html:has(.sheet) {
+ /* G4: the world's season under the care buttons */
+ /* the season line opens the season's sheet once the deployment has the season pass (plan 47 A4) */
+ .season-line .season-open {
+-  /* the whole line is the control: a full row, at least 44 px tall (P5, HB8-16) */
+-  display: block;
+-  width: 100%;
+-  min-height: 44px;
+-  padding: 6px 0;
++  display: inline;
++  min-height: 0;
++  padding: 0;
+   border: 0;
+   background: none;
+   color: inherit;

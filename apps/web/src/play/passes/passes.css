@@ -208,7 +208,7 @@
   cursor: pointer;
   min-height: 32px;
 }
-/* P5 (HB8-7): drawn as words in a line, it answers on 44 px around its centre */
+/* P5 (HB8-16): drawn as words in a line, it answers on 44 px around its centre */
 .pass-card .link {
   position: relative;
 }

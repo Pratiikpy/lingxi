@@ -50,7 +50,7 @@ export function createJobs(log: (line: string) => void = (s) => process.stderr.w
     /**
      * Runs `fn` every `ms`, skipping a tick while the previous run is still going. `now` runs it at once as well;
      * `firstAfter` runs it once that soon as well, under the same name, so its first pass is reported as soon as it
-     * has run (a job that first ran under a name of its own left this one waiting its whole interval, HB8-1).
+     * has run (a job that first ran under a name of its own left this one waiting its whole interval, HB8-10).
      */
     every(name: string, ms: number, fn: () => unknown, opts: { now?: boolean; firstAfter?: number } = {}) {
       add(name);

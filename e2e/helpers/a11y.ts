@@ -102,7 +102,7 @@ export async function smallTargets(page: Page, scope: string, min = 44): Promise
           getComputedStyle(el).visibility === "hidden" ||
           (el as HTMLButtonElement).disabled ||
           el.closest("[inert],[aria-hidden=true]") ||
-          // not drawn at all, though the browser lays it out when asked: the inside of a closed <details> (HB8-6)
+          // not drawn at all, though the browser lays it out when asked: the inside of a closed <details> (HB8-15)
           !el.checkVisibility()
         )
           continue;
@@ -119,14 +119,14 @@ export async function smallTargets(page: Page, scope: string, min = 44): Promise
         // show at once beside the pet it dresses, 13 cells across a phone's sheet. Its cells are held to WCAG 2.5.8's own
         // floor of 24 px instead of this suite's 44: a 44 px grid cannot be laid out on a phone, and a presentation that
         // is essential to what the target does is the exception 2.5.8 (and 2.5.5's 44 px) names. A finger also paints by
-        // dragging across cells, not by aiming at one (HB8-4)
+        // dragging across cells, not by aiming at one (HB8-13)
         if (el.classList.contains("studio-cell") && r.width >= 24 - 0.5 && r.height >= 24 - 0.5) continue;
         // measured where a player would tap it: scrolled into view first
         const before = [scrollX, scrollY];
         el.scrollIntoView({ block: "center", inline: "center" });
         // and looked at once the page has answered its own scroll, as a player sees it: what is fixed to the screen
         // and follows the page (the room's notice lane) moves on the scroll event, which comes before the next frame;
-        // probed in the same task as the scroll, the lane still lay where the page had been (HB8-5)
+        // probed in the same task as the scroll, the lane still lay where the page had been (HB8-14)
         if (scrollX !== before[0] || scrollY !== before[1])
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const at0 = el.getBoundingClientRect();

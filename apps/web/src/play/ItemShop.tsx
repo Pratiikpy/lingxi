@@ -501,7 +501,7 @@ export function ShopCard({
             type="button"
             className="btn primary"
             disabled={busy !== null}
-            // a11y R8 (HB8-2): each row's Buy says what it buys, so the shelf is not a list of alike "Buy"s
+            // a11y R8 (HB8-11): each row's Buy says what it buys, so the shelf is not a list of alike "Buy"s
             aria-label={L(`Buy ${name}`, zhText`购买${name}`)}
             onClick={() => onBuy(it)}
           >

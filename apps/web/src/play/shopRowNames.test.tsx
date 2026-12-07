@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * a11y R8 (HB8-2): each row of the item shop's shelf says what its buttons act on. Every row's button was called "Buy"
+ * a11y R8 (HB8-11): each row of the item shop's shelf says what its buttons act on. Every row's button was called "Buy"
  * (and, once held, "Resell"), so a screen reader read the shelf as "Buy, button" four times over; the end-to-end check
  * caught it whenever the shelf had been read from X Layer before it looked (CI, shard 1 of 4).
  */
@@ -50,7 +50,7 @@ const names = () =>
     b.getAttribute("aria-label"),
   ]);
 
-describe("the item shop's rows (R8, HB8-2)", () => {
+describe("the item shop's rows (R8, HB8-11)", () => {
   it("name the piece on each row's Buy and Resell, in both languages", async () => {
     const en = await row("en", "Paper lamp");
     expect(names()).toEqual([

@@ -136,7 +136,7 @@
   cursor: pointer;
   min-height: 32px;
 }
-/* P5 (HB8-7): drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
+/* P5 (HB8-16): drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
 .founder-card .link,
 .founder-row .link,
 .founder-check .link {
@@ -198,7 +198,7 @@
   font-weight: 800;
 }
 .founder-row a {
-  /* P5 (HB8-7): each link a full 44 px row of its own height, so two that wrap stay apart */
+  /* P5 (HB8-16): each link a full 44 px row of its own height, so two that wrap stay apart */
   display: inline-flex;
   align-items: center;
   min-height: 44px;

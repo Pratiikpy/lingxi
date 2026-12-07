@@ -128,7 +128,7 @@ export function startKeepsakes({
           : { ok: false, detail: r.detail };
       });
     // one job, first run 30 s after the start and then every ten minutes: the health report's first pass (jobsRan)
-    // is then done in 30 s, where a separate first run left the ten-minute job unrun for ten minutes (HB8-1)
+    // is then done in 30 s, where a separate first run left the ten-minute job unrun for ten minutes (HB8-10)
     jobs.every("season keepsakes", 10 * 60_000, giveKeepsakes, { firstAfter: 30_000 });
   }
 }

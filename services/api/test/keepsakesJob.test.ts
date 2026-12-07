@@ -8,10 +8,10 @@ describe("the season keepsakes job", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  // HB8-1: the health report's jobsRan waits for every job's first pass, and the suites start once it is done; the
+  // HB8-10: the health report's jobsRan waits for every job's first pass, and the suites start once it is done; the
   // keepsakes ran first under a name of their own, so the ten-minute job itself stayed unrun for ten minutes and every
   // server the end-to-end suite started stood idle that long
-  it("has its first pass done well within a minute of the start (HB8-1)", async () => {
+  it("has its first pass done well within a minute of the start (HB8-10)", async () => {
     const jobs = createJobs(() => {});
     startKeepsakes({
       jobs,
