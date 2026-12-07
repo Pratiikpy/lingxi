@@ -109,7 +109,17 @@ export async function forkOf(run: Run): Promise<Fork> {
   const bem = await pub.readContract({ address: d.itemShop, abi: shopAbi, functionName: "bem" });
   const rpc = (method: string, params: unknown[]) => pub.request({ method: method as never, params: params as never });
   const plain = async (who: Address) => {
-    if (((await pub.getCode({ address: who })) ?? "0x") !== "0x") await rpc("anvil_setCode", [who, "0x"]);
+    if (((await pub.getCode({ address: who })) ?? "0x") === "0x") return;
+    // HB6-3: on the busy PC the fork has taken more than the client's minute to make an account plain; the same write
+    // made again is the same write, so it is asked up to three times
+    for (let i = 1; ; i++) {
+      try {
+        await rpc("anvil_setCode", [who, "0x"]);
+        return;
+      } catch (e) {
+        if (i >= 3 || !/TimeoutError|timed out|took too long/i.test(String(e))) throw e;
+      }
+    }
   };
   // The public test keys are public on X Layer mainnet too, and strangers have delegated some of them (EIP-7702): at
   // the pinned block wallets 0 and 1 carry a delegation to someone's contract, which refuses the pet a registry mints
