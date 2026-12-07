@@ -140,13 +140,38 @@ const PROBE = `(() => {
   };
   // whether a moved box lies under a sheet or a dialog drawn over it (HB5-6): the home column moving behind the Mind
   // sheet on a phone is not seen; its centre, where it is now (or was, if it has gone), is looked up
-  const covered = (s) => {
+  // The browser hands layout shifts to the observer a frame or more after they happen, by when the sheet the box moved
+  // under may be sliding away or gone (T16: the home column moved under the teach sheet as "Teach this" was pressed,
+  // and was read once the sheet had closed). So where every sheet and dialog stood is noted on each frame, and a shift
+  // is judged against the sheets of the frame it happened in, not the page as the observer finds it.
+  const MODAL = ".sheet, .fam-modal, [role=dialog]";
+  const overlays = [];
+  const noteOverlays = () => {
+    const now = performance.now();
+    const boxes = [...document.querySelectorAll(MODAL)]
+      .filter(shown)
+      .map((el) => ({ el, r: el.getBoundingClientRect() }));
+    overlays.push({ t: now, boxes });
+    while (overlays.length > 120) overlays.shift();
+    requestAnimationFrame(noteOverlays);
+  };
+  requestAnimationFrame(noteOverlays);
+  const overlaysAt = (t) => {
+    for (let i = overlays.length - 1; i >= 0; i--) if (overlays[i].t <= t) return overlays[i].boxes;
+    return null;
+  };
+  const covered = (s, t) => {
     const r = s.currentRect && s.currentRect.width > 0 ? s.currentRect : s.previousRect;
     if (!r || r.width <= 0) return false;
     const x = Math.min(innerWidth - 1, Math.max(0, r.x + r.width / 2));
     const y = Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2));
+    const then = overlaysAt(t);
+    if (then)
+      return then.some(
+        (o) => !(s.node && o.el.contains(s.node)) && x >= o.r.left && x <= o.r.right && y >= o.r.top && y <= o.r.bottom,
+      );
     const top = document.elementFromPoint(x, y);
-    const over = top && top.closest(".sheet, .fam-modal, [role=dialog]");
+    const over = top && top.closest(MODAL);
     return !!over && !(s.node && over.contains(s.node));
   };
   try {
@@ -157,7 +182,8 @@ const PROBE = `(() => {
           v: e.value,
           input: e.hadRecentInput,
           src: (e.sources || []).map((s) => ({ n: desc(s.node), from: rect(s.previousRect), to: rect(s.currentRect) })),
-          inert: (e.sources || []).length > 0 && (e.sources || []).every((s) => !paints(s.node) || covered(s)),
+          inert:
+            (e.sources || []).length > 0 && (e.sources || []).every((s) => !paints(s.node) || covered(s, e.startTime)),
         }),
       ),
     ).observe({ type: "layout-shift", buffered: false });
