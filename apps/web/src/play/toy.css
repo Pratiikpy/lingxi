@@ -79,6 +79,19 @@
   font-size: 14px;
   color: var(--ink-soft);
 }
+/* T16-2: the line and, unseen, the longest it can become share one cell, so its answer arriving moves nothing */
+.toy-chain-slot {
+  display: grid;
+}
+.toy-chain-slot > * {
+  grid-area: 1 / 1;
+}
+.toy-chain-sizer {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  visibility: hidden;
+}
 .toy-chain.is-ok {
   color: var(--ink);
 }

@@ -96,6 +96,19 @@ describe("the circuit toy", () => {
     expect(mark()).toContain("X Layer is slow; still asking");
   });
 
+  it("holds the room for the longest answer while X Layer is still being asked (T16-2)", async () => {
+    await draw(STARTER, () => new Promise(() => undefined));
+    await advance(450);
+    const slot = host.querySelector(".toy-chain-slot");
+    expect(slot?.querySelector(".toy-chain")?.textContent).toContain("Asking X Layer about its egg's brain");
+    const unseen = Array.from(slot?.querySelectorAll<HTMLElement>(".toy-chain-sizer") ?? []);
+    expect(unseen.every((p) => p.getAttribute("aria-hidden") === "true")).toBe(true);
+    const texts = unseen.map((p) => p.textContent ?? "");
+    expect(texts.some((t) => t.includes("answered differently for its egg's brain at block 999,999,999"))).toBe(true);
+    expect(texts.some((t) => t.includes("through Lingxi's server"))).toBe(true);
+    expect(texts.some((t) => t.includes("did not answer"))).toBe(true);
+  });
+
   it("when nothing answers, says the answer shown is the browser's, and asks again on a tap", async () => {
     await draw(STARTER, () => Promise.reject(new Error("down")));
     await advance(450);

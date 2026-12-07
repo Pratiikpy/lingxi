@@ -186,19 +186,67 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palett
 /** A block number grouped in threes whatever the device's locale (an Indian locale groups 7,70,00,001). */
 const blockText = (n: bigint) => n.toLocaleString("en-US");
 
-function ChainLine({
-  asked,
-  local,
-  target,
-  L,
-  onRetry,
-}: {
+type ChainProps = {
   asked: Ask | { phase: "offline" };
   local: Beat;
   target: ToyTarget;
   L: (en: string, zh: string) => string;
   onRetry: () => void;
-}) {
+};
+
+/** Whose brain X Layer is asked about, as the line names it. */
+function whoOf(target: ToyTarget, L: ChainProps["L"]): string {
+  if (target.kind === "pet") return L(`pet #${target.petId}'s brain`, zhText`#${target.petId} 号宠物的大脑`);
+  if (target.kind === "circuit")
+    return L(
+      `${target.name.en} (circuit #${target.circuitId})`,
+      zhText`${target.name.zh}（#${target.circuitId} 号电路）`,
+    );
+  return L("its egg's brain", "它的蛋的大脑");
+}
+
+/** A block number longer than X Layer's will be for years, to size the line before the answer comes. */
+const LONG_BLOCK = 999_999_999n;
+
+/**
+ * T16-2: the line under the pet changes while the sheet is open (asking, then X Layer's answer), and the answer is
+ * longer: it grew by a line and pushed the brain below it down 21 px with nothing pressed. Its slot holds, unseen, the
+ * longest lines it can become, so it is as tall from its first frame as it will ever be, at any width and in either
+ * language. A line that never changes (no brain on X Layer, or offline) needs no slot.
+ */
+function ChainLine(props: ChainProps) {
+  const { asked, target, L } = props;
+  if (target.kind === "browser-only" || target.kind === "stale" || asked.phase === "offline")
+    return <ChainText {...props} />;
+  const who = whoOf(target, L);
+  const block = blockText(LONG_BLOCK);
+  const longest = [
+    L(
+      `X Layer answered differently for ${who} at block ${block}. This has been reported.`,
+      zhText`在区块 ${block}，X Layer 对${who}的回答不一样，已经报告。`,
+    ),
+    L(
+      `✓ X Layer agrees: ${who}, block ${block} (through Lingxi's server; the public nodes were busy).`,
+      zhText`✓ X Layer 的回答一样：${who}，区块 ${block}（公共节点忙，经由灵犀服务器）。`,
+    ),
+    L(
+      "X Layer did not answer; the answer shown is your browser's. Ask again",
+      "X Layer 没有回答；上面是你浏览器算出的答案。 再问一次",
+    ),
+  ];
+  return (
+    <div className="toy-chain-slot">
+      <ChainText {...props} />
+      {longest.map((text) => (
+        <p key={text} className="toy-chain-sizer" aria-hidden="true">
+          {text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function ChainText({ asked, local, target, L, onRetry }: ChainProps) {
   if (target.kind === "browser-only")
     return (
       <p className="toy-chain is-note">
@@ -217,15 +265,7 @@ function ChainLine({
         )}
       </p>
     );
-  const who =
-    target.kind === "pet"
-      ? L(`pet #${target.petId}'s brain`, zhText`#${target.petId} 号宠物的大脑`)
-      : target.kind === "circuit"
-        ? L(
-            `${target.name.en} (circuit #${target.circuitId})`,
-            zhText`${target.name.zh}（#${target.circuitId} 号电路）`,
-          )
-        : L("its egg's brain", "它的蛋的大脑");
+  const who = whoOf(target, L);
   if (asked.phase === "offline")
     return (
       <p className="toy-chain is-note">
