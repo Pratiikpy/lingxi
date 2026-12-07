@@ -1,7 +1,13 @@
 diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+index b530946d..fdb30621 100644
 --- a/apps/web/src/play/Hatch.tsx
 +++ b/apps/web/src/play/Hatch.tsx
-@@ -159,3 +159,2 @@
-         }
--        await firstPress;
-         // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
+@@ -176,7 +176,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+     // and the world's sheet were two long tasks of play.html's first second on a slow phone
+     fetchAhead("room");
+     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
+-    const ready = firstPress
++    const ready = Promise.resolve()
+       .then(afterFrame)
+       .then(() => Promise.all([loadRoomScene(), import("@lingxi/world")]))
+       .then(async ([scene, { HOME, roomOrHome }]) => {

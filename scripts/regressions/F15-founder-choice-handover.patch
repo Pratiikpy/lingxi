@@ -1,4 +1,5 @@
 diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
+index b530946d..fc131980 100644
 --- a/apps/web/src/play/Hatch.tsx
 +++ b/apps/web/src/play/Hatch.tsx
 @@ -1,7 +1,7 @@
@@ -7,19 +8,19 @@ diff --git a/apps/web/src/play/Hatch.tsx b/apps/web/src/play/Hatch.tsx
  import { OnChainNote } from "../OnChainNote";
 -import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 +import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
- import { motion, useReducedMotion } from "motion/react";
  import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
  import { useHoldings } from "../game/holders";
-@@ -45,7 +45,7 @@
+ import { markHatched } from "./afterHatch";
+@@ -54,7 +54,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
+   const t = useT();
    const { lang } = useLang();
-   const reduce = useReducedMotion();
    // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
 -  const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
 +  const { line, draw, typed, cracking, instincts, update } = useHatchDraft();
    const setLine = (l: StarterLine) => update({ line: l });
    // the suggested name is read from the chosen egg's own circuit (PRD F14); once the player types, it is theirs
    const setCracking = (k: number) => update({ cracking: k });
-@@ -63,10 +63,8 @@
+@@ -72,10 +72,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string,
    const test1 = useHoldings((h) => h.held?.test1 === true);
    // the fourth choice: an unused founder egg the wallet checked here holds, as X Layer last said (founders.ts)
    const walletEgg = useFounderMarks((s) => (foundersHere() ? s.walletEgg : null));
