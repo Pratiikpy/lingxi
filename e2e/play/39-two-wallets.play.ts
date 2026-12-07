@@ -97,8 +97,11 @@ async function setUpOkx(ctx: BrowserContext, key: string, shot: (p: Page, n: str
   await press("Confirm");
   await press("Password");
   await press("Next");
+  // one password for both fields (HB6-5): made once, where each field took its own from the clock, and two fields filled
+  // across a ten-second boundary on the busy PC differed, so Confirm stayed disabled
   const pw = ses().locator("input");
-  for (let k = 0; k < (await pw.count()); k++) await pw.nth(k).fill(`lingxi-okx-${Date.now()}`.slice(0, 20) + "A!");
+  const password = `lingxi-okx-${Date.now()}`.slice(0, 20) + "A!";
+  for (let k = 0; k < (await pw.count()); k++) await pw.nth(k).fill(password);
   await shot(p, "okx-01-password");
   await press("Confirm");
   await p.waitForTimeout(4_000);
