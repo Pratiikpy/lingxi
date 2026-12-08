@@ -14,6 +14,7 @@
  */
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { afterPaint } from "./afterPaint";
 import "./notice-lane.css";
 
 /** Room for the pet's "!" (and the circuit button above it) at the room's right edge: the 44 px column 10 px in, and a
@@ -80,11 +81,14 @@ export function NoticeLane({ children }: { children: ReactNode }) {
     const sized = new ResizeObserver(() => place());
     place();
     const watch = new ResizeObserver(place);
-    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree, or a
-    // sheet's closing (HB9-2)
+    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree
     let queued = 0;
-    const opened = new MutationObserver(() => {
-      if (queued) return;
+    // HB9-2: a sheet's closing, as soon as the Close press's own frame is painted (HB9-5: not inside it, where the
+    // measuring made the press answer later)
+    const closing = afterPaint(place);
+    const opened = new MutationObserver((changes) => {
+      if (changes.some((c) => c.type === "attributes")) closing.schedule();
+      if (queued || !changes.some((c) => c.type === "childList")) return;
       queued = requestAnimationFrame(() => {
         queued = 0;
         place();
@@ -102,6 +106,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
       sized.disconnect();
       opened.disconnect();
       cancelAnimationFrame(queued);
+      closing.cancel();
       notch.remove();
       removeEventListener("resize", place);
       removeEventListener("scroll", place, true);
