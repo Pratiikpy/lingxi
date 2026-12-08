@@ -273,7 +273,7 @@ index de7a73fb..05c50753 100644
    const founder = founderRefusal(e);
    if (founder) return `founder.${founder}`;
 diff --git a/apps/web/src/game/chainSave.ts b/apps/web/src/game/chainSave.ts
-index ddf26b3d..bf2502ed 100644
+index e650cbca..bf2502ed 100644
 --- a/apps/web/src/game/chainSave.ts
 +++ b/apps/web/src/game/chainSave.ts
 @@ -4,7 +4,7 @@
@@ -335,16 +335,19 @@ index ddf26b3d..bf2502ed 100644
          const balance = await publicClient.getBalance({ address: key });
          if (balance < AUTO_FUND / 2n) {
            const tx = await wallet.sendTransaction({
-@@ -92,7 +81,7 @@ export function saveActions(
+@@ -92,10 +81,7 @@ export function saveActions(
              account: accountOf(wallet),
              chain,
            });
--          await paidReceipt(publicClient, tx, "fund");
+-          await withFollow(
+-            () => paidReceipt(publicClient, tx, "fund").then((r) => r.transactionHash),
+-            following(set, "fund"),
+-          );
 +          await publicClient.waitForTransactionReceipt({ hash: tx });
          }
          store(pet, { ...record, autoUntil: until, sitter: undefined });
          set({ record: activeRecord(), busy: "idle" });
-@@ -107,18 +96,13 @@ export function saveActions(
+@@ -110,18 +96,13 @@ export function saveActions(
        try {
          const wallet = await connectWallet();
          set({ busy: "saving" });
@@ -370,7 +373,7 @@ index ddf26b3d..bf2502ed 100644
          );
          store(pet, { ...record, autoUntil: undefined, sitter: undefined });
          set({ record: activeRecord(), busy: "idle" });
-@@ -144,11 +128,7 @@ export function saveActions(
+@@ -147,11 +128,7 @@ export function saveActions(
          set({ busy: "saving" });
          const now = Number((await publicClient.getBlock()).timestamp);
          const until = now + Math.round(days) * 86_400 - 600;
