@@ -505,13 +505,30 @@ for (const look of PLAN47_LOOKS) {
       await o.page.waitForTimeout(400);
       await dismiss(o.page);
     }
-    await sheet(o.page, "me");
+    // the Pet tab opened by keyboard, its shops and extras left folded (HB8-17): a player Tabs down from the sheet's top
+    // to its 成长纪念 row. Unfolding them (the sheet helper does, to reach the shops) put the focus on the fold's own
+    // button at the sheet's foot, from where 200 presses went on through the studio's grid and never came round, and
+    // on a phone scrolled the row out of the reach of its lazily drawn panel, so it was never drawn
+    await o.page.keyboard.press("Escape");
+    await o.page.waitForTimeout(300);
+    const petTab = o.page.locator(".tab[data-hint=tab-me]");
+    await petTab.focus();
+    await o.page.keyboard.press("Enter");
+    await o.page.locator(".sheet").waitFor();
+    // the row is a panel drawn as it nears the view (<Lazy>): on a phone it starts out of reach, and the player scrolls
+    // down to it, which leaves the focus where it is
+    for (let i = 0; i < 20 && !(await o.page.locator(".ks-row").count()); i++) {
+      await o.page.locator(".sheet").hover();
+      await o.page.mouse.wheel(0, 300);
+      await o.page.waitForTimeout(250);
+    }
     const make = o.page.locator(".ks-day.is-ready .btn.primary").first();
     await make.waitFor({ timeout: 60_000 });
     expect(await tabTo(o.page, make, 200), "the make button is reached by Tab").toBe(true);
     await expect(make).toHaveAccessibleName(/OKB/);
     await o.page.keyboard.press("Enter");
-    const ask = o.page.getByRole("dialog", { name: p.t("Make Dawn's Full month keepsake?", "制作Dawn的满月纪念？") });
+    // a Latin name in Chinese is spaced from the words around it (fbccd279), in the question too (HB8-17)
+    const ask = o.page.getByRole("dialog", { name: p.t("Make Dawn's Full month keepsake?", "制作 Dawn 的满月纪念？") });
     await expect(ask, "the confirm is a dialog named by its question").toBeVisible();
     await expect(ask).toHaveAccessibleDescription(/OKB/);
     expect(await focusStaysIn(o.page, '[aria-labelledby="ks-make-h"]'), "the focus stays in the confirm").toEqual([]);
