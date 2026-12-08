@@ -25,6 +25,7 @@ import {
 } from "@lingxi/world";
 import { useLang } from "../i18n";
 import { afterPaint } from "./afterPaint";
+import { layerChanged } from "./layerChanges";
 import { play } from "../game/sound";
 import { useGame } from "../game/store";
 import { useWorld } from "../game/world";
@@ -670,7 +671,10 @@ export function HintRing() {
     // HB9-3: a sheet or dialog opening or closing is looked at once the press's frame is painted, not up to half a
     // second later (HB9-5: nor inside that frame, where the measuring made the press answer later)
     const again = afterPaint(find);
-    const changed = new MutationObserver(again.schedule);
+    // HB9-6: only a layer opening, closing or sliding out, not every change to the page
+    const changed = new MutationObserver((changes) => {
+      if (layerChanged(changes)) again.schedule();
+    });
     changed.observe(document.body, { childList: true, subtree: true, attributeFilter: ["data-closing"] });
     window.addEventListener("resize", find);
     return () => {

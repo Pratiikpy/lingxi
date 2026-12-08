@@ -15,6 +15,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { afterPaint } from "./afterPaint";
+import { layerChanged } from "./layerChanges";
 import "./notice-lane.css";
 
 /** Room for the pet's "!" (and the circuit button above it) at the room's right edge: the 44 px column 10 px in, and a
@@ -87,6 +88,8 @@ export function NoticeLane({ children }: { children: ReactNode }) {
     // measuring made the press answer later)
     const closing = afterPaint(place);
     const opened = new MutationObserver((changes) => {
+      // HB9-6: only a sheet or dialog opening, closing or sliding out moves the lane, not every change to the page
+      if (!layerChanged(changes)) return;
       if (changes.some((c) => c.type === "attributes")) closing.schedule();
       if (queued || !changes.some((c) => c.type === "childList")) return;
       queued = requestAnimationFrame(() => {
