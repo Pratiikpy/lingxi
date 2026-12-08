@@ -46,6 +46,15 @@ describe("the game reports its own errors (P8)", () => {
     ]);
   });
 
+  it("the browser's ResizeObserver note is not an error and takes none of the visit's reports (HB9-11)", () => {
+    const r = listen("https://lingxi.example");
+    stops.push(r.stop);
+    raise("ResizeObserver loop completed with undelivered notifications.", `${location.origin}/play.html`);
+    raise("ResizeObserver loop limit exceeded", `${location.origin}/play.html`);
+    for (let i = 0; i < 5; i++) raise(`TypeError: real ${i}`);
+    expect(r.sent.map((s) => s.body.message)).toEqual([0, 1, 2, 3, 4].map((i) => `TypeError: real ${i}`));
+  });
+
   it("an extension's error, or one with no file, is not the game's and is not sent", () => {
     const r = listen("https://lingxi.example");
     stops.push(r.stop);

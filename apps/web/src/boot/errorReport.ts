@@ -14,6 +14,9 @@ const CAP = { message: 300, where: 200, build: 40 } as const;
 
 type Report = { message: string; where: string; build: string };
 
+/** What the browser says that is not an error of the game's (see onError) */
+const BROWSER_NOTES = /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/;
+
 /** The build a page runs: the file this module was bundled into, which changes with every release. */
 const BUILD = new URL(import.meta.url).pathname.split("/").pop() ?? "";
 
@@ -60,6 +63,10 @@ export function startErrorReports(
     post(`${base}/api/errors`, body);
   };
   const onError = (e: ErrorEvent) => {
+    // HB9-11: the browser's note that a ResizeObserver's callback changed the layout it was watching, so the change is
+    // delivered in the next frame. Nothing failed, the page has no script line for it (line 0 of the page itself), and
+    // it took one of the visit's five reports from real errors: it arrived on every live visit's server log
+    if (BROWSER_NOTES.test(e.message ?? "")) return;
     const path = ownPath(e.filename ?? "");
     if (path) report(e.message || "error", `${path}:${e.lineno}:${e.colno}`);
   };
