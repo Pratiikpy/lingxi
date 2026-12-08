@@ -1,5 +1,5 @@
 diff --git a/apps/web/src/game/chainRefusals.ts b/apps/web/src/game/chainRefusals.ts
-index 45698298..1697e159 100644
+index de7a73fb..74031bec 100644
 --- a/apps/web/src/game/chainRefusals.ts
 +++ b/apps/web/src/game/chainRefusals.ts
 @@ -4,7 +4,6 @@
@@ -9,8 +9,8 @@ index 45698298..1697e159 100644
 -  refusesTokens,
    LineMismatchError,
    RevertedOnChain,
-   revertName,
-@@ -25,7 +24,6 @@ export const REGISTRY_REFUSALS: Record<string, string> = {
+   StillPending,
+@@ -29,7 +28,6 @@ export const REGISTRY_REFUSALS: Record<string, string> = {
   * first line.
   */
  export function chainReason(e: unknown): string {

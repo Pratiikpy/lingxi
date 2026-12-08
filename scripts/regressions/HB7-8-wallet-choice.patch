@@ -1,4 +1,5 @@
 diff --git a/apps/web/src/game/chainHelpers.ts b/apps/web/src/game/chainHelpers.ts
+index 849d13f5..62236bd4 100644
 --- a/apps/web/src/game/chainHelpers.ts
 +++ b/apps/web/src/game/chainHelpers.ts
 @@ -20,8 +20,7 @@ import { type Pet, packState, stageOf, unpackState } from "@lingxi/game";
@@ -9,9 +10,9 @@ diff --git a/apps/web/src/game/chainHelpers.ts b/apps/web/src/game/chainHelpers.
 -import { chooseWallet } from "./wallets";
 +import { OFFICIAL_RPCS, chain, deployment as networkDeployment, injected, publicClient, rpc } from "./network";
  import { API_BASE } from "./apiBase";
+ import { withFollow } from "./sent";
  // a module constant of its own, so a check for it narrows it inside the closures below
- const deployment: Deployment | undefined = networkDeployment;
-@@ -30,8 +29,7 @@ export async function connectWallet(): Promise<WalletClient> {
+@@ -31,8 +30,7 @@ export async function connectWallet(): Promise<WalletClient> {
    const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
    const { createWalletClient, custom, http, privateKeyToAccount } = await viem();
    if (devKey) return createWalletClient({ chain, transport: http(rpc), account: privateKeyToAccount(devKey) });
@@ -22,6 +23,7 @@ diff --git a/apps/web/src/game/chainHelpers.ts b/apps/web/src/game/chainHelpers.
      // inside Telegram there is never a wallet: offer to carry the pets to the browser
      walletNeeded();
 diff --git a/apps/web/src/game/network.ts b/apps/web/src/game/network.ts
+index de8e64a9..dec201f9 100644
 --- a/apps/web/src/game/network.ts
 +++ b/apps/web/src/game/network.ts
 @@ -12,7 +12,6 @@ import xlayerDeployment from "../../../../packages/chain/deployments/xlayer.json

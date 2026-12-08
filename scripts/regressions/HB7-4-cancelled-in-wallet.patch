@@ -1,12 +1,13 @@
 diff --git a/packages/chain/src/receipts.ts b/packages/chain/src/receipts.ts
+index 56ed0fdb..859acd25 100644
 --- a/packages/chain/src/receipts.ts
 +++ b/packages/chain/src/receipts.ts
-@@ -49,7 +49,7 @@
-     },
-   });
-   const r = replaced as { reason: string; by: Hex } | null;
--  if (r && r.reason !== "repriced") throw new CancelledInWallet(what, hash, r.by);
-+  if (r && r.reason === "") throw new CancelledInWallet(what, hash, r.by);
-   return receipt;
- }
- 
+@@ -91,7 +91,7 @@ export async function paidReceipt(
+     }
+     if (receipt) {
+       const r = replaced as { reason: string; by: Hex } | null;
+-      if (r && r.reason !== "repriced") throw new CancelledInWallet(what, hash, r.by);
++      if (r && r.reason === "") throw new CancelledInWallet(what, hash, r.by);
+       return receipt;
+     }
+     if (Date.now() >= until) throw new StillPending(what, hash);

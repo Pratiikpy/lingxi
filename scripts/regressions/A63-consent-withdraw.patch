@@ -1,10 +1,15 @@
+diff --git a/apps/web/src/game/chainFamily.ts b/apps/web/src/game/chainFamily.ts
+index a06d5bd1..3ec8fcea 100644
 --- a/apps/web/src/game/chainFamily.ts
 +++ b/apps/web/src/game/chainFamily.ts
-@@ -127,7 +127,7 @@ export function familyActions(
+@@ -132,10 +132,7 @@ export function familyActions(
        try {
          const wallet = await connectWallet();
          set({ busy: "saving" });
--        await withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner);
+-        await withFollow(
+-          () => withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner),
+-          following(set, "consent"),
+-        );
 +        void withdrawConsentOnChain;
          setGiven(
            petKey(pet),

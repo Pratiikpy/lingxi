@@ -1,7 +1,9 @@
+diff --git a/apps/web/src/game/chainKeep.ts b/apps/web/src/game/chainKeep.ts
+index 6b00d013..d8f56c3a 100644
 --- a/apps/web/src/game/chainKeep.ts
 +++ b/apps/web/src/game/chainKeep.ts
-@@ -225,7 +225,7 @@ export function keepActions(
-         const mined = await publicClient.waitForTransactionReceipt({ hash: tx });
+@@ -244,7 +244,7 @@ export function keepActions(
+         });
          if (mined.status !== "success") throw new Error("the move was turned down on chain");
          const { device: _device, ...rest } = r;
 -        store(pet, { ...rest, owner: to, lastTx: tx });

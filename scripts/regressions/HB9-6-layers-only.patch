@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/play/layerChanges.ts b/apps/web/src/play/layerChanges.ts
+index 9caef1b4..281f09f0 100644
+--- a/apps/web/src/play/layerChanges.ts
++++ b/apps/web/src/play/layerChanges.ts
+@@ -17,6 +17,7 @@ function holdsLayer(node: Node, selector: string): boolean {
+ 
+ /** Whether any of these changes opened, removed or began closing a layer. */
+ export function layerChanged(changes: readonly MutationRecord[], selector: string = LAYERS): boolean {
++  if (changes.length) return true;
+   return changes.some(
+     (c) =>
+       (c.type === "attributes" && c.target instanceof Element && c.target.matches(selector)) ||

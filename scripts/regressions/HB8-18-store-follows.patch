@@ -435,7 +435,7 @@ index f1459de0..5440e297 100644
    return { petId: hatchedPetIdFrom(r, d.registry, account.address), tx };
  }
 diff --git a/apps/web/src/game/packets.ts b/apps/web/src/game/packets.ts
-index e2cde552..2f3fe55d 100644
+index 24f6aa85..713320f0 100644
 --- a/apps/web/src/game/packets.ts
 +++ b/apps/web/src/game/packets.ts
 @@ -38,7 +38,6 @@ import { saveWrite } from "./saveRuntime";
@@ -463,13 +463,14 @@ index e2cde552..2f3fe55d 100644
          // the contract's error name sits further down viem's message than the first line
          const msg = errorText(e);
          const reason = /AllClaimed/.test(msg)
-@@ -442,17 +431,11 @@ export const usePackets = create<PacketStore>((set, get) => {
+@@ -442,18 +431,12 @@ export const usePackets = create<PacketStore>((set, get) => {
      },
      collect: async (id) => {
        if (!deployment?.redPacket) return null;
 -      let due: bigint | null = null;
        try {
          const w = await connectWallet();
+         // what is owed is read only to say it if the collect is still pending; unread, the pending note says no amount
 -        due = await owedOf(publicClient, deployment, BigInt(id), w.account!.address).catch(() => null);
          return (await collectPacket(publicClient, w, deployment, BigInt(id))).amount;
 -      } catch (e) {
@@ -483,7 +484,7 @@ index e2cde552..2f3fe55d 100644
        }
      },
      refund: async (id) => {
-@@ -464,13 +447,6 @@ export const usePackets = create<PacketStore>((set, get) => {
+@@ -465,13 +448,6 @@ export const usePackets = create<PacketStore>((set, get) => {
          set({ busy: null });
          return true;
        } catch (e) {

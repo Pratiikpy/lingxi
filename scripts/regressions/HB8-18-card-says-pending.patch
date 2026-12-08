@@ -29,20 +29,21 @@ index a688120e..f29f2b2b 100644
    if (m === "noWallet" || m === "noAccount") return "noWallet";
    if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";
 diff --git a/apps/web/src/game/founders.ts b/apps/web/src/game/founders.ts
-index f64c6f73..11c45c6d 100644
+index 29c62719..2f1272a6 100644
 --- a/apps/web/src/game/founders.ts
 +++ b/apps/web/src/game/founders.ts
-@@ -18,9 +18,7 @@ import {
+@@ -18,10 +18,8 @@ import {
    eggsHeldBy,
    founderReadiness,
    founderNftBuyer,
 -  eggsBoughtFrom,
+   founderFrom,
    founderNumbers,
 -  paidReceipt,
    readFounderSale,
  } from "@lingxi/chain";
  import type { Pet } from "@lingxi/game";
-@@ -246,29 +244,6 @@ export async function buyEggs(
+@@ -247,29 +245,6 @@ export async function buyEggs(
    return { tx: out.tx, eggs: out.eggs.map(Number), wallet: who.toLowerCase(), holder: way?.label ?? null };
  }
  

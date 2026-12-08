@@ -1,8 +1,8 @@
 diff --git a/packages/chain/src/receipts.ts b/packages/chain/src/receipts.ts
-index 78540125..8640f4b2 100644
+index 56ed0fdb..8640f4b2 100644
 --- a/packages/chain/src/receipts.ts
 +++ b/packages/chain/src/receipts.ts
-@@ -72,31 +72,17 @@ export async function paidReceipt(
+@@ -72,32 +72,17 @@ export async function paidReceipt(
    what: string,
    { waitMs = PAID_WAIT_MS, lookMs = PAID_LOOK_MS, pauseMs = PAID_PAUSE_MS } = {},
  ): Promise<TransactionReceipt> {
@@ -21,6 +21,7 @@ index 78540125..8640f4b2 100644
 -        },
 -      });
 -    } catch {
+-      // a node that cannot answer yet is not a failure: no receipt means the wait goes on, and only its end says so
 -      receipt = await pub.getTransactionReceipt({ hash }).catch(() => null);
 -    }
 -    if (receipt) {

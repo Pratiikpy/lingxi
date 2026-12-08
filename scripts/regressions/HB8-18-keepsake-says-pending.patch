@@ -46,7 +46,7 @@ index 04b2e9cf..6c616d5f 100644
  const SCAN_MOST = 2_000;
  
 diff --git a/apps/web/src/play/keepsakes/KeepsakeChain.tsx b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
-index f0c05b5e..1304b1e9 100644
+index c046f3e8..1304b1e9 100644
 --- a/apps/web/src/play/keepsakes/KeepsakeChain.tsx
 +++ b/apps/web/src/play/keepsakes/KeepsakeChain.tsx
 @@ -18,7 +18,7 @@ import { now } from "../../game/gameClock";
@@ -58,7 +58,7 @@ index f0c05b5e..1304b1e9 100644
  import { keepsakeProblem } from "../../game/paidProblem";
  import { paidText } from "../passes/paidWords";
  import "../family.css";
-@@ -218,37 +218,24 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
+@@ -218,38 +218,24 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
        play("success");
        setAsking(null);
        setNamed(null);
@@ -84,6 +84,7 @@ index f0c05b5e..1304b1e9 100644
 -        setStep("");
 -        const id = await followKeepsake(pet, e.tx);
 -        if (id !== null) {
+-          // the keepsake is made; its page is only fetched ahead here, and the row fetches it again when it is opened
 -          await pageOf(id).catch(() => {});
 -          play("success");
 -          setNote({ ok: true, tx: e.tx, text: madeText(id, day) });

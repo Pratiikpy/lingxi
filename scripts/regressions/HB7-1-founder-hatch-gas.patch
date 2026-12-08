@@ -1,12 +1,13 @@
 diff --git a/apps/web/src/game/founderHatch.ts b/apps/web/src/game/founderHatch.ts
+index f1459de0..a45209cf 100644
 --- a/apps/web/src/game/founderHatch.ts
 +++ b/apps/web/src/game/founderHatch.ts
-@@ -54,7 +54,7 @@
+@@ -48,7 +48,7 @@ export async function hatchFromEgg(
    });
    // the game's own gas limit, as for every founder call (O18): a wallet that estimates elsewhere proposed 46,079 for a
    // hatch that uses about 208,000, and the hatch ran out of gas on chain with its fee spent (HB7-1)
 -  const tx = await wallet.writeContract(await gasLimited(pub, request));
 +  const tx = await wallet.writeContract(request);
    onSent(tx);
-   let r;
-   try {
+   // not confirmed within the wait: StillPending, which the keep follows and never sends again (A30, HB8-18)
+   const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
