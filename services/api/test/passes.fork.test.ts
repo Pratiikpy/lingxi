@@ -7,7 +7,7 @@
  * write them, and the server's own reads (homeChainOf, readNumbers, the agent API) are pointed at it. The fork's clock
  * is moved into Blossom and past the first pet's thirtieth day, and put back after.
  */
-import { forkHttp } from "./forkRpc";
+import { forkHttp, petViewSettled } from "./forkRpc";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -102,7 +102,10 @@ describe.skipIf(!RPC || !FILE)("the season pass and the keepsakes through the se
           });
         const before = await numbersOf({});
         expect([before.passes, before.keepsakes]).toEqual([null, null]);
-        expect((await petView({ pub, deployment: base }, "1")).body).toMatchObject({ ok: true, keepsakes: null });
+        expect((await petViewSettled(() => petView({ pub, deployment: base }, "1"))).body).toMatchObject({
+          ok: true,
+          keepsakes: null,
+        });
 
         // SeasonPass as the deploy makes it: ten item kinds on the BEM market, granted to it, and two editions
         const market = base.outfitMarketV2;
@@ -242,7 +245,7 @@ describe.skipIf(!RPC || !FILE)("the season pass and the keepsakes through the se
         });
 
         // the agent read: pet 1's keepsake with its token id
-        expect((await petView({ pub, deployment: d }, "1")).body).toMatchObject({
+        expect((await petViewSettled(() => petView({ pub, deployment: d }, "1"))).body).toMatchObject({
           ok: true,
           keepsakes: [{ day: 30, id: made.id.toString() }],
         });

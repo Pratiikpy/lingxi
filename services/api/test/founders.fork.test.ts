@@ -7,7 +7,7 @@
  * server runs: the index (its totals checked against the contract), /api/founders, /api/tree, the numbers, the agent
  * API, and a live room, where the number shows only through a wallet linked to the player's home.
  */
-import { forkHttp } from "./forkRpc";
+import { forkHttp, petViewSettled } from "./forkRpc";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -292,8 +292,14 @@ describe.skipIf(!RPC || !FILE)("founder eggs through the server, on a mainnet fo
       });
 
       // the agent API and MCP's pet read
-      expect((await petView({ pub, deployment: d }, H)).body).toMatchObject({ ok: true, founder: 1 });
-      expect((await petView({ pub, deployment: d }, L)).body).toMatchObject({ ok: true, founder: null });
+      expect((await petViewSettled(() => petView({ pub, deployment: d }, H))).body).toMatchObject({
+        ok: true,
+        founder: 1,
+      });
+      expect((await petViewSettled(() => petView({ pub, deployment: d }, L))).body).toMatchObject({
+        ok: true,
+        founder: null,
+      });
 
       // a live room, with the server's own reading of the chain (homeChainOf)
       const { homeChain } = homeChainOf({ chainCtx: { pub, deployment: d }, visitorPub: pub });
