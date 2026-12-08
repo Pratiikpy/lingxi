@@ -1,0 +1,567 @@
+diff --git a/packages/chain/src/adoption.ts b/packages/chain/src/adoption.ts
+index 9502a622..ddcb1841 100644
+--- a/packages/chain/src/adoption.ts
++++ b/packages/chain/src/adoption.ts
+@@ -8,7 +8,7 @@ import { adoptionCentreAbi } from "./adoptionCentreAbi";
+ import { readOutsideCircuit } from "./adopt";
+ import { petRegistryAbi } from "./registryAbi";
+ import { type ChainPet, type Deployment, readPet } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ export interface Offer {
+   petId: bigint;
+@@ -152,7 +152,8 @@ export async function offerChild(
+       account: acct(wallet),
+     });
+     const a = await wallet.writeContract(request);
+-    if ((await paidReceipt(pub, a, "adoption")).status !== "success") throw new RevertedOnChain("approve", a);
++    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
++      throw new RevertedOnChain("approve", a);
+   }
+   const { request } = await pub.simulateContract({
+     address: c,
+@@ -162,7 +163,7 @@ export async function offerChild(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("list", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("list", tx);
+   return tx;
+ }
+ 
+@@ -180,7 +181,8 @@ export async function withdrawOffer(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("withdraw", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
++    throw new RevertedOnChain("withdraw", tx);
+   return tx;
+ }
+ 
+@@ -209,7 +211,8 @@ export async function adoptChild(
+       account: acct(wallet),
+     });
+     const a = await wallet.writeContract(request);
+-    if ((await paidReceipt(pub, a, "adoption")).status !== "success") throw new RevertedOnChain("approve", a);
++    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
++      throw new RevertedOnChain("approve", a);
+   }
+   const { request } = await pub.simulateContract({
+     address: c,
+@@ -219,7 +222,7 @@ export async function adoptChild(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("adopt", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("adopt", tx);
+   return tx;
+ }
+ 
+diff --git a/packages/chain/src/breeding.ts b/packages/chain/src/breeding.ts
+index 58928844..5378fc31 100644
+--- a/packages/chain/src/breeding.ts
++++ b/packages/chain/src/breeding.ts
+@@ -13,6 +13,7 @@ import {
+   type PublicClient,
+   type TransactionReceipt,
+   type WalletClient,
++  WaitForTransactionReceiptTimeoutError,
+   erc20Abi,
+   parseAbi,
+   parseEventLogs,
+@@ -30,7 +31,7 @@ const breedWithTokenErrors = [
+   ]),
+ ] as const;
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain, StillPending } from "./receipts";
+ 
+ export async function allowPartnerOnChain(
+   pub: PublicClient,
+@@ -50,7 +51,7 @@ export async function allowPartnerOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "breeding");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("allowPartner", r.transactionHash);
+   return tx;
+ }
+@@ -88,7 +89,7 @@ export async function withdrawConsentOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "breeding");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("allowPartner", r.transactionHash);
+   return tx;
+ }
+@@ -203,7 +204,8 @@ export async function breedOnChain(
+         account,
+       });
+       const at = await wallet.writeContract(ap);
+-      if ((await paidReceipt(pub, at, "breeding")).status !== "success") throw new RevertedOnChain("approve", at);
++      if ((await pub.waitForTransactionReceipt({ hash: at })).status !== "success")
++        throw new RevertedOnChain("approve", at);
+     }
+     const { request } = await pub.simulateContract({
+       address: d.breeder,
+@@ -224,8 +226,13 @@ export async function breedOnChain(
+     tx = await wallet.writeContract(request);
+   }
+   onSent?.(tx);
+-  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+-  const r = await paidReceipt(pub, tx, "breed", { waitMs: RECEIPT_TIMEOUT_MS });
++  let r: TransactionReceipt;
++  try {
++    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
++  } catch (e) {
++    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("breed", tx);
++    throw e;
++  }
+   if (r.status !== "success") throw new RevertedOnChain("breed", r.transactionHash);
+   const childId = bornIn(r);
+   if (childId === null) throw new Error("no Born event");
+diff --git a/packages/chain/src/extras.ts b/packages/chain/src/extras.ts
+index 567b0dce..dc505109 100644
+--- a/packages/chain/src/extras.ts
++++ b/packages/chain/src/extras.ts
+@@ -6,7 +6,7 @@
+ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi } from "viem";
+ import { extrasAbi } from "./extrasAbi";
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ export const EXTRA = { room: 0, looks: 1, colour: 2 } as const;
+ export type ExtraKind = keyof typeof EXTRA;
+@@ -132,7 +132,7 @@ async function approveIfNeeded(pub: PublicClient, wallet: WalletClient, d: Deplo
+     account: acct(wallet),
+   });
+   const a = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, a, "extras")).status !== "success") throw new RevertedOnChain("approve", a);
++  if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success") throw new RevertedOnChain("approve", a);
+ }
+ 
+ /** Buy a room or look pack at the price the player saw. Returns the purchase's hash. */
+@@ -152,7 +152,8 @@ export async function buyPack(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "extras")).status !== "success") throw new RevertedOnChain("purchase", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
++    throw new RevertedOnChain("purchase", tx);
+   return tx;
+ }
+ 
+@@ -174,6 +175,6 @@ export async function colourName(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "extras")).status !== "success") throw new RevertedOnChain("colour", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("colour", tx);
+   return tx;
+ }
+diff --git a/packages/chain/src/founders.ts b/packages/chain/src/founders.ts
+index aeed1349..e53933df 100644
+--- a/packages/chain/src/founders.ts
++++ b/packages/chain/src/founders.ts
+@@ -336,7 +336,7 @@ export async function hatchFounder(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(await gasLimited(pub, request));
+-  return { tx, petId: founderFrom(await paidReceipt(pub, tx, "founder"), address).petId };
++  return { tx, petId: founderFrom(await pub.waitForTransactionReceipt({ hash: tx }), address).petId };
+ }
+ 
+ /** Give a pet the wallet keeps on chain the founder's mark from an egg the wallet owns. */
+@@ -375,7 +375,7 @@ export async function withdrawFounderIncome(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(await gasLimited(pub, request));
+-  const r = await paidReceipt(pub, tx, "founder");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
+   return { tx, amount };
+ }
+diff --git a/packages/chain/src/holderGift.ts b/packages/chain/src/holderGift.ts
+index abc973a8..984bbb2a 100644
+--- a/packages/chain/src/holderGift.ts
++++ b/packages/chain/src/holderGift.ts
+@@ -10,7 +10,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, parseAbi
+ import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
+ import { holderGiftAbi } from "./holderGiftAbi";
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ const nftAbi = parseAbi([
+   "function ownerOf(uint256) view returns (address)",
+@@ -311,7 +311,7 @@ export async function claimGift(pub: PublicClient, wallet: WalletClient, t: Gift
+             })
+           ).request,
+         );
+-  const r = await paidReceipt(pub, tx, "gift");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("claim", r.transactionHash);
+   return tx;
+ }
+diff --git a/packages/chain/src/home.ts b/packages/chain/src/home.ts
+index da3a6d06..998adb6d 100644
+--- a/packages/chain/src/home.ts
++++ b/packages/chain/src/home.ts
+@@ -29,7 +29,6 @@ import {
+   openPayload,
+   seal,
+ } from "@lingxi/send";
+-import { paidReceipt } from "./receipts";
+ 
+ export const OPENER: Address = "0x536adD8F30f03b69f6fbF29d425A816A0dC50106";
+ export const HUB: Address = "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee";
+@@ -158,7 +157,7 @@ export async function openHome(
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  const r = await paidReceipt(pub, tx, "home");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new HomeError("notOpened", "opening the home reverted");
+   return tx;
+ }
+@@ -200,7 +199,7 @@ export async function openMailbox(pub: PublicClient, wallet: WalletClient, home:
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  await paidReceipt(pub, tx, "home");
++  await pub.waitForTransactionReceipt({ hash: tx });
+   return tx;
+ }
+ 
+@@ -250,7 +249,7 @@ export async function sendLetter(
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  await paidReceipt(pub, tx, "home");
++  await pub.waitForTransactionReceipt({ hash: tx });
+   return { tx, inboxIndex: sim.result as bigint };
+ }
+ 
+@@ -385,7 +384,7 @@ export async function moveIntoHome(
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  await paidReceipt(pub, tx, "home");
++  await pub.waitForTransactionReceipt({ hash: tx });
+   const after = (await pub.readContract({
+     address: processor,
+     abi: transferAbi,
+@@ -489,7 +488,7 @@ export async function keepOutfitAtHome(
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  await paidReceipt(pub, tx, "home");
++  await pub.waitForTransactionReceipt({ hash: tx });
+   const after = (await pub.readContract({
+     address: market,
+     abi: outfitAbi,
+@@ -539,7 +538,7 @@ export async function takeOutfitFromHome(
+     account: wallet.account!,
+   });
+   const tx = await wallet.writeContract(sim.request);
+-  await paidReceipt(pub, tx, "home");
++  await pub.waitForTransactionReceipt({ hash: tx });
+   const after = (await pub.readContract({
+     address: market,
+     abi: outfitAbi,
+diff --git a/packages/chain/src/homepage.ts b/packages/chain/src/homepage.ts
+index 637a8849..14eb1ba8 100644
+--- a/packages/chain/src/homepage.ts
++++ b/packages/chain/src/homepage.ts
+@@ -26,7 +26,6 @@ import {
+ } from "viem";
+ import { zhText } from "@lingxi/world";
+ import { FACTORY } from "./tapeout";
+-import { paidReceipt } from "./receipts";
+ 
+ export const SITES: Address = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6";
+ export const DOMAINS: Address = "0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9";
+@@ -216,7 +215,7 @@ export async function publishHomePage(
+   // each write is simulated, sent and confirmed in turn; `write` makes the typed call
+   const send = async (write: () => Promise<Hex>) => {
+     const tx = await write();
+-    const r = await paidReceipt(pub, tx, "home page");
++    const r = await pub.waitForTransactionReceipt({ hash: tx });
+     if (r.status !== "success") throw new HomePageError("notWritten", "a write to the home page reverted");
+     txs.push(tx);
+   };
+diff --git a/packages/chain/src/itemShop.ts b/packages/chain/src/itemShop.ts
+index c359512c..e469d84a 100644
+--- a/packages/chain/src/itemShop.ts
++++ b/packages/chain/src/itemShop.ts
+@@ -7,7 +7,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi
+ import { itemShopAbi } from "./itemShopAbi";
+ import { outfitMarketV2Abi } from "./outfitMarketV2Abi";
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ export interface ShopItem {
+   /** the game's piece id (a decoration) */
+@@ -128,7 +128,8 @@ export async function buyShopItem(
+       account: acct(wallet),
+     });
+     const a = await wallet.writeContract(request);
+-    if ((await paidReceipt(pub, a, "shop")).status !== "success") throw new RevertedOnChain("approve", a);
++    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
++      throw new RevertedOnChain("approve", a);
+   }
+   const { request } = await pub.simulateContract({
+     address: d.itemShop!,
+@@ -138,7 +139,7 @@ export async function buyShopItem(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "shop")).status !== "success") throw new RevertedOnChain("buy", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("buy", tx);
+   return tx;
+ }
+ 
+@@ -162,7 +163,7 @@ export async function claimVoucher(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "shop")).status !== "success") throw new RevertedOnChain("claim", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("claim", tx);
+   return tx;
+ }
+ 
+diff --git a/packages/chain/src/keepsakes.ts b/packages/chain/src/keepsakes.ts
+index 10b2cd2f..1107dafd 100644
+--- a/packages/chain/src/keepsakes.ts
++++ b/packages/chain/src/keepsakes.ts
+@@ -175,7 +175,7 @@ export async function withdrawKeepsakeIncome(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(await gasLimited(pub, request));
+-  const r = await paidReceipt(pub, tx, "withdraw");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
+   return tx;
+ }
+diff --git a/packages/chain/src/outfits.ts b/packages/chain/src/outfits.ts
+index d15f3e46..b29c1c67 100644
+--- a/packages/chain/src/outfits.ts
++++ b/packages/chain/src/outfits.ts
+@@ -14,7 +14,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi,
+ import { outfitMarketAbi } from "./outfitMarketAbi";
+ import { outfitMarketV2Abi } from "./outfitMarketV2Abi";
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ export type MarketVersion = 1 | 2;
+ 
+@@ -86,7 +86,7 @@ const acct = (w: WalletClient) => {
+ /** Sends one write (`write` simulates it first, against its own market's ABI) and waits for it to be mined. */
+ async function confirmed(pub: PublicClient, functionName: string, write: () => Promise<Hex>) {
+   const tx = await write();
+-  const r = await paidReceipt(pub, tx, "market");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain(functionName, r.transactionHash);
+   return { tx, logs: r.logs };
+ }
+@@ -143,7 +143,7 @@ export async function approveBem(
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(request);
+-  const rc = await paidReceipt(pub, tx, "market");
++  const rc = await pub.waitForTransactionReceipt({ hash: tx });
+   if (rc.status !== "success") throw new RevertedOnChain("approve", rc.transactionHash);
+   return tx;
+ }
+diff --git a/packages/chain/src/redpacket.ts b/packages/chain/src/redpacket.ts
+index c97dc365..66ebb664 100644
+--- a/packages/chain/src/redpacket.ts
++++ b/packages/chain/src/redpacket.ts
+@@ -8,7 +8,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi,
+ import { privateKeyToAccount } from "viem/accounts";
+ import { redPacketAbi } from "./redPacketAbi";
+ import type { Deployment } from "./registry";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ /** USDT on X Layer (6 decimals). */
+ export const XLAYER_USDT: Address = "0x1E4a5963aBFD975d8c9021ce480b42188849D41d";
+@@ -84,7 +84,7 @@ export async function createPacket(
+       account,
+     });
+     const atx = await wallet.writeContract(request);
+-    const ar = await paidReceipt(pub, atx, "red packet");
++    const ar = await pub.waitForTransactionReceipt({ hash: atx });
+     if (ar.status !== "success") throw new RevertedOnChain("approve", ar.transactionHash);
+   }
+   const { request } = await pub.simulateContract({
+@@ -97,7 +97,7 @@ export async function createPacket(
+   hooks.sending?.();
+   const tx = await wallet.writeContract(request);
+   hooks.sent?.(tx);
+-  const r = await paidReceipt(pub, tx, "red packet");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("create", r.transactionHash);
+   const id = createdIn(r.logs);
+   if (id === null) throw new Error("no Created event");
+@@ -164,7 +164,7 @@ export async function claimPacket(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "red packet");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("claim", r.transactionHash);
+   const claim = claimIn(r.logs, tx);
+   return { amount: claim?.amount ?? 0n, reserved: !claim, tx, block: r.blockNumber, claim };
+@@ -185,7 +185,7 @@ export async function revealPacket(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "red packet");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("reveal", r.transactionHash);
+   const claim = claimIn(r.logs, tx);
+   return { amount: claim?.amount ?? 0n, tx, claim };
+@@ -201,7 +201,7 @@ export async function refundPacket(pub: PublicClient, wallet: WalletClient, d: D
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "red packet");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("refund", r.transactionHash);
+   return tx;
+ }
+@@ -251,7 +251,7 @@ export async function collectPacket(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "red packet");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("collect", r.transactionHash);
+   return { amount: result as bigint, tx };
+ }
+diff --git a/packages/chain/src/registry.ts b/packages/chain/src/registry.ts
+index 50b19ecd..aa8a708e 100644
+--- a/packages/chain/src/registry.ts
++++ b/packages/chain/src/registry.ts
+@@ -4,6 +4,7 @@
+  */
+ 
+ import {
++  WaitForTransactionReceiptTimeoutError,
+   keccak256,
+   type Address,
+   type Hex,
+@@ -15,7 +16,7 @@ import {
+ } from "viem";
+ import { LOOK_LINES } from "./look";
+ import { petLookAbi } from "./lookAbi";
+-import { hatchedPetIdFrom, RevertedOnChain, paidReceipt } from "./receipts";
++import { hatchedPetIdFrom, RevertedOnChain, StillPending } from "./receipts";
+ import { petRegistryAbi } from "./registryAbi";
+ import { processorAbi } from "./tapeout";
+ import { type Circuit, REF, decode, hexToBytes, load, refKey } from "@lingxi/brain";
+@@ -243,8 +244,13 @@ export async function hatchOnChain(
+   const tx = await wallet.writeContract(request);
+   // remembered before the wait, so a hatch that is slow to confirm is never sent twice (A30)
+   onSent?.(tx);
+-  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+-  const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
++  let r;
++  try {
++    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
++  } catch (e) {
++    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("hatch", tx);
++    throw e;
++  }
+   if (r.status !== "success") throw new RevertedOnChain("hatch", r.transactionHash);
+   // the id from the mined Hatched event: someone else's hatch between the simulation and the block takes the simulated one
+   return { petId: hatchedPetIdFrom(r, d.registry, owner), tx };
+@@ -278,7 +284,7 @@ export async function checkpointOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "registry");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("checkpoint", r.transactionHash);
+   return tx;
+ }
+@@ -302,7 +308,7 @@ export async function setSitterOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "registry");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("setSitter", r.transactionHash);
+   return tx;
+ }
+@@ -346,7 +352,7 @@ export async function setBrainOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  const r = await paidReceipt(pub, tx, "registry");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("setBrain", r.transactionHash);
+   return tx;
+ }
+@@ -523,7 +529,8 @@ export async function setNameOnChain(
+     account,
+   });
+   const tx = await wallet.writeContract(request);
+-  if ((await paidReceipt(pub, tx, "registry")).status !== "success") throw new RevertedOnChain("setName", tx);
++  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
++    throw new RevertedOnChain("setName", tx);
+   return tx;
+ }
+ 
+diff --git a/packages/chain/src/seasonPass.ts b/packages/chain/src/seasonPass.ts
+index 0c9171e7..74ca9c97 100644
+--- a/packages/chain/src/seasonPass.ts
++++ b/packages/chain/src/seasonPass.ts
+@@ -195,7 +195,7 @@ export async function withdrawPassIncome(pub: PublicClient, wallet: WalletClient
+     account: acct(wallet),
+   });
+   const tx = await wallet.writeContract(await gasLimited(pub, request));
+-  const r = await paidReceipt(pub, tx, "withdraw");
++  const r = await pub.waitForTransactionReceipt({ hash: tx });
+   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
+   return tx;
+ }
+diff --git a/packages/chain/src/selftape.ts b/packages/chain/src/selftape.ts
+index 634efdc1..169560ab 100644
+--- a/packages/chain/src/selftape.ts
++++ b/packages/chain/src/selftape.ts
+@@ -12,7 +12,7 @@
+ 
+ import { type Address, type Hex, type PublicClient, type WalletClient, bytesToHex, erc20Abi, maxUint128 } from "viem";
+ import { FACTORY, processorAbi, transistorsAbi } from "./tapeout";
+-import { RevertedOnChain, paidReceipt } from "./receipts";
++import { RevertedOnChain } from "./receipts";
+ 
+ const IDS = { nand: 0n, latch: 1n } as const;
+ const factoryBemAbi = [
+@@ -168,7 +168,7 @@ export async function sendTapeout(
+   const chain = wallet.chain;
+   const txs: Hex[] = [];
+   const send = async (hash: Hex) => {
+-    const r = await paidReceipt(pub, hash, "tapeout");
++    const r = await pub.waitForTransactionReceipt({ hash });
+     if (r.status !== "success") throw new RevertedOnChain("transaction", hash);
+     txs.push(hash);
+   };
+@@ -250,7 +250,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
+  * Works for a transaction sent before a restart, so a caller that kept the hash never needs to send again.
+  */
+ export async function circuitFromReceipt(pub: PublicClient, processor: Address, hash: Hex): Promise<bigint> {
+-  const r = await paidReceipt(pub, hash, "tapeout");
++  const r = await pub.waitForTransactionReceipt({ hash });
+   if (r.status !== "success") throw new RevertedOnChain("tapeout", hash);
+   const minted = r.logs.find(
+     (l) =>

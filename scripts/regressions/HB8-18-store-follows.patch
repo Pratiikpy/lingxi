@@ -1,0 +1,1177 @@
+diff --git a/apps/web/src/game/chainFamily.ts b/apps/web/src/game/chainFamily.ts
+index a06d5bd1..36b97608 100644
+--- a/apps/web/src/game/chainFamily.ts
++++ b/apps/web/src/game/chainFamily.ts
+@@ -50,7 +50,6 @@ import type { StoreApi } from "zustand";
+ import type { ChainState } from "./chain";
+ 
+ import { deployment as networkDeployment, publicClient } from "./network";
+-import { followSent, following, withFollow } from "./sent";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+ const deployment: Deployment | undefined = networkDeployment;
+ 
+@@ -70,11 +69,7 @@ export function familyActions(
+       try {
+         const wallet = await connectWallet();
+         set({ busy: "saving" });
+-        const dep = deployment;
+-        await withFollow(
+-          () => allowPartnerOnChain(publicClient, wallet, dep, BigInt(r.petId), partnerOwner as Hex),
+-          following(set, "consent"),
+-        );
++        await allowPartnerOnChain(publicClient, wallet, deployment, BigInt(r.petId), partnerOwner as Hex);
+         const c = { breeder: deployment.breeder, partner: partnerOwner as Address };
+         const held = given[petKey(pet)] ?? [];
+         if (!held.some((x) => sameConsent(x, c))) setGiven(petKey(pet), [...held, c]);
+@@ -132,10 +127,7 @@ export function familyActions(
+       try {
+         const wallet = await connectWallet();
+         set({ busy: "saving" });
+-        await withFollow(
+-          () => withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner),
+-          following(set, "consent"),
+-        );
++        await withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner);
+         setGiven(
+           petKey(pet),
+           (given[petKey(pet)] ?? []).filter((x) => !sameConsent(x, c)),
+@@ -252,19 +244,10 @@ export function familyActions(
+         return { ok: true, memory, firstDay };
+       } catch (e) {
+         // sent and not yet confirmed: kept, and asked about when Welcome is pressed again (A48)
+-        if (e instanceof StillPending && e.what === "breed") {
++        if (e instanceof StillPending) {
+           set({ busy: "idle", error: "birthPending" });
+           return { ok: false, reason: "birthPending" };
+         }
+-        // HB8-18: the fee's allowance sent and not confirmed yet: said so and followed, the screen busy; the birth itself
+-        // was not sent, so once the allowance lands Try again finishes it with no second allowance
+-        if (e instanceof StillPending) {
+-          set({ busy: "hatching", error: "allowancePending" });
+-          const mined = await followSent(e.tx, "allowance");
+-          const reason = mined?.status === "success" ? "allowanceDone" : mined ? "revertedOnChain" : "sentStill";
+-          set({ busy: "idle", error: reason });
+-          return { ok: false, reason };
+-        }
+         const msg = firstLine(e);
+         set({ busy: "idle", error: msg });
+         // the Breeder's own reason, read from the decoded error, not the message's first line (A19)
+diff --git a/apps/web/src/game/chainHelpers.ts b/apps/web/src/game/chainHelpers.ts
+index 849d13f5..63198e74 100644
+--- a/apps/web/src/game/chainHelpers.ts
++++ b/apps/web/src/game/chainHelpers.ts
+@@ -23,7 +23,6 @@ import { type ChainRecord, autoStatus, mindKey, chainDay, petKey, records, store
+ import { OFFICIAL_RPCS, chain, deployment as networkDeployment, publicClient, rpc } from "./network";
+ import { chooseWallet } from "./wallets";
+ import { API_BASE } from "./apiBase";
+-import { withFollow } from "./sent";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+ const deployment: Deployment | undefined = networkDeployment;
+ 
+@@ -207,20 +206,14 @@ export async function saveFirstDay(wallet: WalletClient, record: ChainRecord, pe
+   try {
+     // counted the way PetRegistry counts days: from block time
+     const day = chainDay(record, Number((await publicClient.getBlock()).timestamp) * 1000);
+-    // HB8-18: a first day sent and not confirmed yet is followed before it is called unsaved, so Save never sends it twice
+-    const dep = deployment;
+-    const tx = await withFollow(
+-      () =>
+-        checkpointOnChain(
+-          publicClient,
+-          wallet,
+-          dep,
+-          BigInt(record.petId),
+-          day,
+-          packState(pet, stageOf(pet, gameNow())),
+-          pet.logHash as Hex,
+-        ),
+-      { what: "save", onSent: () => {}, onConfirmed: () => {}, fromReceipt: (r) => r.transactionHash },
++    const tx = await checkpointOnChain(
++      publicClient,
++      wallet,
++      deployment,
++      BigInt(record.petId),
++      day,
++      packState(pet, stageOf(pet, gameNow())),
++      pet.logHash as Hex,
+     );
+     store(pet, { ...record, lastDay: day, lastTx: tx, logLen: pet.pendingLog.length });
+     return true;
+diff --git a/apps/web/src/game/chainKeep.ts b/apps/web/src/game/chainKeep.ts
+index 6b00d013..80afc281 100644
+--- a/apps/web/src/game/chainKeep.ts
++++ b/apps/web/src/game/chainKeep.ts
+@@ -13,7 +13,6 @@ import {
+   hatchOutcome,
+   founderNumbers,
+   type FounderDeployment,
+-  paidReceipt,
+ } from "@lingxi/chain";
+ import { hatchFromEgg } from "./founderHatch";
+ import { useLive } from "./live";
+@@ -40,7 +39,6 @@ import type { StoreApi } from "zustand";
+ import type { ChainState } from "./chain";
+ 
+ import { chain, deployment as networkDeployment, publicClient, rpc } from "./network";
+-import { following as followingSent, withFollow } from "./sent";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+ const deployment: Deployment | undefined = networkDeployment;
+ /** How often a hatch sent and not yet confirmed is asked about (P7a). */
+@@ -207,11 +205,13 @@ export function keepActions(
+           const r = await relayBrain(await signRelayRequest(key, "brain", record.petId, body));
+           if (!r.ok) throw new Error(r.reason);
+           set({ busy: "saving" });
+-          const signer = await sessionWallet(chain, rpc);
+-          const dep = deployment;
+-          await withFollow(
+-            () => setBrainOnChain(publicClient, signer, dep, BigInt(record.petId), dep.processor, BigInt(r.brainId)),
+-            followingSent(set, "brain"),
++          await setBrainOnChain(
++            publicClient,
++            await sessionWallet(chain, rpc),
++            deployment,
++            BigInt(record.petId),
++            deployment.processor,
++            BigInt(r.brainId),
+           );
+           store(pet, { ...record, brains: { ...record.brains, [mind]: r.brainId }, brainKey: mind });
+         }
+@@ -237,11 +237,7 @@ export function keepActions(
+           account: key,
+         });
+         const tx = await (await sessionWallet(chain, rpc)).writeContract(request);
+-        // HB8-18: followed while the panel says it was sent, never told as failed while it may still land
+-        const mined = await withFollow(() => paidReceipt(publicClient, tx, "move"), {
+-          ...followingSent(set, "move"),
+-          fromReceipt: (m) => m,
+-        });
++        const mined = await publicClient.waitForTransactionReceipt({ hash: tx });
+         if (mined.status !== "success") throw new Error("the move was turned down on chain");
+         const { device: _device, ...rest } = r;
+         store(pet, { ...rest, owner: to, lastTx: tx });
+@@ -321,10 +317,13 @@ export function keepActions(
+           );
+           if (!r.ok) throw new Error(r.reason);
+           set({ busy: "saving" });
+-          const dep = deployment;
+-          await withFollow(
+-            () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, BigInt(r.brainId)),
+-            followingSent(set, "brain"),
++          await setBrainOnChain(
++            publicClient,
++            wallet,
++            deployment,
++            BigInt(record.petId),
++            deployment.processor,
++            BigInt(r.brainId),
+           );
+           store(pet, { ...record, brains: { ...record.brains, [key]: r.brainId }, brainKey: key });
+         }
+@@ -332,11 +331,10 @@ export function keepActions(
+       } catch (e) {
+         // an address whose code refuses tokens is told so (A13), a contract's own reason is said (A19); a hatch that
+         // landed before the failure stays shown as kept (A20); one sent and not yet confirmed is said so (A30)
+-        const hatchPending = e instanceof StillPending && e.what === "hatch";
+-        if (hatchPending) follow(pet);
++        if (e instanceof StillPending) follow(pet);
+         set({
+           busy: "idle",
+-          error: hatchPending ? "hatchPending" : chainReason(e),
++          error: e instanceof StillPending ? "hatchPending" : chainReason(e),
+           record: activeRecord(),
+         });
+       }
+diff --git a/apps/web/src/game/chainMind.ts b/apps/web/src/game/chainMind.ts
+index e62c7f57..ad82ec27 100644
+--- a/apps/web/src/game/chainMind.ts
++++ b/apps/web/src/game/chainMind.ts
+@@ -2,7 +2,7 @@
+  * The chain store's actions for the pet's own mind on X Layer: taping it out with the player's wallet or through the
+  * relayer, and its log (P7: out of chain.ts, which composes them).
+  */
+-import { type Deployment, StillPending, quoteTapeout, setBrainOnChain, tapeOutYourself } from "@lingxi/chain";
++import { type Deployment, quoteTapeout, setBrainOnChain, tapeOutYourself } from "@lingxi/chain";
+ import { compileProgram, netlistBytes } from "@lingxi/brain";
+ import { logSegments, petCard, ruleSkillIds } from "@lingxi/game";
+ import { relayBrain, relayChild, relayInstinct, signRelayRequest } from "./api";
+@@ -15,7 +15,6 @@ import type { StoreApi } from "zustand";
+ import type { ChainState } from "./chain";
+ 
+ import { deployment as networkDeployment, publicClient } from "./network";
+-import { followSent, following, sentTx, withFollow } from "./sent";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+ const deployment: Deployment | undefined = networkDeployment;
+ 
+@@ -54,29 +53,12 @@ export function mindActions(
+         const { brainId } = await tapeOutYourself(publicClient, wallet, deployment.processor, bytes, q, onStep);
+         onStep("setBrain");
+         set({ busy: "saving" });
+-        const dep = deployment;
+-        await withFollow(
+-          () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, brainId),
+-          following(set, "brain"),
+-        );
++        await setBrainOnChain(publicClient, wallet, deployment, BigInt(record.petId), deployment.processor, brainId);
+         const key = mindKey(pet.lessons, pet.instincts);
+         store(pet, { ...record, brains: { ...(record.brains ?? {}), [key]: brainId.toString() }, brainKey: key });
+         set({ record: activeRecord(), busy: "idle" });
+         return true;
+       } catch (e) {
+-        // HB8-18: a tape-out step (an allowance, transistors, the tape-out) sent and not confirmed yet: said so and
+-        // followed, the panel busy. Once it lands the next press goes on from there, quoted afresh, so nothing already
+-        // bought is paid for twice
+-        const tx = sentTx(e);
+-        if (tx && !(e instanceof StillPending && e.what === "brain")) {
+-          set({ busy: "taping", error: "sentPending" });
+-          const mined = await followSent(tx, "tapeout");
+-          set({
+-            busy: "idle",
+-            error: mined?.status === "success" ? "tapeStepDone" : mined ? "revertedOnChain" : "sentStill",
+-          });
+-          return false;
+-        }
+         set({ busy: "idle", error: chainReason(e) });
+         return false;
+       }
+@@ -125,10 +107,13 @@ export function mindActions(
+         }
+         const wallet = await connectWallet();
+         set({ busy: "saving" });
+-        const dep = deployment;
+-        await withFollow(
+-          () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, BigInt(brainId)),
+-          following(set, "brain"),
++        await setBrainOnChain(
++          publicClient,
++          wallet,
++          deployment,
++          BigInt(record.petId),
++          deployment.processor,
++          BigInt(brainId),
+         );
+         const next = { ...record, brains: { ...(record.brains ?? {}), [key]: brainId }, brainKey: key };
+         store(pet, next);
+diff --git a/apps/web/src/game/chainRefusals.ts b/apps/web/src/game/chainRefusals.ts
+index de7a73fb..05c50753 100644
+--- a/apps/web/src/game/chainRefusals.ts
++++ b/apps/web/src/game/chainRefusals.ts
+@@ -7,7 +7,6 @@ import {
+   refusesTokens,
+   LineMismatchError,
+   RevertedOnChain,
+-  StillPending,
+   revertName,
+   founderRefusal,
+ } from "@lingxi/chain";
+@@ -33,8 +32,6 @@ export function chainReason(e: unknown): string {
+   if (e instanceof LineMismatchError) return "notThisPet";
+   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
+   if (e instanceof RevertedOnChain) return "revertedOnChain";
+-  // sent and still not confirmed after it was followed: it may yet go through, so never "nothing changed" (HB8-18)
+-  if (e instanceof StillPending) return "sentStill";
+   // a founder egg's own refusal (plan 47 A3): the founder screens say it in their words (founderWords.ts)
+   const founder = founderRefusal(e);
+   if (founder) return `founder.${founder}`;
+diff --git a/apps/web/src/game/chainSave.ts b/apps/web/src/game/chainSave.ts
+index ddf26b3d..bf2502ed 100644
+--- a/apps/web/src/game/chainSave.ts
++++ b/apps/web/src/game/chainSave.ts
+@@ -4,7 +4,7 @@
+  */
+ import { useBadges } from "./badges";
+ import { isAddress, type Hex } from "viem";
+-import { type Deployment, checkpointOnChain, paidReceipt, setSitterOnChain } from "@lingxi/chain";
++import { type Deployment, checkpointOnChain, setSitterOnChain } from "@lingxi/chain";
+ import { AUTO_DAYS, AUTO_FUND, sessionAccount } from "./session";
+ import { packState, stageOf } from "@lingxi/game";
+ import { noteTally } from "./tally";
+@@ -14,7 +14,6 @@ import { chainReason } from "./chainRefusals";
+ import { connectWallet, autoWallet, accountOf } from "./chainHelpers";
+ import type { StoreApi } from "zustand";
+ import type { ChainState } from "./chain";
+-import { following, withFollow } from "./sent";
+ 
+ import { chain, deployment as networkDeployment, publicClient } from "./network";
+ // a module constant of its own, so a check for it narrows it inside the closures below
+@@ -42,20 +41,14 @@ export function saveActions(
+           set({ busy: "idle", error: quiet ? null : "alreadySaved" });
+           return;
+         }
+-        // HB8-18: a save sent and not confirmed yet is said so and followed, the panel busy, never told as failed
+-        const dep = deployment;
+-        const tx = await withFollow(
+-          () =>
+-            checkpointOnChain(
+-              publicClient,
+-              wallet,
+-              dep,
+-              BigInt(record.petId),
+-              day,
+-              packState(pet, stageOf(pet, gameNow())),
+-              pet.logHash as Hex,
+-            ),
+-          following(set, "save", quiet),
++        const tx = await checkpointOnChain(
++          publicClient,
++          wallet,
++          deployment,
++          BigInt(record.petId),
++          day,
++          packState(pet, stageOf(pet, gameNow())),
++          pet.logHash as Hex,
+         );
+         const next = { ...(records[petKey(pet)] ?? record), lastDay: day, lastTx: tx, logLen: pet.pendingLog.length };
+         store(pet, next);
+@@ -79,11 +72,7 @@ export function saveActions(
+         const now = Number((await publicClient.getBlock()).timestamp);
+         // a little under the contract's 30-day limit, so the block that includes it is never past it
+         const until = now + AUTO_DAYS * 86_400 - 600;
+-        const dep = deployment;
+-        await withFollow(
+-          () => setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), key, BigInt(until)),
+-          following(set, "sitter"),
+-        );
++        await setSitterOnChain(publicClient, wallet, deployment, BigInt(record.petId), key, BigInt(until));
+         const balance = await publicClient.getBalance({ address: key });
+         if (balance < AUTO_FUND / 2n) {
+           const tx = await wallet.sendTransaction({
+@@ -92,7 +81,7 @@ export function saveActions(
+             account: accountOf(wallet),
+             chain,
+           });
+-          await paidReceipt(publicClient, tx, "fund");
++          await publicClient.waitForTransactionReceipt({ hash: tx });
+         }
+         store(pet, { ...record, autoUntil: until, sitter: undefined });
+         set({ record: activeRecord(), busy: "idle" });
+@@ -107,18 +96,13 @@ export function saveActions(
+       try {
+         const wallet = await connectWallet();
+         set({ busy: "saving" });
+-        const dep = deployment;
+-        await withFollow(
+-          () =>
+-            setSitterOnChain(
+-              publicClient,
+-              wallet,
+-              dep,
+-              BigInt(record.petId),
+-              "0x0000000000000000000000000000000000000000",
+-              0n,
+-            ),
+-          following(set, "sitter"),
++        await setSitterOnChain(
++          publicClient,
++          wallet,
++          deployment,
++          BigInt(record.petId),
++          "0x0000000000000000000000000000000000000000",
++          0n,
+         );
+         store(pet, { ...record, autoUntil: undefined, sitter: undefined });
+         set({ record: activeRecord(), busy: "idle" });
+@@ -144,11 +128,7 @@ export function saveActions(
+         set({ busy: "saving" });
+         const now = Number((await publicClient.getBlock()).timestamp);
+         const until = now + Math.round(days) * 86_400 - 600;
+-        const dep = deployment;
+-        await withFollow(
+-          () => setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), who as Hex, BigInt(until)),
+-          following(set, "sitter"),
+-        );
++        await setSitterOnChain(publicClient, wallet, deployment, BigInt(record.petId), who as Hex, BigInt(until));
+         store(pet, { ...record, autoUntil: undefined, sitter: { who, until } });
+         set({ record: activeRecord(), busy: "idle" });
+         return true;
+diff --git a/apps/web/src/game/founderHatch.ts b/apps/web/src/game/founderHatch.ts
+index f1459de0..5440e297 100644
+--- a/apps/web/src/game/founderHatch.ts
++++ b/apps/web/src/game/founderHatch.ts
+@@ -5,7 +5,13 @@
+  * FounderEggs burns the egg and records its number in the same transaction. Like every founder call it carries the
+  * game's own gas limit (O18, HB7-1).
+  */
+-import { type Address, type Hex, type PublicClient, type WalletClient } from "viem";
++import {
++  type Address,
++  type Hex,
++  type PublicClient,
++  type WalletClient,
++  WaitForTransactionReceiptTimeoutError,
++} from "viem";
+ import {
+   type Deployment,
+   type FounderDeployment,
+@@ -13,11 +19,11 @@ import {
+   LineMismatchError,
+   RECEIPT_TIMEOUT_MS,
+   RevertedOnChain,
++  StillPending,
+   founderEggsAbi,
+   gasLimited,
+   hatchedPetIdFrom,
+   lineOfState,
+-  paidReceipt,
+ } from "@lingxi/chain";
+ 
+ export async function hatchFromEgg(
+@@ -50,8 +56,13 @@ export async function hatchFromEgg(
+   // hatch that uses about 208,000, and the hatch ran out of gas on chain with its fee spent (HB7-1)
+   const tx = await wallet.writeContract(await gasLimited(pub, request));
+   onSent(tx);
+-  // not confirmed within the wait: StillPending, which the keep follows and never sends again (A30, HB8-18)
+-  const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
++  let r;
++  try {
++    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
++  } catch (e) {
++    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("hatch", tx);
++    throw e;
++  }
+   if (r.status !== "success") throw new RevertedOnChain("hatch", r.transactionHash);
+   return { petId: hatchedPetIdFrom(r, d.registry, account.address), tx };
+ }
+diff --git a/apps/web/src/game/packets.ts b/apps/web/src/game/packets.ts
+index e2cde552..2f3fe55d 100644
+--- a/apps/web/src/game/packets.ts
++++ b/apps/web/src/game/packets.ts
+@@ -38,7 +38,6 @@ import { saveWrite } from "./saveRuntime";
+ import { now } from "./gameClock";
+ import { errorText, firstLine } from "./errorText";
+ import { API_BASE } from "./apiBase";
+-import { followSent, sentTx } from "./sent";
+ 
+ const SENT_KEY = "lingxi.packets.sent.v1";
+ /**
+@@ -401,16 +400,6 @@ export const usePackets = create<PacketStore>((set, get) => {
+         // the reveal's own receipt carries the share it drew: whether it was the best is bit 5 of the seal's answer
+         return { ok: true, amount: r.amount, best: !!r.claim && ((r.claim.sealOutput >> 5) & 1) === 1, claim: r.claim };
+       } catch (e) {
+-        // HB8-18: a claim or reveal sent and not confirmed yet is followed (the screen still says it is under way), never
+-        // told as not opened; once it lands, opening the link again picks it up, and nothing is claimed twice
+-        const sent = sentTx(e);
+-        if (sent) {
+-          const mined = await followSent(sent, "red packet");
+-          return {
+-            ok: false,
+-            reason: mined?.status === "success" ? "confirmedOpenAgain" : mined ? "revertedOnChain" : "sentStill",
+-          };
+-        }
+         // the contract's error name sits further down viem's message than the first line
+         const msg = errorText(e);
+         const reason = /AllClaimed/.test(msg)
+@@ -442,17 +431,11 @@ export const usePackets = create<PacketStore>((set, get) => {
+     },
+     collect: async (id) => {
+       if (!deployment?.redPacket) return null;
+-      let due: bigint | null = null;
+       try {
+         const w = await connectWallet();
+-        due = await owedOf(publicClient, deployment, BigInt(id), w.account!.address).catch(() => null);
+         return (await collectPacket(publicClient, w, deployment, BigInt(id))).amount;
+-      } catch (e) {
+-        // HB8-18: sent and not confirmed yet: followed, and counted once it lands, never left as collected nothing
+-        const sent = sentTx(e);
+-        if (!sent) return null;
+-        const mined = await followSent(sent, "red packet");
+-        return mined?.status === "success" ? due : null;
++      } catch {
++        return null;
+       }
+     },
+     refund: async (id) => {
+@@ -464,13 +447,6 @@ export const usePackets = create<PacketStore>((set, get) => {
+         set({ busy: null });
+         return true;
+       } catch (e) {
+-        // HB8-18: sent and not confirmed yet: followed while the refund is still under way, never told as failed
+-        const sent = sentTx(e);
+-        if (sent) {
+-          const mined = await followSent(sent, "red packet");
+-          set({ busy: null, error: mined?.status === "success" ? null : mined ? "packetFailed" : "sentStill" });
+-          return mined?.status === "success";
+-        }
+         set({ busy: null, error: firstLine(e) });
+         return false;
+       }
+diff --git a/apps/web/src/i18n/strings.en.ts b/apps/web/src/i18n/strings.en.ts
+index f9262bfe..4a97d683 100644
+--- a/apps/web/src/i18n/strings.en.ts
++++ b/apps/web/src/i18n/strings.en.ts
+@@ -230,12 +230,6 @@ export const en = {
+   "chain.rejected": "Nothing was signed, so nothing changed.",
+   "chain.revertedOnChain":
+     "It was sent, but X Layer turned it down: only its network fee was spent (well under a cent), and nothing else changed. Try again.",
+-  "chain.sentPending":
+-    "It was sent to X Layer and isn't confirmed yet. Don't send it again: Lingxi is watching it and goes on the moment it lands.",
+-  "chain.sentStill":
+-    "X Layer still hasn't confirmed it after ten minutes. It may yet go through: look in your wallet before sending it again.",
+-  "chain.tapeStepDone":
+-    "That step is confirmed on X Layer. Press it again to go on: what you already bought is counted, never paid for twice.",
+   "chain.hatchPending":
+     "The hatch was sent, but X Layer hasn't confirmed it yet. Lingxi keeps watching and takes it up the moment it lands; nothing will be sent twice.",
+   "chain.hatchUnchecked":
+diff --git a/apps/web/src/i18n/strings.zh.ts b/apps/web/src/i18n/strings.zh.ts
+index fae8b30f..899c0f7a 100644
+--- a/apps/web/src/i18n/strings.zh.ts
++++ b/apps/web/src/i18n/strings.zh.ts
+@@ -229,9 +229,6 @@ export const zh: Record<Key, string> = {
+   "chain.rejected": "没有签名，所以什么都没变。",
+   "chain.revertedOnChain":
+     "交易发出去了，但 X Layer 没有通过它：只花了网络手续费（不到一分钱），别的什么都没变。再试一次吧。",
+-  "chain.sentPending": "已经发到 X Layer，还没有确认。请不要再发一次：灵犀在留意它，一确认就接着往下做。",
+-  "chain.sentStill": "过了十分钟 X Layer 还没有确认。它仍可能成功：再发一次之前，请先在钱包里看看。",
+-  "chain.tapeStepDone": "这一步已经在 X Layer 上确认了。再点一次接着做：已经买过的会算进去，不会付第二次。",
+   "chain.hatchPending":
+     "孵化已经发出去了，但 X Layer 还没有确认。灵犀会一直留意，一确认就自动认领回来；它不会再发第二次。",
+   "chain.hatchUnchecked":
+diff --git a/apps/web/src/play/Adoption.tsx b/apps/web/src/play/Adoption.tsx
+index 801392c5..8d0f74ec 100644
+--- a/apps/web/src/play/Adoption.tsx
++++ b/apps/web/src/play/Adoption.tsx
+@@ -33,7 +33,6 @@ import { now } from "../game/gameClock";
+ import { errorText } from "../game/errorText";
+ import { zhText } from "../i18n/spaced";
+ import { bemFailure } from "./bemFailure";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+@@ -144,23 +143,20 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
+       setNote(await fn());
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "adoption"))) {
+-        play("error");
+-        const m = errorText(e);
+-        setNote(
+-          m === "noWallet"
+-            ? L(
+-                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+-                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+-              )
+-            : m === "notEnoughBem"
+-              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+-              : refusesTokens(e)
+-                ? t("chain.cannotReceive")
+-                : bemFailure(m, lang),
+-        );
+-      }
++      play("error");
++      const m = errorText(e);
++      setNote(
++        m === "noWallet"
++          ? L(
++              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
++              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
++            )
++          : m === "notEnoughBem"
++            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
++            : refusesTokens(e)
++              ? t("chain.cannotReceive")
++              : bemFailure(m, lang),
++      );
+     }
+     setBusy(null);
+   };
+@@ -335,7 +331,6 @@ export function CentreCard({ pet }: { pet: Pet }) {
+   const petId = atCentre(pet);
+   const [state, setState] = useState<"idle" | "checking" | "waiting" | "unreachable">(petId ? "checking" : "idle");
+   const [busy, setBusy] = useState(false);
+-  const [note, setNote] = useState("");
+   const settled = useCallback((r: Awaited<ReturnType<typeof checkCentre>>) => {
+     if (r === "adopted" || r === "back") play("success");
+     else setState(r);
+@@ -398,13 +393,11 @@ export function CentreCard({ pet }: { pet: Pet }) {
+           onClick={async () => {
+             play("tap");
+             setBusy(true);
+-            setNote("");
+             try {
+               await withdrawFromCentre(pet);
+               play("success");
+-            } catch (e) {
+-              // HB8-18: sent and not confirmed yet: said so and followed while the button stays busy
+-              if (!(await whileSent(e, setNote, lang, "adoption", () => check()))) play("error");
++            } catch {
++              play("error");
+             }
+             setBusy(false);
+           }}
+@@ -412,7 +405,6 @@ export function CentreCard({ pet }: { pet: Pet }) {
+           {busy ? L("Bringing it home…", "正在接回家……") : L("Bring it home", "接回家")}
+         </button>
+       </div>
+-      {note && <p className="small">{note}</p>}
+     </div>
+   );
+ }
+diff --git a/apps/web/src/play/ChainPanel.tsx b/apps/web/src/play/ChainPanel.tsx
+index 5db05c61..0bac3562 100644
+--- a/apps/web/src/play/ChainPanel.tsx
++++ b/apps/web/src/play/ChainPanel.tsx
+@@ -42,9 +42,6 @@ const ERR: Record<string, Key> = {
+   notKeeping: "chain.notKeeping",
+   revertedOnChain: "chain.revertedOnChain",
+   hatchPending: "chain.hatchPending",
+-  sentPending: "chain.sentPending",
+-  sentStill: "chain.sentStill",
+-  tapeStepDone: "chain.tapeStepDone",
+   hatchUnchecked: "chain.hatchUnchecked",
+   badAddress: "sit.badAddress",
+   badDays: "sit.badDays",
+diff --git a/apps/web/src/play/Extras.tsx b/apps/web/src/play/Extras.tsx
+index 460c1257..6e759c27 100644
+--- a/apps/web/src/play/Extras.tsx
++++ b/apps/web/src/play/Extras.tsx
+@@ -41,7 +41,6 @@ import "./extras.css";
+ import { errorText } from "../game/errorText";
+ import { zhText } from "../i18n/spaced";
+ import { bemFailure } from "./bemFailure";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+@@ -126,35 +125,32 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
+       setNote(await fn(w));
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "extras"))) {
+-        play("error");
+-        const m = errorText(e);
+-        setNote(
+-          m === "noWallet"
+-            ? L(
+-                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+-                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+-              )
+-            : m === "notEnoughBem"
+-              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+-              : m === "notOwner" || /NotPetOwner/.test(m)
+-                ? L(
+-                    `${pet.name} belongs to wallet ${short(record?.owner ?? "")}. Connect that wallet to colour its name.`,
+-                    zhText`${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
+-                  )
+-                : /\bFull\(\)/.test(m)
+-                  ? L("This wallet already has all three.", "这个钱包三份都已经有了。")
+-                  : /PriceMoved/.test(m)
+-                    ? L(
+-                        "The price changed a moment ago. Nothing was taken; look at the new price and try again.",
+-                        "价格刚刚变了。没有扣任何东西，请看看新价格再试。",
+-                      )
+-                    : /User rejected|denied/i.test(m)
+-                      ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
+-                      : bemFailure(m, lang),
+-        );
+-      }
++      play("error");
++      const m = errorText(e);
++      setNote(
++        m === "noWallet"
++          ? L(
++              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
++              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
++            )
++          : m === "notEnoughBem"
++            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
++            : m === "notOwner" || /NotPetOwner/.test(m)
++              ? L(
++                  `${pet.name} belongs to wallet ${short(record?.owner ?? "")}. Connect that wallet to colour its name.`,
++                  zhText`${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
++                )
++              : /\bFull\(\)/.test(m)
++                ? L("This wallet already has all three.", "这个钱包三份都已经有了。")
++                : /PriceMoved/.test(m)
++                  ? L(
++                      "The price changed a moment ago. Nothing was taken; look at the new price and try again.",
++                      "价格刚刚变了。没有扣任何东西，请看看新价格再试。",
++                    )
++                  : /User rejected|denied/i.test(m)
++                    ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
++                    : bemFailure(m, lang),
++      );
+     }
+     setBusy(null);
+     setStep("");
+diff --git a/apps/web/src/play/Family.tsx b/apps/web/src/play/Family.tsx
+index 21132a30..f3ef0c07 100644
+--- a/apps/web/src/play/Family.tsx
++++ b/apps/web/src/play/Family.tsx
+@@ -386,45 +386,35 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
+                       ? lang === "zh"
+                         ? "链上显示这只宠物已经不在这个钱包里了，所以小宝宝没法出生。请连接拥有它的钱包。"
+                         : "On chain this pet is no longer held by this wallet, so the little one can't be born. Connect the wallet that owns it."
+-                      : chainError === "allowancePending"
++                      : chainError === "birthPending"
+                         ? lang === "zh"
+-                          ? "出生费用的授权已经发到 X Layer，还没有确认。请不要再发一次：确认后这里会告诉你。"
+-                          : "The allowance for the birth's fee was sent to X Layer and isn't confirmed yet. Don't send it again: this says so once it lands."
+-                        : chainError === "allowanceDone"
++                          ? "出生已经发到 X Layer，还在确认。不会再发第二次：过一分钟再点“再试一次”，灵犀会把它认领回来；如果你先关了页面，下次打开时它也会自己回来。"
++                          : "The birth was sent to X Layer and isn't confirmed yet. Nothing will be sent twice: press Try again in a minute and Lingxi picks it up; if you close the page first, it comes home the next time you open the game."
++                        : chainError === "birthUnchecked"
+                           ? lang === "zh"
+-                            ? "授权已经确认，还没有扣 BEM，小宝宝也还没出生。点“再试一次”完成出生，会直接用这个授权。"
+-                            : "The allowance is confirmed; no BEM was spent and the little one isn't born yet. Press Try again to finish the birth: it uses that allowance."
+-                          : chainError === "sentPending" || chainError === "sentStill"
+-                            ? t(chainError === "sentPending" ? "chain.sentPending" : "chain.sentStill")
+-                            : chainError === "birthPending"
++                            ? "出生之前已经发到 X Layer，现在暂时连不上它查看结果。没有再发新的：过一分钟再点“再试一次”，灵犀会把它认领回来。"
++                            : "The birth was sent to X Layer earlier, and X Layer can't be reached to check on it right now. Nothing new was sent: press Try again in a minute and Lingxi picks it up."
++                          : chainError === "noConsent"
++                            ? lang === "zh"
++                              ? "对方还没在链上签下同意（或者那只宠物已经换了主人），所以小宝宝没法在链上出生。"
++                              : "The other owner's consent isn't on chain (or their pet has changed hands), so the little one can't be born on chain."
++                            : chainError === "partnerNotOnChain"
+                               ? lang === "zh"
+-                                ? "出生已经发到 X Layer，还在确认。不会再发第二次：过一分钟再点“再试一次”，灵犀会把它认领回来；如果你先关了页面，下次打开时它也会自己回来。"
+-                                : "The birth was sent to X Layer and isn't confirmed yet. Nothing will be sent twice: press Try again in a minute and Lingxi picks it up; if you close the page first, it comes home the next time you open the game."
+-                              : chainError === "birthUnchecked"
+-                                ? lang === "zh"
+-                                  ? "出生之前已经发到 X Layer，现在暂时连不上它查看结果。没有再发新的：过一分钟再点“再试一次”，灵犀会把它认领回来。"
+-                                  : "The birth was sent to X Layer earlier, and X Layer can't be reached to check on it right now. Nothing new was sent: press Try again in a minute and Lingxi picks it up."
+-                                : chainError === "noConsent"
++                                ? "对方宠物的信息和 X Layer 上的不符，所以没有花任何东西。"
++                                : "Their pet's details don't match X Layer, so nothing was spent."
++                              : chainError === "cannotReceive"
++                                ? t("chain.cannotReceive")
++                                : chainError === "rejected"
+                                   ? lang === "zh"
+-                                    ? "对方还没在链上签下同意（或者那只宠物已经换了主人），所以小宝宝没法在链上出生。"
+-                                    : "The other owner's consent isn't on chain (or their pet has changed hands), so the little one can't be born on chain."
+-                                  : chainError === "partnerNotOnChain"
++                                    ? "钱包里没有签名，所以小宝宝还没在链上出生，也没有花掉 BEM。如果钱包已经允许取用这笔出生费用，这个授权正好够这一次，会一直保留：点“再试一次”会直接用它。"
++                                    : "Nothing was signed, so the little one isn't born on chain yet and no BEM was spent. If your wallet had already allowed the fee, that allowance is for exactly this birth and stays: Try again uses it."
++                                  : chainError === "notEnoughBem"
+                                     ? lang === "zh"
+-                                      ? "对方宠物的信息和 X Layer 上的不符，所以没有花任何东西。"
+-                                      : "Their pet's details don't match X Layer, so nothing was spent."
+-                                    : chainError === "cannotReceive"
+-                                      ? t("chain.cannotReceive")
+-                                      : chainError === "rejected"
+-                                        ? lang === "zh"
+-                                          ? "钱包里没有签名，所以小宝宝还没在链上出生，也没有花掉 BEM。如果钱包已经允许取用这笔出生费用，这个授权正好够这一次，会一直保留：点“再试一次”会直接用它。"
+-                                          : "Nothing was signed, so the little one isn't born on chain yet and no BEM was spent. If your wallet had already allowed the fee, that allowance is for exactly this birth and stays: Try again uses it."
+-                                        : chainError === "notEnoughBem"
+-                                          ? lang === "zh"
+-                                            ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
+-                                            : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
+-                                          : lang === "zh"
+-                                            ? zhText`链上出生没成功（${chainError}）。`
+-                                            : `Being born on chain didn't work (${chainError}).`}
++                                      ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
++                                      : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
++                                    : lang === "zh"
++                                      ? zhText`链上出生没成功（${chainError}）。`
++                                      : `Being born on chain didn't work (${chainError}).`}
+           </p>
+         )}
+         <div className="row">
+diff --git a/apps/web/src/play/FashionMarket.tsx b/apps/web/src/play/FashionMarket.tsx
+index 87cc0161..f31ad1e4 100644
+--- a/apps/web/src/play/FashionMarket.tsx
++++ b/apps/web/src/play/FashionMarket.tsx
+@@ -40,7 +40,6 @@ import { errorText } from "../game/errorText";
+ import { retiredOkbListings } from "../game/marketRetired";
+ import { zhText } from "../i18n/spaced";
+ import { bemFailure } from "./bemFailure";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+@@ -140,28 +139,25 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
+       setNote(msg);
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
+-        play("error");
+-        const m = errorText(e);
+-        setNote(
+-          m === "noWallet"
++      play("error");
++      const m = errorText(e);
++      setNote(
++        m === "noWallet"
++          ? L(
++              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
++              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
++            )
++          : m === "listingRetired"
+             ? L(
+-                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+-                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
++                "That listing is no longer for sale: the seller sold a copy through another one. Nothing was charged.",
++                "这份挂单已经不卖了：卖家通过另一份挂单卖出了一份。没有扣费。",
+               )
+-            : m === "listingRetired"
+-              ? L(
+-                  "That listing is no longer for sale: the seller sold a copy through another one. Nothing was charged.",
+-                  "这份挂单已经不卖了：卖家通过另一份挂单卖出了一份。没有扣费。",
+-                )
+-              : m === "not enough BEM"
+-                ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+-                : refusesTokens(e)
+-                  ? t("chain.cannotReceive")
+-                  : bemFailure(m, lang),
+-        );
+-      }
++            : m === "not enough BEM"
++              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
++              : refusesTokens(e)
++                ? t("chain.cannotReceive")
++                : bemFailure(m, lang),
++      );
+     }
+     setBusy(null);
+     setStep("");
+diff --git a/apps/web/src/play/HolderGift.tsx b/apps/web/src/play/HolderGift.tsx
+index 2d794102..c5382532 100644
+--- a/apps/web/src/play/HolderGift.tsx
++++ b/apps/web/src/play/HolderGift.tsx
+@@ -28,7 +28,6 @@ import { OnPet } from "./FashionMarket";
+ import { firstLine } from "../game/errorText";
+ import { test1Lookup } from "../game/test1Lookup";
+ import { zhText } from "../i18n/spaced";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const WAY_NAME: Record<GiftWay["label"], { en: string; zh: string }> = {
+@@ -122,11 +121,8 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
+       );
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "gift"))) {
+-        play("error");
+-        setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));
+-      }
++      play("error");
++      setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));
+     }
+     setBusy(false);
+   };
+diff --git a/apps/web/src/play/Home.tsx b/apps/web/src/play/Home.tsx
+index d5b87a44..ada89114 100644
+--- a/apps/web/src/play/Home.tsx
++++ b/apps/web/src/play/Home.tsx
+@@ -40,7 +40,6 @@ import { now } from "../game/gameClock";
+ import { errorText } from "../game/errorText";
+ import { sitePage } from "@lingxi/chain/site";
+ import { zhText } from "../i18n/spaced";
+-import { whileSent } from "../game/sent";
+ 
+ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+ 
+@@ -107,15 +106,12 @@ export function HomePanel({ pet }: { pet: Pet }) {
+       setNote(L(`${pet.name} has a home of its own.`, zhText`${pet.name}有了自己的家。`));
+       await load();
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home", () => load()))) {
+-        play("error");
+-        setNote(
+-          e instanceof HomeError && e.code === "notHolder"
+-            ? L("Only the wallet that holds the deed can open the home.", "只有持有房契的钱包才能开通这个家。")
+-            : L("That didn't go through. Nothing was charged; try again.", "没有成功，也没有扣费，请再试一次。"),
+-        );
+-      }
++      play("error");
++      setNote(
++        e instanceof HomeError && e.code === "notHolder"
++          ? L("Only the wallet that holds the deed can open the home.", "只有持有房契的钱包才能开通这个家。")
++          : L("That didn't go through. Nothing was charged; try again.", "没有成功，也没有扣费，请再试一次。"),
++      );
+     }
+     setBusy(false);
+   };
+@@ -144,15 +140,12 @@ export function HomePanel({ pet }: { pet: Pet }) {
+       );
+       setKeep("");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
+-        play("error");
+-        setNote(
+-          e instanceof HomeError && e.code === "notHolder"
+-            ? L("Your wallet doesn't hold that circuit.", "你的钱包没有持有这个电路。")
+-            : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
+-        );
+-      }
++      play("error");
++      setNote(
++        e instanceof HomeError && e.code === "notHolder"
++          ? L("Your wallet doesn't hold that circuit.", "你的钱包没有持有这个电路。")
++          : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
++      );
+     }
+     setBusy(false);
+   };
+@@ -317,18 +310,15 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
+       setNote(L(`${pet.name}'s page is live at ${name}.`, zhText`${pet.name}的页面已上线：${name}。`));
+       await read();
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home page", () => read()))) {
+-        play("error");
+-        setNote(
+-          errorText(e) === "noWallet"
+-            ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
+-            : L(
+-                "That didn't go through. Only the deed's holder can write the home's page; try again.",
+-                "没有成功。只有房契持有人能写这个家的页面，请再试一次。",
+-              ),
+-        );
+-      }
++      play("error");
++      setNote(
++        errorText(e) === "noWallet"
++          ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
++          : L(
++              "That didn't go through. Only the deed's holder can write the home's page; try again.",
++              "没有成功。只有房契持有人能写这个家的页面，请再试一次。",
++            ),
++      );
+     }
+     setBusy(false);
+   };
+@@ -394,15 +384,12 @@ function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
+       play("success");
+       await refresh(accountOf(w).address);
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
+-        play("error");
+-        setNote(
+-          e instanceof HomeError && e.code === "notHolder"
+-            ? L("Only the deed's holder can move outfits in and out.", "只有房契持有人能把衣服放进去或拿出来。")
+-            : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
+-        );
+-      }
++      play("error");
++      setNote(
++        e instanceof HomeError && e.code === "notHolder"
++          ? L("Only the deed's holder can move outfits in and out.", "只有房契持有人能把衣服放进去或拿出来。")
++          : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
++      );
+     }
+     setBusy(null);
+   };
+diff --git a/apps/web/src/play/ItemShop.tsx b/apps/web/src/play/ItemShop.tsx
+index 862b2bee..6b4a7dee 100644
+--- a/apps/web/src/play/ItemShop.tsx
++++ b/apps/web/src/play/ItemShop.tsx
+@@ -45,7 +45,6 @@ import { errorText } from "../game/errorText";
+ import { API_BASE } from "../game/apiBase";
+ import { zhText } from "../i18n/spaced";
+ import { bemFailure } from "./bemFailure";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const BASE = API_BASE;
+@@ -130,33 +129,30 @@ export function ItemShopPanel() {
+       setNote(msg);
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "shop", () => read()))) {
+-        play("error");
+-        const m = errorText(e);
+-        setNote(
+-          m === "noWallet"
+-            ? L(
+-                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+-                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+-              )
+-            : m === "notEnoughBem"
+-              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+-              : m === "notComplete"
+-                ? L(
+-                    "That goal isn't finished yet. The keepsake opens when everyone together reaches it.",
+-                    "这个目标还没完成。大家一起达成后才能领取纪念品。",
+-                  )
+-                : refusesTokens(e)
+-                  ? t("chain.cannotReceive")
+-                  : m === "notContributor"
+-                    ? L(
+-                        "This wallet didn't add to that goal, so there is no keepsake for it.",
+-                        "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
+-                      )
+-                    : bemFailure(m, lang),
+-        );
+-      }
++      play("error");
++      const m = errorText(e);
++      setNote(
++        m === "noWallet"
++          ? L(
++              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
++              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
++            )
++          : m === "notEnoughBem"
++            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
++            : m === "notComplete"
++              ? L(
++                  "That goal isn't finished yet. The keepsake opens when everyone together reaches it.",
++                  "这个目标还没完成。大家一起达成后才能领取纪念品。",
++                )
++              : refusesTokens(e)
++                ? t("chain.cannotReceive")
++                : m === "notContributor"
++                  ? L(
++                      "This wallet didn't add to that goal, so there is no keepsake for it.",
++                      "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
++                    )
++                  : bemFailure(m, lang),
++      );
+     }
+     setBusy(null);
+     setStep("");
+diff --git a/apps/web/src/play/NameClaim.tsx b/apps/web/src/play/NameClaim.tsx
+index 2cb3d13d..2ef4a2d0 100644
+--- a/apps/web/src/play/NameClaim.tsx
++++ b/apps/web/src/play/NameClaim.tsx
+@@ -3,12 +3,11 @@
+ import { useEffect, useState } from "react";
+ import { type Pet, revealHidden } from "@lingxi/game";
+ import { nameHolderOf, nameProblem, petRegistryAbi, readName, setNameOnChain } from "@lingxi/chain";
+-import { type Key, useLang, useT } from "../i18n";
++import { type Key, useT } from "../i18n";
+ import { connectWallet, deployment, publicClient, type ChainRecord } from "../game/chain";
+ import { play } from "../game/sound";
+ import { useWorld } from "../game/world";
+ import { errorText } from "../game/errorText";
+-import { whileSent } from "../game/sent";
+ 
+ const PROBLEM: Record<string, Key> = {
+   empty: "name.empty",
+@@ -19,7 +18,6 @@ const PROBLEM: Record<string, Key> = {
+ 
+ export function NameClaim({ pet, record }: { pet: Pet; record: ChainRecord }) {
+   const t = useT();
+-  const lang = useLang((s) => s.lang);
+   const [onChain, setOnChain] = useState<string | null>(null);
+   const [settled, setSettled] = useState<boolean | null>(null);
+   const [name, setName] = useState(pet.name);
+@@ -73,19 +71,16 @@ export function NameClaim({ pet, record }: { pet: Pet; record: ChainRecord }) {
+       useWorld.getState().flag("named");
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setErr, lang === "zh" ? "zh" : "en", "name"))) {
+-        const m = errorText(e);
+-        setErr(
+-          /NameTaken/.test(m)
+-            ? t("name.taken", { id: "?" })
+-            : /NotSettled/.test(m)
+-              ? t("name.notSettled")
+-              : /noWallet/.test(m)
+-                ? t("chain.noWallet")
+-                : t("chain.failed"),
+-        );
+-      }
++      const m = errorText(e);
++      setErr(
++        /NameTaken/.test(m)
++          ? t("name.taken", { id: "?" })
++          : /NotSettled/.test(m)
++            ? t("name.notSettled")
++            : /noWallet/.test(m)
++              ? t("chain.noWallet")
++              : t("chain.failed"),
++      );
+     } finally {
+       setBusy(false);
+     }
+diff --git a/apps/web/src/play/RedPacket.tsx b/apps/web/src/play/RedPacket.tsx
+index e1adffaa..c67a3daf 100644
+--- a/apps/web/src/play/RedPacket.tsx
++++ b/apps/web/src/play/RedPacket.tsx
+@@ -230,12 +230,6 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
+                 ? "红包已经发到 X Layer，还在确认。确认后它的链接会出现在下面的“你发出的红包”里，不会重复发送。"
+                 : 'Your packet was sent to X Layer and is still being confirmed. Its link appears under "Packets you sent" as soon as it is; nothing is sent twice.'}
+             </p>
+-          ) : error === "sentStill" ? (
+-            <p className="small" role="status">
+-              {lang === "zh"
+-                ? "过了十分钟 X Layer 还没有确认。它仍可能成功：再发一次之前，请先在钱包里看看。"
+-                : "X Layer still hasn't confirmed it after ten minutes. It may yet go through: look in your wallet before sending it again."}
+-            </p>
+           ) : error === "packetFailed" ? (
+             <p className="err" role="alert">
+               {lang === "zh"
+@@ -401,8 +395,6 @@ export function PacketArrival() {
+   const [stage, setStage] = useState<"idle" | "signing" | "claiming" | "luck" | "revealing" | "done" | "error">("idle");
+   const [result, setResult] = useState<{ amount: bigint; best: boolean } | null>(null);
+   const [reason, setReason] = useState<string | null>(null);
+-  /** a collect under way, followed until X Layer confirms it: never pressed twice (HB8-18) */
+-  const [collecting, setCollecting] = useState(false);
+ 
+   useEffect(() => {
+     const read = () => {
+@@ -449,19 +441,6 @@ export function PacketArrival() {
+     ],
+     petUsed: ["This pet has already opened this red packet.", "这只宠物已经领过这个红包了。"],
+     badKey: ["This link's key doesn't match the packet.", "这个链接的钥匙和红包对不上。"],
+-    // HB8-18: a claim or reveal that was sent and confirmed later, or still not confirmed
+-    confirmedOpenAgain: [
+-      "X Layer has confirmed it. Open the link again to see your share: nothing is claimed twice.",
+-      "X Layer 已经确认了。再打开一次链接就能看到你领到的：不会重复领取。",
+-    ],
+-    revertedOnChain: [
+-      "It reached X Layer and was turned down there; only its network fee was spent.",
+-      "它到了 X Layer，但在那里被拒绝了；只花了网络手续费。",
+-    ],
+-    sentStill: [
+-      "X Layer still hasn't confirmed it after ten minutes. It may yet go through: open the link again later rather than sending again.",
+-      "过了十分钟 X Layer 还没有确认。它仍可能成功：稍后再打开链接看看，不要重新发送。",
+-    ],
+     noWallet: [
+       "Opening a share needs a wallet (OKX Wallet or any browser wallet).",
+       "领红包需要一个钱包（OKX 钱包或任意浏览器钱包）。",
+@@ -590,11 +569,8 @@ export function PacketArrival() {
+               <button
+                 type="button"
+                 className="btn primary rp-open"
+-                disabled={collecting}
+                 onClick={async () => {
+-                  setCollecting(true);
+                   const got = await collectFn(link.id);
+-                  setCollecting(false);
+                   if (got !== null) {
+                     play("success");
+                     setOwed(0n);
+diff --git a/apps/web/src/play/Studio.tsx b/apps/web/src/play/Studio.tsx
+index ce044c8b..8b485d32 100644
+--- a/apps/web/src/play/Studio.tsx
++++ b/apps/web/src/play/Studio.tsx
+@@ -41,7 +41,6 @@ import { Sprite } from "./Sprite";
+ import { errorText, firstLine } from "../game/errorText";
+ import { SWATCHES, inkLabel, wellLabel } from "./studioColours";
+ import { zhText } from "../i18n/spaced";
+-import { whileSent } from "../game/sent";
+ 
+ type Lang = "en" | "zh";
+ const SLOT_NAME: Record<Slot, { en: string; zh: string }> = {
+@@ -205,14 +204,11 @@ export function StudioPanel({ pet }: { pet: Pet }) {
+       );
+       play("success");
+     } catch (e) {
+-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+-      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
+-        setNote(
+-          errorText(e) === "noWallet"
+-            ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
+-            : L(`Publishing didn't go through: ${firstLine(e)}`, zhText`发布没有成功：${firstLine(e)}`),
+-        );
+-      }
++      setNote(
++        errorText(e) === "noWallet"
++          ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
++          : L(`Publishing didn't go through: ${firstLine(e)}`, zhText`发布没有成功：${firstLine(e)}`),
++      );
+     }
+     setBusy(false);
+   };
