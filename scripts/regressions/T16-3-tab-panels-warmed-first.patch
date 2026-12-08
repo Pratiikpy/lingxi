@@ -1,9 +1,9 @@
 diff --git a/apps/web/src/game/warm.ts b/apps/web/src/game/warm.ts
-index 2b576c82..16c9da00 100644
+index e9a245ce..1ea72914 100644
 --- a/apps/web/src/game/warm.ts
 +++ b/apps/web/src/game/warm.ts
-@@ -37,7 +37,7 @@ export function warmDeferred(): () => void {
-     "requestIdleCallback" in window ? requestIdleCallback(() => f(), { timeout: 2000 }) : setTimeout(f, 50);
+@@ -46,7 +46,7 @@ export function warmDeferred(): () => void {
+     "requestIdleCallback" in window ? requestIdleCallback(() => f(), { timeout: WARM_IDLE_MS }) : setTimeout(f, 50);
    const next = () => {
      if (stopped) return;
 -    const load = soon.shift() ?? waiting.shift();
