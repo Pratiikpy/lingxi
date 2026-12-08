@@ -26,6 +26,7 @@ import {
 } from "viem";
 import { zhText } from "@lingxi/world";
 import { FACTORY } from "./tapeout";
+import { paidReceipt } from "./receipts";
 
 export const SITES: Address = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6";
 export const DOMAINS: Address = "0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9";
@@ -215,7 +216,7 @@ export async function publishHomePage(
   // each write is simulated, sent and confirmed in turn; `write` makes the typed call
   const send = async (write: () => Promise<Hex>) => {
     const tx = await write();
-    const r = await pub.waitForTransactionReceipt({ hash: tx });
+    const r = await paidReceipt(pub, tx, "home page");
     if (r.status !== "success") throw new HomePageError("notWritten", "a write to the home page reverted");
     txs.push(tx);
   };

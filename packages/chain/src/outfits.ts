@@ -14,7 +14,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi,
 import { outfitMarketAbi } from "./outfitMarketAbi";
 import { outfitMarketV2Abi } from "./outfitMarketV2Abi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 export type MarketVersion = 1 | 2;
 
@@ -86,7 +86,7 @@ const acct = (w: WalletClient) => {
 /** Sends one write (`write` simulates it first, against its own market's ABI) and waits for it to be mined. */
 async function confirmed(pub: PublicClient, functionName: string, write: () => Promise<Hex>) {
   const tx = await write();
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "market");
   if (r.status !== "success") throw new RevertedOnChain(functionName, r.transactionHash);
   return { tx, logs: r.logs };
 }
@@ -143,7 +143,7 @@ export async function approveBem(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  const rc = await pub.waitForTransactionReceipt({ hash: tx });
+  const rc = await paidReceipt(pub, tx, "market");
   if (rc.status !== "success") throw new RevertedOnChain("approve", rc.transactionHash);
   return tx;
 }

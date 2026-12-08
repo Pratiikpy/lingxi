@@ -8,7 +8,7 @@ import { adoptionCentreAbi } from "./adoptionCentreAbi";
 import { readOutsideCircuit } from "./adopt";
 import { petRegistryAbi } from "./registryAbi";
 import { type ChainPet, type Deployment, readPet } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 export interface Offer {
   petId: bigint;
@@ -152,8 +152,7 @@ export async function offerChild(
       account: acct(wallet),
     });
     const a = await wallet.writeContract(request);
-    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
-      throw new RevertedOnChain("approve", a);
+    if ((await paidReceipt(pub, a, "adoption")).status !== "success") throw new RevertedOnChain("approve", a);
   }
   const { request } = await pub.simulateContract({
     address: c,
@@ -163,7 +162,7 @@ export async function offerChild(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("list", tx);
+  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("list", tx);
   return tx;
 }
 
@@ -181,8 +180,7 @@ export async function withdrawOffer(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
-    throw new RevertedOnChain("withdraw", tx);
+  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("withdraw", tx);
   return tx;
 }
 
@@ -211,8 +209,7 @@ export async function adoptChild(
       account: acct(wallet),
     });
     const a = await wallet.writeContract(request);
-    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
-      throw new RevertedOnChain("approve", a);
+    if ((await paidReceipt(pub, a, "adoption")).status !== "success") throw new RevertedOnChain("approve", a);
   }
   const { request } = await pub.simulateContract({
     address: c,
@@ -222,7 +219,7 @@ export async function adoptChild(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("adopt", tx);
+  if ((await paidReceipt(pub, tx, "adoption")).status !== "success") throw new RevertedOnChain("adopt", tx);
   return tx;
 }
 

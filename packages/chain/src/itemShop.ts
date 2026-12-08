@@ -7,7 +7,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi 
 import { itemShopAbi } from "./itemShopAbi";
 import { outfitMarketV2Abi } from "./outfitMarketV2Abi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 export interface ShopItem {
   /** the game's piece id (a decoration) */
@@ -128,8 +128,7 @@ export async function buyShopItem(
       account: acct(wallet),
     });
     const a = await wallet.writeContract(request);
-    if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success")
-      throw new RevertedOnChain("approve", a);
+    if ((await paidReceipt(pub, a, "shop")).status !== "success") throw new RevertedOnChain("approve", a);
   }
   const { request } = await pub.simulateContract({
     address: d.itemShop!,
@@ -139,7 +138,7 @@ export async function buyShopItem(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("buy", tx);
+  if ((await paidReceipt(pub, tx, "shop")).status !== "success") throw new RevertedOnChain("buy", tx);
   return tx;
 }
 
@@ -163,7 +162,7 @@ export async function claimVoucher(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("claim", tx);
+  if ((await paidReceipt(pub, tx, "shop")).status !== "success") throw new RevertedOnChain("claim", tx);
   return tx;
 }
 

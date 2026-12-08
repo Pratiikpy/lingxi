@@ -4,7 +4,6 @@
  */
 
 import {
-  WaitForTransactionReceiptTimeoutError,
   keccak256,
   type Address,
   type Hex,
@@ -16,7 +15,7 @@ import {
 } from "viem";
 import { LOOK_LINES } from "./look";
 import { petLookAbi } from "./lookAbi";
-import { hatchedPetIdFrom, RevertedOnChain, StillPending } from "./receipts";
+import { hatchedPetIdFrom, RevertedOnChain, paidReceipt } from "./receipts";
 import { petRegistryAbi } from "./registryAbi";
 import { processorAbi } from "./tapeout";
 import { type Circuit, REF, decode, hexToBytes, load, refKey } from "@lingxi/brain";
@@ -244,13 +243,8 @@ export async function hatchOnChain(
   const tx = await wallet.writeContract(request);
   // remembered before the wait, so a hatch that is slow to confirm is never sent twice (A30)
   onSent?.(tx);
-  let r;
-  try {
-    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
-  } catch (e) {
-    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("hatch", tx);
-    throw e;
-  }
+  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+  const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
   if (r.status !== "success") throw new RevertedOnChain("hatch", r.transactionHash);
   // the id from the mined Hatched event: someone else's hatch between the simulation and the block takes the simulated one
   return { petId: hatchedPetIdFrom(r, d.registry, owner), tx };
@@ -284,7 +278,7 @@ export async function checkpointOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "registry");
   if (r.status !== "success") throw new RevertedOnChain("checkpoint", r.transactionHash);
   return tx;
 }
@@ -308,7 +302,7 @@ export async function setSitterOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "registry");
   if (r.status !== "success") throw new RevertedOnChain("setSitter", r.transactionHash);
   return tx;
 }
@@ -352,7 +346,7 @@ export async function setBrainOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "registry");
   if (r.status !== "success") throw new RevertedOnChain("setBrain", r.transactionHash);
   return tx;
 }
@@ -529,8 +523,7 @@ export async function setNameOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
-    throw new RevertedOnChain("setName", tx);
+  if ((await paidReceipt(pub, tx, "registry")).status !== "success") throw new RevertedOnChain("setName", tx);
   return tx;
 }
 

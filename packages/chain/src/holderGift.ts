@@ -10,7 +10,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, parseAbi 
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { holderGiftAbi } from "./holderGiftAbi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 const nftAbi = parseAbi([
   "function ownerOf(uint256) view returns (address)",
@@ -311,7 +311,7 @@ export async function claimGift(pub: PublicClient, wallet: WalletClient, t: Gift
             })
           ).request,
         );
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "gift");
   if (r.status !== "success") throw new RevertedOnChain("claim", r.transactionHash);
   return tx;
 }

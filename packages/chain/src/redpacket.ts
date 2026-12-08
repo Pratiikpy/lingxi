@@ -8,7 +8,7 @@ import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi,
 import { privateKeyToAccount } from "viem/accounts";
 import { redPacketAbi } from "./redPacketAbi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 /** USDT on X Layer (6 decimals). */
 export const XLAYER_USDT: Address = "0x1E4a5963aBFD975d8c9021ce480b42188849D41d";
@@ -84,7 +84,7 @@ export async function createPacket(
       account,
     });
     const atx = await wallet.writeContract(request);
-    const ar = await pub.waitForTransactionReceipt({ hash: atx });
+    const ar = await paidReceipt(pub, atx, "red packet");
     if (ar.status !== "success") throw new RevertedOnChain("approve", ar.transactionHash);
   }
   const { request } = await pub.simulateContract({
@@ -97,7 +97,7 @@ export async function createPacket(
   hooks.sending?.();
   const tx = await wallet.writeContract(request);
   hooks.sent?.(tx);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "red packet");
   if (r.status !== "success") throw new RevertedOnChain("create", r.transactionHash);
   const id = createdIn(r.logs);
   if (id === null) throw new Error("no Created event");
@@ -164,7 +164,7 @@ export async function claimPacket(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "red packet");
   if (r.status !== "success") throw new RevertedOnChain("claim", r.transactionHash);
   const claim = claimIn(r.logs, tx);
   return { amount: claim?.amount ?? 0n, reserved: !claim, tx, block: r.blockNumber, claim };
@@ -185,7 +185,7 @@ export async function revealPacket(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "red packet");
   if (r.status !== "success") throw new RevertedOnChain("reveal", r.transactionHash);
   const claim = claimIn(r.logs, tx);
   return { amount: claim?.amount ?? 0n, tx, claim };
@@ -201,7 +201,7 @@ export async function refundPacket(pub: PublicClient, wallet: WalletClient, d: D
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "red packet");
   if (r.status !== "success") throw new RevertedOnChain("refund", r.transactionHash);
   return tx;
 }
@@ -251,7 +251,7 @@ export async function collectPacket(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "red packet");
   if (r.status !== "success") throw new RevertedOnChain("collect", r.transactionHash);
   return { amount: result as bigint, tx };
 }

@@ -175,7 +175,7 @@ export async function withdrawKeepsakeIncome(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "withdraw");
   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
   return tx;
 }

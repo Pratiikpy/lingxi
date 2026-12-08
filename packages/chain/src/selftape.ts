@@ -12,7 +12,7 @@
 
 import { type Address, type Hex, type PublicClient, type WalletClient, bytesToHex, erc20Abi, maxUint128 } from "viem";
 import { FACTORY, processorAbi, transistorsAbi } from "./tapeout";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 const IDS = { nand: 0n, latch: 1n } as const;
 const factoryBemAbi = [
@@ -168,7 +168,7 @@ export async function sendTapeout(
   const chain = wallet.chain;
   const txs: Hex[] = [];
   const send = async (hash: Hex) => {
-    const r = await pub.waitForTransactionReceipt({ hash });
+    const r = await paidReceipt(pub, hash, "tapeout");
     if (r.status !== "success") throw new RevertedOnChain("transaction", hash);
     txs.push(hash);
   };
@@ -250,7 +250,7 @@ const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
  * Works for a transaction sent before a restart, so a caller that kept the hash never needs to send again.
  */
 export async function circuitFromReceipt(pub: PublicClient, processor: Address, hash: Hex): Promise<bigint> {
-  const r = await pub.waitForTransactionReceipt({ hash });
+  const r = await paidReceipt(pub, hash, "tapeout");
   if (r.status !== "success") throw new RevertedOnChain("tapeout", hash);
   const minted = r.logs.find(
     (l) =>

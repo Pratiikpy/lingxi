@@ -6,7 +6,7 @@
 import { type Address, type Hex, type PublicClient, type WalletClient, erc20Abi } from "viem";
 import { extrasAbi } from "./extrasAbi";
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 export const EXTRA = { room: 0, looks: 1, colour: 2 } as const;
 export type ExtraKind = keyof typeof EXTRA;
@@ -132,7 +132,7 @@ async function approveIfNeeded(pub: PublicClient, wallet: WalletClient, d: Deplo
     account: acct(wallet),
   });
   const a = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: a })).status !== "success") throw new RevertedOnChain("approve", a);
+  if ((await paidReceipt(pub, a, "extras")).status !== "success") throw new RevertedOnChain("approve", a);
 }
 
 /** Buy a room or look pack at the price the player saw. Returns the purchase's hash. */
@@ -152,8 +152,7 @@ export async function buyPack(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success")
-    throw new RevertedOnChain("purchase", tx);
+  if ((await paidReceipt(pub, tx, "extras")).status !== "success") throw new RevertedOnChain("purchase", tx);
   return tx;
 }
 
@@ -175,6 +174,6 @@ export async function colourName(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(request);
-  if ((await pub.waitForTransactionReceipt({ hash: tx })).status !== "success") throw new RevertedOnChain("colour", tx);
+  if ((await paidReceipt(pub, tx, "extras")).status !== "success") throw new RevertedOnChain("colour", tx);
   return tx;
 }

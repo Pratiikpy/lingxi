@@ -336,7 +336,7 @@ export async function hatchFounder(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  return { tx, petId: founderFrom(await pub.waitForTransactionReceipt({ hash: tx }), address).petId };
+  return { tx, petId: founderFrom(await paidReceipt(pub, tx, "founder"), address).petId };
 }
 
 /** Give a pet the wallet keeps on chain the founder's mark from an egg the wallet owns. */
@@ -375,7 +375,7 @@ export async function withdrawFounderIncome(
     account: acct(wallet),
   });
   const tx = await wallet.writeContract(await gasLimited(pub, request));
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "founder");
   if (r.status !== "success") throw new RevertedOnChain("withdraw", tx);
   return { tx, amount };
 }

@@ -13,7 +13,6 @@ import {
   type PublicClient,
   type TransactionReceipt,
   type WalletClient,
-  WaitForTransactionReceiptTimeoutError,
   erc20Abi,
   parseAbi,
   parseEventLogs,
@@ -31,7 +30,7 @@ const breedWithTokenErrors = [
   ]),
 ] as const;
 import type { Deployment } from "./registry";
-import { RevertedOnChain, StillPending } from "./receipts";
+import { RevertedOnChain, paidReceipt } from "./receipts";
 
 export async function allowPartnerOnChain(
   pub: PublicClient,
@@ -51,7 +50,7 @@ export async function allowPartnerOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "breeding");
   if (r.status !== "success") throw new RevertedOnChain("allowPartner", r.transactionHash);
   return tx;
 }
@@ -89,7 +88,7 @@ export async function withdrawConsentOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "breeding");
   if (r.status !== "success") throw new RevertedOnChain("allowPartner", r.transactionHash);
   return tx;
 }
@@ -204,8 +203,7 @@ export async function breedOnChain(
         account,
       });
       const at = await wallet.writeContract(ap);
-      if ((await pub.waitForTransactionReceipt({ hash: at })).status !== "success")
-        throw new RevertedOnChain("approve", at);
+      if ((await paidReceipt(pub, at, "breeding")).status !== "success") throw new RevertedOnChain("approve", at);
     }
     const { request } = await pub.simulateContract({
       address: d.breeder,
@@ -226,13 +224,8 @@ export async function breedOnChain(
     tx = await wallet.writeContract(request);
   }
   onSent?.(tx);
-  let r: TransactionReceipt;
-  try {
-    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
-  } catch (e) {
-    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("breed", tx);
-    throw e;
-  }
+  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+  const r = await paidReceipt(pub, tx, "breed", { waitMs: RECEIPT_TIMEOUT_MS });
   if (r.status !== "success") throw new RevertedOnChain("breed", r.transactionHash);
   const childId = bornIn(r);
   if (childId === null) throw new Error("no Born event");

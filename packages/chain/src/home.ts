@@ -29,6 +29,7 @@ import {
   openPayload,
   seal,
 } from "@lingxi/send";
+import { paidReceipt } from "./receipts";
 
 export const OPENER: Address = "0x536adD8F30f03b69f6fbF29d425A816A0dC50106";
 export const HUB: Address = "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee";
@@ -157,7 +158,7 @@ export async function openHome(
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  const r = await pub.waitForTransactionReceipt({ hash: tx });
+  const r = await paidReceipt(pub, tx, "home");
   if (r.status !== "success") throw new HomeError("notOpened", "opening the home reverted");
   return tx;
 }
@@ -199,7 +200,7 @@ export async function openMailbox(pub: PublicClient, wallet: WalletClient, home:
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  await pub.waitForTransactionReceipt({ hash: tx });
+  await paidReceipt(pub, tx, "home");
   return tx;
 }
 
@@ -249,7 +250,7 @@ export async function sendLetter(
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  await pub.waitForTransactionReceipt({ hash: tx });
+  await paidReceipt(pub, tx, "home");
   return { tx, inboxIndex: sim.result as bigint };
 }
 
@@ -384,7 +385,7 @@ export async function moveIntoHome(
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  await pub.waitForTransactionReceipt({ hash: tx });
+  await paidReceipt(pub, tx, "home");
   const after = (await pub.readContract({
     address: processor,
     abi: transferAbi,
@@ -488,7 +489,7 @@ export async function keepOutfitAtHome(
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  await pub.waitForTransactionReceipt({ hash: tx });
+  await paidReceipt(pub, tx, "home");
   const after = (await pub.readContract({
     address: market,
     abi: outfitAbi,
@@ -538,7 +539,7 @@ export async function takeOutfitFromHome(
     account: wallet.account!,
   });
   const tx = await wallet.writeContract(sim.request);
-  await pub.waitForTransactionReceipt({ hash: tx });
+  await paidReceipt(pub, tx, "home");
   const after = (await pub.readContract({
     address: market,
     abi: outfitAbi,
