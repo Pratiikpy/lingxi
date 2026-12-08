@@ -1,52 +1,13 @@
 diff --git a/apps/web/src/play/NoticeLane.tsx b/apps/web/src/play/NoticeLane.tsx
-index 10f50471..a2754b3d 100644
+index ebb8194a..47a7fbda 100644
 --- a/apps/web/src/play/NoticeLane.tsx
 +++ b/apps/web/src/play/NoticeLane.tsx
-@@ -34,8 +34,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
-       // no notice lies over the dialog's words (in landscape the pet's line covered a quest's title)
+@@ -36,7 +36,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
        el.toggleAttribute("data-under-dialog", !!document.querySelector(".fam-modal"));
        // an open sheet, the newest on top: notices go above it, or under its header when it leaves no room above
--      // HB9-2: not one sliding out after its close: the lane leaves it with the press, never half a second later
+       // HB9-2: not one sliding out after its close: the lane leaves it with the press, never half a second later
 -      const sheets = document.querySelectorAll<HTMLElement>(".sheet:not([data-closing])");
 +      const sheets = document.querySelectorAll<HTMLElement>(".sheet");
        const sheet = sheets[sheets.length - 1];
        const head = sheet?.querySelector<HTMLElement>(".shead");
        if (sheet && head) {
-@@ -80,8 +79,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
-     const sized = new ResizeObserver(() => place());
-     place();
-     const watch = new ResizeObserver(place);
--    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree, or a
--    // sheet's closing (HB9-2)
-+    // sheets open and close anywhere in the page: placed again on the next frame after any change to the tree
-     let queued = 0;
-     const opened = new MutationObserver(() => {
-       if (queued) return;
-@@ -90,7 +88,7 @@ export function NoticeLane({ children }: { children: ReactNode }) {
-         place();
-       });
-     });
--    opened.observe(document.body, { childList: true, subtree: true, attributeFilter: ["data-closing"] });
-+    opened.observe(document.body, { childList: true, subtree: true });
-     const room = document.querySelector<HTMLElement>(".stage");
-     if (room) watch.observe(room);
-     const row = room?.querySelector<HTMLElement>(".room-pill");
-diff --git a/apps/web/src/play/Sheets.tsx b/apps/web/src/play/Sheets.tsx
-index e3259040..48351f75 100644
---- a/apps/web/src/play/Sheets.tsx
-+++ b/apps/web/src/play/Sheets.tsx
-@@ -65,14 +65,6 @@ export function Sheet({
-     if (!open || !el) return;
-     return smoothHeight(el, !!reduce);
-   }, [open, reduce]);
--  // HB9-2: a closing sheet slides out for 0.42 s still on the page; it is marked at once, so what reads the open sheets
--  // (the notice lane) lets it go with the press that closed it, not when the slide ends with nothing pressed
--  useEffect(() => {
--    const el = sheetRef.current;
--    if (!open || !el) return;
--    el.removeAttribute("data-closing");
--    return () => el.setAttribute("data-closing", "");
--  }, [open]);
-   // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
-   const closeLatest = useRef(onClose);
-   useEffect(() => {
