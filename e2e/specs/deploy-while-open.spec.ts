@@ -30,8 +30,10 @@ for (const { kept, look } of [
     const releaseA = await buildSite(run, f.site, "A");
     const entryA = entryOf(f.site);
     const site = await serveSite(f.site);
+    let open: Awaited<ReturnType<typeof player>> | undefined;
     try {
       const p = await player(look);
+      open = p;
       const { page } = p;
       let loads = 0;
       page.on("load", () => loads++);
@@ -111,6 +113,10 @@ for (const { kept, look } of [
       }
       await page.screenshot({ path: test.info().outputPath(`${tag}.png`) });
     } finally {
+      // the pages are closed before their site stops: a page left open on a stopped site still asks it for things (its
+      // service worker's sw.js among them), and each refused request is a console error the run then counts against
+      // the page (CI 47993561929: "play.html: Failed to load resource: net::ERR_CONNECTION_REFUSED") (HB8-19)
+      await open?.ctx.close().catch(() => undefined);
       site.stop();
       rmSync(f.site, { recursive: true, force: true });
     }
