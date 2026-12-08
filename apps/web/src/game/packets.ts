@@ -445,6 +445,7 @@ export const usePackets = create<PacketStore>((set, get) => {
       let due: bigint | null = null;
       try {
         const w = await connectWallet();
+        // what is owed is read only to say it if the collect is still pending; unread, the pending note says no amount
         due = await owedOf(publicClient, deployment, BigInt(id), w.account!.address).catch(() => null);
         return (await collectPacket(publicClient, w, deployment, BigInt(id))).amount;
       } catch (e) {

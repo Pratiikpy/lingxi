@@ -86,6 +86,7 @@ export async function paidReceipt(
         },
       });
     } catch {
+      // a node that cannot answer yet is not a failure: no receipt means the wait goes on, and only its end says so
       receipt = await pub.getTransactionReceipt({ hash }).catch(() => null);
     }
     if (receipt) {

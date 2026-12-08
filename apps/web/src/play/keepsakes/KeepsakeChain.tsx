@@ -231,6 +231,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
         setStep("");
         const id = await followKeepsake(pet, e.tx);
         if (id !== null) {
+          // the keepsake is made; its page is only fetched ahead here, and the row fetches it again when it is opened
           await pageOf(id).catch(() => {});
           play("success");
           setNote({ ok: true, tx: e.tx, text: madeText(id, day) });

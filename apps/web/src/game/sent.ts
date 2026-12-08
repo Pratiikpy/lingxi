@@ -61,6 +61,8 @@ export async function whileSent(
   say(sentWords("sent", lang));
   const r = await followSent(tx, what);
   if (r?.status === "success") {
+    // the payment is confirmed on X Layer; a refresh after it that fails must not turn that into a failure, and the
+    // screen reads the chain again on its own next look
     await Promise.resolve(onConfirmed?.()).catch(() => {});
     say(sentWords("confirmed", lang));
   } else say(sentWords(r ? "reverted" : "still", lang));
