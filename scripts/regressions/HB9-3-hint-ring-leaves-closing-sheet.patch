@@ -1,0 +1,60 @@
+diff --git a/apps/web/src/play/Quests.tsx b/apps/web/src/play/Quests.tsx
+index 7de29c74..aa92839a 100644
+--- a/apps/web/src/play/Quests.tsx
++++ b/apps/web/src/play/Quests.tsx
+@@ -638,51 +638,21 @@ export function HintRing() {
+   useEffect(() => {
+     if (!hint) return;
+     const find = () => {
+-      // a sheet or a dialog on top covers the game: only a target inside the top layer can be pointed at; a sheet
+-      // sliding out after its close is no longer that layer (HB9-3, the closing mark of HB9-2)
+-      const layers = Array.from(
+-        document.querySelectorAll<HTMLElement>(".sheet:not([data-closing]), .fam-modal, .talk"),
+-      );
++      // a sheet or a dialog on top covers the game: only a target inside the top layer can be pointed at
++      const layers = Array.from(document.querySelectorAll<HTMLElement>(".sheet, .fam-modal, .talk"));
+       const top = layers.at(-1) ?? null;
+       for (const t of HINT_TARGETS[hint] ?? [hint]) {
+         const el = Array.from(document.querySelectorAll<HTMLElement>(`[data-hint="${t}"]`)).find(
+           (x) => x.offsetParent !== null && (!top || top.contains(x)),
+         );
+-        if (el) {
+-          // looked at on every change to the page now (HB9-3): the ring is drawn again only when it moved
+-          const next = el.getBoundingClientRect();
+-          return setBox((was) =>
+-            was &&
+-            was.left === next.left &&
+-            was.top === next.top &&
+-            was.width === next.width &&
+-            was.height === next.height
+-              ? was
+-              : next,
+-          );
+-        }
++        if (el) return setBox(el.getBoundingClientRect());
+       }
+       setBox(null);
+     };
+     find();
+     const id = setInterval(find, 500);
+-    // HB9-3: a sheet or dialog opening or closing is looked at on the next frame, not up to half a second later
+-    let queued = 0;
+-    const changed = new MutationObserver(() => {
+-      if (queued) return;
+-      queued = requestAnimationFrame(() => {
+-        queued = 0;
+-        find();
+-      });
+-    });
+-    changed.observe(document.body, { childList: true, subtree: true, attributeFilter: ["data-closing"] });
+     window.addEventListener("resize", find);
+-    return () => {
+-      clearInterval(id);
+-      changed.disconnect();
+-      cancelAnimationFrame(queued);
+-      window.removeEventListener("resize", find);
+-    };
++    return () => (clearInterval(id), window.removeEventListener("resize", find));
+   }, [hint]);
+   // with no quest pointing anywhere, nothing is ringed (a box found earlier is not shown)
+   const ring = hint ? box : null;
