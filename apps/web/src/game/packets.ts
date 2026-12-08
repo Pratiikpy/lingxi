@@ -38,6 +38,7 @@ import { saveWrite } from "./saveRuntime";
 import { now } from "./gameClock";
 import { errorText, firstLine } from "./errorText";
 import { API_BASE } from "./apiBase";
+import { followSent, sentTx } from "./sent";
 
 const SENT_KEY = "lingxi.packets.sent.v1";
 /**
@@ -400,6 +401,16 @@ export const usePackets = create<PacketStore>((set, get) => {
         // the reveal's own receipt carries the share it drew: whether it was the best is bit 5 of the seal's answer
         return { ok: true, amount: r.amount, best: !!r.claim && ((r.claim.sealOutput >> 5) & 1) === 1, claim: r.claim };
       } catch (e) {
+        // HB8-18: a claim or reveal sent and not confirmed yet is followed (the screen still says it is under way), never
+        // told as not opened; once it lands, opening the link again picks it up, and nothing is claimed twice
+        const sent = sentTx(e);
+        if (sent) {
+          const mined = await followSent(sent, "red packet");
+          return {
+            ok: false,
+            reason: mined?.status === "success" ? "confirmedOpenAgain" : mined ? "revertedOnChain" : "sentStill",
+          };
+        }
         // the contract's error name sits further down viem's message than the first line
         const msg = errorText(e);
         const reason = /AllClaimed/.test(msg)
@@ -431,11 +442,17 @@ export const usePackets = create<PacketStore>((set, get) => {
     },
     collect: async (id) => {
       if (!deployment?.redPacket) return null;
+      let due: bigint | null = null;
       try {
         const w = await connectWallet();
+        due = await owedOf(publicClient, deployment, BigInt(id), w.account!.address).catch(() => null);
         return (await collectPacket(publicClient, w, deployment, BigInt(id))).amount;
-      } catch {
-        return null;
+      } catch (e) {
+        // HB8-18: sent and not confirmed yet: followed, and counted once it lands, never left as collected nothing
+        const sent = sentTx(e);
+        if (!sent) return null;
+        const mined = await followSent(sent, "red packet");
+        return mined?.status === "success" ? due : null;
       }
     },
     refund: async (id) => {
@@ -447,6 +464,13 @@ export const usePackets = create<PacketStore>((set, get) => {
         set({ busy: null });
         return true;
       } catch (e) {
+        // HB8-18: sent and not confirmed yet: followed while the refund is still under way, never told as failed
+        const sent = sentTx(e);
+        if (sent) {
+          const mined = await followSent(sent, "red packet");
+          set({ busy: null, error: mined?.status === "success" ? null : mined ? "packetFailed" : "sentStill" });
+          return mined?.status === "success";
+        }
         set({ busy: null, error: firstLine(e) });
         return false;
       }

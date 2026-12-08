@@ -5,13 +5,7 @@
  * FounderEggs burns the egg and records its number in the same transaction. Like every founder call it carries the
  * game's own gas limit (O18, HB7-1).
  */
-import {
-  type Address,
-  type Hex,
-  type PublicClient,
-  type WalletClient,
-  WaitForTransactionReceiptTimeoutError,
-} from "viem";
+import { type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import {
   type Deployment,
   type FounderDeployment,
@@ -19,11 +13,11 @@ import {
   LineMismatchError,
   RECEIPT_TIMEOUT_MS,
   RevertedOnChain,
-  StillPending,
   founderEggsAbi,
   gasLimited,
   hatchedPetIdFrom,
   lineOfState,
+  paidReceipt,
 } from "@lingxi/chain";
 
 export async function hatchFromEgg(
@@ -56,13 +50,8 @@ export async function hatchFromEgg(
   // hatch that uses about 208,000, and the hatch ran out of gas on chain with its fee spent (HB7-1)
   const tx = await wallet.writeContract(await gasLimited(pub, request));
   onSent(tx);
-  let r;
-  try {
-    r = await pub.waitForTransactionReceipt({ hash: tx, timeout: RECEIPT_TIMEOUT_MS });
-  } catch (e) {
-    if (e instanceof WaitForTransactionReceiptTimeoutError) throw new StillPending("hatch", tx);
-    throw e;
-  }
+  // not confirmed within the wait: StillPending, which the keep follows and never sends again (A30, HB8-18)
+  const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
   if (r.status !== "success") throw new RevertedOnChain("hatch", r.transactionHash);
   return { petId: hatchedPetIdFrom(r, d.registry, account.address), tx };
 }

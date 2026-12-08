@@ -386,35 +386,45 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
                       ? lang === "zh"
                         ? "链上显示这只宠物已经不在这个钱包里了，所以小宝宝没法出生。请连接拥有它的钱包。"
                         : "On chain this pet is no longer held by this wallet, so the little one can't be born. Connect the wallet that owns it."
-                      : chainError === "birthPending"
+                      : chainError === "allowancePending"
                         ? lang === "zh"
-                          ? "出生已经发到 X Layer，还在确认。不会再发第二次：过一分钟再点“再试一次”，灵犀会把它认领回来；如果你先关了页面，下次打开时它也会自己回来。"
-                          : "The birth was sent to X Layer and isn't confirmed yet. Nothing will be sent twice: press Try again in a minute and Lingxi picks it up; if you close the page first, it comes home the next time you open the game."
-                        : chainError === "birthUnchecked"
+                          ? "出生费用的授权已经发到 X Layer，还没有确认。请不要再发一次：确认后这里会告诉你。"
+                          : "The allowance for the birth's fee was sent to X Layer and isn't confirmed yet. Don't send it again: this says so once it lands."
+                        : chainError === "allowanceDone"
                           ? lang === "zh"
-                            ? "出生之前已经发到 X Layer，现在暂时连不上它查看结果。没有再发新的：过一分钟再点“再试一次”，灵犀会把它认领回来。"
-                            : "The birth was sent to X Layer earlier, and X Layer can't be reached to check on it right now. Nothing new was sent: press Try again in a minute and Lingxi picks it up."
-                          : chainError === "noConsent"
-                            ? lang === "zh"
-                              ? "对方还没在链上签下同意（或者那只宠物已经换了主人），所以小宝宝没法在链上出生。"
-                              : "The other owner's consent isn't on chain (or their pet has changed hands), so the little one can't be born on chain."
-                            : chainError === "partnerNotOnChain"
+                            ? "授权已经确认，还没有扣 BEM，小宝宝也还没出生。点“再试一次”完成出生，会直接用这个授权。"
+                            : "The allowance is confirmed; no BEM was spent and the little one isn't born yet. Press Try again to finish the birth: it uses that allowance."
+                          : chainError === "sentPending" || chainError === "sentStill"
+                            ? t(chainError === "sentPending" ? "chain.sentPending" : "chain.sentStill")
+                            : chainError === "birthPending"
                               ? lang === "zh"
-                                ? "对方宠物的信息和 X Layer 上的不符，所以没有花任何东西。"
-                                : "Their pet's details don't match X Layer, so nothing was spent."
-                              : chainError === "cannotReceive"
-                                ? t("chain.cannotReceive")
-                                : chainError === "rejected"
+                                ? "出生已经发到 X Layer，还在确认。不会再发第二次：过一分钟再点“再试一次”，灵犀会把它认领回来；如果你先关了页面，下次打开时它也会自己回来。"
+                                : "The birth was sent to X Layer and isn't confirmed yet. Nothing will be sent twice: press Try again in a minute and Lingxi picks it up; if you close the page first, it comes home the next time you open the game."
+                              : chainError === "birthUnchecked"
+                                ? lang === "zh"
+                                  ? "出生之前已经发到 X Layer，现在暂时连不上它查看结果。没有再发新的：过一分钟再点“再试一次”，灵犀会把它认领回来。"
+                                  : "The birth was sent to X Layer earlier, and X Layer can't be reached to check on it right now. Nothing new was sent: press Try again in a minute and Lingxi picks it up."
+                                : chainError === "noConsent"
                                   ? lang === "zh"
-                                    ? "钱包里没有签名，所以小宝宝还没在链上出生，也没有花掉 BEM。如果钱包已经允许取用这笔出生费用，这个授权正好够这一次，会一直保留：点“再试一次”会直接用它。"
-                                    : "Nothing was signed, so the little one isn't born on chain yet and no BEM was spent. If your wallet had already allowed the fee, that allowance is for exactly this birth and stays: Try again uses it."
-                                  : chainError === "notEnoughBem"
+                                    ? "对方还没在链上签下同意（或者那只宠物已经换了主人），所以小宝宝没法在链上出生。"
+                                    : "The other owner's consent isn't on chain (or their pet has changed hands), so the little one can't be born on chain."
+                                  : chainError === "partnerNotOnChain"
                                     ? lang === "zh"
-                                      ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
-                                      : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
-                                    : lang === "zh"
-                                      ? zhText`链上出生没成功（${chainError}）。`
-                                      : `Being born on chain didn't work (${chainError}).`}
+                                      ? "对方宠物的信息和 X Layer 上的不符，所以没有花任何东西。"
+                                      : "Their pet's details don't match X Layer, so nothing was spent."
+                                    : chainError === "cannotReceive"
+                                      ? t("chain.cannotReceive")
+                                      : chainError === "rejected"
+                                        ? lang === "zh"
+                                          ? "钱包里没有签名，所以小宝宝还没在链上出生，也没有花掉 BEM。如果钱包已经允许取用这笔出生费用，这个授权正好够这一次，会一直保留：点“再试一次”会直接用它。"
+                                          : "Nothing was signed, so the little one isn't born on chain yet and no BEM was spent. If your wallet had already allowed the fee, that allowance is for exactly this birth and stays: Try again uses it."
+                                        : chainError === "notEnoughBem"
+                                          ? lang === "zh"
+                                            ? zhText`这个钱包在 X Layer 上的 BEM 不够付 ${fee !== null ? formatBem(fee) : ""} BEM 的出生费用。`
+                                            : `This wallet doesn't hold the ${fee !== null ? formatBem(fee) : ""} BEM for being born on chain.`
+                                          : lang === "zh"
+                                            ? zhText`链上出生没成功（${chainError}）。`
+                                            : `Being born on chain didn't work (${chainError}).`}
           </p>
         )}
         <div className="row">

@@ -50,6 +50,7 @@ import type { StoreApi } from "zustand";
 import type { ChainState } from "./chain";
 
 import { deployment as networkDeployment, publicClient } from "./network";
+import { followSent, following, withFollow } from "./sent";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
 
@@ -69,7 +70,11 @@ export function familyActions(
       try {
         const wallet = await connectWallet();
         set({ busy: "saving" });
-        await allowPartnerOnChain(publicClient, wallet, deployment, BigInt(r.petId), partnerOwner as Hex);
+        const dep = deployment;
+        await withFollow(
+          () => allowPartnerOnChain(publicClient, wallet, dep, BigInt(r.petId), partnerOwner as Hex),
+          following(set, "consent"),
+        );
         const c = { breeder: deployment.breeder, partner: partnerOwner as Address };
         const held = given[petKey(pet)] ?? [];
         if (!held.some((x) => sameConsent(x, c))) setGiven(petKey(pet), [...held, c]);
@@ -127,7 +132,10 @@ export function familyActions(
       try {
         const wallet = await connectWallet();
         set({ busy: "saving" });
-        await withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner);
+        await withFollow(
+          () => withdrawConsentOnChain(publicClient, wallet, c.breeder, BigInt(r.petId), c.partner),
+          following(set, "consent"),
+        );
         setGiven(
           petKey(pet),
           (given[petKey(pet)] ?? []).filter((x) => !sameConsent(x, c)),
@@ -244,9 +252,18 @@ export function familyActions(
         return { ok: true, memory, firstDay };
       } catch (e) {
         // sent and not yet confirmed: kept, and asked about when Welcome is pressed again (A48)
-        if (e instanceof StillPending) {
+        if (e instanceof StillPending && e.what === "breed") {
           set({ busy: "idle", error: "birthPending" });
           return { ok: false, reason: "birthPending" };
+        }
+        // HB8-18: the fee's allowance sent and not confirmed yet: said so and followed, the screen busy; the birth itself
+        // was not sent, so once the allowance lands Try again finishes it with no second allowance
+        if (e instanceof StillPending) {
+          set({ busy: "hatching", error: "allowancePending" });
+          const mined = await followSent(e.tx, "allowance");
+          const reason = mined?.status === "success" ? "allowanceDone" : mined ? "revertedOnChain" : "sentStill";
+          set({ busy: "idle", error: reason });
+          return { ok: false, reason };
         }
         const msg = firstLine(e);
         set({ busy: "idle", error: msg });

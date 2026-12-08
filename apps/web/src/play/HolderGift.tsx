@@ -28,6 +28,7 @@ import { OnPet } from "./FashionMarket";
 import { firstLine } from "../game/errorText";
 import { test1Lookup } from "../game/test1Lookup";
 import { zhText } from "../i18n/spaced";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const WAY_NAME: Record<GiftWay["label"], { en: string; zh: string }> = {
@@ -121,8 +122,11 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
       );
       play("success");
     } catch (e) {
-      play("error");
-      setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "gift"))) {
+        play("error");
+        setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));
+      }
     }
     setBusy(false);
   };

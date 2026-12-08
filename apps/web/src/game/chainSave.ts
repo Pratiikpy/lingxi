@@ -4,7 +4,7 @@
  */
 import { useBadges } from "./badges";
 import { isAddress, type Hex } from "viem";
-import { type Deployment, checkpointOnChain, setSitterOnChain } from "@lingxi/chain";
+import { type Deployment, checkpointOnChain, paidReceipt, setSitterOnChain } from "@lingxi/chain";
 import { AUTO_DAYS, AUTO_FUND, sessionAccount } from "./session";
 import { packState, stageOf } from "@lingxi/game";
 import { noteTally } from "./tally";
@@ -14,6 +14,7 @@ import { chainReason } from "./chainRefusals";
 import { connectWallet, autoWallet, accountOf } from "./chainHelpers";
 import type { StoreApi } from "zustand";
 import type { ChainState } from "./chain";
+import { following, withFollow } from "./sent";
 
 import { chain, deployment as networkDeployment, publicClient } from "./network";
 // a module constant of its own, so a check for it narrows it inside the closures below
@@ -41,14 +42,20 @@ export function saveActions(
           set({ busy: "idle", error: quiet ? null : "alreadySaved" });
           return;
         }
-        const tx = await checkpointOnChain(
-          publicClient,
-          wallet,
-          deployment,
-          BigInt(record.petId),
-          day,
-          packState(pet, stageOf(pet, gameNow())),
-          pet.logHash as Hex,
+        // HB8-18: a save sent and not confirmed yet is said so and followed, the panel busy, never told as failed
+        const dep = deployment;
+        const tx = await withFollow(
+          () =>
+            checkpointOnChain(
+              publicClient,
+              wallet,
+              dep,
+              BigInt(record.petId),
+              day,
+              packState(pet, stageOf(pet, gameNow())),
+              pet.logHash as Hex,
+            ),
+          following(set, "save", quiet),
         );
         const next = { ...(records[petKey(pet)] ?? record), lastDay: day, lastTx: tx, logLen: pet.pendingLog.length };
         store(pet, next);
@@ -72,7 +79,11 @@ export function saveActions(
         const now = Number((await publicClient.getBlock()).timestamp);
         // a little under the contract's 30-day limit, so the block that includes it is never past it
         const until = now + AUTO_DAYS * 86_400 - 600;
-        await setSitterOnChain(publicClient, wallet, deployment, BigInt(record.petId), key, BigInt(until));
+        const dep = deployment;
+        await withFollow(
+          () => setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), key, BigInt(until)),
+          following(set, "sitter"),
+        );
         const balance = await publicClient.getBalance({ address: key });
         if (balance < AUTO_FUND / 2n) {
           const tx = await wallet.sendTransaction({
@@ -81,7 +92,7 @@ export function saveActions(
             account: accountOf(wallet),
             chain,
           });
-          await publicClient.waitForTransactionReceipt({ hash: tx });
+          await paidReceipt(publicClient, tx, "fund");
         }
         store(pet, { ...record, autoUntil: until, sitter: undefined });
         set({ record: activeRecord(), busy: "idle" });
@@ -96,13 +107,18 @@ export function saveActions(
       try {
         const wallet = await connectWallet();
         set({ busy: "saving" });
-        await setSitterOnChain(
-          publicClient,
-          wallet,
-          deployment,
-          BigInt(record.petId),
-          "0x0000000000000000000000000000000000000000",
-          0n,
+        const dep = deployment;
+        await withFollow(
+          () =>
+            setSitterOnChain(
+              publicClient,
+              wallet,
+              dep,
+              BigInt(record.petId),
+              "0x0000000000000000000000000000000000000000",
+              0n,
+            ),
+          following(set, "sitter"),
         );
         store(pet, { ...record, autoUntil: undefined, sitter: undefined });
         set({ record: activeRecord(), busy: "idle" });
@@ -128,7 +144,11 @@ export function saveActions(
         set({ busy: "saving" });
         const now = Number((await publicClient.getBlock()).timestamp);
         const until = now + Math.round(days) * 86_400 - 600;
-        await setSitterOnChain(publicClient, wallet, deployment, BigInt(record.petId), who as Hex, BigInt(until));
+        const dep = deployment;
+        await withFollow(
+          () => setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), who as Hex, BigInt(until)),
+          following(set, "sitter"),
+        );
         store(pet, { ...record, autoUntil: undefined, sitter: { who, until } });
         set({ record: activeRecord(), busy: "idle" });
         return true;

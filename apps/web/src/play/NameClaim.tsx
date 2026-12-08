@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { type Pet, revealHidden } from "@lingxi/game";
 import { nameHolderOf, nameProblem, petRegistryAbi, readName, setNameOnChain } from "@lingxi/chain";
-import { type Key, useT } from "../i18n";
+import { type Key, useLang, useT } from "../i18n";
 import { connectWallet, deployment, publicClient, type ChainRecord } from "../game/chain";
 import { play } from "../game/sound";
 import { useWorld } from "../game/world";
 import { errorText } from "../game/errorText";
+import { whileSent } from "../game/sent";
 
 const PROBLEM: Record<string, Key> = {
   empty: "name.empty",
@@ -18,6 +19,7 @@ const PROBLEM: Record<string, Key> = {
 
 export function NameClaim({ pet, record }: { pet: Pet; record: ChainRecord }) {
   const t = useT();
+  const lang = useLang((s) => s.lang);
   const [onChain, setOnChain] = useState<string | null>(null);
   const [settled, setSettled] = useState<boolean | null>(null);
   const [name, setName] = useState(pet.name);
@@ -71,16 +73,19 @@ export function NameClaim({ pet, record }: { pet: Pet; record: ChainRecord }) {
       useWorld.getState().flag("named");
       play("success");
     } catch (e) {
-      const m = errorText(e);
-      setErr(
-        /NameTaken/.test(m)
-          ? t("name.taken", { id: "?" })
-          : /NotSettled/.test(m)
-            ? t("name.notSettled")
-            : /noWallet/.test(m)
-              ? t("chain.noWallet")
-              : t("chain.failed"),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setErr, lang === "zh" ? "zh" : "en", "name"))) {
+        const m = errorText(e);
+        setErr(
+          /NameTaken/.test(m)
+            ? t("name.taken", { id: "?" })
+            : /NotSettled/.test(m)
+              ? t("name.notSettled")
+              : /noWallet/.test(m)
+                ? t("chain.noWallet")
+                : t("chain.failed"),
+        );
+      }
     } finally {
       setBusy(false);
     }

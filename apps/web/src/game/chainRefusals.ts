@@ -7,6 +7,7 @@ import {
   refusesTokens,
   LineMismatchError,
   RevertedOnChain,
+  StillPending,
   revertName,
   founderRefusal,
 } from "@lingxi/chain";
@@ -32,6 +33,8 @@ export function chainReason(e: unknown): string {
   if (e instanceof LineMismatchError) return "notThisPet";
   // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
   if (e instanceof RevertedOnChain) return "revertedOnChain";
+  // sent and still not confirmed after it was followed: it may yet go through, so never "nothing changed" (HB8-18)
+  if (e instanceof StillPending) return "sentStill";
   // a founder egg's own refusal (plan 47 A3): the founder screens say it in their words (founderWords.ts)
   const founder = founderRefusal(e);
   if (founder) return `founder.${founder}`;

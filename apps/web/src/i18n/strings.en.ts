@@ -230,6 +230,12 @@ export const en = {
   "chain.rejected": "Nothing was signed, so nothing changed.",
   "chain.revertedOnChain":
     "It was sent, but X Layer turned it down: only its network fee was spent (well under a cent), and nothing else changed. Try again.",
+  "chain.sentPending":
+    "It was sent to X Layer and isn't confirmed yet. Don't send it again: Lingxi is watching it and goes on the moment it lands.",
+  "chain.sentStill":
+    "X Layer still hasn't confirmed it after ten minutes. It may yet go through: look in your wallet before sending it again.",
+  "chain.tapeStepDone":
+    "That step is confirmed on X Layer. Press it again to go on: what you already bought is counted, never paid for twice.",
   "chain.hatchPending":
     "The hatch was sent, but X Layer hasn't confirmed it yet. Lingxi keeps watching and takes it up the moment it lands; nothing will be sent twice.",
   "chain.hatchUnchecked":

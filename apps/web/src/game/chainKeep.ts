@@ -13,6 +13,7 @@ import {
   hatchOutcome,
   founderNumbers,
   type FounderDeployment,
+  paidReceipt,
 } from "@lingxi/chain";
 import { hatchFromEgg } from "./founderHatch";
 import { useLive } from "./live";
@@ -39,6 +40,7 @@ import type { StoreApi } from "zustand";
 import type { ChainState } from "./chain";
 
 import { chain, deployment as networkDeployment, publicClient, rpc } from "./network";
+import { following as followingSent, withFollow } from "./sent";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
 /** How often a hatch sent and not yet confirmed is asked about (P7a). */
@@ -205,13 +207,11 @@ export function keepActions(
           const r = await relayBrain(await signRelayRequest(key, "brain", record.petId, body));
           if (!r.ok) throw new Error(r.reason);
           set({ busy: "saving" });
-          await setBrainOnChain(
-            publicClient,
-            await sessionWallet(chain, rpc),
-            deployment,
-            BigInt(record.petId),
-            deployment.processor,
-            BigInt(r.brainId),
+          const signer = await sessionWallet(chain, rpc);
+          const dep = deployment;
+          await withFollow(
+            () => setBrainOnChain(publicClient, signer, dep, BigInt(record.petId), dep.processor, BigInt(r.brainId)),
+            followingSent(set, "brain"),
           );
           store(pet, { ...record, brains: { ...record.brains, [mind]: r.brainId }, brainKey: mind });
         }
@@ -237,7 +237,11 @@ export function keepActions(
           account: key,
         });
         const tx = await (await sessionWallet(chain, rpc)).writeContract(request);
-        const mined = await publicClient.waitForTransactionReceipt({ hash: tx });
+        // HB8-18: followed while the panel says it was sent, never told as failed while it may still land
+        const mined = await withFollow(() => paidReceipt(publicClient, tx, "move"), {
+          ...followingSent(set, "move"),
+          fromReceipt: (m) => m,
+        });
         if (mined.status !== "success") throw new Error("the move was turned down on chain");
         const { device: _device, ...rest } = r;
         store(pet, { ...rest, owner: to, lastTx: tx });
@@ -317,13 +321,10 @@ export function keepActions(
           );
           if (!r.ok) throw new Error(r.reason);
           set({ busy: "saving" });
-          await setBrainOnChain(
-            publicClient,
-            wallet,
-            deployment,
-            BigInt(record.petId),
-            deployment.processor,
-            BigInt(r.brainId),
+          const dep = deployment;
+          await withFollow(
+            () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, BigInt(r.brainId)),
+            followingSent(set, "brain"),
           );
           store(pet, { ...record, brains: { ...record.brains, [key]: r.brainId }, brainKey: key });
         }
@@ -331,10 +332,11 @@ export function keepActions(
       } catch (e) {
         // an address whose code refuses tokens is told so (A13), a contract's own reason is said (A19); a hatch that
         // landed before the failure stays shown as kept (A20); one sent and not yet confirmed is said so (A30)
-        if (e instanceof StillPending) follow(pet);
+        const hatchPending = e instanceof StillPending && e.what === "hatch";
+        if (hatchPending) follow(pet);
         set({
           busy: "idle",
-          error: e instanceof StillPending ? "hatchPending" : chainReason(e),
+          error: hatchPending ? "hatchPending" : chainReason(e),
           record: activeRecord(),
         });
       }

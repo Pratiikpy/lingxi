@@ -41,6 +41,7 @@ import "./extras.css";
 import { errorText } from "../game/errorText";
 import { zhText } from "../i18n/spaced";
 import { bemFailure } from "./bemFailure";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -125,32 +126,35 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
       setNote(await fn(w));
       play("success");
     } catch (e) {
-      play("error");
-      const m = errorText(e);
-      setNote(
-        m === "noWallet"
-          ? L(
-              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
-              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
-            )
-          : m === "notEnoughBem"
-            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
-            : m === "notOwner" || /NotPetOwner/.test(m)
-              ? L(
-                  `${pet.name} belongs to wallet ${short(record?.owner ?? "")}. Connect that wallet to colour its name.`,
-                  zhText`${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
-                )
-              : /\bFull\(\)/.test(m)
-                ? L("This wallet already has all three.", "这个钱包三份都已经有了。")
-                : /PriceMoved/.test(m)
-                  ? L(
-                      "The price changed a moment ago. Nothing was taken; look at the new price and try again.",
-                      "价格刚刚变了。没有扣任何东西，请看看新价格再试。",
-                    )
-                  : /User rejected|denied/i.test(m)
-                    ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
-                    : bemFailure(m, lang),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "extras"))) {
+        play("error");
+        const m = errorText(e);
+        setNote(
+          m === "noWallet"
+            ? L(
+                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+              )
+            : m === "notEnoughBem"
+              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+              : m === "notOwner" || /NotPetOwner/.test(m)
+                ? L(
+                    `${pet.name} belongs to wallet ${short(record?.owner ?? "")}. Connect that wallet to colour its name.`,
+                    zhText`${pet.name}属于钱包 ${short(record?.owner ?? "")}。请连接那个钱包来给名字上色。`,
+                  )
+                : /\bFull\(\)/.test(m)
+                  ? L("This wallet already has all three.", "这个钱包三份都已经有了。")
+                  : /PriceMoved/.test(m)
+                    ? L(
+                        "The price changed a moment ago. Nothing was taken; look at the new price and try again.",
+                        "价格刚刚变了。没有扣任何东西，请看看新价格再试。",
+                      )
+                    : /User rejected|denied/i.test(m)
+                      ? L("Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。")
+                      : bemFailure(m, lang),
+        );
+      }
     }
     setBusy(null);
     setStep("");

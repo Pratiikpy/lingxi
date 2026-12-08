@@ -40,6 +40,7 @@ import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { sitePage } from "@lingxi/chain/site";
 import { zhText } from "../i18n/spaced";
+import { whileSent } from "../game/sent";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -106,12 +107,15 @@ export function HomePanel({ pet }: { pet: Pet }) {
       setNote(L(`${pet.name} has a home of its own.`, zhText`${pet.name}有了自己的家。`));
       await load();
     } catch (e) {
-      play("error");
-      setNote(
-        e instanceof HomeError && e.code === "notHolder"
-          ? L("Only the wallet that holds the deed can open the home.", "只有持有房契的钱包才能开通这个家。")
-          : L("That didn't go through. Nothing was charged; try again.", "没有成功，也没有扣费，请再试一次。"),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home", () => load()))) {
+        play("error");
+        setNote(
+          e instanceof HomeError && e.code === "notHolder"
+            ? L("Only the wallet that holds the deed can open the home.", "只有持有房契的钱包才能开通这个家。")
+            : L("That didn't go through. Nothing was charged; try again.", "没有成功，也没有扣费，请再试一次。"),
+        );
+      }
     }
     setBusy(false);
   };
@@ -140,12 +144,15 @@ export function HomePanel({ pet }: { pet: Pet }) {
       );
       setKeep("");
     } catch (e) {
-      play("error");
-      setNote(
-        e instanceof HomeError && e.code === "notHolder"
-          ? L("Your wallet doesn't hold that circuit.", "你的钱包没有持有这个电路。")
-          : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
+        play("error");
+        setNote(
+          e instanceof HomeError && e.code === "notHolder"
+            ? L("Your wallet doesn't hold that circuit.", "你的钱包没有持有这个电路。")
+            : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
+        );
+      }
     }
     setBusy(false);
   };
@@ -310,15 +317,18 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
       setNote(L(`${pet.name}'s page is live at ${name}.`, zhText`${pet.name}的页面已上线：${name}。`));
       await read();
     } catch (e) {
-      play("error");
-      setNote(
-        errorText(e) === "noWallet"
-          ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
-          : L(
-              "That didn't go through. Only the deed's holder can write the home's page; try again.",
-              "没有成功。只有房契持有人能写这个家的页面，请再试一次。",
-            ),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home page", () => read()))) {
+        play("error");
+        setNote(
+          errorText(e) === "noWallet"
+            ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
+            : L(
+                "That didn't go through. Only the deed's holder can write the home's page; try again.",
+                "没有成功。只有房契持有人能写这个家的页面，请再试一次。",
+              ),
+        );
+      }
     }
     setBusy(false);
   };
@@ -384,12 +394,15 @@ function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
       play("success");
       await refresh(accountOf(w).address);
     } catch (e) {
-      play("error");
-      setNote(
-        e instanceof HomeError && e.code === "notHolder"
-          ? L("Only the deed's holder can move outfits in and out.", "只有房契持有人能把衣服放进去或拿出来。")
-          : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
+        play("error");
+        setNote(
+          e instanceof HomeError && e.code === "notHolder"
+            ? L("Only the deed's holder can move outfits in and out.", "只有房契持有人能把衣服放进去或拿出来。")
+            : L("That didn't go through. Try again.", "没有成功，请再试一次。"),
+        );
+      }
     }
     setBusy(null);
   };

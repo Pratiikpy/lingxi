@@ -23,6 +23,7 @@ import { type ChainRecord, autoStatus, mindKey, chainDay, petKey, records, store
 import { OFFICIAL_RPCS, chain, deployment as networkDeployment, publicClient, rpc } from "./network";
 import { chooseWallet } from "./wallets";
 import { API_BASE } from "./apiBase";
+import { withFollow } from "./sent";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
 
@@ -206,14 +207,20 @@ export async function saveFirstDay(wallet: WalletClient, record: ChainRecord, pe
   try {
     // counted the way PetRegistry counts days: from block time
     const day = chainDay(record, Number((await publicClient.getBlock()).timestamp) * 1000);
-    const tx = await checkpointOnChain(
-      publicClient,
-      wallet,
-      deployment,
-      BigInt(record.petId),
-      day,
-      packState(pet, stageOf(pet, gameNow())),
-      pet.logHash as Hex,
+    // HB8-18: a first day sent and not confirmed yet is followed before it is called unsaved, so Save never sends it twice
+    const dep = deployment;
+    const tx = await withFollow(
+      () =>
+        checkpointOnChain(
+          publicClient,
+          wallet,
+          dep,
+          BigInt(record.petId),
+          day,
+          packState(pet, stageOf(pet, gameNow())),
+          pet.logHash as Hex,
+        ),
+      { what: "save", onSent: () => {}, onConfirmed: () => {}, fromReceipt: (r) => r.transactionHash },
     );
     store(pet, { ...record, lastDay: day, lastTx: tx, logLen: pet.pendingLog.length });
     return true;

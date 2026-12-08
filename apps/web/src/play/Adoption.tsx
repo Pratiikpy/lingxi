@@ -33,6 +33,7 @@ import { now } from "../game/gameClock";
 import { errorText } from "../game/errorText";
 import { zhText } from "../i18n/spaced";
 import { bemFailure } from "./bemFailure";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -143,20 +144,23 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
       setNote(await fn());
       play("success");
     } catch (e) {
-      play("error");
-      const m = errorText(e);
-      setNote(
-        m === "noWallet"
-          ? L(
-              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
-              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
-            )
-          : m === "notEnoughBem"
-            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
-            : refusesTokens(e)
-              ? t("chain.cannotReceive")
-              : bemFailure(m, lang),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "adoption"))) {
+        play("error");
+        const m = errorText(e);
+        setNote(
+          m === "noWallet"
+            ? L(
+                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+              )
+            : m === "notEnoughBem"
+              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+              : refusesTokens(e)
+                ? t("chain.cannotReceive")
+                : bemFailure(m, lang),
+        );
+      }
     }
     setBusy(null);
   };
@@ -331,6 +335,7 @@ export function CentreCard({ pet }: { pet: Pet }) {
   const petId = atCentre(pet);
   const [state, setState] = useState<"idle" | "checking" | "waiting" | "unreachable">(petId ? "checking" : "idle");
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
   const settled = useCallback((r: Awaited<ReturnType<typeof checkCentre>>) => {
     if (r === "adopted" || r === "back") play("success");
     else setState(r);
@@ -393,11 +398,13 @@ export function CentreCard({ pet }: { pet: Pet }) {
           onClick={async () => {
             play("tap");
             setBusy(true);
+            setNote("");
             try {
               await withdrawFromCentre(pet);
               play("success");
-            } catch {
-              play("error");
+            } catch (e) {
+              // HB8-18: sent and not confirmed yet: said so and followed while the button stays busy
+              if (!(await whileSent(e, setNote, lang, "adoption", () => check()))) play("error");
             }
             setBusy(false);
           }}
@@ -405,6 +412,7 @@ export function CentreCard({ pet }: { pet: Pet }) {
           {busy ? L("Bringing it home…", "正在接回家……") : L("Bring it home", "接回家")}
         </button>
       </div>
+      {note && <p className="small">{note}</p>}
     </div>
   );
 }

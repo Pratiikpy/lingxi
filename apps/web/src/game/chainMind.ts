@@ -2,7 +2,7 @@
  * The chain store's actions for the pet's own mind on X Layer: taping it out with the player's wallet or through the
  * relayer, and its log (P7: out of chain.ts, which composes them).
  */
-import { type Deployment, quoteTapeout, setBrainOnChain, tapeOutYourself } from "@lingxi/chain";
+import { type Deployment, StillPending, quoteTapeout, setBrainOnChain, tapeOutYourself } from "@lingxi/chain";
 import { compileProgram, netlistBytes } from "@lingxi/brain";
 import { logSegments, petCard, ruleSkillIds } from "@lingxi/game";
 import { relayBrain, relayChild, relayInstinct, signRelayRequest } from "./api";
@@ -15,6 +15,7 @@ import type { StoreApi } from "zustand";
 import type { ChainState } from "./chain";
 
 import { deployment as networkDeployment, publicClient } from "./network";
+import { followSent, following, sentTx, withFollow } from "./sent";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
 
@@ -53,12 +54,29 @@ export function mindActions(
         const { brainId } = await tapeOutYourself(publicClient, wallet, deployment.processor, bytes, q, onStep);
         onStep("setBrain");
         set({ busy: "saving" });
-        await setBrainOnChain(publicClient, wallet, deployment, BigInt(record.petId), deployment.processor, brainId);
+        const dep = deployment;
+        await withFollow(
+          () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, brainId),
+          following(set, "brain"),
+        );
         const key = mindKey(pet.lessons, pet.instincts);
         store(pet, { ...record, brains: { ...(record.brains ?? {}), [key]: brainId.toString() }, brainKey: key });
         set({ record: activeRecord(), busy: "idle" });
         return true;
       } catch (e) {
+        // HB8-18: a tape-out step (an allowance, transistors, the tape-out) sent and not confirmed yet: said so and
+        // followed, the panel busy. Once it lands the next press goes on from there, quoted afresh, so nothing already
+        // bought is paid for twice
+        const tx = sentTx(e);
+        if (tx && !(e instanceof StillPending && e.what === "brain")) {
+          set({ busy: "taping", error: "sentPending" });
+          const mined = await followSent(tx, "tapeout");
+          set({
+            busy: "idle",
+            error: mined?.status === "success" ? "tapeStepDone" : mined ? "revertedOnChain" : "sentStill",
+          });
+          return false;
+        }
         set({ busy: "idle", error: chainReason(e) });
         return false;
       }
@@ -107,13 +125,10 @@ export function mindActions(
         }
         const wallet = await connectWallet();
         set({ busy: "saving" });
-        await setBrainOnChain(
-          publicClient,
-          wallet,
-          deployment,
-          BigInt(record.petId),
-          deployment.processor,
-          BigInt(brainId),
+        const dep = deployment;
+        await withFollow(
+          () => setBrainOnChain(publicClient, wallet, dep, BigInt(record.petId), dep.processor, BigInt(brainId)),
+          following(set, "brain"),
         );
         const next = { ...record, brains: { ...(record.brains ?? {}), [key]: brainId }, brainKey: key };
         store(pet, next);

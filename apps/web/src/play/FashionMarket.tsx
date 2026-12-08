@@ -40,6 +40,7 @@ import { errorText } from "../game/errorText";
 import { retiredOkbListings } from "../game/marketRetired";
 import { zhText } from "../i18n/spaced";
 import { bemFailure } from "./bemFailure";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -139,25 +140,28 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
       setNote(msg);
       play("success");
     } catch (e) {
-      play("error");
-      const m = errorText(e);
-      setNote(
-        m === "noWallet"
-          ? L(
-              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
-              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
-            )
-          : m === "listingRetired"
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
+        play("error");
+        const m = errorText(e);
+        setNote(
+          m === "noWallet"
             ? L(
-                "That listing is no longer for sale: the seller sold a copy through another one. Nothing was charged.",
-                "这份挂单已经不卖了：卖家通过另一份挂单卖出了一份。没有扣费。",
+                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
               )
-            : m === "not enough BEM"
-              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
-              : refusesTokens(e)
-                ? t("chain.cannotReceive")
-                : bemFailure(m, lang),
-      );
+            : m === "listingRetired"
+              ? L(
+                  "That listing is no longer for sale: the seller sold a copy through another one. Nothing was charged.",
+                  "这份挂单已经不卖了：卖家通过另一份挂单卖出了一份。没有扣费。",
+                )
+              : m === "not enough BEM"
+                ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+                : refusesTokens(e)
+                  ? t("chain.cannotReceive")
+                  : bemFailure(m, lang),
+        );
+      }
     }
     setBusy(null);
     setStep("");

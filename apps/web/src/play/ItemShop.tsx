@@ -45,6 +45,7 @@ import { errorText } from "../game/errorText";
 import { API_BASE } from "../game/apiBase";
 import { zhText } from "../i18n/spaced";
 import { bemFailure } from "./bemFailure";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const BASE = API_BASE;
@@ -129,30 +130,33 @@ export function ItemShopPanel() {
       setNote(msg);
       play("success");
     } catch (e) {
-      play("error");
-      const m = errorText(e);
-      setNote(
-        m === "noWallet"
-          ? L(
-              "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
-              "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
-            )
-          : m === "notEnoughBem"
-            ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
-            : m === "notComplete"
-              ? L(
-                  "That goal isn't finished yet. The keepsake opens when everyone together reaches it.",
-                  "这个目标还没完成。大家一起达成后才能领取纪念品。",
-                )
-              : refusesTokens(e)
-                ? t("chain.cannotReceive")
-                : m === "notContributor"
-                  ? L(
-                      "This wallet didn't add to that goal, so there is no keepsake for it.",
-                      "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
-                    )
-                  : bemFailure(m, lang),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "shop", () => read()))) {
+        play("error");
+        const m = errorText(e);
+        setNote(
+          m === "noWallet"
+            ? L(
+                "No wallet found in this browser. Open Lingxi in the OKX Wallet app, or a browser with a wallet.",
+                "这个浏览器里没有钱包。请在 OKX 钱包应用里打开灵犀，或用装了钱包的浏览器。",
+              )
+            : m === "notEnoughBem"
+              ? L("This wallet doesn't hold enough BEM on X Layer for that.", "这个钱包在 X Layer 上的 BEM 不够。")
+              : m === "notComplete"
+                ? L(
+                    "That goal isn't finished yet. The keepsake opens when everyone together reaches it.",
+                    "这个目标还没完成。大家一起达成后才能领取纪念品。",
+                  )
+                : refusesTokens(e)
+                  ? t("chain.cannotReceive")
+                  : m === "notContributor"
+                    ? L(
+                        "This wallet didn't add to that goal, so there is no keepsake for it.",
+                        "这个钱包没有为这个目标出过力，所以没有它的纪念品。",
+                      )
+                    : bemFailure(m, lang),
+        );
+      }
     }
     setBusy(null);
     setStep("");

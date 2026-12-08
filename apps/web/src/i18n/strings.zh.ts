@@ -229,6 +229,9 @@ export const zh: Record<Key, string> = {
   "chain.rejected": "没有签名，所以什么都没变。",
   "chain.revertedOnChain":
     "交易发出去了，但 X Layer 没有通过它：只花了网络手续费（不到一分钱），别的什么都没变。再试一次吧。",
+  "chain.sentPending": "已经发到 X Layer，还没有确认。请不要再发一次：灵犀在留意它，一确认就接着往下做。",
+  "chain.sentStill": "过了十分钟 X Layer 还没有确认。它仍可能成功：再发一次之前，请先在钱包里看看。",
+  "chain.tapeStepDone": "这一步已经在 X Layer 上确认了。再点一次接着做：已经买过的会算进去，不会付第二次。",
   "chain.hatchPending":
     "孵化已经发出去了，但 X Layer 还没有确认。灵犀会一直留意，一确认就自动认领回来；它不会再发第二次。",
   "chain.hatchUnchecked":

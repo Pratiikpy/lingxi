@@ -230,6 +230,12 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
                 ? "红包已经发到 X Layer，还在确认。确认后它的链接会出现在下面的“你发出的红包”里，不会重复发送。"
                 : 'Your packet was sent to X Layer and is still being confirmed. Its link appears under "Packets you sent" as soon as it is; nothing is sent twice.'}
             </p>
+          ) : error === "sentStill" ? (
+            <p className="small" role="status">
+              {lang === "zh"
+                ? "过了十分钟 X Layer 还没有确认。它仍可能成功：再发一次之前，请先在钱包里看看。"
+                : "X Layer still hasn't confirmed it after ten minutes. It may yet go through: look in your wallet before sending it again."}
+            </p>
           ) : error === "packetFailed" ? (
             <p className="err" role="alert">
               {lang === "zh"
@@ -395,6 +401,8 @@ export function PacketArrival() {
   const [stage, setStage] = useState<"idle" | "signing" | "claiming" | "luck" | "revealing" | "done" | "error">("idle");
   const [result, setResult] = useState<{ amount: bigint; best: boolean } | null>(null);
   const [reason, setReason] = useState<string | null>(null);
+  /** a collect under way, followed until X Layer confirms it: never pressed twice (HB8-18) */
+  const [collecting, setCollecting] = useState(false);
 
   useEffect(() => {
     const read = () => {
@@ -441,6 +449,19 @@ export function PacketArrival() {
     ],
     petUsed: ["This pet has already opened this red packet.", "这只宠物已经领过这个红包了。"],
     badKey: ["This link's key doesn't match the packet.", "这个链接的钥匙和红包对不上。"],
+    // HB8-18: a claim or reveal that was sent and confirmed later, or still not confirmed
+    confirmedOpenAgain: [
+      "X Layer has confirmed it. Open the link again to see your share: nothing is claimed twice.",
+      "X Layer 已经确认了。再打开一次链接就能看到你领到的：不会重复领取。",
+    ],
+    revertedOnChain: [
+      "It reached X Layer and was turned down there; only its network fee was spent.",
+      "它到了 X Layer，但在那里被拒绝了；只花了网络手续费。",
+    ],
+    sentStill: [
+      "X Layer still hasn't confirmed it after ten minutes. It may yet go through: open the link again later rather than sending again.",
+      "过了十分钟 X Layer 还没有确认。它仍可能成功：稍后再打开链接看看，不要重新发送。",
+    ],
     noWallet: [
       "Opening a share needs a wallet (OKX Wallet or any browser wallet).",
       "领红包需要一个钱包（OKX 钱包或任意浏览器钱包）。",
@@ -569,8 +590,11 @@ export function PacketArrival() {
               <button
                 type="button"
                 className="btn primary rp-open"
+                disabled={collecting}
                 onClick={async () => {
+                  setCollecting(true);
                   const got = await collectFn(link.id);
+                  setCollecting(false);
                   if (got !== null) {
                     play("success");
                     setOwed(0n);

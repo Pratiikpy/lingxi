@@ -41,6 +41,7 @@ import { Sprite } from "./Sprite";
 import { errorText, firstLine } from "../game/errorText";
 import { SWATCHES, inkLabel, wellLabel } from "./studioColours";
 import { zhText } from "../i18n/spaced";
+import { whileSent } from "../game/sent";
 
 type Lang = "en" | "zh";
 const SLOT_NAME: Record<Slot, { en: string; zh: string }> = {
@@ -204,11 +205,14 @@ export function StudioPanel({ pet }: { pet: Pet }) {
       );
       play("success");
     } catch (e) {
-      setNote(
-        errorText(e) === "noWallet"
-          ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
-          : L(`Publishing didn't go through: ${firstLine(e)}`, zhText`发布没有成功：${firstLine(e)}`),
-      );
+      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
+        setNote(
+          errorText(e) === "noWallet"
+            ? L("No wallet found in this browser.", "这个浏览器里没有钱包。")
+            : L(`Publishing didn't go through: ${firstLine(e)}`, zhText`发布没有成功：${firstLine(e)}`),
+        );
+      }
     }
     setBusy(false);
   };

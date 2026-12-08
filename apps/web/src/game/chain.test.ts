@@ -1432,6 +1432,27 @@ describe("the chain store: a family on chain", () => {
   const approvedBefore = (p: Page) => p.x.allowances.set(`${lower(OWNER)}:${lower(BREEDER)}`, 10n * OKB);
 
   // A48: a birth is kept the moment it is sent, so a slow receipt or a closed page never loses a child the chain made
+  it("a birth's fee allowance slow to confirm is followed and said so; once it lands Try again finishes the birth with no second allowance (HB8-18)", async () => {
+    const p = await open();
+    await kept(p);
+    const partner = partnerOnChain(p);
+    p.xl.node.holdReceipts = true;
+    const run = p.c().breed(p.pet(), partner, childOf(p.pet()));
+    for (let t = 0; t < 200_000; t += 1_000) await vi.advanceTimersByTimeAsync(1_000);
+    expect(p.c(), "said to be on its way, the screen busy").toMatchObject({
+      busy: "hatching",
+      error: "allowancePending",
+    });
+    p.xl.node.holdReceipts = false;
+    expect(await settle(run, 1_000, 60)).toEqual({ ok: false, reason: "allowanceDone" });
+    expect(mined(p, "approve")).toHaveLength(1);
+    expect(mined(p, "breed"), "the birth itself was not sent").toHaveLength(0);
+    const child = childOf(p.pet());
+    expect(await settle(p.c().breed(p.pet(), partner, child))).toMatchObject({ ok: true });
+    expect(mined(p, "approve"), "no second allowance").toHaveLength(1);
+    expect(mined(p, "breed")).toHaveLength(1);
+  });
+
   it("a birth whose receipt does not come in time says so, and welcoming again records that child with no second birth (A48)", async () => {
     const p = await open();
     await kept(p);
@@ -1620,5 +1641,78 @@ describe("the chain store: a family on chain", () => {
     expect(p.c()).toMatchObject({ busy: "idle", error: expect.stringMatching(/\S/) });
     expect(mined(p, "breed")).toEqual([]);
     expect(mined(p, "approve")).toEqual([]);
+  });
+});
+
+describe("the chain store: a write sent and not confirmed yet (HB8-18)", () => {
+  const lesson = { when: { event: [2] }, then: { want: 2, mood: 3 } };
+  /** Runs `p`'s fake time on until `done` says so or `ms` pass. */
+  const runFor = async (ms: number, done: () => boolean = () => false) => {
+    for (let t = 0; t < ms && !done(); t += 1_000) await vi.advanceTimersByTimeAsync(1_000);
+  };
+
+  it("a save X Layer is slow to confirm says it was sent, stays busy, and is saved once it lands, sent once", async () => {
+    const p = await open();
+    await kept(p);
+    p.xl.node.holdReceipts = true;
+    const saved = vi.fn();
+    const run = p.c().saveToday(p.pet(), saved);
+    await runFor(200_000);
+    expect(p.c(), "past the receipt's three minutes: said to be on its way, the panel still busy").toMatchObject({
+      busy: "saving",
+      error: "sentPending",
+    });
+    expect(panelSays("chain.sentPending")[0]).toMatch(/isn't confirmed yet/);
+    expect(saved).not.toHaveBeenCalled();
+    p.xl.node.holdReceipts = false;
+    await settle(run, 1_000, 60);
+    expect(p.c()).toMatchObject({ busy: "idle", error: null, record: { lastDay: 1 } });
+    expect(saved).toHaveBeenCalledTimes(1);
+    expect(mined(p, "checkpoint")).toHaveLength(1);
+  });
+
+  it("a save still not confirmed after the follow says so, never that nothing changed, and nothing is sent again", async () => {
+    const p = await open();
+    await kept(p);
+    p.xl.node.holdReceipts = true;
+    await settle(
+      p.c().saveToday(p.pet(), () => undefined),
+      1_000,
+      900,
+    );
+    expect(p.c()).toMatchObject({ busy: "idle", error: "sentStill", record: { lastDay: 0 } });
+    const [en, zh] = panelSays("chain.sentStill");
+    expect(en).toMatch(/still hasn't confirmed/);
+    expect(en).not.toMatch(/nothing changed|didn't go through/i);
+    expect(zh).toMatch(/还没有确认/);
+    expect(mined(p, "checkpoint")).toHaveLength(1);
+  });
+
+  it("a friend set to sit, slow to confirm, is said to be on its way and set once it lands", async () => {
+    const p = await open();
+    await kept(p);
+    p.xl.node.holdReceipts = true;
+    const run = p.c().sitWith(p.pet(), FRIEND, 3);
+    await runFor(200_000);
+    expect(p.c()).toMatchObject({ busy: "saving", error: "sentPending" });
+    p.xl.node.holdReceipts = false;
+    expect(await settle(run, 1_000, 60)).toBe(true);
+    expect(p.c()).toMatchObject({ busy: "idle", error: null, record: { sitter: { who: FRIEND } } });
+  });
+
+  it("a tape-out step slow to confirm is followed, and the next press goes on from it, quoted afresh", async () => {
+    const p = await open();
+    await kept(p);
+    p.useGame.getState().learn(lesson);
+    const q = await settle(p.c().quoteSelf(p.pet()));
+    p.xl.node.holdReceipts = true;
+    const run = p.c().selfTape(p.pet(), q!, () => undefined);
+    await runFor(200_000);
+    expect(p.c()).toMatchObject({ busy: "taping", error: "sentPending" });
+    p.xl.node.holdReceipts = false;
+    expect(await settle(run, 1_000, 60)).toBe(false);
+    expect(p.c()).toMatchObject({ busy: "idle", error: "tapeStepDone" });
+    expect(panelSays("chain.tapeStepDone")[0]).toMatch(/never paid for twice/);
+    expect(mined(p, "mint"), "the transistors bought once").toHaveLength(1);
   });
 });
