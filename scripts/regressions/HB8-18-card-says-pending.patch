@@ -1,0 +1,198 @@
+diff --git a/apps/web/src/game/founderProblem.ts b/apps/web/src/game/founderProblem.ts
+index a688120e..f29f2b2b 100644
+--- a/apps/web/src/game/founderProblem.ts
++++ b/apps/web/src/game/founderProblem.ts
+@@ -3,7 +3,7 @@
+  * `founderRefusal`), then the wallet's (none, the wrong network, a refused signature, too little OKB). Kept apart from
+  * founders.ts so the words can be checked without the game.
+  */
+-import { CancelledInWallet, type FounderRefusal, RevertedOnChain, StillPending, founderRefusal } from "@lingxi/chain";
++import { CancelledInWallet, type FounderRefusal, RevertedOnChain, founderRefusal } from "@lingxi/chain";
+ import { errorText } from "./errorText";
+ 
+ /** Every reason a founder screen gives for something that did not happen, chain refusals and wallet ones alike. */
+@@ -20,7 +20,6 @@ export type FounderProblem =
+   | "cannotReceive"
+   | "revertedOnChain"
+   | "cancelledInWallet"
+-  | "stillPending"
+   | "failed";
+ 
+ /** What went wrong, from whatever was thrown: the contract's own refusal first, then the wallet's. */
+@@ -31,8 +30,6 @@ export function founderProblem(e: unknown): FounderProblem {
+   if (e instanceof RevertedOnChain) return "revertedOnChain";
+   // cancelled in the wallet after it was signed: never bought, and said so (HB7-4)
+   if (e instanceof CancelledInWallet) return "cancelledInWallet";
+-  // sent and not confirmed yet: it may well have gone through, so never "nothing changed" (HB8-18)
+-  if (e instanceof StillPending) return "stillPending";
+   const m = errorText(e);
+   if (m === "noWallet" || m === "noAccount") return "noWallet";
+   if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";
+diff --git a/apps/web/src/game/founders.ts b/apps/web/src/game/founders.ts
+index f64c6f73..11c45c6d 100644
+--- a/apps/web/src/game/founders.ts
++++ b/apps/web/src/game/founders.ts
+@@ -18,9 +18,7 @@ import {
+   eggsHeldBy,
+   founderReadiness,
+   founderNftBuyer,
+-  eggsBoughtFrom,
+   founderNumbers,
+-  paidReceipt,
+   readFounderSale,
+ } from "@lingxi/chain";
+ import type { Pet } from "@lingxi/game";
+@@ -246,29 +244,6 @@ export async function buyEggs(
+   return { tx: out.tx, eggs: out.eggs.map(Number), wallet: who.toLowerCase(), holder: way?.label ?? null };
+ }
+ 
+-/** How long a purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+-const FOLLOW_MS = 10 * 60_000;
+-
+-/**
+- * A purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: the eggs it bought,
+- * or null when it was turned down or still not confirmed. Either way the counts and the wallet's eggs are read again,
+- * so the card shows what X Layer holds.
+- */
+-export async function followPurchase(tx: string): Promise<number[] | null> {
+-  const d = founderDeployment();
+-  if (!d?.founderEggs) return null;
+-  try {
+-    const r = await paidReceipt(publicClient, tx as `0x${string}`, "purchase", { waitMs: FOLLOW_MS });
+-    return eggsBoughtFrom(r, d.founderEggs).map(Number);
+-  } catch {
+-    return null;
+-  } finally {
+-    void readSale();
+-    const who = useFounders.getState().wallet;
+-    if (who) void readEggs(who);
+-  }
+-}
+-
+ /** Put a founder number read from X Layer on a pet's record (0 takes it off), and show it everywhere at once. */
+ function markRecord(pet: Pick<Pet, "bornAt">, rec: ChainRecord, n: number): void {
+   const { founder: _was, ...rest } = rec;
+diff --git a/apps/web/src/game/paidProblem.ts b/apps/web/src/game/paidProblem.ts
+index 859661aa..3ede7716 100644
+--- a/apps/web/src/game/paidProblem.ts
++++ b/apps/web/src/game/paidProblem.ts
+@@ -8,7 +8,6 @@ import {
+   type KeepsakeRefusal,
+   type PassRefusal,
+   RevertedOnChain,
+-  StillPending,
+   keepsakeRefusal,
+   passRefusal,
+ } from "@lingxi/chain";
+@@ -29,7 +28,6 @@ export type PaidProblem =
+   | "cannotReceive"
+   | "revertedOnChain"
+   | "cancelledInWallet"
+-  | "stillPending"
+   | "failed";
+ 
+ const OWN = ["unread", "badAddress", "deviceKept", "otherWallet", "cannotReceive"] as const;
+@@ -39,8 +37,6 @@ function walletProblem(e: unknown): PaidProblem {
+   if (e instanceof RevertedOnChain) return "revertedOnChain";
+   // cancelled in the wallet after it was signed: never bought, and said so (HB7-4)
+   if (e instanceof CancelledInWallet) return "cancelledInWallet";
+-  // sent and not confirmed yet: it may well have gone through, so never "nothing changed" (HB8-18)
+-  if (e instanceof StillPending) return "stillPending";
+   const m = errorText(e);
+   if (m === "noWallet" || m === "noAccount") return "noWallet";
+   if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";
+diff --git a/apps/web/src/play/founders/FounderEggCard.tsx b/apps/web/src/play/founders/FounderEggCard.tsx
+index 5a3b4639..86a84e30 100644
+--- a/apps/web/src/play/founders/FounderEggCard.tsx
++++ b/apps/web/src/play/founders/FounderEggCard.tsx
+@@ -14,16 +14,7 @@ import { play } from "../../game/sound";
+ import { explorerTx } from "../../game/network";
+ import { inTelegram, openInBrowser } from "../../game/telegram";
+ import { walletNeeded } from "../../game/move";
+-import {
+-  buyEggs,
+-  checkWallet,
+-  followPurchase,
+-  founderProblem,
+-  foundersOn,
+-  readEggs,
+-  readSale,
+-  useFounders,
+-} from "../../game/founders";
++import { buyEggs, checkWallet, founderProblem, foundersOn, readEggs, readSale, useFounders } from "../../game/founders";
+ import { Sprite } from "../Sprite";
+ import { problemText } from "./founderWords";
+ import "./founders.css";
+@@ -151,32 +142,21 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
+         ),
+       );
+       play("success");
+-      setNote({ ok: true, tx: out.tx, text: boughtText(out.eggs, !!out.holder) });
++      setNote({
++        ok: true,
++        tx: out.tx,
++        text: L(
++          `Founder egg${out.eggs.length > 1 ? "s" : ""} ${out.eggs.map((n) => `#${n}`).join(" and ")} ${out.eggs.length > 1 ? "are" : "is"} yours${out.holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
++          zhText`创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
++        ),
++      });
+     } catch (e) {
+-      const problem = founderProblem(e);
+-      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+-        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no second
+-        // Buy) while it is followed; once X Layer confirms it the card says what was bought
+-        setNote({ ok: true, tx: e.tx, text: problemText("stillPending", lang) });
+-        setStep("");
+-        const eggs = await followPurchase(e.tx);
+-        if (eggs?.length) {
+-          play("success");
+-          setNote({ ok: true, tx: e.tx, text: boughtText(eggs, sale.phase === "holders") });
+-        }
+-      } else {
+-        play("error");
+-        setNote({ ok: false, text: problemText(problem, lang) });
+-      }
++      play("error");
++      setNote({ ok: false, text: problemText(founderProblem(e), lang) });
+     }
+     setBusy(null);
+     setStep("");
+   };
+-  const boughtText = (eggs: number[], holder: boolean) =>
+-    L(
+-      `Founder egg${eggs.length > 1 ? "s" : ""} ${eggs.map((n) => `#${n}`).join(" and ")} ${eggs.length > 1 ? "are" : "is"} yours${holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
+-      zhText`创始蛋 ${eggs.map((n) => `#${n}`).join("、")} 是你的了${holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
+-    );
+ 
+   const phaseLine = !sale
+     ? null
+diff --git a/apps/web/src/play/founders/founderWords.ts b/apps/web/src/play/founders/founderWords.ts
+index b30ba757..791d3f98 100644
+--- a/apps/web/src/play/founders/founderWords.ts
++++ b/apps/web/src/play/founders/founderWords.ts
+@@ -26,10 +26,6 @@ const WORDS: Words = {
+     "这个钱包收不了它：它的地址运行着会拒收代币的代码（智能账户的设置）。没有扣任何东西。请换一个普通钱包地址，或能接收 NFT 的智能账户。",
+   ],
+   rejected: ["Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。"],
+-  stillPending: [
+-    "It was sent to X Layer and isn't confirmed yet. Don't pay again: the eggs show here once X Layer confirms it.",
+-    "已经发到 X Layer，还没有确认。请不要再付一次：X Layer 确认后蛋会显示在这里。",
+-  ],
+   cancelledInWallet: [
+     "It was cancelled in your wallet before X Layer took it, so nothing was bought; only the cancel's small network fee was spent.",
+     "它在钱包里被取消了，X Layer 没有收到，所以什么都没买；只花掉了取消用的一点网络费。",
+diff --git a/apps/web/src/play/passes/paidWords.ts b/apps/web/src/play/passes/paidWords.ts
+index d358baf0..93a9a5d5 100644
+--- a/apps/web/src/play/passes/paidWords.ts
++++ b/apps/web/src/play/passes/paidWords.ts
+@@ -26,10 +26,6 @@ const WORDS: Words = {
+     "这个钱包收不了它：它的地址运行着会拒收代币的代码（智能账户的设置）。没有扣任何东西。请换一个普通钱包地址，或能接收 NFT 的智能账户。",
+   ],
+   rejected: ["Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。"],
+-  stillPending: [
+-    "It was sent to X Layer and isn't confirmed yet. Don't pay again: it shows here once X Layer confirms it.",
+-    "已经发到 X Layer，还没有确认。请不要再付一次：X Layer 确认后它会显示在这里。",
+-  ],
+   cancelledInWallet: [
+     "It was cancelled in your wallet before X Layer took it, so nothing was bought; only the cancel's small network fee was spent.",
+     "它在钱包里被取消了，X Layer 没有收到，所以什么都没买；只花掉了取消用的一点网络费。",

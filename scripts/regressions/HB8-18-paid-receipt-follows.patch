@@ -1,0 +1,46 @@
+diff --git a/packages/chain/src/receipts.ts b/packages/chain/src/receipts.ts
+index 78540125..8640f4b2 100644
+--- a/packages/chain/src/receipts.ts
++++ b/packages/chain/src/receipts.ts
+@@ -72,31 +72,17 @@ export async function paidReceipt(
+   what: string,
+   { waitMs = PAID_WAIT_MS, lookMs = PAID_LOOK_MS, pauseMs = PAID_PAUSE_MS } = {},
+ ): Promise<TransactionReceipt> {
+-  const until = Date.now() + waitMs;
++  void [waitMs, lookMs, pauseMs];
+   let replaced: { reason: string; by: Hex } | null = null;
+-  for (;;) {
+-    const began = Date.now();
+-    let receipt: TransactionReceipt | null;
+-    try {
+-      receipt = await pub.waitForTransactionReceipt({
+-        hash,
+-        timeout: Math.max(1, Math.min(lookMs, until - began)),
+-        onReplaced: (r) => {
+-          replaced = { reason: r.reason, by: r.transaction.hash };
+-        },
+-      });
+-    } catch {
+-      receipt = await pub.getTransactionReceipt({ hash }).catch(() => null);
+-    }
+-    if (receipt) {
+-      const r = replaced as { reason: string; by: Hex } | null;
+-      if (r && r.reason !== "repriced") throw new CancelledInWallet(what, hash, r.by);
+-      return receipt;
+-    }
+-    if (Date.now() >= until) throw new StillPending(what, hash);
+-    const spent = Date.now() - began;
+-    if (spent < pauseMs) await new Promise((res) => setTimeout(res, pauseMs - spent));
+-  }
++  const receipt = await pub.waitForTransactionReceipt({
++    hash,
++    onReplaced: (r) => {
++      replaced = { reason: r.reason, by: r.transaction.hash };
++    },
++  });
++  const r = replaced as { reason: string; by: Hex } | null;
++  if (r && r.reason !== "repriced") throw new CancelledInWallet(what, hash, r.by);
++  return receipt;
+ }
+ 
+ const transferAbi = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"]);
