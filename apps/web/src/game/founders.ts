@@ -19,6 +19,7 @@ import {
   founderReadiness,
   founderNftBuyer,
   eggsBoughtFrom,
+  founderFrom,
   founderNumbers,
   paidReceipt,
   readFounderSale,
@@ -311,6 +312,27 @@ export async function refreshNumber(pet: Pet): Promise<number> {
   const n = (await founderNumbers(publicClient, d, [BigInt(r.petId)]))[r.petId] ?? 0;
   markRecord(pet, records[petKey(pet)] ?? r, n);
   return n;
+}
+
+/**
+ * A crown sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: the pet's founder
+ * number, or null when it was turned down or still not confirmed. The pet's number, the wallet's eggs and the sale are
+ * read again either way.
+ */
+export async function followCrown(pet: Pet, tx: string): Promise<number | null> {
+  const d = founderDeployment();
+  if (!d?.founderEggs) return null;
+  try {
+    founderFrom(await paidReceipt(publicClient, tx as `0x${string}`, "crown", { waitMs: FOLLOW_MS }), d.founderEggs);
+    const n = await refreshNumber(pet);
+    return n > 0 ? n : null;
+  } catch {
+    return null;
+  } finally {
+    const who = useFounders.getState().wallet;
+    if (who) void readEggs(who);
+    void readSale();
+  }
 }
 
 /**

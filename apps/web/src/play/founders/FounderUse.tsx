@@ -18,6 +18,7 @@ import {
   checkWallet,
   crown,
   eggToUse,
+  followCrown,
   founderProblem,
   knownWallets,
   readEggs,
@@ -281,8 +282,28 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
         text: L(`${pet.name} is founder #${use.egg} now.`, zhText`${pet.name}现在是创始 #${use.egg} 了。`),
       });
     } catch (e) {
-      play("error");
-      setNote({ ok: false, text: problemText(founderProblem(e), lang) });
+      const problem = founderProblem(e);
+      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+        // HB8-18: sent and not confirmed yet. Said so, and the mark stays under way (no second press) while it is
+        // followed; once X Layer confirms it the row says the pet's number
+        setAsking(false);
+        setStep("");
+        setNote({
+          ok: true,
+          text: L(
+            "It was sent to X Layer and isn't confirmed yet. Don't send it again: the mark shows here once X Layer confirms it.",
+            "已经发到 X Layer，还没有确认。请不要再发一次：X Layer 确认后印记会显示在这里。",
+          ),
+        });
+        const n = await followCrown(pet, e.tx);
+        if (n !== null) {
+          play("success");
+          setNote({ ok: true, text: L(`${pet.name} is founder #${n} now.`, zhText`${pet.name}现在是创始 #${n} 了。`) });
+        }
+      } else {
+        play("error");
+        setNote({ ok: false, text: problemText(problem, lang) });
+      }
     }
     setAsking(false);
     setBusy(false);
