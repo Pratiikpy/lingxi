@@ -26,13 +26,23 @@ const SLOWED = { ...process.env, LINGXI_SLOW_TESTS: "5" };
 
 const rows: Array<{ part: string; lines: number; branches: number; ok: boolean }> = [];
 
-/** Reads the totals vitest wrote (`json-summary`) after a run in `dir`. */
-const totals = (dir: string) =>
-  (
-    JSON.parse(readFileSync(join(dir, "coverage/coverage-summary.json"), "utf8")) as {
-      total: { lines: { pct: number }; branches: { pct: number } };
-    }
-  ).total;
+/**
+ * Reads the totals vitest wrote (`json-summary`) after a run in `dir`. A run whose tests failed writes none: then the
+ * part is measured as 0, and its row fails with the rest still measured, instead of the script stopping on a missing
+ * file (CI 48046709635 stopped there and printed no table).
+ */
+const totals = (dir: string) => {
+  try {
+    return (
+      JSON.parse(readFileSync(join(dir, "coverage/coverage-summary.json"), "utf8")) as {
+        total: { lines: { pct: number }; branches: { pct: number } };
+      }
+    ).total;
+  } catch {
+    // no summary: the run failed before writing one, which its row says (ok false) and vitest printed above
+    return { lines: { pct: 0 }, branches: { pct: 0 } };
+  }
+};
 
 for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
   const run = spawnSync(process.execPath, [vitest, "run", "--coverage"], {

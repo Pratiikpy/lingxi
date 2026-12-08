@@ -387,6 +387,23 @@ afterEach(() => {
   leave();
 });
 
+/**
+ * Waits until `done`, a game second at a time, for at most `seconds` of the game's clock and 30 s of the runner's. HB9-10: a
+ * fixed count of fake seconds passed in an instant on a fast machine and also on a slow one, where viem's own polling of
+ * a receipt had not had its turn yet, so the same hatch was kept on one runner and not on another (CI 48046709635).
+ */
+async function until(done: () => boolean, seconds: number): Promise<void> {
+  for (let i = 0; i < seconds && !done(); i++) await vi.advanceTimersByTimeAsync(1_000);
+  if (done()) return;
+  await vi.waitFor(
+    async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+      if (!done()) throw new Error("not yet");
+    },
+    { timeout: 30_000, interval: 50 },
+  );
+}
+
 describe("keeping a pet on X Layer with no wallet (H4)", () => {
   it("the server says whether it keeps pets for free, and the game asks it", async () => {
     const on = await open({ wallet: false, sponsor: { on: true } });
@@ -679,7 +696,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     const asked = p.wallet.asked.length;
     // the hatch lands while the player does nothing
     p.xl.node.holdReceipts = false;
-    for (let i = 0; i < 40 && !p.c().record; i++) await vi.advanceTimersByTimeAsync(1_000);
+    await until(() => !!p.c().record, 40);
     expect(p.c(), "kept, and the pending line gone").toMatchObject({
       busy: "idle",
       error: null,
@@ -705,7 +722,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     const { useChain } = await import("./chain");
     expect(useChain.getState().record, "not kept yet as the visit opens").toBeNull();
     useChain.getState().finishHatches();
-    for (let i = 0; i < 60 && !useChain.getState().record; i++) await vi.advanceTimersByTimeAsync(1_000);
+    await until(() => !!useChain.getState().record, 60);
     expect(useChain.getState().record, "kept on the visit itself, with no press").toMatchObject({ petId: "41" });
     expect(mined(p, "hatch"), "one hatch").toHaveLength(1);
     expect(p.wallet.asked.slice(asked), "the wallet is not asked for anything").toEqual([]);
@@ -720,7 +737,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     p.xl.node.receiptDelayMs = 40_000;
     p.x.rules.petReads = 0;
     p.xl.node.holdReceipts = false;
-    for (let i = 0; i < 180 && !p.c().record; i++) await vi.advanceTimersByTimeAsync(1_000);
+    await until(() => !!p.c().record, 180);
     // every question asked meanwhile has its answer by now
     await vi.advanceTimersByTimeAsync(60_000);
     expect(p.x.rules.petReads, "the hatch is taken up once: its pet read back from X Layer once").toBe(1);
