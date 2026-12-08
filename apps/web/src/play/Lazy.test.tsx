@@ -127,6 +127,23 @@ describe("warming the deferred code (P3)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("goes on through the queue on a page that is never idle, a module every WARM_IDLE_MS at the most (HB9-9)", async () => {
+    vi.useFakeTimers();
+    // a page always drawing: an idle callback only ever runs when its timeout is reached
+    vi.stubGlobal("requestIdleCallback", (f: () => void, o?: { timeout?: number }) => setTimeout(f, o?.timeout ?? 0));
+    const { deferred, warmDeferred } = await fresh();
+    const { WARM_IDLE_MS } = await import("../game/warm");
+    const loads = Array.from({ length: 10 }, () => vi.fn(async () => () => null));
+    for (const l of loads) deferred(l);
+    const stop = warmDeferred();
+    window.dispatchEvent(new Event("pointerdown"));
+    await vi.advanceTimersByTimeAsync(10 * WARM_IDLE_MS + 50);
+    expect(loads.filter((l) => l.mock.calls.length === 1)).toHaveLength(10);
+    expect(WARM_IDLE_MS, "ten modules in a few seconds, not twenty").toBeLessThanOrEqual(500);
+    stop();
+    vi.unstubAllGlobals();
+  });
+
   it("does nothing once stopped, and a load that fails does not stop the rest", async () => {
     vi.useFakeTimers();
     idleNow();

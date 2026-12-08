@@ -26,6 +26,15 @@ export function warmLater(load: () => Promise<unknown>, { first = false }: { fir
 export const WARM_AFTER_MS = 2000;
 
 /**
+ * HB9-9: the longest the warm-up waits for an idle moment before fetching the next module anyway. A game that is always
+ * drawing something is never idle, so each module waited out the whole timeout: at 2 s a module, the forty-odd in the
+ * queue took over a minute, and on CI the quest book, pressed about a minute in, still showed "One moment, getting it
+ * ready" for 291 ms. At 300 ms the queue is done in about twelve seconds on a page that never rests, and a page that
+ * does rest still fetches in its idle moments.
+ */
+export const WARM_IDLE_MS = 300;
+
+/**
  * Fetches everything registered with warmLater, one at a time in idle moments, once the game has been up a while or the
  * player first touches it, so a tap or a first read of X Layer later finds its code here even on a slow phone. Returns a
  * stop function.
@@ -34,7 +43,7 @@ export function warmDeferred(): () => void {
   let stopped = false;
   let started = false;
   const idle = (f: () => void) =>
-    "requestIdleCallback" in window ? requestIdleCallback(() => f(), { timeout: 2000 }) : setTimeout(f, 50);
+    "requestIdleCallback" in window ? requestIdleCallback(() => f(), { timeout: WARM_IDLE_MS }) : setTimeout(f, 50);
   const next = () => {
     if (stopped) return;
     const load = soon.shift() ?? waiting.shift();
