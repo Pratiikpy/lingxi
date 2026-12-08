@@ -24,6 +24,16 @@ import { type Moment, MomentRecorder } from "../helpers/frames";
 
 /** a press answered later than this, at normal speed, fails (T17) */
 const PRESS_MS = 100;
+/**
+ * HB9-7: and later than this many of the page's own frames. Event Timing's duration runs to the next frame painted, so
+ * it is counted in the device's frames: 100 ms is six frames on a 60 Hz phone, but a CI runner drawing without a GPU
+ * paints about one frame in 39 ms, and the same build passed and failed there by runner (bisect of 2026-12-08: 57ade66a
+ * failed at 152 ms, two later commits passed). Four frames is stricter than 100 ms on a phone, so the bar is the larger
+ * of the two: 100 ms where frames are fast, four frames where the machine paints slowly.
+ */
+const PRESS_FRAMES = 4;
+/** the game's own handling of a press on the main thread, ms: it does not depend on painting, so it holds everywhere */
+const PRESS_WORK_MS = 50;
 const OUT = join(__dirname, "..", "..", "test-results-transitions", "moments");
 
 let site = "";
@@ -89,9 +99,17 @@ function problems(m: Moment, look: TLook, o: { freshLoad?: boolean } = {}): stri
     .filter((f) => ALWAYS.includes(f.kind) || (!look.slow && AT_NORMAL_SPEED.includes(f.kind)))
     .filter((f) => !(o.freshLoad && f.kind === "half-drawn"))
     .map((f) => `${f.kind} at ${Math.round(f.at)} ms: ${f.what.slice(0, 200)}`);
-  if (!look.slow)
-    for (const p of m.pressPaint ?? [])
-      if (p.ms > PRESS_MS) out.push(`press on ${p.what} (${p.name}) answered in ${p.ms} ms, over ${PRESS_MS}`);
+  if (!look.slow) {
+    const limit = Math.max(PRESS_MS, Math.round(PRESS_FRAMES * (m.frameMs ?? 0)));
+    for (const p of m.pressPaint ?? []) {
+      if (p.ms > limit)
+        out.push(
+          `press on ${p.what} (${p.name}) answered in ${p.ms} ms, over ${limit} (${PRESS_MS} ms or ${PRESS_FRAMES} frames of ${m.frameMs?.toFixed(1)} ms)`,
+        );
+      if (p.work > PRESS_WORK_MS)
+        out.push(`press on ${p.what} (${p.name}) took ${p.work} ms of the game's own work, over ${PRESS_WORK_MS}`);
+    }
+  }
   return out;
 }
 

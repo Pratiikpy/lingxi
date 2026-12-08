@@ -28,7 +28,12 @@ export interface Moment {
   /** the largest gap between two screencast frames, ms */
   maxGap: number;
   /** each press as the browser timed it (Event Timing): from the input to the next frame painted after it, ms */
-  pressPaint?: Array<{ what: string; name: string; ms: number }>;
+  pressPaint?: Array<{ what: string; name: string; ms: number; work: number }>;
+  /**
+   * the page's own frame interval in this moment, ms: the median gap between the probe's animation frames (16.7 on a
+   * 60 Hz phone, about 39 on a CI runner drawing without a GPU)
+   */
+  frameMs?: number;
   flags: Flag[];
   dir: string;
 }
@@ -497,12 +502,21 @@ export class MomentRecorder {
     }
     const gaps = named.slice(1).map((f, i) => f.ms - named[i]!.ms);
     const seconds = named.length > 1 ? (named.at(-1)!.ms - named[0]!.ms) / 1000 : 0;
-    const events = ((probe as unknown as { events?: Array<{ name: string; dur: number; what: string }> })?.events ?? [])
+    const events = (
+      (probe as unknown as { events?: Array<{ name: string; dur: number; what: string; work?: number }> })?.events ?? []
+    )
       .filter((e) => e.name === "click" || e.name === "pointerdown" || e.name === "keydown")
-      .map((e) => ({ what: e.what, name: e.name, ms: e.dur }));
+      .map((e) => ({ what: e.what, name: e.name, ms: e.dur, work: e.work ?? 0 }));
+    const ticks = (probe?.frames ?? []).map((f) => f.t);
+    const steps = ticks
+      .slice(1)
+      .map((t, i) => t - ticks[i]!)
+      .sort((a, b) => a - b);
+    const frameMs = steps.length ? steps[Math.floor(steps.length / 2)]! : undefined;
     const out: Moment = {
       name: this.name,
       pressPaint: events,
+      frameMs,
       frames: named.length,
       seconds: Math.round(seconds * 10) / 10,
       fps: seconds ? Math.round((named.length / seconds) * 10) / 10 : 0,
