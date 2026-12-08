@@ -19,7 +19,7 @@ import {
   parseEventLogs,
 } from "viem";
 import { breederAbi } from "./breederAbi";
-import { RECEIPT_TIMEOUT_MS, StillPending, readPet, sentState } from "./registry";
+import { RECEIPT_TIMEOUT_MS, readPet, sentState } from "./registry";
 import { breederV2Abi } from "./breederV2Abi";
 
 /** The breeder's ABI plus the BEM token's own errors, so a payment refusal is named, not shown as a raw selector. */
@@ -31,7 +31,7 @@ const breedWithTokenErrors = [
   ]),
 ] as const;
 import type { Deployment } from "./registry";
-import { RevertedOnChain } from "./receipts";
+import { RevertedOnChain, StillPending } from "./receipts";
 
 export async function allowPartnerOnChain(
   pub: PublicClient,

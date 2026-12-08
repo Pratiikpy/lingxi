@@ -16,7 +16,7 @@ import {
 } from "viem";
 import { LOOK_LINES } from "./look";
 import { petLookAbi } from "./lookAbi";
-import { hatchedPetIdFrom, RevertedOnChain } from "./receipts";
+import { hatchedPetIdFrom, RevertedOnChain, StillPending } from "./receipts";
 import { petRegistryAbi } from "./registryAbi";
 import { processorAbi } from "./tapeout";
 import { type Circuit, REF, decode, hexToBytes, load, refKey } from "@lingxi/brain";
@@ -171,17 +171,6 @@ const lineName = (i: number) => LOOK_LINES[i] ?? `line ${i}`;
 
 /** How long a hatch waits for X Layer to confirm it before the game says it is still waiting (A30). */
 export const RECEIPT_TIMEOUT_MS = 120_000;
-
-/** A write sent but not confirmed in time (A30): it may still land, so the game must not send it again. */
-export class StillPending extends Error {
-  constructor(
-    readonly what: string,
-    readonly tx: Hex,
-  ) {
-    super(`${what} sent, not yet confirmed`);
-    this.name = "StillPending";
-  }
-}
 
 /**
  * A sent transaction as the chain says it is (A82): its receipt once mined; "pending" while the node knows it but has
