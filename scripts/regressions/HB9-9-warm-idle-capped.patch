@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/game/warm.ts b/apps/web/src/game/warm.ts
+index e9a245ce..6e4955db 100644
+--- a/apps/web/src/game/warm.ts
++++ b/apps/web/src/game/warm.ts
+@@ -32,7 +32,7 @@ export const WARM_AFTER_MS = 2000;
+  * ready" for 291 ms. At 300 ms the queue is done in about twelve seconds on a page that never rests, and a page that
+  * does rest still fetches in its idle moments.
+  */
+-export const WARM_IDLE_MS = 300;
++export const WARM_IDLE_MS = 2000;
+ 
+ /**
+  * Fetches everything registered with warmLater, one at a time in idle moments, once the game has been up a while or the
