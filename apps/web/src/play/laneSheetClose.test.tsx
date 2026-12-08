@@ -18,6 +18,19 @@ const frame = () =>
     await vi.advanceTimersByTimeAsync(50);
   });
 
+/**
+ * The sheet's slide and its scrim's fade run to their end, as a player sees them: one cut short (an opening sheet
+ * closed at once, or the page unmounted mid-slide) is cancelled, and happy-dom reports that as an error. The scrim fades
+ * on happy-dom's own clock and is finished here; the sheet slides on the game's clock, moved past the slide, drawn on
+ * the page's frames, which are real ones.
+ */
+const settle = () =>
+  act(async () => {
+    for (const el of document.querySelectorAll(".scrim")) for (const a of el.getAnimations()) a.finish();
+    await vi.advanceTimersByTimeAsync(1_000);
+    for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
+  });
+
 describe("the notice lane as a sheet closes (HB9-2)", () => {
   it("goes back to the room with the press, while the sheet is still sliding out", async () => {
     await visit({ at: Date.UTC(2026, 11, 8, 9) });
@@ -39,7 +52,7 @@ describe("the notice lane as a sheet closes (HB9-2)", () => {
     document.body.append(host);
     const root = createRoot(host);
     await act(async () => root.render(page(true)));
-    await frame();
+    await settle();
     const lane = host.querySelector<HTMLElement>(".notice-lane")!;
     expect(lane.dataset.place, "over the open sheet").not.toBe("room");
 
@@ -48,6 +61,9 @@ describe("the notice lane as a sheet closes (HB9-2)", () => {
     expect(host.querySelector(".sheet"), "the sheet is still sliding out").not.toBeNull();
     expect(lane.dataset.place, "the lane has already gone back to the room").toBe("room");
 
+    // the slide ends before the page goes
+    await settle();
+    expect(host.querySelector(".sheet"), "and then the sheet is gone").toBeNull();
     act(() => root.unmount());
     host.remove();
     stage.remove();
