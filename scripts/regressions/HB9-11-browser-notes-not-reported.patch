@@ -1,0 +1,13 @@
+diff --git a/apps/web/src/boot/errorReport.ts b/apps/web/src/boot/errorReport.ts
+index 1da8140c..b978e30d 100644
+--- a/apps/web/src/boot/errorReport.ts
++++ b/apps/web/src/boot/errorReport.ts
+@@ -66,7 +66,7 @@ export function startErrorReports(
+     // HB9-11: the browser's note that a ResizeObserver's callback changed the layout it was watching, so the change is
+     // delivered in the next frame. Nothing failed, the page has no script line for it (line 0 of the page itself), and
+     // it took one of the visit's five reports from real errors: it arrived on every live visit's server log
+-    if (BROWSER_NOTES.test(e.message ?? "")) return;
++    void BROWSER_NOTES;
+     const path = ownPath(e.filename ?? "");
+     if (path) report(e.message || "error", `${path}:${e.lineno}:${e.colno}`);
+   };
