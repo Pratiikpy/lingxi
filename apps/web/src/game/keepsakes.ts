@@ -16,8 +16,10 @@ import {
   type KeepsakeDeployment,
   keepsakeDays,
   keepsakePage,
+  keepsakeMadeFrom,
   keepsakesAbi,
   makeKeepsake,
+  paidReceipt,
   readName,
 } from "@lingxi/chain";
 import type { Pet } from "@lingxi/game";
@@ -138,6 +140,31 @@ export async function makeOne(
   await readDays(pet);
   askPieces(who);
   return out;
+}
+
+/** How long a keepsake X Layer has not confirmed yet is followed after the row has said so (HB8-18). */
+const FOLLOW_MS = 10 * 60_000;
+
+/**
+ * A keepsake sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: its token, or null
+ * when it was turned down or still not confirmed. The pet's days are read again either way.
+ */
+export async function followKeepsake(pet: Pet, tx: string): Promise<bigint | null> {
+  const d = keepDeployment();
+  if (!d?.keepsakes) return null;
+  try {
+    const id = keepsakeMadeFrom(
+      await paidReceipt(publicClient, tx as `0x${string}`, "keepsake", { waitMs: FOLLOW_MS }),
+      d.keepsakes,
+    );
+    const owner = records[petKey(pet)]?.owner;
+    if (owner) askPieces(owner);
+    return id;
+  } catch {
+    return null;
+  } finally {
+    await readDays(pet);
+  }
 }
 
 /** The most keepsakes read one by one; past it only the pets on this device are asked about. */

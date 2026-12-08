@@ -14,6 +14,7 @@ import {
   type PassSeason,
   buyPass,
   outfitMarketV2Abi,
+  paidReceipt,
   passesHeld,
   readEditions,
   seasonOnChain,
@@ -148,6 +149,26 @@ export async function buySeasonPass(
   // the pieces arrive in the wardrobe, the home and the courtyard when it was bought for this player's wallet
   if (self) askPieces(who);
   return { tx, to: receiver, self };
+}
+
+/** How long a pass purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+const FOLLOW_MS = 10 * 60_000;
+
+/**
+ * A pass purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: whether it was
+ * bought. The passes `to` holds are read again either way, and the pieces asked for when it was this player's own.
+ */
+export async function followPassPurchase(tx: string, to: string, self: boolean): Promise<boolean> {
+  try {
+    const r = await paidReceipt(publicClient, tx as `0x${string}`, "pass", { waitMs: FOLLOW_MS });
+    if (r.status === "success" && self) askPieces(to);
+    return r.status === "success";
+  } catch {
+    return false;
+  } finally {
+    void readPasses();
+    await readHeld(to);
+  }
 }
 
 /**

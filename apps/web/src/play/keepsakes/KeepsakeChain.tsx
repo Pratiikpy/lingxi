@@ -18,7 +18,7 @@ import { now } from "../../game/gameClock";
 import { explorerTx } from "../../game/network";
 import { useChain } from "../../game/chain";
 import { useWorld } from "../../game/world";
-import { chainNameOf, makeOne, pageOf, readDays, useKeepsakes } from "../../game/keepsakes";
+import { chainNameOf, followKeepsake, makeOne, pageOf, readDays, useKeepsakes } from "../../game/keepsakes";
 import { keepsakeProblem } from "../../game/paidProblem";
 import { paidText } from "../passes/paidWords";
 import "../family.css";
@@ -218,24 +218,37 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
       play("success");
       setAsking(null);
       setNamed(null);
-      setNote({
-        ok: true,
-        tx: out.tx,
-        text: L(
-          `Keepsake #${out.id} is made. Its frame is on the Decorate shelf${day === 100 ? " and the 长命锁 is in the wardrobe" : ""}.`,
-          zhText`纪念 #${out.id} 做好了。相框在「布置」里${day === 100 ? "，长命锁在衣橱里" : ""}。`,
-        ),
-      });
+      setNote({ ok: true, tx: out.tx, text: madeText(out.id, day) });
       setPage(out.id);
     } catch (e) {
-      play("error");
       setAsking(null);
       setNamed(null);
-      setNote({ ok: false, text: paidText(keepsakeProblem(e), lang) });
+      const problem = keepsakeProblem(e);
+      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the row stays busy (no second Make)
+        // while it is followed; once X Layer confirms it the keepsake is named and its page opens
+        setNote({ ok: true, tx: e.tx, text: paidText("stillPending", lang) });
+        setStep("");
+        const id = await followKeepsake(pet, e.tx);
+        if (id !== null) {
+          await pageOf(id).catch(() => {});
+          play("success");
+          setNote({ ok: true, tx: e.tx, text: madeText(id, day) });
+          setPage(id);
+        }
+      } else {
+        play("error");
+        setNote({ ok: false, text: paidText(problem, lang) });
+      }
     }
     setBusy(false);
     setStep("");
   };
+  const madeText = (id: bigint, day: KeepsakeDay) =>
+    L(
+      `Keepsake #${id} is made. Its frame is on the Decorate shelf${day === 100 ? " and the 长命锁 is in the wardrobe" : ""}.`,
+      zhText`纪念 #${id} 做好了。相框在「布置」里${day === 100 ? "，长命锁在衣橱里" : ""}。`,
+    );
 
   const txLink = note?.tx ? explorerTx(note.tx) : null;
   const askingPrice = asking !== null ? (days?.find((d) => d.day === asking)?.price ?? null) : null;

@@ -32,6 +32,7 @@ import { courtyardBgs, passWallet, passesOn, useYardUi } from "../../game/passes
 import {
   buySeasonPass,
   checkPassWallet,
+  followPassPurchase,
   editionNow,
   nextOnSale,
   readHeld,
@@ -260,26 +261,41 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
         }),
       );
       play("success");
-      const name = SEASON_NAME[current.season];
-      setNote({
-        ok: true,
-        tx: out.tx,
-        text: out.self
-          ? L(
-              `The ${name[0]} pass is yours for good. Its outfit is in the wardrobe, its two pieces are on the Decorate shelf, and “Courtyard” is at home.`,
-              zhText`${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
-            )
-          : L(
-              `The ${name[0]} pass is on its way to ${out.to.slice(0, 6)}…${out.to.slice(-4)}: its pieces and courtyard open in their game.`,
-              zhText`${name[1]}季票已经送到 ${out.to.slice(0, 6)}…${out.to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
-            ),
-      });
+      setNote({ ok: true, tx: out.tx, text: boughtText(current.season, out.self, out.to) });
       if (out.self) setGift(false);
     } catch (e) {
-      play("error");
-      setNote({ ok: false, text: paidText(passProblem(e), lang) });
+      const problem = passProblem(e);
+      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no
+        // second Buy) while it is followed; once X Layer confirms it the card says whose pass it is
+        const who = usePasses.getState().wallet;
+        const receiver = (to ?? who ?? "").toLowerCase();
+        const self = !!who && receiver === who.toLowerCase();
+        setNote({ ok: true, tx: e.tx, text: paidText("stillPending", lang) });
+        useCardWork.setState({ step: "" });
+        if (receiver && (await followPassPurchase(e.tx, receiver, self))) {
+          play("success");
+          setNote({ ok: true, tx: e.tx, text: boughtText(current.season, self, receiver) });
+          if (self) setGift(false);
+        }
+      } else {
+        play("error");
+        setNote({ ok: false, text: paidText(problem, lang) });
+      }
     }
     useCardWork.setState({ busy: null, step: "" });
+  };
+  const boughtText = (season: PassSeason, self: boolean, to: string) => {
+    const name = SEASON_NAME[season];
+    return self
+      ? L(
+          `The ${name[0]} pass is yours for good. Its outfit is in the wardrobe, its two pieces are on the Decorate shelf, and “Courtyard” is at home.`,
+          zhText`${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
+        )
+      : L(
+          `The ${name[0]} pass is on its way to ${to.slice(0, 6)}…${to.slice(-4)}: its pieces and courtyard open in their game.`,
+          zhText`${name[1]}季票已经送到 ${to.slice(0, 6)}…${to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
+        );
   };
 
   return (
