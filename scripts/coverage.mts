@@ -70,6 +70,10 @@ for (const pkg of ["packages/brain", "packages/game", "packages/world"]) {
 const FORK_RETRIES = 8;
 const FORK_BACKOFF_MS = 3000;
 const FORK_CUPS = 60;
+/** X Layer's two public endpoints: foundry.toml's `xlayer` alias first, then OKX's own */
+const FORK_ENDPOINTS = ["xlayer", "https://xlayerrpc.okx.com"];
+/** whether forge failed because the endpoint refused it, as against a test that failed */
+const refusedByRpc = (said: string): boolean => /HTTP error (403|429)/.test(said);
 {
   // the contracts are measured before the server's fork tests, as CI's check job runs its contract fork tests before the
   // server's: both read X Layer's public endpoints, which answer a burst from one address with CloudFront 403, and from
@@ -79,25 +83,35 @@ const FORK_CUPS = 60;
   // node refuses them (HTTP 403); `forge test` runs them as always
   // and the fork is read slowly and retried: a refused burst (HTTP 403 or 429) waits and asks again, at most 60 compute
   // units a second, instead of failing the whole run on the first refusal (CI f322e388, 2026-12-06: the same 403)
-  const run = spawnSync(
-    "forge",
-    [
-      "coverage",
-      "--fork-url",
-      "xlayer",
-      "--fork-retries",
-      String(FORK_RETRIES),
-      "--fork-retry-backoff",
-      String(FORK_BACKOFF_MS),
-      "--compute-units-per-second",
-      String(FORK_CUPS),
-      "--no-match-test",
-      "invariant",
-      "--report",
-      "summary",
-    ],
-    { cwd: join(root, "contracts"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
+  // HB9-8: and when one public endpoint still refuses the runner, the other is asked. The retries above did not stop it:
+  // coverage failed on a CloudFront 403 in 6 of the 12 CI runs to 2026-12-08 (48029530803 among them), each time from
+  // the first endpoint only. The fork's cache from the refused try is kept, so the second reads less.
+  const forgeCoverage = (url: string) =>
+    spawnSync(
+      "forge",
+      [
+        "coverage",
+        "--fork-url",
+        url,
+        "--fork-retries",
+        String(FORK_RETRIES),
+        "--fork-retry-backoff",
+        String(FORK_BACKOFF_MS),
+        "--compute-units-per-second",
+        String(FORK_CUPS),
+        "--no-match-test",
+        "invariant",
+        "--report",
+        "summary",
+      ],
+      { cwd: join(root, "contracts"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    );
+  let run = forgeCoverage(FORK_ENDPOINTS[0]!);
+  for (const url of FORK_ENDPOINTS.slice(1)) {
+    if (run.status === 0 || !refusedByRpc(`${run.stdout ?? ""}\n${run.stderr ?? ""}`)) break;
+    console.error(`forge coverage: the X Layer endpoint refused the runner (HTTP 403/429); asking ${url} instead`);
+    run = forgeCoverage(url);
+  }
   const lines = (run.stdout ?? "").split("\n").filter((l) => /^\| src\//.test(l));
   if (run.status !== 0 || !lines.length) {
     rows.push({ part: "contracts", lines: 0, branches: 0, ok: false });
