@@ -92,7 +92,10 @@ export function saveActions(
             account: accountOf(wallet),
             chain,
           });
-          await paidReceipt(publicClient, tx, "fund");
+          await withFollow(
+            () => paidReceipt(publicClient, tx, "fund").then((r) => r.transactionHash),
+            following(set, "fund"),
+          );
         }
         store(pet, { ...record, autoUntil: until, sitter: undefined });
         set({ record: activeRecord(), busy: "idle" });

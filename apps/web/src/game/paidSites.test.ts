@@ -31,6 +31,7 @@ const SITES: Array<[string, string]> = [
   ["game/chainSave.ts", "setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), key"],
   ["game/chainSave.ts", '"0x0000000000000000000000000000000000000000"'],
   ["game/chainSave.ts", "setSitterOnChain(publicClient, wallet, dep, BigInt(record.petId), who"],
+  ["game/chainSave.ts", 'paidReceipt(publicClient, tx, "fund")'],
   ["game/chainHelpers.ts", "checkpointOnChain("],
   ["game/chainKeep.ts", 'paidReceipt(publicClient, tx, "move")'],
   ["game/chainKeep.ts", "setBrainOnChain("],
