@@ -1,7 +1,7 @@
 /** Plan 47 A4, A5: what a season-pass or keepsake screen says went wrong, from the contract's refusal or the wallet. */
 import { describe, expect, it } from "vitest";
 import { encodeErrorResult } from "viem";
-import { CancelledInWallet, keepsakesAbi } from "@lingxi/chain";
+import { CancelledInWallet, StillPending, keepsakesAbi } from "@lingxi/chain";
 import { keepsakeProblem, passProblem } from "./paidProblem";
 import { founderProblem } from "./founderProblem";
 import { problemText } from "../play/founders/founderWords";
@@ -36,6 +36,16 @@ describe("passProblem and keepsakeProblem", () => {
       );
       expect(f(undefined)).toBe("failed");
     }
+  });
+  it("tell a purchase sent and not confirmed yet as on its way, never as nothing changed (HB8-18)", () => {
+    for (const f of [passProblem, keepsakeProblem]) expect(f(new StillPending("pass", "0xaa"))).toBe("stillPending");
+    expect(founderProblem(new StillPending("purchase", "0xaa"))).toBe("stillPending");
+    for (const t of [paidText("stillPending", "en"), problemText("stillPending", "en")]) {
+      expect(t).toContain("isn't confirmed yet");
+      expect(t).not.toMatch(/nothing changed|nothing was taken/i);
+    }
+    expect(paidText("stillPending", "zh")).toContain("还没有确认");
+    expect(problemText("stillPending", "zh")).toContain("还没有确认");
   });
   it("tell a purchase cancelled in the wallet as cancelled, never as turned down or as nothing changed (HB7-4)", () => {
     const cancelled = new CancelledInWallet("pass", "0xaa", "0xbb");

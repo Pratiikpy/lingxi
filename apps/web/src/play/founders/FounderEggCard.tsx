@@ -14,7 +14,16 @@ import { play } from "../../game/sound";
 import { explorerTx } from "../../game/network";
 import { inTelegram, openInBrowser } from "../../game/telegram";
 import { walletNeeded } from "../../game/move";
-import { buyEggs, checkWallet, founderProblem, foundersOn, readEggs, readSale, useFounders } from "../../game/founders";
+import {
+  buyEggs,
+  checkWallet,
+  followPurchase,
+  founderProblem,
+  foundersOn,
+  readEggs,
+  readSale,
+  useFounders,
+} from "../../game/founders";
 import { Sprite } from "../Sprite";
 import { problemText } from "./founderWords";
 import "./founders.css";
@@ -142,21 +151,32 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
         ),
       );
       play("success");
-      setNote({
-        ok: true,
-        tx: out.tx,
-        text: L(
-          `Founder egg${out.eggs.length > 1 ? "s" : ""} ${out.eggs.map((n) => `#${n}`).join(" and ")} ${out.eggs.length > 1 ? "are" : "is"} yours${out.holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
-          zhText`创始蛋 ${out.eggs.map((n) => `#${n}`).join("、")} 是你的了${out.holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
-        ),
-      });
+      setNote({ ok: true, tx: out.tx, text: boughtText(out.eggs, !!out.holder) });
     } catch (e) {
-      play("error");
-      setNote({ ok: false, text: problemText(founderProblem(e), lang) });
+      const problem = founderProblem(e);
+      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no second
+        // Buy) while it is followed; once X Layer confirms it the card says what was bought
+        setNote({ ok: true, tx: e.tx, text: problemText("stillPending", lang) });
+        setStep("");
+        const eggs = await followPurchase(e.tx);
+        if (eggs?.length) {
+          play("success");
+          setNote({ ok: true, tx: e.tx, text: boughtText(eggs, sale.phase === "holders") });
+        }
+      } else {
+        play("error");
+        setNote({ ok: false, text: problemText(problem, lang) });
+      }
     }
     setBusy(null);
     setStep("");
   };
+  const boughtText = (eggs: number[], holder: boolean) =>
+    L(
+      `Founder egg${eggs.length > 1 ? "s" : ""} ${eggs.map((n) => `#${n}`).join(" and ")} ${eggs.length > 1 ? "are" : "is"} yours${holder ? ", bought on the holders' day" : ""}. ${where === "hatch" ? "Hatch from it with the choice below, or keep it for later." : "Use it on the Pet page, or keep it: an unused egg can be given or sold."}`,
+      zhText`创始蛋 ${eggs.map((n) => `#${n}`).join("、")} 是你的了${holder ? "（持有人首日购买）" : ""}。${where === "hatch" ? "可以用下面的选项从它孵化，也可以先留着。" : "可以在宠物页用掉，也可以留着：没用过的蛋可以送人或卖掉。"}`,
+    );
 
   const phaseLine = !sale
     ? null

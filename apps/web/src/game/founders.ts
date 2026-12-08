@@ -18,7 +18,9 @@ import {
   eggsHeldBy,
   founderReadiness,
   founderNftBuyer,
+  eggsBoughtFrom,
   founderNumbers,
+  paidReceipt,
   readFounderSale,
 } from "@lingxi/chain";
 import type { Pet } from "@lingxi/game";
@@ -242,6 +244,29 @@ export async function buyEggs(
   void readSale();
   await readEggs(who);
   return { tx: out.tx, eggs: out.eggs.map(Number), wallet: who.toLowerCase(), holder: way?.label ?? null };
+}
+
+/** How long a purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+const FOLLOW_MS = 10 * 60_000;
+
+/**
+ * A purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: the eggs it bought,
+ * or null when it was turned down or still not confirmed. Either way the counts and the wallet's eggs are read again,
+ * so the card shows what X Layer holds.
+ */
+export async function followPurchase(tx: string): Promise<number[] | null> {
+  const d = founderDeployment();
+  if (!d?.founderEggs) return null;
+  try {
+    const r = await paidReceipt(publicClient, tx as `0x${string}`, "purchase", { waitMs: FOLLOW_MS });
+    return eggsBoughtFrom(r, d.founderEggs).map(Number);
+  } catch {
+    return null;
+  } finally {
+    void readSale();
+    const who = useFounders.getState().wallet;
+    if (who) void readEggs(who);
+  }
 }
 
 /** Put a founder number read from X Layer on a pet's record (0 takes it off), and show it everywhere at once. */

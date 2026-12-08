@@ -8,6 +8,7 @@ import {
   type KeepsakeRefusal,
   type PassRefusal,
   RevertedOnChain,
+  StillPending,
   keepsakeRefusal,
   passRefusal,
 } from "@lingxi/chain";
@@ -28,6 +29,7 @@ export type PaidProblem =
   | "cannotReceive"
   | "revertedOnChain"
   | "cancelledInWallet"
+  | "stillPending"
   | "failed";
 
 const OWN = ["unread", "badAddress", "deviceKept", "otherWallet", "cannotReceive"] as const;
@@ -37,6 +39,8 @@ function walletProblem(e: unknown): PaidProblem {
   if (e instanceof RevertedOnChain) return "revertedOnChain";
   // cancelled in the wallet after it was signed: never bought, and said so (HB7-4)
   if (e instanceof CancelledInWallet) return "cancelledInWallet";
+  // sent and not confirmed yet: it may well have gone through, so never "nothing changed" (HB8-18)
+  if (e instanceof StillPending) return "stillPending";
   const m = errorText(e);
   if (m === "noWallet" || m === "noAccount") return "noWallet";
   if (m === "notEnoughOkb" || /insufficient funds|exceeds the balance/i.test(m)) return "notEnoughOkb";

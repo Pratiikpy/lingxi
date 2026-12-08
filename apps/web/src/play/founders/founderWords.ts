@@ -26,6 +26,10 @@ const WORDS: Words = {
     "这个钱包收不了它：它的地址运行着会拒收代币的代码（智能账户的设置）。没有扣任何东西。请换一个普通钱包地址，或能接收 NFT 的智能账户。",
   ],
   rejected: ["Nothing was signed, so nothing changed.", "没有签名，所以什么都没变。"],
+  stillPending: [
+    "It was sent to X Layer and isn't confirmed yet. Don't pay again: the eggs show here once X Layer confirms it.",
+    "已经发到 X Layer，还没有确认。请不要再付一次：X Layer 确认后蛋会显示在这里。",
+  ],
   cancelledInWallet: [
     "It was cancelled in your wallet before X Layer took it, so nothing was bought; only the cancel's small network fee was spent.",
     "它在钱包里被取消了，X Layer 没有收到，所以什么都没买；只花掉了取消用的一点网络费。",
