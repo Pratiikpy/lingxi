@@ -26,7 +26,7 @@ const frame = () =>
  */
 const settle = () =>
   act(async () => {
-    for (const el of document.querySelectorAll(".scrim")) for (const a of el.getAnimations()) a.finish();
+    for (const el of Array.from(document.querySelectorAll(".scrim"))) for (const a of el.getAnimations()) a.finish();
     await vi.advanceTimersByTimeAsync(1_000);
     for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
   });
