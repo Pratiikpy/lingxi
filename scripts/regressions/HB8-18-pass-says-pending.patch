@@ -1,0 +1,110 @@
+diff --git a/apps/web/src/game/passes.ts b/apps/web/src/game/passes.ts
+index be5d3b30..4537a8b7 100644
+--- a/apps/web/src/game/passes.ts
++++ b/apps/web/src/game/passes.ts
+@@ -14,7 +14,6 @@ import {
+   type PassSeason,
+   buyPass,
+   outfitMarketV2Abi,
+-  paidReceipt,
+   passesHeld,
+   readEditions,
+   seasonOnChain,
+@@ -151,26 +150,6 @@ export async function buySeasonPass(
+   return { tx, to: receiver, self };
+ }
+ 
+-/** How long a pass purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+-const FOLLOW_MS = 10 * 60_000;
+-
+-/**
+- * A pass purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: whether it was
+- * bought. The passes `to` holds are read again either way, and the pieces asked for when it was this player's own.
+- */
+-export async function followPassPurchase(tx: string, to: string, self: boolean): Promise<boolean> {
+-  try {
+-    const r = await paidReceipt(publicClient, tx as `0x${string}`, "pass", { waitMs: FOLLOW_MS });
+-    if (r.status === "success" && self) askPieces(to);
+-    return r.status === "success";
+-  } catch {
+-    return false;
+-  } finally {
+-    void readPasses();
+-    await readHeld(to);
+-  }
+-}
+-
+ /**
+  * What the wallets hold of the passes: the seasons whose pass they hold (the courtyards) and the pieces they hold a copy
+  * of (all five of each edition, by the art's ids), read in one call from the BEM market. Null when X Layer cannot answer.
+diff --git a/apps/web/src/play/passes/PassCard.tsx b/apps/web/src/play/passes/PassCard.tsx
+index e25f0569..45da8a8f 100644
+--- a/apps/web/src/play/passes/PassCard.tsx
++++ b/apps/web/src/play/passes/PassCard.tsx
+@@ -32,7 +32,6 @@ import { courtyardBgs, passWallet, passesOn, useYardUi } from "../../game/passes
+ import {
+   buySeasonPass,
+   checkPassWallet,
+-  followPassPurchase,
+   editionNow,
+   nextOnSale,
+   readHeld,
+@@ -261,42 +260,27 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
+         }),
+       );
+       play("success");
+-      setNote({ ok: true, tx: out.tx, text: boughtText(current.season, out.self, out.to) });
++      const name = SEASON_NAME[current.season];
++      setNote({
++        ok: true,
++        tx: out.tx,
++        text: out.self
++          ? L(
++              `The ${name[0]} pass is yours for good. Its outfit is in the wardrobe, its two pieces are on the Decorate shelf, and “Courtyard” is at home.`,
++              zhText`${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
++            )
++          : L(
++              `The ${name[0]} pass is on its way to ${out.to.slice(0, 6)}…${out.to.slice(-4)}: its pieces and courtyard open in their game.`,
++              zhText`${name[1]}季票已经送到 ${out.to.slice(0, 6)}…${out.to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
++            ),
++      });
+       if (out.self) setGift(false);
+     } catch (e) {
+-      const problem = passProblem(e);
+-      if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
+-        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no
+-        // second Buy) while it is followed; once X Layer confirms it the card says whose pass it is
+-        const who = usePasses.getState().wallet;
+-        const receiver = (to ?? who ?? "").toLowerCase();
+-        const self = !!who && receiver === who.toLowerCase();
+-        setNote({ ok: true, tx: e.tx, text: paidText("stillPending", lang) });
+-        useCardWork.setState({ step: "" });
+-        if (receiver && (await followPassPurchase(e.tx, receiver, self))) {
+-          play("success");
+-          setNote({ ok: true, tx: e.tx, text: boughtText(current.season, self, receiver) });
+-          if (self) setGift(false);
+-        }
+-      } else {
+-        play("error");
+-        setNote({ ok: false, text: paidText(problem, lang) });
+-      }
++      play("error");
++      setNote({ ok: false, text: paidText(passProblem(e), lang) });
+     }
+     useCardWork.setState({ busy: null, step: "" });
+   };
+-  const boughtText = (season: PassSeason, self: boolean, to: string) => {
+-    const name = SEASON_NAME[season];
+-    return self
+-      ? L(
+-          `The ${name[0]} pass is yours for good. Its outfit is in the wardrobe, its two pieces are on the Decorate shelf, and “Courtyard” is at home.`,
+-          zhText`${name[1]}季票永远是你的了。衣服在衣橱里，两件家具在「布置」里，家里多了「小院」。`,
+-        )
+-      : L(
+-          `The ${name[0]} pass is on its way to ${to.slice(0, 6)}…${to.slice(-4)}: its pieces and courtyard open in their game.`,
+-          zhText`${name[1]}季票已经送到 ${to.slice(0, 6)}…${to.slice(-4)}：物件和小院会出现在对方的游戏里。`,
+-        );
+-  };
+ 
+   return (
+     <section
