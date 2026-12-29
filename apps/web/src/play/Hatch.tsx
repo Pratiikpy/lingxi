@@ -1,7 +1,7 @@
 /** First run: pick one of three eggs, name it, watch it hatch. */
 
 import { OnChainNote } from "../OnChainNote";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from "react";
 import { FOUNDER_SHELL, SHELL, drawEgg, drawPet } from "@lingxi/art";
 import { useHoldings } from "../game/holders";
 import { markHatched } from "./afterHatch";
@@ -54,7 +54,8 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const t = useT();
   const { lang } = useLang();
   // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
-  const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
+  const draft = useHatchDraft();
+  const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = draft;
   const setLine = (l: StarterLine) => update({ line: l });
   // the suggested name is read from the chosen egg's own circuit; once the player types, it is theirs
   const setCracking = (k: number) => update({ cracking: k });
@@ -204,7 +205,17 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const screen = useRef<HTMLElement>(null);
   // in the same task the screen is drawn in (a layout effect), not after the paint: a key pressed in between went
   // to the page, and its click was lost
-  useLayoutEffect(() => void restoreFocus(screen.current), []);
+  const placed = useRef(false);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useLayoutEffect(() => {
+    if (placed.current) return;
+    // a choice made after this screen was rendered and before it reached the page is drawn first, in this same task:
+    // the name box showed the suggested name until React's later effects, and the next letter typed replaced the
+    // player's own name with it
+    if (useHatchDraft.getState() !== draft) return redraw();
+    placed.current = true;
+    restoreFocus(screen.current);
+  });
   return (
     <main ref={screen} className="hatch" aria-labelledby="hatch-h">
       <div className="hatch-head">

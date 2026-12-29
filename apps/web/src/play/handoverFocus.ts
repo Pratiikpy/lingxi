@@ -110,6 +110,12 @@ export function watchHandover(doc: Document = document): () => void {
     const root = at instanceof HTMLElement ? at.closest(HATCH) : null;
     if (root && at instanceof HTMLElement) kept = placeOf(root, at) ?? kept;
   };
+  // the caret and what is selected move after the focus arrived: followed as the player types and selects
+  const onCaret = () => {
+    const at = doc.activeElement;
+    if (kept && at instanceof HTMLInputElement && at.closest(HATCH))
+      kept = { ...kept, start: at.selectionStart, end: at.selectionEnd };
+  };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === " " && !e.repeat) begin(e.target);
   };
@@ -124,6 +130,8 @@ export function watchHandover(doc: Document = document): () => void {
     if (e.button === 0 && e.pointerType !== "touch") end(e.target);
   };
   doc.addEventListener("focusin", onFocus, true);
+  doc.addEventListener("input", onCaret, true);
+  doc.addEventListener("selectionchange", onCaret, true);
   doc.addEventListener("keydown", onKeyDown, true);
   doc.addEventListener("keyup", onKeyUp, true);
   doc.addEventListener("pointerdown", onPointerDown, true);
@@ -131,6 +139,8 @@ export function watchHandover(doc: Document = document): () => void {
   doc.addEventListener("click", onClick, true);
   return () => {
     doc.removeEventListener("focusin", onFocus, true);
+    doc.removeEventListener("input", onCaret, true);
+    doc.removeEventListener("selectionchange", onCaret, true);
     doc.removeEventListener("keydown", onKeyDown, true);
     doc.removeEventListener("keyup", onKeyUp, true);
     doc.removeEventListener("pointerdown", onPointerDown, true);
