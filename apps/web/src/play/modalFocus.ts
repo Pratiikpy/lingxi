@@ -133,5 +133,8 @@ export function installModalFocus(doc: Document = document): () => void {
   return () => {
     observer.disconnect();
     doc.removeEventListener("keydown", onKey, true);
+    // a dialog still open is held for the back button by whoever watches next, never twice
+    for (const off of backOff.values()) off();
+    backOff.clear();
   };
 }

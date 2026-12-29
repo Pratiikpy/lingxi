@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { Hatch } from "./Hatch";
 import { useHatchDraft } from "./hatchDraft";
 import { keepFocus } from "./handoverFocus";
+import { installModalFocus } from "./modalFocus";
 import { useSaveFileUi } from "./saveFileUi";
 import { type GameParts, loadGame } from "./gameParts";
 import { WARM_AFTER_MS } from "../game/warm";
@@ -25,6 +26,9 @@ export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) =
   // the page under this screen speaks the player's language from the first moment, as the full game's does:
   // its lang, title and description were English for a Chinese player until the game took over
   usePageMeta("play");
+  // the full game watches its own dialogs (useGameServices.ts) and never takes over while a founder egg's confirm screen
+  // is open, so one opened here is given the keyboard's focus here; without this it stayed on the button behind
+  useEffect(() => installModalFocus(), []);
   useEffect(() => {
     let over = false;
     let fingerDown = false;

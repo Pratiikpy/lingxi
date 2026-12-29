@@ -266,7 +266,7 @@ Every number below is counted by `scripts/readme-facts.mts` from the suites them
 
 | Suite | Command | Passing |
 |---|---|---|
-| TypeScript, every package | `pnpm test` | <!--f:tests-->2989<!--/f--> (game <!--f:tests-game-->425<!--/f--> · world <!--f:tests-world-->202<!--/f--> · api <!--f:tests-api-->832<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->157<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->1153<!--/f--> · art <!--f:tests-art-->44<!--/f-->) |
+| TypeScript, every package | `pnpm test` | <!--f:tests-->2990<!--/f--> (game <!--f:tests-game-->425<!--/f--> · world <!--f:tests-world-->202<!--/f--> · api <!--f:tests-api-->832<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->157<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->1154<!--/f--> · art <!--f:tests-art-->44<!--/f-->) |
 | Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->370<!--/f--> |
 | Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->95<!--/f--> |
 | The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->1018<!--/f--> |
