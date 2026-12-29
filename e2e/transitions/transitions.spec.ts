@@ -32,6 +32,8 @@ const PRESS_MS = 100;
  * of the two: 100 ms where frames are fast, four frames where the machine paints slowly.
  */
 const PRESS_FRAMES = 4;
+/** Event Timing rounds a duration to 8 ms, so a press answered in 100 ms can be reported as 104: the bar is the step above */
+const TIMING_STEP_MS = 8;
 /** the game's own handling of a press on the main thread, ms: it does not depend on painting, so it holds everywhere */
 const PRESS_WORK_MS = 50;
 const OUT = join(__dirname, "..", "..", "test-results-transitions", "moments");
@@ -100,7 +102,8 @@ function problems(m: Moment, look: TLook, o: { freshLoad?: boolean } = {}): stri
     .filter((f) => !(o.freshLoad && f.kind === "half-drawn"))
     .map((f) => `${f.kind} at ${Math.round(f.at)} ms: ${f.what.slice(0, 200)}`);
   if (!look.slow) {
-    const limit = Math.max(PRESS_MS, Math.round(PRESS_FRAMES * (m.frameMs ?? 0)));
+    const bar = Math.max(PRESS_MS, PRESS_FRAMES * (m.frameMs ?? 0));
+    const limit = Math.ceil(bar / TIMING_STEP_MS) * TIMING_STEP_MS;
     for (const p of m.pressPaint ?? []) {
       if (p.ms > limit)
         out.push(

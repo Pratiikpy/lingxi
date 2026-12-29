@@ -44,8 +44,9 @@ for (const look of [
     const p = await player({ lang: look.lang, scheme: look.scheme, size: "phone" });
     const { page } = p;
     // a narrow, tall phone: its room is taller than 384 px, so it is drawn four times over and shows under 82 of the
-    // room's 128 pixels, too few for two adults side by side (a 390 px phone shows 85 to 119, where they fit)
-    await page.setViewportSize({ width: 320, height: 960 });
+    // room's 128 pixels, too few for two adults side by side (a 390 px phone shows 85 to 119, where they fit); tall
+    // enough for the longer village note of an evening, which leaves the room less height
+    await page.setViewportSize({ width: 320, height: 1040 });
     await hatch(p, "Momo");
     await grownIn(page, look.room);
     const box = (await page.locator(".room-scene").boundingBox())!;
