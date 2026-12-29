@@ -207,6 +207,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   // to the page, and its click was lost
   const placed = useRef(false);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
+  // the draft is followed from the moment the screen is drawn: the store's own hook starts to listen only in React's
+  // later effects, and until then every letter typed was put back to the name drawn first
+  useLayoutEffect(() => useHatchDraft.subscribe(redraw), []);
   useLayoutEffect(() => {
     if (placed.current) return;
     // a choice made after this screen was rendered and before it reached the page is drawn first, in this same task:
