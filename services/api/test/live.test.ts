@@ -574,7 +574,7 @@ describe("live rooms key their limits as every route does", () => {
     for (const ws of opened) ws.close();
   });
 
-  it("one /48, spread over many /64s, holds four addresses' worth, and another network still gets in (A112)", async () => {
+  it("one /48, spread over many /64s, holds four addresses' worth, and another network still gets in", async () => {
     const tryOpen = (ip: string) =>
       new Promise<WebSocket | null>((r) => {
         const ws = new WebSocket(`ws://127.0.0.1:${port}/live`, {

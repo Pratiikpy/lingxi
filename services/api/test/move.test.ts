@@ -100,7 +100,7 @@ describe("moves waiting at once", () => {
     expect(store.put(big, "198.51.100.1").ok, "and others still move their pets").toBe(true);
   });
 
-  it("sixty networks posting largest saves still leave room for an honest move (A141)", () => {
+  it("sixty networks posting largest saves still leave room for an honest move", () => {
     const store = createMoveStore();
     const big = { "lingxi.pets.v2": "x".repeat(MAX_MOVE_CHARS - 20) };
     // each network posts largest saves, then small ones, from many /64s, as one filling the shelf would

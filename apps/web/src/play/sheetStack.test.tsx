@@ -8,7 +8,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("stacked sheets (A124)", () => {
+describe("stacked sheets", () => {
   it("the sheet opened second is drawn above the first, its scrim too, whatever their order on the page", async () => {
     await visit({ at: Date.UTC(2026, 10, 21, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

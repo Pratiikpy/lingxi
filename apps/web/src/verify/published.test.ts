@@ -4,7 +4,7 @@ import { readPublished } from "./published";
 const answer = (status: number, body: unknown) => async () =>
   new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
 
-describe("a pet's published diary is read, and a failed read is told apart from no diary (A109)", () => {
+describe("a pet's published diary is read, and a failed read is told apart from no diary", () => {
   it("returns the log when the indexer has one", async () => {
     const log = { words: [1, 2], segments: [{ brainId: null, words: [1, 2] }] };
     expect(await readPublished("https://idx", "1", answer(200, { ok: true, log }))).toEqual({ kind: "log", log });
@@ -37,7 +37,7 @@ describe("a pet's published diary is read, and a failed read is told apart from 
     ).toEqual({ kind: "unread" });
   });
 
-  it("asks once more by itself when a read fails, so one slow answer is not a failure (A133)", async () => {
+  it("asks once more by itself when a read fails, so one slow answer is not a failure", async () => {
     const log = { words: [1], segments: [{ brainId: null, words: [1] }] };
     const answers = [answer(502, "Bad Gateway"), answer(200, { ok: true, log })];
     const ask = vi.fn(async () => answers.shift()!());

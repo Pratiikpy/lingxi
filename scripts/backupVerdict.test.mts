@@ -4,7 +4,7 @@ import { backupProblem } from "./lib/backupVerdict.mts";
 
 const good = { ageHours: 3, local: true, drive: true, error: null };
 
-describe("what the status check says of the daily backup (R109)", () => {
+describe("what the status check says of the daily backup", () => {
   it("nothing, for a backup that reached both places today", () => {
     expect(backupProblem(good)).toBeNull();
   });

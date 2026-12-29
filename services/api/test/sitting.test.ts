@@ -67,7 +67,7 @@ describe("pet-sitting packs", () => {
     expect(store.stats().bytes).toBeLessThanOrEqual(1_000_000);
   });
 
-  it("one IPv6 /48 holds four addresses' worth of packs and its share of the bytes, and another player still leaves one (A118)", async () => {
+  it("one IPv6 /48 holds four addresses' worth of packs and its share of the bytes, and another player still leaves one", async () => {
     const t = 1_800_000_000_000;
     const store = createSittingStore(undefined, () => t, {
       maxBytes: 10_000_000,
@@ -100,7 +100,7 @@ describe("pet-sitting packs", () => {
     expect((await bytes.leave(big(450_000), keyHashOf(KEY), t + 1000, "198.51.100.19")).ok).toBe(true);
   });
 
-  it("a homecoming counts against the pack owner's network share, so tiny packs sent home large cannot pass it (A146)", async () => {
+  it("a homecoming counts against the pack owner's network share, so tiny packs sent home large cannot pass it", async () => {
     const t = 1_800_000_000_000;
     const store = createSittingStore(undefined, () => t, {
       maxBytes: 100_000_000,
@@ -121,7 +121,7 @@ describe("pet-sitting packs", () => {
     expect(other.ok && (await store.sendHome(other.code, KEY, big(200_000)))).toBe(true);
   });
 
-  it("many networks leaving large packs still leave room for an honest pack (A141)", async () => {
+  it("many networks leaving large packs still leave room for an honest pack", async () => {
     const t = 1_800_000_000_000;
     const store = createSittingStore(undefined, () => t, {
       maxBytes: 8_000_000,

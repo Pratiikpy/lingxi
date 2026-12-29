@@ -16,7 +16,7 @@ const CPU = "0x00000000000000000000000000000000000000cc" as Address;
 const toHex = (b: Uint8Array) => `0x${Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("")}`;
 const READ_MS = 40;
 
-describe("an instinct relay holds up no tape-out (A115)", () => {
+describe("an instinct relay holds up no tape-out", () => {
   it("its slow reads run apart from the queue, and a 300-REF circuit is refused after at most the cap", async () => {
     const relayer = new BrainRelayer({
       rpc: "http://127.0.0.1:9",

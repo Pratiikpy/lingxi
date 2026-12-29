@@ -15,7 +15,7 @@ const RPC = process.env.FORK_RPC;
 /** anvil's first public test key: its address delegates on X Layer to a contract that takes no NFTs */
 const DELEGATED = privateKeyToAccount("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80");
 
-describe.skipIf(!RPC)("a delegated wallet keeping a pet, on an X Layer fork (A13)", () => {
+describe.skipIf(!RPC)("a delegated wallet keeping a pet, on an X Layer fork", () => {
   it("is refused before any wallet prompt, and the refusal is recognised", { timeout: 60_000 }, async () => {
     if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(RPC!)) throw new Error("fork tests run only against a local node");
     const pub = createPublicClient({ transport: forkHttp(RPC) });

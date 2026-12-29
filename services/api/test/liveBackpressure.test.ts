@@ -54,7 +54,7 @@ const join = (rooms: LiveRooms, ws: FakeSocket, who: string, address: string) =>
   );
 };
 
-describe("live rooms keep no more than a little for a socket that stops reading (A143)", () => {
+describe("live rooms keep no more than a little for a socket that stops reading", () => {
   it("closes a socket once more than MAX_BUFFERED waits for it, and the room goes on", () => {
     const rooms = new LiveRooms();
     const silent = new FakeSocket();

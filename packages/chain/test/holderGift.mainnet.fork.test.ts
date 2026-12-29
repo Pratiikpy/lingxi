@@ -39,7 +39,7 @@ const nft = parseAbi([
   "function transferFrom(address,address,uint256)",
 ]);
 
-describe.skipIf(!RPC || !d.holderGift)("the holder pin for real holders, found and claimed in two taps (H9)", () => {
+describe.skipIf(!RPC || !d.holderGift)("the holder pin for real holders, found and claimed in two taps", () => {
   it(
     "snapshot, Rig and Test1 holders each claim through the way the game finds for them",
     { timeout: 1_500_000 },

@@ -26,7 +26,7 @@ const seasonPet = (name: string) => ({
 });
 const OLD = 1_000_000_000;
 
-describe("the season keeps one file a week and writes only the week that changed (A123)", () => {
+describe("the season keeps one file a week and writes only the week that changed", () => {
   it("an entry rewrites its own week's file and leaves the others alone", () => {
     const dir = tmp();
     const file = join(dir, "season.json");
@@ -70,7 +70,7 @@ describe("the season keeps one file a week and writes only the week that changed
   });
 });
 
-describe("the arena writes only the rounds that changed (A123)", () => {
+describe("the arena writes only the rounds that changed", () => {
   it("a new line rewrites its round's file and no other", async () => {
     const dir = tmp();
     const file = join(dir, "arena.json");
@@ -89,7 +89,7 @@ describe("the arena writes only the rounds that changed (A123)", () => {
   });
 });
 
-describe("what a crashed write left behind is cleared on open (A123)", () => {
+describe("what a crashed write left behind is cleared on open", () => {
   it("stray temporary files go from the duel, diary, season and arena folders", () => {
     const duels = tmp();
     writeFileSync(join(duels, "abcdefabcdefabcd.tmp"), "half");
@@ -114,7 +114,7 @@ describe("what a crashed write left behind is cleared on open (A123)", () => {
   });
 });
 
-describe("the daily character limits hold for an IPv6 /48 too (A123)", () => {
+describe("the daily character limits hold for an IPv6 /48 too", () => {
   const duelPet = (name: string): DuelPet => ({
     name,
     line: "gentle",

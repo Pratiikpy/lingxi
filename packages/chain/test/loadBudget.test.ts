@@ -84,7 +84,7 @@ describe("a brain loaded from the chain to be run", () => {
   });
 });
 
-describe("a brain's reads are capped and its netlists cached (A115)", () => {
+describe("a brain's reads are capped and its netlists cached", () => {
   /** a top circuit that REFs `n` distinct leaves */
   const wide = (n: number) => {
     const out: Record<string, { nIn: number; nOut: number; els: Element[] }> = {

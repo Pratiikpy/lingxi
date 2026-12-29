@@ -13,7 +13,7 @@ async function lintGame(code: string) {
   return result!.messages.map((m) => ({ rule: m.ruleId, severity: m.severity }));
 }
 
-describe("the repo's lint (H1)", () => {
+describe("the repo's lint", () => {
   it("fails a hook placed after an early return, as the one that once took the live game down", async () => {
     const code = `import { useState } from "react";
 export function Card({ open }: { open: boolean }) {

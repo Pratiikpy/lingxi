@@ -93,7 +93,7 @@ const cases: Array<{ name: string; touch: boolean; press: Press; want: string[] 
 ];
 
 for (const c of cases)
-  test(`${c.name} (R103)`, async ({ browser }) => {
+  test(`${c.name}`, async ({ browser }) => {
     const context = await browser.newContext(
       c.touch ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : {},
     );

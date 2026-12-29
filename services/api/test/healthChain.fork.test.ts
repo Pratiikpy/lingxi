@@ -30,7 +30,7 @@ const freePort = () =>
   });
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-describe.skipIf(!FORK)("a killed node, on the health report (R12)", () => {
+describe.skipIf(!FORK)("a killed node, on the health report", () => {
   it(
     "the report says the chain is ok, the node is killed, and within a minute it says unreachable and why",
     async () => {

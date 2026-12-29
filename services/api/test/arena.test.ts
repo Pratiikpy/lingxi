@@ -65,7 +65,7 @@ describe("arena snapshots", () => {
   });
 });
 
-describe("one sender cannot take over a round, and names are shown clean (A144)", () => {
+describe("one sender cannot take over a round, and names are shown clean", () => {
   it("an address holds two lines a round and a /48 eight; a full round makes room from the most crowded sender", () => {
     const store = createArenaStore();
     const got: boolean[] = [];

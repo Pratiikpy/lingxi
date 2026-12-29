@@ -18,7 +18,7 @@ const PAGES: Array<[Page, string]> = [
 ];
 
 for (const lang of ["zh", "en"] as const)
-  test(`every page's language, title and description are the reader's (${lang}) (A111)`, async ({ player }) => {
+  test(`every page's language, title and description are the reader's (${lang})`, async ({ player }) => {
     test.setTimeout(240_000);
     const p = await player({
       lang,

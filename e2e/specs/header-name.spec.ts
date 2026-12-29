@@ -26,7 +26,7 @@ async function nameLayout(page: Page): Promise<{ words: Record<string, boolean>;
 }
 
 for (const width of [390, 360]) {
-  test(`a one-word name is drawn whole in the header, a two-word one wraps between its words (phone, ${width} px) (R101)`, async ({
+  test(`a one-word name is drawn whole in the header, a two-word one wraps between its words (phone, ${width} px)`, async ({
     player,
   }) => {
     const p = await player({ lang: "en", scheme: "light", size: "phone" });
@@ -65,7 +65,7 @@ async function drawn(page: Page) {
   });
 }
 
-test("a name that needs three lines at its own size steps down to two, every word whole; nothing shows below (R104)", async ({
+test("a name that needs three lines at its own size steps down to two, every word whole; nothing shows below", async ({
   player,
 }) => {
   const p = await player({ lang: "en", scheme: "light", size: "phone" });
@@ -78,7 +78,7 @@ test("a name that needs three lines at its own size steps down to two, every wor
   expect((await nameLayout(p.page)).words).toEqual({ Ana: true, Bo: true, Cy: true, Di: true });
 });
 
-test("the longest Chinese name a player can give is drawn whole on a phone, and on a 320 px phone it either fits or ends in an ellipsis with its whole name on the heading (R104)", async ({
+test("the longest Chinese name a player can give is drawn whole on a phone, and on a 320 px phone it either fits or ends in an ellipsis with its whole name on the heading", async ({
   player,
 }) => {
   const p = await player({ lang: "zh", scheme: "dark", size: "phone" });

@@ -15,7 +15,7 @@ const pet = (name: string, bornAt: number): Pet => ({
 /** A pet as a newer Lingxi might save it: a version this build has never seen, with fields it does not know. */
 const fromTheFuture = { version: 2, name: "Nova", line: "gentle", bornAt: 7, wings: { span: 3 } };
 
-describe("the roster's save (P1)", () => {
+describe("the roster's save", () => {
   it("keeps a pet from a newer version exactly as saved, names it, and writes it back with every save", () => {
     const raw = JSON.stringify({ active: 0, pets: [pet("Kiri", 1), fromTheFuture, pet("Mochi", 2)] });
     const { roster, kept } = readRoster(raw, null);

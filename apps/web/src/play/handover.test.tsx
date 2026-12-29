@@ -230,7 +230,7 @@ describe("a press the handover splits still lands, once", () => {
   });
 });
 
-describe("a touch is the browser's to finish, and the watching ends with the handover (R103)", () => {
+describe("a touch is the browser's to finish, and the watching ends with the handover", () => {
   // on a phone the browser clicks the control under the finger when a tap ends, wherever it
   // began, so the watcher's own click made a split tap act twice (3 of 3 slowed first visits flipped a switch back)
   const touch = (type: "pointerdown" | "pointerup", el: Element) =>

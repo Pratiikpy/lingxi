@@ -57,7 +57,7 @@ describe("weekly seasons", () => {
 });
 
 describe("no one fills the season", () => {
-  it("a full week takes a proven pet in place of the newest unproven entry from the most crowded network (A141)", () => {
+  it("a full week takes a proven pet in place of the newest unproven entry from the most crowded network", () => {
     const store = createSeasonStore(undefined, () => T);
     // six /48s fill the week with unproven entries
     let n = 0;
@@ -81,7 +81,7 @@ describe("no one fills the season", () => {
     expect(names).toContain("N58");
   });
 
-  it("one IPv6 /48 holds four addresses' worth of entries, and another player still gets in (A117)", () => {
+  it("one IPv6 /48 holds four addresses' worth of entries, and another player still gets in", () => {
     const store = createSeasonStore(undefined, () => T);
     const results: string[] = [];
     for (let i = 0; i < 40; i++) {

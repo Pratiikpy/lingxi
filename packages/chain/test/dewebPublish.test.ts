@@ -63,7 +63,7 @@ describe("a removal whose answer was lost", () => {
   });
 });
 
-describe("the pages are sent only when the wallet holds their cost (R107)", () => {
+describe("the pages are sent only when the wallet holds their cost", () => {
   it("a wallet holding the pages' cost and a quarter more may send them; one that holds less stops before them", async () => {
     const { canAffordPages } = await import("../scripts/lib/dewebPublish");
     const cost = 1_000_000_000_000_000n;

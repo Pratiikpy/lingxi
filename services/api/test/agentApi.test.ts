@@ -272,7 +272,7 @@ describe("a pet on X Layer, as the agent API gives it", () => {
   });
 });
 
-describe("the agents API index says what holds (A101)", () => {
+describe("the agents API index says what holds", () => {
   it("the season's sixteen places are a cap on agents, not places kept for them", async () => {
     const app = withAgentApi(new Hono(), {
       agents: createAgentStore(undefined, () => Date.UTC(2026, 10, 18)),

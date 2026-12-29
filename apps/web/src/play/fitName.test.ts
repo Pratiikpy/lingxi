@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { NAME_MIN_PX, WHOLE_MIN_PX, characters, fitName, fittedSize, longestFitting } from "./fitName";
 
-describe("the size the header's name is drawn at (R101)", () => {
+describe("the size the header's name is drawn at", () => {
   it("keeps its own size when its words fit", () => {
     expect(fittedSize(18, NAME_MIN_PX, () => true)).toBe(18);
   });
@@ -26,7 +26,7 @@ describe("the size the header's name is drawn at (R101)", () => {
   });
 });
 
-describe("a name two lines cannot hold, shortened between its characters (R104)", () => {
+describe("a name two lines cannot hold, shortened between its characters", () => {
   it("counts a character as a reader sees it: an emoji, a Chinese character, a letter", () => {
     expect(characters("Mochi")).toHaveLength(5);
     expect(characters("小团子")).toEqual(["小", "团", "子"]);

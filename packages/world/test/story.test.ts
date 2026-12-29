@@ -197,7 +197,7 @@ describe("dailies", () => {
     expect(questStatus(notToday, next, view(next, T0 + DAY))).toBe("locked");
   });
 
-  it("never hands out an earlier day's dailies again when the clock goes back (P1)", () => {
+  it("never hands out an earlier day's dailies again when the clock goes back", () => {
     let w = rollDailies(newWorld("seed"), POOL, view(newWorld("seed"), T0 + DAY), 0);
     const today = w.quests!.today!;
     // the clock turned back a day: today's set stays, nothing new is offered

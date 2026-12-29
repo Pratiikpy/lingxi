@@ -12,7 +12,7 @@ const decode = (s: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
 
-describe("each page's language, title and description (A111)", () => {
+describe("each page's language, title and description", () => {
   for (const page of Object.keys(PAGE_META) as Page[])
     it(`${page}.html carries the list's English, so the two cannot drift apart`, () => {
       const html = readFileSync(join(web, `${page}.html`), "utf8");

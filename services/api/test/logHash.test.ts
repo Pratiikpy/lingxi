@@ -17,7 +17,7 @@ const junk = (petId: string, n: number) => {
 };
 const tmp = () => mkdtempSync(join(tmpdir(), "lx-hash-"));
 
-describe("a diary's hash is worked out off the request thread (A114)", () => {
+describe("a diary's hash is worked out off the request thread", () => {
   it("the worker's hash is the chain's", async () => {
     const words = junk("1", 2_000).words;
     // a budget this test's own time allows (cold, on a busy machine, a first hash may pass the 5 s one); the
@@ -81,7 +81,7 @@ describe("a diary's hash is worked out off the request thread (A114)", () => {
   });
 });
 
-describe("the hash queue is shared fairly, and the worker is kept (A145)", () => {
+describe("the hash queue is shared fairly, and the worker is kept", () => {
   it("a network waits in one place at a time, so its junk cannot shut out an honest publish", async () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -130,7 +130,7 @@ describe("the hash queue is shared fairly, and the worker is kept (A145)", () =>
   });
 });
 
-describe("cheap bounds come before the hash, and junk is charged (A114)", () => {
+describe("cheap bounds come before the hash, and junk is charged", () => {
   it("a log refused for its age, for being older, or for its sender's bytes is never hashed", async () => {
     const store = createDiaryStore(tmp(), { now: () => NOW, perAddressBytesPerDay: 50_000 });
     const hash = vi.fn(hashHere);

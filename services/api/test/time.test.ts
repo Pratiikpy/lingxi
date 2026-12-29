@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/server";
 
-describe("the server's clock (P1)", () => {
+describe("the server's clock", () => {
   const app = createApp(null);
 
   it("answers with its time in milliseconds, never cached", async () => {

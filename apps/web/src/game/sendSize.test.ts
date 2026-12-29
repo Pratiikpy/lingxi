@@ -11,7 +11,7 @@ const refusal = (f: () => void): TooBig => {
   throw new Error("not refused");
 };
 
-describe("measuring a request before it is sent (P1)", () => {
+describe("measuring a request before it is sent", () => {
   it("lets a body at the limit through and refuses one byte more, counting bytes as sent", () => {
     expect(() => checkSize("a".repeat(100), 100)).not.toThrow();
     expect(refusal(() => checkSize("a".repeat(101), 100))).toMatchObject({ unit: "bytes", have: 101, most: 100 });

@@ -51,7 +51,7 @@ async function checkLayout(page: Page, tag: string): Promise<void> {
   await page.waitForTimeout(600);
   const { notices, buttons, marks } = await boxesNow(page);
   expect(await raisedNow(page), "several notices are raised together").toBeGreaterThanOrEqual(2);
-  expect(notices.length, "one notice is on screen at a time (H5)").toBe(1);
+  expect(notices.length, "one notice is on screen at a time").toBe(1);
   for (const button of buttons)
     for (const n of notices) expect(overlap(n, button), "a notice covers the room's top row").toBe(false);
   for (const mark of marks)
@@ -137,7 +137,7 @@ for (const look of [
     expect(head, "the sheet is still open").not.toBeNull();
     const { notices } = await boxesNow(page);
     expect(await raisedNow(page), "the badge and the saved line are raised").toBeGreaterThanOrEqual(2);
-    expect(notices.length, "one notice is on screen at a time (H5)").toBe(1);
+    expect(notices.length, "one notice is on screen at a time").toBe(1);
     for (const n of notices)
       expect(overlap(n, head!), "a notice covers the open sheet's title or close button").toBe(false);
     // and none covers any control of the sheet; there is room above it, so the notice sits there

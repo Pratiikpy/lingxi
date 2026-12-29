@@ -29,7 +29,7 @@ const MAINNET_BASE_FEE = 20_000_000n;
 const MAINNET_TIP = 1n;
 const RELAY_KEY_FILE = process.env.RELAY_KEY_FILE;
 
-describe.skipIf(!RPC || !RELAY_KEY_FILE)("a pet kept for a player with no wallet, on an X Layer fork (H4)", () => {
+describe.skipIf(!RPC || !RELAY_KEY_FILE)("a pet kept for a player with no wallet, on an X Layer fork", () => {
   it("is owned by the device key, saved with the granted gas, and moved to a wallet in one tap", async () => {
     const file =
       process.env.DEPLOYMENT_FILE ??

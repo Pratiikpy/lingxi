@@ -4,7 +4,7 @@ import { otherStarter } from "./starterNote";
 
 const circuits = { gentle: { id: "1" }, bold: { id: "2" }, curious: { id: "3" }, evolution: { id: "4" } };
 
-describe("a brain that is another line's starter (A136)", () => {
+describe("a brain that is another line's starter", () => {
   it("names the line whose starter it is, for a pet of another line", () => {
     // pet #2 on mainnet: hatched gentle (line 0) with circuit #2, the bold starter
     expect(otherStarter(0, 2n, circuits)).toBe(1);

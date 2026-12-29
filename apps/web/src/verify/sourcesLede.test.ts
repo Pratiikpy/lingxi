@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { sourcesLede } from "./Endpoints";
 
-describe("where these proofs come from (A127)", () => {
+describe("where these proofs come from", () => {
   it("the live site names its server fallback and what comes through it", () => {
     expect(sourcesLede("en", true)).toMatch(/Lingxi's server only if all of those fail/);
     expect(sourcesLede("en", true)).toMatch(/Three things come from Lingxi's server instead/);

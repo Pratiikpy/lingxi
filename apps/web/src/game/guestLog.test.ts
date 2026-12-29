@@ -15,7 +15,7 @@ const long = (p: Pet): Pet => ({
   logMarks: [[0, 1_000]],
 });
 
-describe("a guest pet's log on save (A148)", () => {
+describe("a guest pet's log on save", () => {
   it("is cut to the last thirty days for a pet not kept on chain", async () => {
     const { storage } = await visit({ at: T0 });
     const { useGame } = await import("./store");

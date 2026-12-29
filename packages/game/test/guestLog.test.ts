@@ -23,7 +23,7 @@ const withLog = (words: number) => {
   return { ...p, pendingLog, logMarks: [[0, 1_000]] as Array<[number, number]> };
 };
 
-describe("a guest pet's input log is bounded (A148)", () => {
+describe("a guest pet's input log is bounded", () => {
   it("leaves a log under the bound alone", () => {
     const p = withLog(2 * 1440);
     expect(boundLog(p, mindFor)).toBe(p);

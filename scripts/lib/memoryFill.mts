@@ -268,7 +268,7 @@ export const STEPS: Step[] = [
   {
     name: "sitting",
     cap: "sitting.ts: MAX_SITTING_BYTES 268,435,456 and MAX_PACKS 20,000 (packs and their facts on disk, index in memory); 8 packs per address",
-    door: "POST /api/sit: packs of the largest size (600,000 characters), then each new sender's shrinking share (A141), then the smallest packs until the count is full",
+    door: "POST /api/sit: packs of the largest size (600,000 characters), then each new sender's shrinking share, then the smallest packs until the count is full",
     async run(ctx) {
       // a pack of `size` characters, as the game makes one: a save of version 1 whose pet has a birth time
       const pack = (i: number, size: number) =>

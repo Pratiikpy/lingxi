@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { chineseCount, englishCount } from "./lib/spelled.mts";
 
-describe("counts as the landing spells them (A110)", () => {
+describe("counts as the landing spells them", () => {
   it("spells English counts", () => {
     expect([1, 12, 19, 20, 25, 70, 99].map(englishCount)).toEqual([
       "one",

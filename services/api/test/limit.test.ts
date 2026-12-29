@@ -20,7 +20,7 @@ describe("the per-address limiter", () => {
   });
 });
 
-describe("no flood of callers resets a limit while its window runs (A113)", () => {
+describe("no flood of callers resets a limit while its window runs", () => {
   const HOUR = 3_600_000;
   const net = (i: number) => `2001:db8:9:${i.toString(16)}::/64`;
 
@@ -61,7 +61,7 @@ describe("no flood of callers resets a limit while its window runs (A113)", () =
   });
 });
 
-describe("a few dozen networks cannot fill a limiter (A140)", () => {
+describe("a few dozen networks cannot fill a limiter", () => {
   const HOUR = 3_600_000;
   const sub = (net: number, i: number) => `2001:db8:${(0x1400 + net).toString(16)}:${i.toString(16)}::/64`;
 
@@ -147,7 +147,7 @@ describe("a ceiling for everyone is shared fairly", () => {
     expect(got).toBe(10);
   });
 
-  it("one /48 asking from thousands of /64s is one asker, so two players still get their share (A116)", () => {
+  it("one /48 asking from thousands of /64s is one asker, so two players still get their share", () => {
     const c = new FairCeiling(1_800, 60_000);
     let served = 0;
     for (let i = 0; i < 2_400; i++) if (c.take(`2001:db8:48:${i.toString(16)}::/64`, i / 10)) served++;

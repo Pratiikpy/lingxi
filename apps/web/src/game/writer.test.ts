@@ -160,7 +160,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect(JSON.parse(views.b.get(STAMP_KEY)!).id).toBe("b");
   });
 
-  it("two tabs opened at once without Web Locks both take generation 1, and exactly one keeps the game (A122)", async () => {
+  it("two tabs opened at once without Web Locks both take generation 1, and exactly one keeps the game", async () => {
     // each tab's writes reach the other only when `deliver` runs, so both claim before either sees the other
     const views = { a: new Map<string, string>(), b: new Map<string, string>() };
     const told: Record<"a" | "b", ((key: string, value: string | null) => void) | null> = { a: null, b: null };

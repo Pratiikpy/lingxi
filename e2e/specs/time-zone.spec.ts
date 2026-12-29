@@ -8,7 +8,7 @@ import { expect, hatch, savedPet, test } from "../fixtures";
 const zoneOf = async (page: Parameters<typeof savedPet>[0]) =>
   ((await savedPet(page)) as { tzOffsetMin?: number } | null)?.tzOffsetMin;
 
-test("a pet follows the time zone of the device it is on (P1)", async ({ player }) => {
+test("a pet follows the time zone of the device it is on", async ({ player }) => {
   const india = await player({ timezoneId: "Asia/Kolkata" });
   await hatch(india, "Pip");
   await expect.poll(() => zoneOf(india.page), { message: "hatched in India: UTC+5:30" }).toBe(330);

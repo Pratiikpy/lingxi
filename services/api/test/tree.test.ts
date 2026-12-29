@@ -181,7 +181,7 @@ describe("the tree's names are read once at a time, whoever asks", () => {
   });
 });
 
-describe("the tree stays cheap as it grows (A147)", () => {
+describe("the tree stays cheap as it grows", () => {
   /** one bred line `n` pets deep: each pet the child of the one before and a founder of its own */
   const line = (n: number) => {
     const out: TreePet[] = [pet("1", "0xA"), pet("2", "0xB")];

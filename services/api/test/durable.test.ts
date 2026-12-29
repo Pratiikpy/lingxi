@@ -10,7 +10,7 @@ import { loadJson, saveJson } from "../src/durable";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "lx-durable-"));
 
-describe("a store's file survives a crash (A139)", () => {
+describe("a store's file survives a crash", () => {
   it("writes the file, and keeps the one it replaced as .bak", () => {
     const file = join(tmp(), "store.json");
     saveJson(file, { n: 1 });

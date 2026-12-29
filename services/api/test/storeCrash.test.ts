@@ -25,7 +25,7 @@ const pet = (name: string) => ({
   story: { days: 1, lessons: 0, nature: [] },
 });
 
-describe("a store's file cut short by a crash (A139)", () => {
+describe("a store's file cut short by a crash", () => {
   afterEach(() => vi.useRealTimers());
 
   it("the library reads its .bak and keeps the cut file aside, never saving an empty shelf over it", async () => {

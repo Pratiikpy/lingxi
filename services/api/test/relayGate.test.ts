@@ -164,7 +164,7 @@ describe("sponsored tape-outs go first to pets with standing, and cannot be race
     expect(fresh).toBe(25);
   });
 
-  it("settled pets have a share too: per signer each hour, the day's cap, and room kept for pets not served today (A142)", () => {
+  it("settled pets have a share too: per signer each hour, the day's cap, and room kept for pets not served today", () => {
     const caps = {
       perPetPerDay: 6,
       perSignerPerDay: 100,

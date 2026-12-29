@@ -7,7 +7,7 @@ import { wearableOf } from "../packages/art/src/index.ts";
 
 const root = join(import.meta.dirname, "..");
 
-describe("the wardrobe the README counts (A126)", () => {
+describe("the wardrobe the README counts", () => {
   it("the README's count is the number of pieces in the player's wardrobe", () => {
     const said = /<!--f:wearables-->(\d+)<!--\/f--> pieces to wear/.exec(
       readFileSync(join(root, "README.md"), "utf8"),

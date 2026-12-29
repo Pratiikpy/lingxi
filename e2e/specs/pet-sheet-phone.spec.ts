@@ -9,7 +9,7 @@ for (const look of [
   { lang: "en", scheme: "light", size: "phone", skills: "'s skills" },
   { lang: "zh", scheme: "dark", size: "phone", skills: " 的技能" },
 ] as const) {
-  test(`the pet's sheet fits a phone, and Skills opens on top of it (${look.lang}, ${look.scheme}, ${look.size}) (A124, A125)`, async ({
+  test(`the pet's sheet fits a phone, and Skills opens on top of it (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(180_000);

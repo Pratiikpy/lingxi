@@ -154,7 +154,7 @@ describe("the model day keeps room for those who have spent little", () => {
     expect(budget.allowFor("198.51.100.200"), "and keeps being served while it has spent little").toBe(true);
   });
 
-  it("calls in flight hold their tokens before they run, so a burst cannot overrun a share or the day (A121)", async () => {
+  it("calls in flight hold their tokens before they run, so a burst cannot overrun a share or the day", async () => {
     const budget = createTokenBudget({ perDay: 1_000_000, perAddress: 100_000 });
     const usage = { input_tokens: 2_500, output_tokens: 1_200 };
     // each call takes a while, as the model does, and asks for up to 1,200 tokens over about 2,500 of input

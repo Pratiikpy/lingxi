@@ -16,7 +16,7 @@ const RPC = process.env.FORK_RPC;
 const FILE = process.env.DEPLOYMENT_FILE;
 const d = FILE ? (JSON.parse(readFileSync(FILE, "utf8")) as Deployment) : null;
 
-describe.skipIf(!RPC || !d?.outfitMarket)("a listing that came back on the OKB market (A23)", () => {
+describe.skipIf(!RPC || !d?.outfitMarket)("a listing that came back on the OKB market", () => {
   it("is still sold by V1, and the watch names it as retired", async () => {
     const V1 = { v: 1 as const, address: d!.outfitMarket! };
     const chain = { ...xLayer, rpcUrls: { default: { http: [RPC!] } } };

@@ -56,7 +56,7 @@ afterEach(() => {
 
 describe("a sheet opening or closing moves nothing behind it", () => {
   it("keeps the scrollbar's room on the page, so locking it under a sheet changes no width", () => {
-    expect(rulesFor("html:has(.sheet)").join(";"), "the page is still locked under a sheet (R69)").toMatch(
+    expect(rulesFor("html:has(.sheet)").join(";"), "the page is still locked under a sheet").toMatch(
       /overflow:\s*hidden/,
     );
     expect(rulesFor("html.scrolls").join(";")).toMatch(/scrollbar-gutter:\s*stable/);

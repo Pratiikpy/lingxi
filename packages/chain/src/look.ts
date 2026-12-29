@@ -285,7 +285,7 @@ export function canvasOfSvg(svg: string): PixelCanvas {
   return c;
 }
 
-/* ── names (H2) ───────────────────────────────────────────────────────────── */
+/* ── names ───────────────────────────────────────────────────────────── */
 
 /** The same name rules PetLook enforces, so the app can explain a refusal before any transaction. */
 export function nameProblem(name: string): "empty" | "long" | "space" | "chars" | null {

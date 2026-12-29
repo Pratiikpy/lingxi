@@ -26,7 +26,7 @@ afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 const day = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
 
-describe.skipIf(!hasRclone)("the daily backup (R5)", () => {
+describe.skipIf(!hasRclone)("the daily backup", () => {
   const data = join(scratch, "data");
   const local = join(scratch, "local");
   const drive = join(scratch, "drive");

@@ -50,7 +50,7 @@ describe("the lesson library", () => {
     expect(cleanAuthor("包子")).toBe("包子");
   });
 
-  it("hides a lesson after five different players report it (A120)", () => {
+  it("hides a lesson after five different players report it", () => {
     const lib = createLibrary();
     lib.share(share, "Bao", "ip-a", 1);
     const key = lessonKey(share);
@@ -62,7 +62,7 @@ describe("the lesson library", () => {
     expect(lib.list()).toHaveLength(0);
   });
 
-  it("one IPv6 /48 is one reporter and one learner however many /64s it uses (A120)", () => {
+  it("one IPv6 /48 is one reporter and one learner however many /64s it uses", () => {
     const lib = createLibrary();
     lib.share(share, "Bao", "198.51.100.20", 1);
     const key = lessonKey(share);
