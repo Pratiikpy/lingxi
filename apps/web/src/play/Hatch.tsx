@@ -321,7 +321,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           <button type="button" className="hatch-restore" onClick={() => useSaveFileUi.getState().show()}>
             {lang === "zh" ? "有存档文件？从文件恢复" : "Have a save file? Restore it"}
           </button>
-          {/* polish 5: the founder egg's sale card comes after the name and the Hatch button, so the first minute is pick,
+          {/* the founder egg's sale card comes after the name and the Hatch button, so the first minute is pick,
               name, hatch, with nothing to buy in between */}
           {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
           {/* the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card

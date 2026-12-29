@@ -122,18 +122,24 @@ export async function smallTargets(page: Page, scope: string, min = 44): Promise
         // dragging across cells, not by aiming at one
         if (el.classList.contains("studio-cell") && r.width >= 24 - 0.5 && r.height >= 24 - 0.5) continue;
         // measured where a player would tap it: scrolled into view first
-        const before = [scrollX, scrollY];
-        el.scrollIntoView({ block: "center", inline: "center" });
         // and looked at once the page has answered its own scroll, as a player sees it: what is fixed to the screen
         // and follows the page (the room's notice lane) moves on the scroll event, which comes before the next frame;
-        // probed in the same task as the scroll, the lane still lay where the page had been
-        if (scrollX !== before[0] || scrollY !== before[1])
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const at0 = el.getBoundingClientRect();
-        const cx = at0.left + at0.width / 2;
-        const cy = at0.top + at0.height / 2;
-        const points = [-half, 0, half].flatMap((dx) => [-half, 0, half].map((dy) => [cx + dx, cy + dy] as const));
-        const onScreen = points.every(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
+        // probed in the same task as the scroll, the lane still lay where the page had been. A part above that is laid
+        // out only when it comes near the screen (content-visibility on the egg screen) can change height as the page
+        // scrolls and carry the control off again, so a control that moved is scrolled to again, a few times at most
+        let points: (readonly [number, number])[] = [];
+        let onScreen = false;
+        for (let tries = 0; tries < 5 && !onScreen; tries++) {
+          const before = [scrollX, scrollY];
+          el.scrollIntoView({ block: "center", inline: "center" });
+          if (tries > 0 || scrollX !== before[0] || scrollY !== before[1])
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const at0 = el.getBoundingClientRect();
+          const cx = at0.left + at0.width / 2;
+          const cy = at0.top + at0.height / 2;
+          points = [-half, 0, half].flatMap((dx) => [-half, 0, half].map((dy) => [cx + dx, cy + dy] as const));
+          onScreen = points.every(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
+        }
         // a probe that lands on something else names it, so a failure says what was on top (CI, 2026-11-25)
         let cover = "";
         const hits =

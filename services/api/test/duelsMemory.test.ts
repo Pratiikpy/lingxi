@@ -42,8 +42,8 @@ describe("the duel shelf in memory", () => {
     );
     expect(store.size()).toBe(n);
     // 300 bytes a link before (an id, its maker's codes, a 1-character code): the digest an id was cut from is no longer
-    // kept with it
-    expect(each).toBeLessThan(260);
+    // kept with it (246 to 263 now, by machine; 301 with the digest kept)
+    expect(each).toBeLessThan(280);
   });
 
   it("holds MAX_SPENDERS callers a day; past them newcomers share one allowance", async () => {
