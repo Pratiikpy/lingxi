@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P3a: the Decorate bar leaves the room in view. With no piece in hand it shows one shelf at a time (the pieces, or the
+ * the Decorate bar leaves the room in view. With no piece in hand it shows one shelf at a time (the pieces, or the
  * Builder's commissions); once a piece is picked it folds into one strip naming the piece, so the room below is free to
  * tap. On a phone the full bar, both shelves stacked, once covered the whole room and nothing could be placed.
  */
@@ -45,7 +45,7 @@ async function open(lang: "en" | "zh") {
   return { host, picks, done: () => done, click, tabs, close: () => (act(() => root.unmount()), host.remove()) };
 }
 
-describe("the Decorate bar leaves the room in view (P3a)", () => {
+describe("the Decorate bar leaves the room in view", () => {
   for (const [lang, w] of [
     [
       "en",

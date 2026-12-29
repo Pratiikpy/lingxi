@@ -1,5 +1,5 @@
 /**
- * A pet kept on X Layer after living in the browser (A66). Its hatch records its state at that moment, and the chain's
+ * A pet kept on X Layer after living in the browser. Its hatch records its state at that moment, and the chain's
  * proof of its memory replays a log from there: the Hatched event's memory, then the words chained into the hash each
  * save commits. So the pet's log starts again at the moment the hatch was taken: the words before it are left behind,
  * the hash is chained from zero over the words after it, the stretches (the brain each ran on) and the beat marks move
@@ -29,8 +29,8 @@ export function restartLog(p: Pet, n: number, memory: readonly number[]): Pet {
 }
 
 /**
- * A pet not kept on chain keeps the last thirty days of its input log (A148). Its log serves only Rewind and its diary,
- * and keeping it on chain starts the log afresh (A66), so nothing needs the words before; kept forever they grew a
+ * A pet not kept on chain keeps the last thirty days of its input log. Its log serves only Rewind and its diary,
+ * and keeping it on chain starts the log afresh, so nothing needs the words before; kept forever they grew a
  * guest's save by a word a minute and were copied on every beat. Cut once the log passes a day over the thirty, so the
  * replay that finds the memory at the cut runs about once a day.
  */

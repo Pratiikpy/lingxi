@@ -1,5 +1,5 @@
 /**
- * P7: the cards for the visitors in the room, out of PlayApp: the shy one in the night forest, the player's own other
+ * the cards for the visitors in the room, out of PlayApp: the shy one in the night forest, the player's own other
  * pets dropping by, and another player's pet, with a heart, a spar and a family ask.
  */
 import type { Pet } from "@lingxi/game";

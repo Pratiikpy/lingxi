@@ -1,10 +1,10 @@
 /**
- * Founder eggs (plan 47 A3), played on the fork. FounderEggs and FounderLook are deployed on the suite's fork by the
+ * Founder eggs, played on the fork. FounderEggs and FounderLook are deployed on the suite's fork by the
  * contracts' own script (a rehearsal: the registry's owner impersonated, the sale opened a day ago so the holders' day
  * is over), and a server and two games are started against that deployment, as the real site would run once the
  * record names the eggs. Then, as players would:
  *   - buying: the card on the egg screen shows the price and the count; two eggs bought at the price shown, the count
- *     falls by two and the contract holds exactly 0.2 OKB more; a third egg for the same wallet is not offered (F3), in words;
+ *     falls by two and the contract holds exactly 0.2 OKB more; a third egg for the same wallet is not offered, in words;
  *   - hatching from an egg: the fourth choice, the confirm screen that says it cannot be undone, the egg burned and the
  *     new pet founder #n on X Layer;
  *   - keeping as a founder: a pet raised on this device, kept from an egg on the Pet page;
@@ -105,7 +105,7 @@ test.describe.serial("founder eggs on the fork", () => {
       );
     });
 
-    await test.step("a third egg for the same wallet is not offered, and the card says why (F3)", async () => {
+    await test.step("a third egg for the same wallet is not offered, and the card says why", async () => {
       const okb = await f.pub.getBalance({ address: f.eggs });
       await expect(card.locator(".founder-full")).toContainText("as many as one wallet may buy");
       await expect(card.locator(".founder-buy")).toHaveCount(0);
@@ -213,7 +213,7 @@ test.describe.serial("founder eggs on the fork", () => {
     await f.pub.request({ method: "anvil_mine" as never, params: ["0x19"] as never });
     // the wall is a heavy read the server limits to 30 a minute for each caller (readLimits.ts), and this test calls
     // from the same machine as the page: asked every 500 ms it spent the page's share, and the wall read "busy" (CI
-    // 47645898827). As helpers/plan47.ts does, it is asked every 5 s and the minute is let pass before the page opens.
+    // 47645898827). As helpers/saleFork.ts does, it is asked every 5 s and the minute is let pass before the page opens.
     const asked = Date.now();
     await waitFor(
       "the index to read three founders",

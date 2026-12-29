@@ -1,5 +1,5 @@
 /**
- * H9, the holder perks, played on the fork. A real TapeCode-Test1 (one a real wallet holds alone, low in the
+ * The holder perks, played on the fork. A real TapeCode-Test1 (one a real wallet holds alone, low in the
  * numbering) is moved on the fork into the first player's wallet. On the hatch screen that player checks the wallet
  * (balances only, nothing signed) and is told their eggs are gilded and a pin waits; they hatch, and in the Pet tab they
  * claim the pin in two taps, "check" then "claim with your TapeCode-Test1 #n", the token found without a number typed.

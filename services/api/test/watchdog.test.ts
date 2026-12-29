@@ -54,7 +54,7 @@ describe("the watchdog", () => {
     expect(later).toEqual(["restart-tunnel", "restart-tunnel"]);
   });
 
-  // P3b: a server that answers slowly is alive; on a machine short of memory a restart takes minutes, so it is given
+  // a server that answers slowly is alive; on a machine short of memory a restart takes minutes, so it is given
   // longer than one that refuses connections
   it("restarts a server that refuses connections after three beats, one that is only slow after six", () => {
     expect(SLOW_FAILS_TO_ACT).toBeGreaterThan(FAILS_TO_ACT);
@@ -94,10 +94,10 @@ describe("the watchdog", () => {
     expect(describeBeat({ local: "ok", public: "timed out" })).toBe("here ok, outside timed out");
   });
 
-  // HB3-12: during the frame test the PC was busy (a video render beside it) and the watchdog's own minute ran up to 76 s
+  // during the frame test the PC was busy (a video render beside it) and the watchdog's own minute ran up to 76 s
   // late; its 15 s checks timed out on a server that answered in milliseconds once the PC had room, and it restarted the
   // server twice, turning a slow site into a refusing one (502, refused)
-  it("does not restart the server for timeouts while this PC is too busy to keep the watchdog's own time (HB3-12)", () => {
+  it("does not restart the server for timeouts while this PC is too busy to keep the watchdog's own time", () => {
     let w = initialWatch();
     const actions: Array<string | null> = [];
     for (let i = 0; i < SLOW_FAILS_TO_ACT * 2; i++) {

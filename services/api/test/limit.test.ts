@@ -14,7 +14,7 @@ describe("the per-address limiter", () => {
     for (let i = 0; i < 4; i++) l.take("busy", i);
     for (let i = 0; i < 25_000; i++) l.take(`10.0.${i >> 8}.${i & 255}`, 10 + i);
     expect(l.size()).toBeLessThanOrEqual(1_000);
-    // an address that came before the crowd is still remembered, and still limited (A113)
+    // an address that came before the crowd is still remembered, and still limited
     expect(l.take("busy", 30_010)).toBe(true);
     expect(l.take("busy", 30_011)).toBe(false);
   });
@@ -93,7 +93,7 @@ describe("a few dozen networks cannot fill a limiter (A140)", () => {
   });
 });
 
-describe("one IPv6 /48 counts as four addresses, not 65,536 (A83)", () => {
+describe("one IPv6 /48 counts as four addresses, not 65,536", () => {
   const net = (i: number) => `2001:db8:7:${i.toString(16)}::/64`;
 
   it("names a /64 caller's /48, and nothing for an IPv4 caller or another key", () => {
@@ -119,7 +119,7 @@ describe("one IPv6 /48 counts as four addresses, not 65,536 (A83)", () => {
   });
 });
 
-describe("a ceiling for everyone is shared fairly (A83)", () => {
+describe("a ceiling for everyone is shared fairly", () => {
   it("three callers running hot cannot shut out a fourth, and the ceiling holds", () => {
     const c = new FairCeiling(30, 60_000);
     let t = 0;
@@ -172,7 +172,7 @@ describe("a ceiling for everyone is shared fairly (A83)", () => {
   });
 });
 
-describe("each caller's window kept as sixteen counts in a table of fixed rows (P10)", () => {
+describe("each caller's window kept as sixteen counts in a table of fixed rows", () => {
   const HOUR = 3_600_000;
   const sub = (net: number, i: number) => `2001:db8:${(0x1500 + net).toString(16)}:${i.toString(16)}::/64`;
 

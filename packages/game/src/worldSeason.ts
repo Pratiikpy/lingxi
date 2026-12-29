@@ -1,5 +1,5 @@
 /**
- * Seasons of the world (G4): every four weeks the world turns to its next season, each with its own visitors and a
+ * Seasons of the world: every four weeks the world turns to its next season, each with its own visitors and a
  * keepsake one of them brings. The cycle comes round again every sixteen weeks, so a season missed is never lost, and
  * nothing counts down: a season only changes who may wander by and what the welcome card mentions.
  */

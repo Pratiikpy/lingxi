@@ -1,5 +1,5 @@
 /**
- * Challenges arriving by link (PRD F23): a friend's pet walks in with its name
+ * Challenges arriving by link: a friend's pet walks in with its name
  * and story and asks for a spar; our pet answers with its own brain. A result
  * link replays the same fight for anyone, pet or no pet.
  */
@@ -42,7 +42,7 @@ type Arrival =
   | { kind: "error" }
   | { kind: "lost"; token: Token };
 
-/** The link in the address: a challenge or a result, as its code or as a short token the server keeps (A32). */
+/** The link in the address: a challenge or a result, as its code or as a short token the server keeps. */
 function hashToken(): Token | null {
   const c = location.hash.match(/^#duel=(lxc1\.[A-Za-z0-9_-]+|s\.[A-Za-z0-9_-]{16})$/);
   const r = location.hash.match(/^#duelr=(lxr1\.[A-Za-z0-9_-]+|s\.[A-Za-z0-9_-]{16})$/);
@@ -101,7 +101,7 @@ export function DuelArrival({
       }
     };
     read();
-    // a link followed is read; one returned to through Back or Forward was read when it came, and is only cleared (P6)
+    // a link followed is read; one returned to through Back or Forward was read when it came, and is only cleared
     const stop = watchLinks(read, () => {
       if (hashToken()) clearHash();
     });

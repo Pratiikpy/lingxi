@@ -1,4 +1,4 @@
-/** Plan 47 A5: a pet's growing-up party plays once, on its day, with its letter and (on 满月) red eggs in the bag. */
+/** A pet's growing-up party plays once, on its day, with its letter and (on 满月) red eggs in the bag. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { RED_EGG_ITEM, partyFlag } from "@lingxi/world";
 import { useWorld } from "./world";

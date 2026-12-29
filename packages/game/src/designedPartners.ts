@@ -1,5 +1,5 @@
 /**
- * The partners designed by search (PRD F27), one per stage, with the names and
+ * The partners designed by search, one per stage, with the names and
  * personalities their fighting earned. Their brains and the numbers behind them
  * are in designed.generated.ts, written by scripts/design-partners.ts.
  */

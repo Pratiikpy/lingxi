@@ -1,4 +1,4 @@
-/** Plan 47 A3: this device's pets' founder numbers come from their chain records and nowhere else. */
+/** This device's pets' founder numbers come from their chain records and nowhere else. */
 import { describe, expect, it } from "vitest";
 import { marksFromRecords, useFounderMarks } from "./founderMarks";
 import { vouchedFounder } from "./live";

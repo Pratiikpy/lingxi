@@ -3,7 +3,7 @@
  * player taps it, the pet says one short line about that decision. The line is
  * written by Lingxi's server from the decision itself, so it never disagrees with
  * the brain. With no server (the on-chain build) it says the choice in its strongest
- * habit's own words (G9); quiet while the server is busy.
+ * habit's own words; quiet while the server is busy.
  */
 
 import { create } from "zustand";
@@ -53,7 +53,7 @@ export const useVoice = create<VoiceState>((set, get) => ({
     const part = decidingPart(pet);
     const taught = ruleSource({ rule: pet.last.rule, program: part.program }) === "taught";
     if (!(await voiceAvailable())) {
-      // G9: with no server (the on-chain copy) the pet still says its choice, in its strongest habit's words
+      // with no server (the on-chain copy) the pet still says its choice, in its strongest habit's words
       const sig = `${lang}|local|${pet.last.want}|${pet.asleep}`;
       const now = gameNow();
       const s = get();

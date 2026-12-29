@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P47-11: a hatch from a founder egg that X Layer has not confirmed within the game's wait. The keep reports it as sent
+ * a hatch from a founder egg that X Layer has not confirmed within the game's wait. The keep reports it as sent
  * and still pending (the chain store's "hatchPending": it keeps watching and takes the pet up when the hatch lands),
  * yet the home notice said "That didn't go through. Nothing changed; try again in a moment" and invited the player to
  * try again from the Pet page, and it stayed after the hatch landed and the pet became a founder. Seen in journey 32
@@ -43,7 +43,7 @@ async function note(lang: "en" | "zh"): Promise<string> {
   return text;
 }
 
-describe("a founder hatch X Layer has not confirmed yet (P47-11)", () => {
+describe("a founder hatch X Layer has not confirmed yet", () => {
   it("says it was sent and is being watched, never that nothing changed, and says done once it lands", async () => {
     const { keepNewbornAsFounder } = await import("./afterHatch");
     const { useFounderMarks } = await import("../../game/founderMarks");

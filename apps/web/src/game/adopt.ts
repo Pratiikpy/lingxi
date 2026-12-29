@@ -1,5 +1,5 @@
 /**
- * Outside brains a pet has adopted (PRD Z7): a TapeFly brawl brain or a circuit
+ * Outside brains a pet has adopted: a TapeFly brawl brain or a circuit
  * on X Layer becomes the pet's fighting instinct in practice spars, with its
  * author credited. Kept on this device per pet; the pet's own mind, the one that
  * is checkpointed on chain, never changes. Seasons, the daily challenge and duel

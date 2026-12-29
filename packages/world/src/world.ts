@@ -75,13 +75,13 @@ export interface WorldState {
   walk?: { startedAt: number; steps: number; sensor: boolean; finds: Array<{ item: number; n: number }> };
   walksDay?: number;
   walksToday?: number;
-  /** D2: the player's time zone (minutes east of UTC), saved when the day's errands are rolled, and the day's happening used */
+  /** the player's time zone (minutes east of UTC), saved when the day's errands are rolled, and the day's happening used */
   tz?: number;
   village?: { day: string; used: boolean };
-  /** the day (UTC day number) and the rooms entered on it, for Wanderer's and Rich Finds' first-entry find (G6) */
+  /** the day (UTC day number) and the rooms entered on it, for Wanderer's and Rich Finds' first-entry find */
   roomsDay?: number;
   roomsToday?: number[];
-  /** G6: the day (the player's own day, D10) and how many spars have paid coins on it; after PAID_SPARS_PER_DAY they are practice */
+  /** the day (the player's own day) and how many spars have paid coins on it; after PAID_SPARS_PER_DAY they are practice */
   sparPayDay?: number;
   sparPaidToday?: number;
   /** the pet away on a trip, travel recipes it has brought back, and trips taken */
@@ -94,7 +94,7 @@ export interface WorldState {
     worn: Record<string, Partial<Record<"head" | "face" | "held", string>>>;
     chainHeld?: string[];
   };
-  /** room and look packs the wallets bought on X Layer, as last read (plan 4.9, see extras.ts) */
+  /** room and look packs the wallets bought on X Layer, as last read (see extras.ts) */
   extras?: { room: number; looks: number };
   /** whole outfits kept to put on in one tap, and how many were ever saved (ids never repeat) */
   looks?: Array<{ id: string; name: string; outfit: Partial<Record<"head" | "face" | "held", string>> }>;
@@ -103,11 +103,11 @@ export interface WorldState {
   garden?: {
     plots: Array<{ crop: string; at: number; compost: boolean } | null>;
     harvested: number;
-    /** G6: plots dug beyond the first four */ dug?: number;
+    /** plots dug beyond the first four */ dug?: number;
   };
   /** decorations bought and where they stand in the home room */
   decor?: { owned: string[]; placed: Array<{ id: string; x: number; y: number }>; chainHeld?: string[] };
-  /** the courtyard behind the home (plan 47 A4): the passes held, the season it wears and its own pieces (decor.ts) */
+  /** the courtyard behind the home: the passes held, the season it wears and its own pieces (decor.ts) */
   courtyard?: { held: string[]; dress?: string; placed: Array<{ id: string; x: number; y: number }> };
   /** lifetime counters keyed TYPE:index (see tally.ts); `tallied` marks an older save already counted in once */
   tally?: Record<string, number>;
@@ -116,13 +116,13 @@ export interface WorldState {
   flags?: string[];
   /** story quests and dailies (see story.ts) */
   quests?: QuestBook;
-  /** trust with each resident (quest rewards; plan 4.3) */
+  /** trust with each resident (quest rewards) */
   trust?: Record<string, number>;
   /** community-goal rewards already taken (see goals.ts) */
   goals?: GoalClaims;
-  /** bonuses from items, waiting for the next look around or spar (plan 4.5) */
+  /** bonuses from items, waiting for the next look around or spar */
   buffs?: Buff;
-  /** familiarity points per room, toward its next secret find (plan 4.5) */
+  /** familiarity points per room, toward its next secret find */
   familiar?: Record<number, number>;
   /** friendship steps, gifts and visits (see friendship.ts) */
   friends?: FriendsState;
@@ -159,7 +159,7 @@ const add = (bag: Record<number, number>, item: number, n: number): Record<numbe
 export const has = (w: WorldState, item: number, n = 1): boolean => (w.bag[item] ?? 0) >= n;
 
 /**
- * The world's numbers for one pet: its Explore skills (plan 4.4) change them. The game builds these from the pet's
+ * The world's numbers for one pet: its Explore skills change them. The game builds these from the pet's
  * skills (@lingxi/game exploreMods); a pet with no skills gets NO_EXPLORE_MODS, which are the world's own numbers.
  */
 export interface ExploreMods {
@@ -173,7 +173,7 @@ export interface ExploreMods {
   forageWaitOff: number;
   walksWithFinds: number;
   stepsOff: number;
-  /** percent chance that the first entry each day into a room picks up something there (Wanderer, Rich Finds; G6) */
+  /** percent chance that the first entry each day into a room picks up something there (Wanderer, Rich Finds) */
   dayFind: number;
   /** percent chance of one more find on a trip */
   tripExtra: number;
@@ -362,7 +362,7 @@ export function buy(w: WorldState, item: number): WorldResult {
   };
 }
 
-/** What stops a recipe now, the first thing in the source's order: the tool, the room, the inputs, the pet's energy. */
+/** What stops a recipe now, the first thing in order: the tool, the room, the inputs, the pet's energy. */
 export function craftBlocker(
   w: WorldState,
   r: Recipe,
@@ -391,7 +391,7 @@ export function craft(
   let bag = w.bag;
   for (const x of r.ins) bag = add(bag, x.item, -x.amount);
   bag = add(bag, r.out, r.outAmount);
-  // one count per thing made at the bench, indexed by what came out (the source's CRAFT_ITEM, note A §1.3)
+  // one count per thing made at the bench, indexed by what came out
   return {
     ok: true,
     made: r.out,
@@ -403,7 +403,7 @@ export function craft(
 
 /**
  * Take an item out of the bag to use on the pet. Returns its effect for the game rules. The source's item rules
- * hold (plan 4.5): some can only ever be used so many times, some hand back their container, and some leave a bonus
+ * hold: some can only ever be used so many times, some hand back their container, and some leave a bonus
  * waiting for the next look around or spar.
  */
 export function take(w: WorldState, item: number): WorldResult<{ use: NonNullable<ItemDef["use"]>; buff?: Buff }> {
@@ -440,9 +440,9 @@ export function spendSparBuffs(w: WorldState): { world: WorldState; power: numbe
 }
 
 /**
- * Boxes open by their own tables (plan 4.5), weighted 2^(tier-1) like room finds; only items that exist in Lingxi
- * are in them. The River Box draws two or three times (the source draws once; ours is earned with more effort);
- * the Golden Box also holds five Booster Packs, as the source's does.
+ * Boxes open by their own tables, weighted 2^(tier-1) like room finds; only items that exist in Lingxi
+ * are in them. The River Box draws two or three times;
+ * the Golden Box also holds five Booster Packs.
  */
 export const BOX_TABLES: Readonly<Record<number, ReadonlyArray<{ item: number; tier: number; weight: number }>>> =
   Object.fromEntries(
@@ -467,7 +467,7 @@ export function openBox(
   const table = BOX_TABLES[box];
   if (!table) return { ok: false, reason: "notABox" };
   if (!has(w, box)) return { ok: false, reason: "none" };
-  // D12 (plan 38's G6 addendum): what a box holds is fixed, not rolled when it is opened. The roll was keyed on the hour
+  // what a box holds is fixed, not rolled when it is opened. The roll was keyed on the hour
   // and on what the player had crafted and found, so waiting an hour (or crafting one thing) re-rolled it. Now the nth
   // box of a kind this player opens always holds the same, whenever it is opened and whatever was done before.
   const serial = tallyOf(w, "OPEN", box);
@@ -490,13 +490,13 @@ export const earn = (w: WorldState, coins: number): WorldState =>
   bump({ ...w, coins: w.coins + coins }, "COINS_EARNED", 0, coins);
 
 /**
- * G6: a day's paid spars. The first PAID_SPARS_PER_DAY spars that would pay (a win, or a loss a skill or snack pays
+ * a day's paid spars. The first PAID_SPARS_PER_DAY spars that would pay (a win, or a loss a skill or snack pays
  * for) pay their coins; after that a spar is free practice that still counts for quests, badges and the record. Spars
  * cost no energy, so without this a pet watched fighting for an hour earned about 1,000 coins.
  */
 export const PAID_SPARS_PER_DAY = 3;
 const SPAR_DAY_MS = 24 * 60 * 60 * 1000;
-/** D10: the player's own day number (their time zone, as the dailies and the village keep it), so "more pay tomorrow"
+/** the player's own day number (their time zone, as the dailies and the village keep it), so "more pay tomorrow"
  * means their tomorrow: at UTC midnight a UTC+8 player at 08:00 used to get three more */
 const sparDay = (w: WorldState, now: number) => Math.floor((now + (w.tz ?? 0) * 60_000) / SPAR_DAY_MS);
 export const paidSparsLeft = (w: WorldState, now: number): number =>

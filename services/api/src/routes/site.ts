@@ -1,12 +1,12 @@
 /**
- * Serving the site (P7: out of server.ts): the live release, its caching, byte ranges, and the script policy
+ * Serving the site (out of server.ts): the live release, its caching, byte ranges, and the script policy
  * each page is sent with.
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -46,9 +46,9 @@ export function scriptPolicy(html: string): { hashes: string[] } {
 const KEEPS_ITS_NAME = /^\/(?:[^/]+\.(?:js|json|webmanifest))$/;
 
 /**
- * The built site: a folder (tests, a rehearsal) or the live release of a releases folder (A10). Pages come only from
+ * The built site: a folder (tests, a rehearsal) or the live release of a releases folder. Pages come only from
  * the live folder; an asset it does not have may be one an earlier release still serves, for a page that was open
- * when the next went live (A4).
+ * when the next went live.
  */
 export function withSite(app: Hono, site: string | SiteSource): Hono {
   const source = typeof site === "string" ? folderSource(site) : site;
@@ -83,7 +83,7 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
   };
   // the release a request is answered from is fixed when it arrives, so its page and its policy always match
   const rootOf = new WeakMap<Request, string | null>();
-  // R16: a request answered with the release's not-found page: that page's own policy applies, not the address's
+  // a request answered with the release's not-found page: that page's own policy applies, not the address's
   const missed = new WeakSet<Request>();
   app.use("*", async (c, next) => {
     rootOf.set(c.req.raw, source.root());
@@ -95,10 +95,10 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
     c.header("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
     const csp = policyFor(rootOf.get(c.req.raw) ?? null, sent);
     if (csp) c.header("Content-Security-Policy", csp);
-    // a page is always asked for again (a cheap 304 while unchanged), so no browser keeps one past a deploy (A4)
+    // a page is always asked for again (a cheap 304 while unchanged), so no browser keeps one past a deploy
     if (sent === "/" || sent.endsWith(".html")) c.header("Cache-Control", "no-cache");
     // a file that keeps its name across releases, the service worker above all: with no policy of ours, Cloudflare
-    // keeps its own copy for four hours, and a release's worker reached players hours late (P13, 2026-11-30)
+    // keeps its own copy for four hours, and a release's worker reached players hours late (2026-11-30)
     else if (KEEPS_ITS_NAME.test(sent)) c.header("Cache-Control", "no-cache");
     if (c.req.path !== "/play.html") c.header("X-Frame-Options", "SAMEORIGIN");
     c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
@@ -156,11 +156,11 @@ export function withSite(app: Hono, site: string | SiteSource): Hono {
       throw e;
     }
   });
-  // P6: a page the site does not have is answered with the release's own not-found page, status 404; the API and a
+  // a page the site does not have is answered with the release's own not-found page, status 404; the API and a
   // release without the page keep the plain answer
   app.notFound((c) => {
     const root = rootOf.get(c.req.raw) ?? null;
-    // R16: a HEAD is answered as its GET would be, without the body (it was plain text, so a link checker and a
+    // a HEAD is answered as its GET would be, without the body (it was plain text, so a link checker and a
     // visitor saw different answers)
     const asks = c.req.method === "GET" || c.req.method === "HEAD";
     const page = root && asks && !c.req.path.startsWith("/api/") ? join(root, "404.html") : null;

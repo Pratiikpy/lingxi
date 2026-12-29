@@ -1,6 +1,6 @@
 /**
  * The quest toasts and the open quest card: a small store of its own, so the community goals can raise a toast
- * without importing the quests module that imports them (P7: goals > quests > goals was a cycle).
+ * without importing the quests module that imports them (goals > quests > goals was a cycle).
  */
 import { create } from "zustand";
 import type { Reward } from "@lingxi/world";
@@ -22,7 +22,7 @@ interface QuestUi {
   /** the quest whose card is open from the pet's bubble or the book */
   open: string | null;
   setOpen: (id: string | null) => void;
-  /** a quest handed in as its card opened: the card shows its closing lines (N3) */
+  /** a quest handed in as its card opened: the card shows its closing lines */
   closing: string | null;
   /** the book's tab to show when it next opens (a goal's toast opens Together) */
   bookTab: "story" | "today" | "together" | "milestones" | null;

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * B3: Pet School's levels in the Mind tab. The open level and the next locked one show; the levels past it fold into
+ * Pet School's levels in the Mind tab. The open level and the next locked one show; the levels past it fold into
  * one row that opens them (a new pet's tab was a screen of grey locked cards between its first lesson and the other
  * ways to teach). Learning a level brings the next one into the shown list. In both languages.
  */
@@ -42,7 +42,7 @@ const draw = (pet: ReturnType<typeof fresh>) =>
 const levels = () => host.querySelectorAll(".levels li.level").length;
 const more = () => host.querySelector<HTMLButtonElement>(".levels-more");
 
-describe("Pet School's levels fold past the next locked one (B3)", () => {
+describe("Pet School's levels fold past the next locked one", () => {
   it("a new pet sees level 1, level 2 locked, and one row for the other six", () => {
     draw(fresh());
     expect(levels()).toBe(2);

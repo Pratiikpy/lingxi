@@ -1,5 +1,5 @@
 /**
- * HB7-8 (W12): which wallet the game asks, when a browser has more than one. Every wallet extension worth naming
+ * which wallet the game asks, when a browser has more than one. Every wallet extension worth naming
  * announces itself by EIP-6963 (its name, icon and id, and its own provider), while `window.ethereum` is whichever
  * extension won the race to set it and `window.okxwallet` is OKX Wallet's alone. Before this the game asked
  * `window.okxwallet ?? window.ethereum` without a word: with OKX Wallet set up, a player who meant to pay with Rabby was

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB5-1: a 满月 or 百日 party due as the game opens was set before the "While you were away" card came up, and drawn
+ * a 满月 or 百日 party due as the game opens was set before the "While you were away" card came up, and drawn
  * over it (journey 35 on the fork, the dialogs' log: the welcome card, then the party, the card still open beneath).
  * The party waits for any other dialog over the room to close, then plays.
  */
@@ -17,7 +17,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("the growing-up party (HB5-1)", () => {
+describe("the growing-up party", () => {
   it("waits under no other dialog: it plays once the welcome back has closed", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const welcome = document.createElement("div");

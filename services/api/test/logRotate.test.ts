@@ -1,5 +1,5 @@
 /**
- * P8: pm2's logs on this PC grew without bound (the tunnel's error log was 700 KB and climbing). The watchdog now
+ * pm2's logs on this PC grew without bound (the tunnel's error log was 700 KB and climbing). The watchdog now
  * rotates them: a log past its size is kept compressed and dated, a fixed number of old ones are kept, and the live
  * file is emptied in place, so pm2, which appends to it, carries on writing.
  */
@@ -22,7 +22,7 @@ afterEach(() => {
 
 const T = Date.UTC(2026, 10, 26, 3, 0, 0);
 
-describe("rotateLogs (P8)", () => {
+describe("rotateLogs", () => {
   it("keeps a log past its size compressed and dated, and empties the live file in place", () => {
     const d = folder();
     const log = join(d, "lingxi-server-out.log");

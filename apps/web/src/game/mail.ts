@@ -1,5 +1,5 @@
 /**
- * In-game mail (PRD S7): letters to everyone from the server, and personal
+ * In-game mail: letters to everyone from the server, and personal
  * letters the game writes (a season result, a keepsake on its way). What has
  * been read and which gifts were taken are kept on this device.
  */
@@ -17,7 +17,7 @@ export interface Letter {
   at: number;
   /** when it stops being current (the server leaves it out after this) */
   until?: number;
-  /** about something only the web version's server offers (seasons): left out of the on-chain copy (H11) */
+  /** about something only the web version's server offers (seasons): left out of the on-chain copy */
   needsServer?: boolean;
   subject: { en: string; zh: string };
   body: { en: string; zh: string };
@@ -26,7 +26,7 @@ export interface Letter {
   greets?: boolean;
   /** written by the game on this device */
   local?: boolean;
-  /** a growing-up letter (plan 47 A5): a button opens the Pet page, where the keepsake is made */
+  /** a growing-up letter: a button opens the Pet page, where the keepsake is made */
   keepsake?: boolean;
 }
 
@@ -35,7 +35,7 @@ interface Kept {
   claimed: string[];
   local: Letter[];
   /**
-   * When this mailbox was first opened (G8): letters sent before it stay readable, gifts and all, but only one that
+   * When this mailbox was first opened: letters sent before it stay readable, gifts and all, but only one that
    * greets a newcomer counts as unread. A mailbox from before this was kept has none, and counts every letter.
    */
   since?: number;
@@ -78,7 +78,7 @@ interface MailStore extends Kept {
   /** a fetch has finished, with the letters or without them */
   loaded: boolean;
   /**
-   * R40: the last fetch did not get the letters to everyone (no connection, a server that failed, a file that was not
+   * the last fetch did not get the letters to everyone (no connection, a server that failed, a file that was not
    * there), so the mailbox may not be empty: it says so and offers to fetch again, rather than "No letters yet."
    */
   failed: boolean;
@@ -111,7 +111,7 @@ export const useMail = create<MailStore>((set, get) => {
     // a newcomer's arrival is kept the first time the mailbox loads, so a later visit does not move it
     if (get().since !== undefined && !hasKept()) keep({});
     set({ fetching: true });
-    // the on-chain (DeWEB) build has no server: it reads the letters shipped beside the page (H11)
+    // the on-chain (DeWEB) build has no server: it reads the letters shipped beside the page
     const fromServer = BASE !== "";
     try {
       const r = await fetch(mailUrl(BASE));
@@ -182,7 +182,7 @@ const isLetter = (l: unknown): l is Letter => {
 /**
  * The letters to everyone, from what was read: the server's answer is taken as it is (the server already keeps only the
  * current ones); the on-chain copy's file holds every letter, so only well-formed ones current now are kept, and none
- * about what only the web version's server offers (H11). Newest first.
+ * about what only the web version's server offers. Newest first.
  */
 export function lettersFrom(body: unknown, now: number, fromServer: boolean): Letter[] {
   if (fromServer) {
@@ -198,14 +198,14 @@ export function lettersFrom(body: unknown, now: number, fromServer: boolean): Le
 
 /** Everything in the mailbox, newest first. */
 /**
- * The moment a letter is dated for this player (R54): a letter that greets a newcomer and was sent before they came is
+ * The moment a letter is dated for this player: a letter that greets a newcomer and was sent before they came is
  * dated the day they arrived, as a welcome is written to whoever arrives; every other letter keeps the day it was sent.
  */
 export const datedAt = (s: Partial<Pick<MailStore, "since">>, l: Letter): number =>
   l.greets && s.since !== undefined && s.since > l.at ? s.since : l.at;
 export const allLetters = (s: Pick<MailStore, "letters" | "local"> & Partial<Pick<MailStore, "since">>): Letter[] =>
   [...s.local, ...s.letters].sort((a, b) => datedAt(s, b) - datedAt(s, a));
-/** Letters waiting to be read: not opened yet, and sent since the mailbox was first opened or greeting a newcomer (G8). */
+/** Letters waiting to be read: not opened yet, and sent since the mailbox was first opened or greeting a newcomer. */
 export const isUnread = (s: Pick<MailStore, "read" | "since">, l: Letter): boolean =>
   !s.read.includes(l.id) && (s.since === undefined || l.at >= s.since || l.greets === true);
 export const unreadCount = (s: Pick<MailStore, "letters" | "local" | "read" | "since">): number =>

@@ -39,10 +39,10 @@ function furnished(): WorldState {
     decor: { ...decorOf(w), owned: [...decorOf(w).owned, ...DECOR.filter((p) => p.gift).map((p) => p.id)] },
   };
 }
-// the shelf's pieces: the Builder's commissions (G6) are made to order, not bought
+// the shelf's pieces: the Builder's commissions are made to order, not bought
 const sold = DECOR.filter((d) => !d.commission);
 
-describe("room space (plan 4.9)", () => {
+describe("room space", () => {
   it("a home holds 12 pieces free, 4 more per pack, at most three packs", () => {
     const w = newWorld("r");
     expect(roomCapacity(w)).toBe(MAX_PLACED);
@@ -79,7 +79,7 @@ describe("room space (plan 4.9)", () => {
   });
 });
 
-describe("saved looks (plan 4.9)", () => {
+describe("saved looks", () => {
   const dressed = (): WorldState => {
     let w: WorldState = { ...newWorld("l"), wardrobe: { owned: ["sunhat", "glasses", "balloon", "crown"], worn: {} } };
     w = ok(wear(w, "p1", "head", "sunhat"));
@@ -177,7 +177,7 @@ describe("saved looks (plan 4.9)", () => {
   });
 });
 
-describe("limited outfits on X Layer (plan 4.9)", () => {
+describe("limited outfits on X Layer", () => {
   it("three pieces, one per slot, a full set of their own, never sewn or sold for coins", () => {
     expect(CHAIN_WEAR).toHaveLength(3);
     expect(new Set(CHAIN_WEAR.map((p) => PIECES[p.id]!.slot))).toEqual(new Set(["head", "face", "held"]));
@@ -202,7 +202,7 @@ describe("limited outfits on X Layer (plan 4.9)", () => {
   });
 });
 
-describe("name colours (plan 4.9)", () => {
+describe("name colours", () => {
   it("eight colours, numbered 1 to 8 as on chain, each named in both languages", () => {
     expect(NAME_COLOURS.map((c) => c.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const c of NAME_COLOURS) {

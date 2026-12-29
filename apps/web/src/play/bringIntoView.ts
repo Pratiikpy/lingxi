@@ -1,5 +1,5 @@
 /**
- * R60: a part that appears in answer to a tap, out of sight further down a sheet (Pet School's lesson card, drawn a
+ * a part that appears in answer to a tap, out of sight further down a sheet (Pet School's lesson card, drawn a
  * screen and a half below the level that was tapped), is brought into view inside its own scrolling box and given the
  * focus, so the tap visibly answers and the keyboard and a screen reader are where the player now is. Only that box
  * moves, never the page behind the sheet; with reduced motion it jumps instead of gliding.
@@ -39,7 +39,7 @@ export function scrollToShow(
 const SETTLE_MS = 1500;
 
 /**
- * R72: panels in a long sheet load as they come near the view and grow from their held height, so a part jumped to
+ * panels in a long sheet load as they come near the view and grow from their held height, so a part jumped to
  * moved off as the ones above it arrived (Chrome's scroll anchoring did not hold it). For a moment after a jump, each
  * change in the box's size puts the part back where the jump left it, until the player scrolls or taps themselves.
  */
@@ -64,7 +64,7 @@ const LET_GO = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
 /**
  * Brings `part` into view in its scrolling box, then gives it (or `focus`, a control inside it) the focus without
- * scrolling anything again. `start` puts it at the box's top (R72: a jump from a list of parts), `jump` moves there at
+ * scrolling anything again. `start` puts it at the box's top (a jump from a list of parts), `jump` moves there at
  * once, as an in-page link does, and keeps it there while what is round it settles.
  */
 export function bringIntoView(

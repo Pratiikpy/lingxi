@@ -1,5 +1,5 @@
 /**
- * HB7-5 (W10): the wallet's account followed while the game is open. Rabby, OKX Wallet and MetaMask tell a connected
+ * the wallet's account followed while the game is open. Rabby, OKX Wallet and MetaMask tell a connected
  * page when the player picks another account (EIP-1193 `accountsChanged`); the founder and season-pass cards then show
  * what the new account holds and may buy, never the last account's eggs or pass. An empty list (the site disconnected
  * in the wallet) forgets the wallet on screen, so the cards ask to check again.
@@ -9,7 +9,7 @@ import { type Eip1193, useWallets } from "./wallets";
 
 const followed = new WeakSet<Eip1193>();
 
-/** Follows one wallet's account; only the wallet in use (HB7-8: the one chosen among several) moves the cards. */
+/** Follows one wallet's account; only the wallet in use (the one chosen among several) moves the cards. */
 function follow(provider: Eip1193 | null): void {
   if (!provider?.on || followed.has(provider)) return;
   followed.add(provider);

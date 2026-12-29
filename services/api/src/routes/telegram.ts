@@ -1,5 +1,5 @@
 /**
- * TG1/TG3: the Telegram bot's routes. The webhook Telegram calls (answers /start, /help, /stop), and a player's own
+ * the Telegram bot's routes. The webhook Telegram calls (answers /start, /help, /stop), and a player's own
  * reminders from inside the mini app, asked for with the launch data Telegram signed (telegramBot.ts).
  */
 

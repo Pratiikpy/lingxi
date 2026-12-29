@@ -1,5 +1,5 @@
 /**
- * HB8-18: a write the game sent that X Layer has not confirmed yet. `paidReceipt` (packages/chain) looks for it for
+ * a write the game sent that X Layer has not confirmed yet. `paidReceipt` (packages/chain) looks for it for
  * three minutes and then throws StillPending, never a failure: the write may well have gone through, so no screen may
  * then say it "didn't go through", nor offer to send it again while it is still on its way. A screen that catches one
  * says so, stays busy while it is followed here for up to ten more minutes, and then says how it ended.

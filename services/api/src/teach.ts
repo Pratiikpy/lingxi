@@ -6,7 +6,7 @@
  * the game's own rule against the pet's whole mind (its slots from stage, skills
  * and quests, its gate budget, a child's two halves, an owned instinct's memory),
  * so a bad or hostile answer can never reach a pet; the player sees the rule and
- * confirms it before anything is saved (A11).
+ * confirms it before anything is saved.
  */
 
 import { spaceNameIn } from "@lingxi/world";
@@ -237,12 +237,12 @@ export async function teachInWords(client: Anthropic, req: TeachRequest): Promis
 }
 
 /**
- * CR2: the prompt only ever sees the cleaned name, so a pet called "<b>asdf</b>" was "basdfb" in the reply while the
+ * the prompt only ever sees the cleaned name, so a pet called "<b>asdf</b>" was "basdfb" in the reply while the
  * header showed its real name. The reply gets the real name back, as plain text the page shows as text; nothing of it
  * ever reaches the model.
  */
 /**
- * G10-1: the model's Chinese sets the pet's Latin name against the characters, or not ("Mochi很想…" beside "Mochi 歪着…");
+ * the model's Chinese sets the pet's Latin name against the characters, or not ("Mochi很想…" beside "Mochi 歪着…");
  * the game's one rule (packages/world spaced.ts) spaces it, after the pet's own name is put back.
  */
 export function spacedReply<T extends TeachResult>(r: T, name: string | undefined): T {

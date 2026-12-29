@@ -1,5 +1,5 @@
 /**
- * What the things a player does count toward (quests, dailies, badges' tallies), in one place (G11). The web client
+ * What the things a player does count toward (quests, dailies, badges' tallies), in one place. The web client
  * applies these entries to the player's tally and the 90-day simulator applies the same ones, so a change to what
  * counts can never pass the simulator unseen. Each rule is pure: it says what to count; the caller decides whether
  * the moment counts at all (the page is in view, the beats are consecutive).
@@ -71,7 +71,7 @@ export function minuteTally(room: number, p: Pet, now: number, beats = 1): Tally
   return out;
 }
 
-/** The pet's own choices while the player was away (G8): CHOOSE:<want>, in the room the game was left in. */
+/** The pet's own choices while the player was away: CHOOSE:<want>, in the room the game was left in. */
 export function awayTally(room: number, wants: Readonly<Record<string, number>>): TallyEntry[] {
   return Object.entries(wants).flatMap(([want, n]): TallyEntry[] => [
     ["CHOOSE", want, n, true],

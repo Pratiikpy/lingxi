@@ -31,7 +31,7 @@ const report = {
   ],
 };
 
-describe("failuresOf (P7)", () => {
+describe("failuresOf", () => {
   it("names each failed test with its file and the first line of why", () => {
     expect(failuresOf(report)).toEqual([
       "fork.test.ts › breeds two adults: Error: Test timed out in 120000ms.",

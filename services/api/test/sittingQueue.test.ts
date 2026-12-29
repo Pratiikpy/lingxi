@@ -1,5 +1,5 @@
 /**
- * A98: writes of one sitting file go one after another. On Windows two renames onto one file at once fail (EPERM), which
+ * writes of one sitting file go one after another. On Windows two renames onto one file at once fail (EPERM), which
  * reached the player as a server error; on Linux they do not, so a test that only counts failures guards nothing there.
  * Here the disk behaves as Windows does on every system: a rename onto a file another rename is still moving onto fails.
  */
@@ -31,7 +31,7 @@ const KEY = "c".repeat(32);
 const pack = JSON.stringify({ v: 1, pet: { bornAt: 1 } });
 const homecoming = (n: number) => JSON.stringify({ v: 1, pet: { bornAt: 1 }, pad: "x".repeat(n) });
 
-describe("one sitting file's writes, one after another (A98)", () => {
+describe("one sitting file's writes, one after another", () => {
   it("twenty homecomings at once to one code are all kept, where renames onto one file collide", async () => {
     const { createSittingStore, keyHashOf } = await import("../src/sitting");
     const t = 1_800_000_000_000;

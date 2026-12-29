@@ -1,4 +1,4 @@
-/** C2: the team's further wallets, read from a file kept out of the repo; nothing in it can stop the server. */
+/** the team's further wallets, read from a file kept out of the repo; nothing in it can stop the server. */
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,7 +11,7 @@ const at = (body: string) => {
   return f;
 };
 
-describe("the team's further wallets (C2)", () => {
+describe("the team's further wallets", () => {
   it("reads well-formed addresses, lower-cased and once each", () => {
     expect(
       readTeamFile(

@@ -1,5 +1,5 @@
 /**
- * H8 on a fork of X Layer mainnet, against the real deployed markets: the two fee rails, bought as a real buyer through
+ * On a fork of X Layer mainnet, against the real deployed markets: the two fee rails, bought as a real buyer through
  * the game's own chain helpers and read back from the chain. A BEM piece's 3% arrives at the dead address; an OKB
  * piece's 3% (on a creator's sale and on a resale) is owed to the treasury, which is the project wallet; and the live
  * numbers' counter reports exactly what the chain owes the project.
@@ -54,7 +54,7 @@ const drawing = {
 };
 
 describe.skipIf(!RPC || !d?.outfitMarket || !d?.outfitMarketV2 || !d?.deployer)(
-  "the two fee rails on the real markets (H8)",
+  "the two fee rails on the real markets",
   () => {
     it(
       "BEM: the 3% is burned; OKB: the 3% is owed to the project wallet, and the counter says so",
@@ -139,7 +139,7 @@ describe.skipIf(!RPC || !d?.outfitMarket || !d?.outfitMarketV2 || !d?.deployer)(
         );
 
         // the live numbers' counter, walking these blocks, reports exactly what the chain now owes the project for them, and
-        // (C2) tells the team's own buying apart: Bob is named as a team wallet here, so the resale he bought is the team
+        // tells the team's own buying apart: Bob is named as a team wallet here, so the resale he bought is the team
         // paying itself, while Alice's three copies of Carol's design are a player's
         const counter = createSalesCounter({
           rpc: RPC!,

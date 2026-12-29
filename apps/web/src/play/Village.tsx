@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the board on the green (room 49, the clearing). Monday to Friday a player
+ * Row V, the village pet: the board on the green (room 49, the clearing). Monday to Friday a player
  * proposes a lesson with the rule builder; Saturday and Sunday every voter key votes once, and a vote for a pet kept on
  * X Layer may be signed by its keeper too (verified); at Sunday 20:00 Beijing time the winner joins Sprout's brain,
  * taped out on X Layer and recorded in VillageBook. The board shows the week, this device's place in it, Sprout's
@@ -253,7 +253,7 @@ export function VillageBoard({ pet }: { pet: Pet }) {
   return (
     <div className="village">
       <header className="village-week">
-        {/* B3: the week by its days, as a player counts them (its code, 2026-W49, is the tally file's name) */}
+        {/* the week by its days, as a player counts them (its code, 2026-W49, is the tally file's name) */}
         <p className="eyebrow" title={view.label}>
           {L(
             `This week · ${weekSpan(view.opened, view.closes, false)}`,

@@ -4,7 +4,7 @@
  * header trusted: `x-forwarded-for` and `x-real-ip` are written by the caller and would let one client pass every
  * limit by rotating them. Without Cloudflare (development) the socket's own address is used.
  *
- * An IPv6 caller is its /64 network (A54): a household is usually given a whole /64, and counting each of its 2^64
+ * An IPv6 caller is its /64 network: a household is usually given a whole /64, and counting each of its 2^64
  * addresses as a new caller would let one rotate past every per-address limit. Every limit keys on this function, so
  * this is the one place that decides it.
  */
@@ -25,7 +25,7 @@ export function clientIp(c: Context): string {
 
 /**
  * The caller, from Cloudflare's header and the socket's address: the one rule every HTTP route and the live rooms'
- * websocket key their limits by (P7: the websocket once fell back to the socket when the header was not an address).
+ * websocket key their limits by (the websocket once fell back to the socket when the header was not an address).
  * A header that is present but is not an address is "invalid", never the socket's address.
  */
 export function callerFrom(cf: string | undefined, remote: string | undefined): string {
@@ -34,7 +34,7 @@ export function callerFrom(cf: string | undefined, remote: string | undefined): 
 }
 
 /**
- * A request made on this machine directly, not through the tunnel (A64): no `cf-connecting-ip`, which Cloudflare sets
+ * A request made on this machine directly, not through the tunnel: no `cf-connecting-ip`, which Cloudflare sets
  * on every request it carries, and from a loopback socket. An in-process request (tests) has no socket and counts.
  */
 export function directLocal(c: Context): boolean {

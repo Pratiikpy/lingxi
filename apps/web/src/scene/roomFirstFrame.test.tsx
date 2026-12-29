@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * F7 (journey 32 with Rabby, 2026-12-05) and plan 47 B4's green placeholder: right after a hatch the room showed its own
+ * Journey 32 with Rabby (2026-12-05) and the green placeholder: right after a hatch the room showed its own
  * picture while the scene's code arrived, then went flat green for up to a second: the scene's box was drawn empty while
  * Pixi started and the room's picture was decoded. The room's picture now stays over the scene until its first frame,
  * which draws the pet, is drawn, and that frame is drawn as soon as Pixi is up.
@@ -62,7 +62,7 @@ vi.mock("./petLife", () => ({ createPetLife: part }));
 vi.mock("./visitors", () => ({ createVisitors: part }));
 vi.mock("./roomArt", () => ({ makeBg: async () => ({ destroy: () => {} }) }));
 
-describe("the room right after a hatch (F7)", () => {
+describe("the room right after a hatch", () => {
   it("keeps the room's picture over the scene until the scene's first frame is drawn", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {

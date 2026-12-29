@@ -1,5 +1,5 @@
 /**
- * A pet's growing-up days (plan 47 A5), kept as a baby's first year is kept in Chinese families: 满月 at 30 days, 百日
+ * A pet's growing-up days, kept as a baby's first year is kept in Chinese families: 满月 at 30 days, 百日
  * at 100 and 周岁 at 365. The free part is for every pet, on its own age on the device: a party at home that plays once,
  * a letter, and on 满月 red eggs in the bag. (The keepsake made on X Layer is the game's, apps/web keepsakes.ts.)
  */

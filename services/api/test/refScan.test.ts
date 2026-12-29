@@ -1,5 +1,5 @@
 /**
- * H6: "used by others", counted from chain. The scanner walks every processor TapeOut's factory knows, reads each new
+ * "used by others", counted from chain. The scanner walks every processor TapeOut's factory knows, reads each new
  * circuit's netlist and keeps the ones on other processors that REF a Lingxi circuit; progress is kept, so a later pass
  * reads only circuits made since.
  */
@@ -23,7 +23,7 @@ const plain = "0x01000002000003";
 
 /**
  * A factory and its processors, as X Layer answers: a processor's `nextId` is the id of its latest circuit (ids start
- * at 1, so a processor with three circuits answers 3; read back on mainnet, C1). `fail` names netlist reads that fail
+ * at 1, so a processor with three circuits answers 3; read back on mainnet). `fail` names netlist reads that fail
  * (as "cpu:id"), and `deaf` processors whose nextId cannot be read.
  */
 function fakeChain(circuits: Record<string, string[]>, o: { fail?: Set<string>; deaf?: Set<string> } = {}) {
@@ -77,7 +77,7 @@ function fakeChain(circuits: Record<string, string[]>, o: { fail?: Set<string>; 
   };
 }
 
-describe("circuits on other processors that use Lingxi's (H6)", () => {
+describe("circuits on other processors that use Lingxi's", () => {
   it("reads the REFs in a netlist", () => {
     expect(refTargets(withRef(OURS, 8))).toEqual([{ cpu: OURS, id: 8n }]);
     expect(refTargets(plain)).toEqual([]);
@@ -123,7 +123,7 @@ describe("circuits on other processors that use Lingxi's (H6)", () => {
     expect(again.totals()).toMatchObject({ circuits: 3, processors: 2 });
   });
 
-  it("reads each processor's newest circuit: nextId is the latest id, not the next (C1)", async () => {
+  it("reads each processor's newest circuit: nextId is the latest id, not the next", async () => {
     // the only circuit on a new processor, and the newest of another: both REF ours, and both are found
     const circuits: Record<string, string[]> = {
       [OURS]: [plain],
@@ -145,7 +145,7 @@ describe("circuits on other processors that use Lingxi's (H6)", () => {
     expect(scan.totals().complete).toBe(true);
   });
 
-  it("never steps past a netlist it could not read, and reads it on the next pass (C1)", async () => {
+  it("never steps past a netlist it could not read, and reads it on the next pass", async () => {
     const circuits: Record<string, string[]> = {
       [OURS]: [plain],
       [OTHER]: [plain, withRef(OURS, 4), withRef(OURS, 5)],
@@ -176,7 +176,7 @@ describe("circuits on other processors that use Lingxi's (H6)", () => {
     expect(healed.totals().complete).toBe(true);
   });
 
-  it("is not complete while a processor's nextId cannot be read (C1)", async () => {
+  it("is not complete while a processor's nextId cannot be read", async () => {
     const circuits: Record<string, string[]> = { [OURS]: [plain], [OTHER]: [plain], [THIRD]: [withRef(OURS, 1)] };
     const scan = createRefScanner({
       client: fakeChain(circuits, { deaf: new Set([THIRD]) }) as never,

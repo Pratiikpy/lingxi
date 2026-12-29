@@ -42,7 +42,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-/* R35: where words sit on the packet's red, the deeper red of the envelope's flap: light words on it read at 5:1, where
+/* where words sit on the packet's red, the deeper red of the envelope's flap: light words on it read at 5:1, where
    the brighter red gave 3.8:1. The envelope's own drawing keeps the brighter red */
 .rp-toggle button.on {
   background: #c92f2a;

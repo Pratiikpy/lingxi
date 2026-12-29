@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * A39: a pet kept a moment ago is not indexed yet, and its published diary cannot be anchored until its hatching is. The
+ * a pet kept a moment ago is not indexed yet, and its published diary cannot be anchored until its hatching is. The
  * proof page waits for the indexer, saying so, and checks the diary once it has caught up; it never calls a genuine
  * diary failed because it asked too soon.
  */
@@ -26,7 +26,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the proof page waits for the indexer before it checks a diary (A39)", () => {
+describe("the proof page waits for the indexer before it checks a diary", () => {
   it("says it is waiting while the hatching is not indexed, then checks the diary as genuine once it is", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

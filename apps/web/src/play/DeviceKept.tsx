@@ -1,5 +1,5 @@
 /**
- * A pet kept on X Layer for free (H4): owned by a key this browser keeps. Said plainly where it lives and what would
+ * A pet kept on X Layer for free: owned by a key this browser keeps. Said plainly where it lives and what would
  * lose it, with the two ways to keep it safe: move it to a wallet in one tap, or write the key down.
  */
 

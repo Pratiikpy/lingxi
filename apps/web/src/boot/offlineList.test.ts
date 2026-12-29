@@ -1,5 +1,5 @@
 /**
- * R61: the service worker's list of what the game keeps (offlineList.ts). The review found about 30 scripts of the game
+ * the service worker's list of what the game keeps (offlineList.ts). The review found about 30 scripts of the game
  * loaded before the worker took control and missing from its list, so an offline reload after a first visit showed
  * "Something went wrong" or a stuck splash: the list held only what the game's first screens import directly, not the
  * screens it loads later (a sheet, a mini-game, the room's renderer).
@@ -69,7 +69,7 @@ const BUILT: BuiltChunk[] = [
   chunk("assets/HandheldApp-1.js", { importedAssets: ["assets/lingxi-handheld-1.wasm"] }),
 ];
 
-describe("what the game keeps to open offline (R61)", () => {
+describe("what the game keeps to open offline", () => {
   const files = offlineFiles(BUILT, "play.html", ["manifest.webmanifest", "favicon.png"]);
 
   it("every script the game can load, the lazy ones and theirs too, and their styles", () => {
@@ -115,7 +115,7 @@ describe("what the game keeps to open offline (R61)", () => {
   });
 });
 
-describe("the home room's pictures, kept for every hour (R61)", () => {
+describe("the home room's pictures, kept for every hour", () => {
   it("the build's home is the world's home, and its three times of day are kept", () => {
     expect(HOME_INDEX).toBe(HOME);
     expect(homeRoomArt(sheet.rooms).sort()).toEqual([...new Set(Object.values(HOME_ROOM.bgs))].sort());
@@ -127,7 +127,7 @@ describe("the home room's pictures, kept for every hour (R61)", () => {
   });
 });
 
-describe("what a new pet sees offline: its bag's food and the rooms on its map (R90)", () => {
+describe("what a new pet sees offline: its bag's food and the rooms on its map", () => {
   // the review: offline, in a profile that never opened the Bag or the Map online, Maple Gum and the Golden Apple
   // showed broken pictures under Feed, and so did the rooms next to home on the map
   it("the build's starter bag is the bag the world gives a new pet", () => {

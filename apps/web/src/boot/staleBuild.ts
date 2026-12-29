@@ -1,5 +1,5 @@
 /**
- * A4: a page left open across a deploy loads some parts on demand, from the build it came from. The server keeps an
+ * a page left open across a deploy loads some parts on demand, from the build it came from. The server keeps an
  * earlier build's files for two weeks; if a part still fails to load, the page reloads once into the build that is live
  * now. The build a reload was made for is remembered for the visit, so a part that fails again is not reloaded for
  * twice: the game's crash guard says so instead of looping.

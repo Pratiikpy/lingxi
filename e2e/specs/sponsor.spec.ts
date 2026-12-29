@@ -1,5 +1,5 @@
 /**
- * A40: when Lingxi will not sponsor a pet's tape-out, the player is told why and pointed to taping it out with their
+ * when Lingxi will not sponsor a pet's tape-out, the player is told why and pointed to taping it out with their
  * own wallet. The server's refusals themselves (`newcomer`, `lifetime`, answered 200) are proven against the real
  * quota in `services/api/test/relayRoutes.test.ts`; a baby holds one lesson, so a browser cannot teach one fresh pet
  * enough new minds to reach them, and here the tape-out request is answered with the server's own refusal.

@@ -1,5 +1,5 @@
 /**
- * Journey 28, the miner's lamp (plan 41 row M, BUILD-STATUS 400). The suite's server indexes FabX's real PoD claims
+ * Journey 28, the miner's lamp. The suite's server indexes FabX's real PoD claims
  * from X Layer; a returning player whose holder panel read a real miner's wallet sees that wallet's lifetime FAB and
  * glow, the figure the same as the index's and as the chain's own claims, takes the lamp, puts it on and sees it drawn
  * on the pet; the suite's own test wallet, which has never mined, is told how the lamp is earned and offered nothing.

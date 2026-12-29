@@ -1,5 +1,5 @@
 /**
- * G1: a living room while you watch. Small events arrive at a gentle pace, fixed by the pet and the beat (the same visit
+ * a living room while you watch. Small events arrive at a gentle pace, fixed by the pet and the beat (the same visit
  * brings the same events on any device), never two within a few minutes, and far more often than while away, so a
  * lesson about a friend, a toy or a fright has something to answer while the player is there to see it.
  */
@@ -9,7 +9,7 @@ import { EVENT, WATCH_GAP, awayEvent, watchEvent } from "../src";
 const SEED = 123_456_789;
 const day = Array.from({ length: 24 * 60 }, (_, i) => watchEvent(SEED, 30_000_000 + i));
 
-describe("events while the player watches (G1)", () => {
+describe("events while the player watches", () => {
   it("are fixed by the pet and the beat", () => {
     expect(Array.from({ length: 500 }, (_, i) => watchEvent(SEED, 30_000_000 + i))).toEqual(day.slice(0, 500));
     expect(day.some((e, i) => e !== watchEvent(SEED + 1, 30_000_000 + i))).toBe(true);

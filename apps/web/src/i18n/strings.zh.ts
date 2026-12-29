@@ -1,5 +1,5 @@
 /**
- * Every string the game shows, in Chinese (P7: out of strings.ts). Chinese is written as Chinese, not translated word
+ * Every string the game shows, in Chinese (out of strings.ts). Chinese is written as Chinese, not translated word
  * for word; the type makes a key missing here, or one English does not have, a compile error.
  */
 import type { Key } from "./strings";

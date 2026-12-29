@@ -1,5 +1,5 @@
 /**
- * What is found on walks and grown in the garden. (P7: out of the item table in items.ts, which merges every group.)
+ * What is found on walks and grown in the garden. (out of the item table in items.ts, which merges every group.)
  */
 import type { ItemDef } from "./items";
 import { I } from "./itemMaker";
@@ -230,7 +230,7 @@ export const FOUND: Record<number, ItemDef> = {
     undefined,
     10,
   ),
-  // a pet's 满月 (its 30th day, plan 47 A5): given at its party, never sold or found
+  // a pet's 满月 (its 30th day): given at its party, never sold or found
   7301: I(
     "Red Egg",
     "红鸡蛋",

@@ -1,5 +1,5 @@
 /**
- * Telegram Mini App screens (PRD S11): continuing in the browser when a step needs
+ * Telegram Mini App screens: continuing in the browser when a step needs
  * a wallet, moving pets back into Telegram, adding Lingxi to the home screen, and
  * the notes that say where the pets went or what arrived.
  */

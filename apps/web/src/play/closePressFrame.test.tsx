@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
- * HB9-5: a sheet's Close is answered by its own frame alone. HB9-2 and HB9-3 had the notice lane and the hint ring
+ * a sheet's Close is answered by its own frame alone. It once had the notice lane and the hint ring
  * measure the page again in that frame (a requestAnimationFrame callback, run before its paint), and on CI the tab
- * sheets' Close presses went from 80-96 ms to 96-136 ms, past plan 47's 100. They now look once that frame is painted:
+ * sheets' Close presses went from 80-96 ms to 96-136 ms, past the 100 ms budget. They now look once that frame is painted:
  * nothing of theirs has run when the press's frame callbacks are done, and both are in place a moment after.
  */
 import { act, createElement } from "react";
@@ -20,7 +20,7 @@ const settle = () =>
     for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
   });
 
-describe("a sheet's Close press and its frame (HB9-5)", () => {
+describe("a sheet's Close press and its frame", () => {
   it("leaves the lane and the hint ring alone in the press's frame, and has both in place just after", async () => {
     await visit({ at: Date.UTC(2026, 11, 8, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

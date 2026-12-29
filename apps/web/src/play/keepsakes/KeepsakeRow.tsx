@@ -1,5 +1,5 @@
 /**
- * The Pet page's "成长纪念" row (plan 47 A5, "How a player meets it" 1): the pet's three days, 满月, 百日 and 周岁, each
+ * The Pet page's "成长纪念" row ("How a player meets it" 1): the pet's three days, 满月, 百日 and 周岁, each
  * day's free party by its age on this device, for every pet in every build. Where the deployment has the keepsakes, the
  * row with them (KeepsakeChain.tsx) takes its place, its code fetched only then: in a build without them it is no code.
  */

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G9: with no server to write its line (the on-chain copy), the pet still says its choice aloud, in its strongest
+ * with no server to write its line (the on-chain copy), the pet still says its choice aloud, in its strongest
  * habit's words, never at random.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import { leave, visit } from "./testGame";
 
 afterEach(() => leave());
 
-describe("the pet speaks without a server (G9)", () => {
+describe("the pet speaks without a server", () => {
   it("says its choice in its strongest habit's words", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     vi.stubGlobal(

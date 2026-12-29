@@ -1,5 +1,5 @@
 /**
- * The holder gift (PRD X2, plan 4.12): a free outfit for holders of TapeCode-Test1, a TapeOut Rig, BEM or FAB.
+ * The holder gift: a free outfit for holders of TapeCode-Test1, a TapeOut Rig, BEM or FAB.
  * A wallet claims once; an NFT gives the gift only once ever. BEM and FAB holders claim from a snapshot taken at
  * a fixed block: the game loads the snapshot file, rebuilds the Merkle tree from it, and uses it only when its
  * root equals the root the gift contract holds. Reads come first, so the screen can say which way a wallet may

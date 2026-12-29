@@ -1,5 +1,5 @@
 /**
- * P5: the first ten minutes with the keyboard alone, in both languages. Nothing here is clicked or focused by the test:
+ * the first ten minutes with the keyboard alone, in both languages. Nothing here is clicked or focused by the test:
  * Tab and Shift+Tab move the focus, Enter and Space act, and the keys type a name, as a player without a pointer would.
  * A control the focus never reaches fails the spec, which is the point: it is a control that player could not use.
  */
@@ -61,7 +61,7 @@ for (const look of [
     await page.keyboard.press("Enter");
     await page.locator(".stage").waitFor({ timeout: 60_000 });
     await page.waitForTimeout(1_500);
-    // R8: with no key pressed since Hatch, the focus is on the pet: a screen reader's next words are the pet itself
+    // with no key pressed since Hatch, the focus is on the pet: a screen reader's next words are the pet itself
     if (!(await page.locator('[aria-modal="true"]:not(.sheet)').count()))
       await expect(page.locator(".pet-button"), "after hatching the focus is on the pet").toBeFocused();
     await clearDialogs(page);
@@ -79,7 +79,7 @@ for (const look of [
     const fed = await careCount(page, "feed");
     // the bag's first row is a food, and its button feeds it
     await tabTo(page, ".sheet .bag-item .btn");
-    // P7g: what the focus was on when Enter went, so a feed that does not land says where the key went
+    // what the focus was on when Enter went, so a feed that does not land says where the key went
     const pressed = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       const row = el?.closest(".bag-item")?.querySelector("b")?.textContent ?? "";
@@ -150,7 +150,7 @@ for (const look of [
     await expect(page.locator(".pet-quest.ready")).toBeVisible();
     await tabTo(page, ".pet-quest.ready");
     await page.keyboard.press("Enter");
-    // N3: the Enter that opens a finished quest hands it in; its card opens on the closing lines
+    // the Enter that opens a finished quest hands it in; its card opens on the closing lines
     await dialog.waitFor();
     await expect
       .poll(async () => Object.keys((await quests(page)).done ?? {}), { message: "the quest is handed in" })

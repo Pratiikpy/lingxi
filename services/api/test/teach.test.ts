@@ -63,7 +63,7 @@ describe("checking what the model proposes", () => {
     }
   });
   it("respects lesson capacity", () => {
-    // D7: a baby holds two
+    // a baby holds two
     const r = finishProposal(
       good,
       {
@@ -141,7 +141,7 @@ describe("pet names in the prompt", () => {
     expect(systemPrompt("gentle", "Mochi")).toContain("called Mochi");
   });
 
-  it("the reply calls the pet by the name the player gave it, not the cleaned one (CR2)", async () => {
+  it("the reply calls the pet by the name the player gave it, not the cleaned one", async () => {
     const { withOwnName } = await import("../src/teach");
     const said = (name: string, en: string, zh: string) =>
       withOwnName({ ok: false, reason: "notUnderstood", reply: { en, zh } } as const, name).reply;
@@ -158,7 +158,7 @@ describe("pet names in the prompt", () => {
   });
 });
 
-describe("the health detail is for this machine only (A64)", () => {
+describe("the health detail is for this machine only", () => {
   it("a request through the tunnel gets the switches; a direct local one also gets the detail", async () => {
     const app = createApp(null, undefined, null, undefined, null, () => ({ relayerOkb: 1.5 }));
     const outside = await (
@@ -170,7 +170,7 @@ describe("the health detail is for this machine only (A64)", () => {
   });
 });
 
-describe("the Chinese reply's pet name (G10-1)", () => {
+describe("the Chinese reply's pet name", () => {
   it("spaces a Latin name the model set against the characters, and leaves a spaced one as it is", () => {
     const r = (zh: string) => ({ ok: false as const, reason: "notUnderstood" as const, reply: { en: "", zh } });
     expect(spacedReply(r("Mochi很想乖乖的，可还不知道"), "Mochi").reply.zh).toBe("Mochi 很想乖乖的，可还不知道");

@@ -1,5 +1,5 @@
 /**
- * Finding a holder's TapeCode-Test1 without a typed number (H9). The server's index says which tokens it saw the wallet
+ * Finding a holder's TapeCode-Test1 without a typed number. The server's index says which tokens it saw the wallet
  * hold (one request); the game confirms each on chain before offering it, and reads every owner itself when the hint
  * is missing or does not account for every token the wallet holds (see `test1TokensOf`).
  */

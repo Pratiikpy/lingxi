@@ -7,7 +7,7 @@ const shown = (line: string) =>
     .map((p) => (p.url ? p.parts.join("|") : p.text))
     .join("");
 
-describe("where an address in a code sample may break (R25)", () => {
+describe("where an address in a code sample may break", () => {
   it("breaks an address after a slash, and before ? and &", () => {
     expect(shown("GET https://lingxi.knole.me/api/v1/spar?chips=punish,block,bite&vs=pip&seed=7")).toBe(
       "GET https://lingxi.knole.me/|api/|v1/|spar|?chips=punish,block,bite|&vs=pip|&seed=7",

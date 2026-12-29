@@ -1,5 +1,5 @@
 /**
- * R19: how a page's Lighthouse runs are judged (scripts/lighthouse-budget.mts). A shared CI runner gives a page a slow
+ * how a page's Lighthouse runs are judged (scripts/lighthouse-budget.mts). A shared CI runner gives a page a slow
  * sample now and then: handheld.html once scored 76 with its largest paint at 6,952 ms, against 910 ms and 99 to 100 on
  * the seven runs before, and that one sample failed the push. Lighthouse's own advice for a number that varies is the
  * median of several runs. A page whose first run passes is done; one whose first run does not is run twice more and

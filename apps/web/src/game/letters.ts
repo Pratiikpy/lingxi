@@ -1,7 +1,7 @@
 /**
- * Pet letters over TapeRelay (H13, plan 37 section H13). Each player has one TapeRelay user identity on this device,
+ * Pet letters over TapeRelay. Each player has one TapeRelay user identity on this device,
  * made in the browser the first time letters are needed: no wallet, no gas, no developer key. Its two keys live in
- * `lingxi.letters.v1`, travel in the save file (P1) and never go to our server (a device move leaves them behind).
+ * `lingxi.letters.v1`, travel in the save file and never go to our server (a device move leaves them behind).
  *
  * Friends' addresses come with friendship: a pet in a live room shares its owner's address in presence, and a friend's
  * address is recorded and approved on the relay, so only friends' letters get through; a stranger's single first letter
@@ -197,7 +197,7 @@ let poll: ReturnType<typeof setInterval> | null = null;
 let stopPush: (() => void) | null = null;
 
 /**
- * What the letters store does for itself, beneath its actions (P7: out of the store's body): saving what it keeps,
+ * What the letters store does for itself, beneath its actions (out of the store's body): saving what it keeps,
  * clearing a passed trouble, taking in an arrived letter, marking letters read, checking and making a delivery,
  * allowing a sender, and opening this device's mail session.
  */

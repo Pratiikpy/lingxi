@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399), client side: this device's voter key, the week on the green, and the
+ * Row V, the village pet, client side: this device's voter key, the week on the green, and the
  * signed proposals and votes. The voter key is an EVM key made here with no funds, kept in the save like the letters'
  * keys; every request is signed with it by the server's clock (the view says the time), so a device whose clock is off
  * still signs a request the server takes. A vote for a pet kept on X Layer is also signed by a keeper of that pet

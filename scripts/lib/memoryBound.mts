@@ -11,7 +11,7 @@
  *
  * What is kept is the heap and the ArrayBuffers beside it: the backing stores of typed arrays and Buffers, which V8 keeps
  * outside its heap (process.memoryUsage().arrayBuffers). Several stores keep their data in typed arrays (the rate
- * limiters' tables, the library's seen sets, P10), so the floor counts both, and the report shows each.
+ * limiters' tables, the library's seen sets), so the floor counts both, and the report shows each.
  */
 
 /** One reading of the process's memory, in bytes, and of each store's size. */

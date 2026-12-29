@@ -1,5 +1,5 @@
 /**
- * The full game's code, loaded once (P3): the game screen, its crash guard and the game store. The entry loads it at once
+ * The full game's code, loaded once: the game screen, its crash guard and the game store. The entry loads it at once
  * for a returning player; a first visit's hatch screen (FirstVisit.tsx) loads it behind the screen the player is using.
  */
 import type { ComponentType, ReactNode } from "react";
@@ -18,7 +18,7 @@ let loading: Promise<GameParts> | null = null;
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /**
- * CI-1: the game's largest parts, run one by one before the game itself: the world's sheet and story, the motion
+ * The game's largest parts, run one by one before the game itself: the world's sheet and story, the motion
  * library, the game's store. Imported in one go, the game ran as a single task of 50 ms and more on a slow phone, behind
  * a first visit's egg screen while the player used it; in steps, each runs in a task of its own, and a tap between
  * them is answered at once. Every file is fetched at once first (codeAhead.ts), so the steps wait on no network.

@@ -41,7 +41,7 @@ import { answerPress } from "./pressed";
 
 /** Open sheets, newest last: Escape closes only the one on top when two are stacked. */
 const openSheets: object[] = [];
-/** HB3-5: how many sheets are open, for what is said over the world while one covers it (the world's message) */
+/** how many sheets are open, for what is said over the world while one covers it (the world's message) */
 export const useOpenSheets = create<{ count: number }>(() => ({ count: 0 }));
 
 export function Sheet({
@@ -59,13 +59,13 @@ export function Sheet({
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  // HB3-2, HB3-3: what it holds growing or shrinking moves the sheet's height in one animated move, not a jump
+  // what it holds growing or shrinking moves the sheet's height in one animated move, not a jump
   useEffect(() => {
     const el = sheetRef.current;
     if (!open || !el) return;
     return smoothHeight(el, !!reduce);
   }, [open, reduce]);
-  // HB9-2: a closing sheet slides out for 0.42 s still on the page; it is marked at once, so what reads the open sheets
+  // a closing sheet slides out for 0.42 s still on the page; it is marked at once, so what reads the open sheets
   // (the notice lane) lets it go with the press that closed it, not when the slide ends with nothing pressed
   useEffect(() => {
     const el = sheetRef.current;
@@ -73,7 +73,7 @@ export function Sheet({
     el.removeAttribute("data-closing");
     return () => el.setAttribute("data-closing", "");
   }, [open]);
-  // the latest close, for the back button: the sheet registers once per opening, not on every render (P6)
+  // the latest close, for the back button: the sheet registers once per opening, not on every render
   const closeLatest = useRef(onClose);
   useEffect(() => {
     closeLatest.current = onClose;
@@ -92,7 +92,7 @@ export function Sheet({
     const me = {};
     openSheets.push(me);
     useOpenSheets.setState({ count: openSheets.length });
-    // Tab stays inside the sheet on top through the game's dialog focus (modalFocus.ts, P5)
+    // Tab stays inside the sheet on top through the game's dialog focus (modalFocus.ts)
     const onKey = (e: KeyboardEvent) =>
       e.key === "Escape" && openSheets[openSheets.length - 1] === me && closeLatest.current();
     window.addEventListener("keydown", onKey);
@@ -102,7 +102,7 @@ export function Sheet({
       window.removeEventListener("keydown", onKey);
       prev?.focus?.();
     };
-    // once per opening: the focus is taken when the sheet opens and given back when it closes, never in between (R8)
+    // once per opening: the focus is taken when the sheet opens and given back when it closes, never in between
   }, [open]);
   return (
     <AnimatePresence>
@@ -174,10 +174,10 @@ export function FoodList({ pet, onPick }: { pet: Pet; onPick: (id: string) => vo
   );
 }
 
-/** R52: the ids MindPanel gives its lists of rules under `prefix`, one a part, for a region described by them. */
+/** the ids MindPanel gives its lists of rules under `prefix`, one a part, for a region described by them. */
 export const mindListIds = (pet: Pet, prefix: string): string[] => mindParts(pet).map((_, i) => `${prefix}-${i}`);
 
-/** A pet's mind: its rules and memory. `listIds` names its lists of rules (only where one copy is on the page: R52). */
+/** A pet's mind: its rules and memory. `listIds` names its lists of rules (only where one copy is on the page). */
 export function MindPanel({ pet, listIds }: { pet: Pet; listIds?: string }) {
   const t = useT();
   const parts = mindParts(pet);
@@ -270,7 +270,7 @@ function MindPartView({ pet, part, firing, listId }: { pet: Pet; part: MindPart;
 export function MeSheetBody({ pet }: { pet: Pet }) {
   const t = useT();
   const { lang } = useLang();
-  // R64: its nature is its egg's line; what drifts with what it does is its habits, a leaning until one forms
+  // its nature is its egg's line; what drifts with what it does is its habits, a leaning until one forms
   const nature = natureOf(pet);
   const habits = nature.habits.length
     ? nature.habits.map((x) => TRAIT_NAMES[x][lang]).join(lang === "zh" ? "、" : ", ")
@@ -281,7 +281,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
   const favFood = FOODS.find((f) => f.diet === fav);
   const kin = kinshipNow(pet, beatOf(gameNow()));
   const friendship = Math.min(10, kin);
-  // the level is kept and XP is spent at each level-up (plan 4.4): the bar shows the way to the next
+  // the level is kept and XP is spent at each level-up: the bar shows the way to the next
   const g = growthOf(pet);
   const lv = { level: g.level, into: Math.min(pet.xp, levelCost(g.level)), need: levelCost(g.level) };
   const MISS: Record<string, [string, string]> = {
@@ -339,11 +339,11 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
           </button>
         </span>
       </dd>
-      {/* R30: the word sits level with its hearts, not between them and the note under them */}
+      {/* the word sits level with its hearts, not between them and the note under them */}
       <dt className="kin-dt">{t("me.friendship")}</dt>
       <dd className="kin-dd">
         <div className="hearts" role="img" aria-label={lang === "zh" ? zhText`亲密度 ${kin}` : `Friendship ${kin}`}>
-          {/* R30: every heart has its edge, so one not yet earned still reads as a heart; an earned one is filled */}
+          {/* every heart has its edge, so one not yet earned still reads as a heart; an earned one is filled */}
           {Array.from({ length: 10 }, (_, i) => (
             <span key={i} className={i < friendship ? "f" : ""}>
               {i < friendship && <Icon name="heart" size={14} className="heart-fill" />}
@@ -352,7 +352,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
           ))}
         </div>
         {kin > 10 ? ` ${kin}` : ""}
-        {/* its own line under the hearts, so it never starts with a stray "·" (B7) */}
+        {/* its own line under the hearts, so it never starts with a stray "·" */}
         <span className="small kin-note">
           {lang === "zh"
             ? "每 12 小时摸一次 +1，一整天不摸会慢慢变淡"
@@ -361,7 +361,7 @@ export function MeSheetBody({ pet }: { pet: Pet }) {
       </dd>
       {pet.hibernating && (
         <>
-          {/* HB8-2: why it sleeps on, and what wakes it, before anything about its health */}
+          {/* why it sleeps on, and what wakes it, before anything about its health */}
           <dt>{lang === "zh" ? "沉睡" : "Long sleep"}</dt>
           <dd className="warn">
             {lang === "zh"
@@ -443,7 +443,7 @@ export function EvolutionChart({ pet }: { pet: Pet }) {
   const grown = ["adult", "elder"].includes(stageOf(pet, now));
   // once grown the form is fixed; before that, the chart shows where today's care is heading
   const e = pet.form ? { form: pet.form } : evolve(evolutionInputs(pet, now));
-  // P8: time spent with a need at zero does not count toward growing up (G5), so the day it grows up moves back by
+  // time spent with a need at zero does not count toward growing up, so the day it grows up moves back by
   // every whole day of it; the promise names that day, and says why when it moved
   const stalled = (pet.stalledBeats ?? 0) * BEAT_MS;
   const revealDay = STAGE_DAYS.adult + Math.floor(stalled / 86_400_000);

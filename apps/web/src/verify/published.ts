@@ -1,7 +1,7 @@
 /**
  * A pet's published diary, as Lingxi's indexer serves it. "none" is the indexer saying the pet has no published diary;
  * anything else that is not a log (a server error, a page that is not the answer, no answer at all) is "unread", so the
- * proof page can say the diary could not be read instead of showing it as missing (A109).
+ * proof page can say the diary could not be read instead of showing it as missing.
  */
 
 export interface PublishedLog {
@@ -12,7 +12,7 @@ export interface PublishedLog {
 export type Published = { kind: "log"; log: PublishedLog } | { kind: "none" } | { kind: "unread" };
 
 /**
- * Each try's budget, the tries, and the pause between them (A133): the proof page makes about fifteen server reads in
+ * Each try's budget, the tries, and the pause between them: the proof page makes about fifteen server reads in
  * its first seconds, and one slow answer is not a failure, so a failed read is asked once more before it is said.
  */
 const READ_MS = 15_000;

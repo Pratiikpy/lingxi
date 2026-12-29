@@ -1,9 +1,9 @@
 /**
- * A84: recomputing the season in the browser. A full week of 64 heavy minds (each card's instinct at its gate budget,
+ * recomputing the season in the browser. A full week of 64 heavy minds (each card's instinct at its gate budget,
  * with the most lessons a card holds) is every pet against every other from both sides, seconds of work; it used to be
  * fought on the page's main thread and froze the game for all of it. It is fought in a worker now: while it runs the
  * page keeps answering (no task on the main thread over 200 ms, or, on a machine whose own drawing costs more, no task
- * longer than the quiet page's own, R87), the button says it is re-fighting, and the answer is
+ * longer than the quiet page's own), the button says it is re-fighting, and the answer is
  * the same table the server published.
  */
 import { NAND, REF, bytesToHex, encode, type Element } from "../../packages/brain/src";
@@ -18,14 +18,14 @@ import {
 import { type Opened, expect, hatch, test } from "../fixtures";
 
 const cpu = `0x${"ab".repeat(20)}`;
-/** The page's promise: no task on the main thread over this while the season is refought (A84). */
+/** The page's promise: no task on the main thread over this while the season is refought. */
 const BOUND_MS = 200;
-/** How long the quiet page is watched before the refight, for what its own drawing costs on this machine (R87). */
+/** How long the quiet page is watched before the refight, for what its own drawing costs on this machine. */
 const QUIET_MS = 4_000;
 /** What the worker may add to a frame by sharing the CPU with it. */
 const SHARED_CPU_MS = 100;
 /**
- * R108: the bound's ceiling. A season fought on the main thread is one task of seconds; a quiet page whose own worst
+ * the bound's ceiling. A season fought on the main thread is one task of seconds; a quiet page whose own worst
  * task reaches this cannot tell that from its drawing, so the run says so instead of passing on it.
  */
 const CEILING_MS = 1_000;
@@ -108,7 +108,7 @@ for (const look of [
   { lang: "en", scheme: "light", size: "phone", busy: "Re-fighting all 4,032 bouts", same: "Same table" },
   { lang: "zh", scheme: "dark", size: "desktop", busy: "正在重打全部 4,032 场", same: "同一张表" },
 ] as const) {
-  test(`a full week of heavy minds is recomputed without freezing the page (${look.lang}, ${look.scheme}, ${look.size}) (A84)`, async ({
+  test(`a full week of heavy minds is recomputed without freezing the page (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(6 * 60_000);
@@ -125,7 +125,7 @@ for (const look of [
         for (const e of list.getEntries()) w.tasks.push([e.startTime, e.duration]);
       }).observe({ type: "longtask", buffered: false });
     });
-    // R87: the same page, quiet, first. The room keeps drawing behind the sheet (on desktop it shows beside it), and on a
+    // the same page, quiet, first. The room keeps drawing behind the sheet (on desktop it shows beside it), and on a
     // runner with no GPU each of its frames is drawn in software: on CI they took 125 to 210 ms with no recompute at all
     // (the failure on 5efd179: ten frames of 125 to 177 ms during the screenshot, the page's worst 208 ms). The bound is
     // what the recompute may add: 200 ms where frames are cheap (a real GPU), else the quiet page's own worst plus a
@@ -147,7 +147,7 @@ for (const look of [
     await button.click();
     await expect(button, "it says it is re-fighting, and cannot be pressed twice").toContainText(look.busy);
     await expect(button).toBeDisabled();
-    // R59: the test's own screenshot reads the room's WebGL canvas back, which stalls the page's main thread on a
+    // the test's own screenshot reads the room's WebGL canvas back, which stalls the page's main thread on a
     // headless runner (both CI failures, 210 and 226 ms, were the desktop look, the larger canvas): its moment is noted,
     // and a task that overlaps it is the test's own, not the page's
     const shotFrom = await page.evaluate(() => performance.now());

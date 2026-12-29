@@ -1,5 +1,5 @@
 /**
- * Why a spar went the way it did (G2 item 7): the rule each side's own brain fired, and what the fight's rules did
+ * Why a spar went the way it did: the rule each side's own brain fired, and what the fight's rules did
  * with the two moves. The rewind on the spar screen shows both, round by round, so a pet that loses can be told why.
  */
 
@@ -58,7 +58,7 @@ export type Exchange =
 
 /**
  * The exchanges of round `k`, read from the round itself. These rules came with LX-SPAR/2; an LX-SPAR/1 spar (fought
- * before G2) has none to show.
+ * before the current version) has none to show.
  */
 export function exchangesOf(version: SparVersion, rounds: readonly Round[], k: number): Exchange[] {
   if (!rulesOf(version)) return [];

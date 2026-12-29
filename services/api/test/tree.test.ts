@@ -88,7 +88,7 @@ describe("the tree route", () => {
   });
 });
 
-describe("the tree's founders (plan 47, A3)", () => {
+describe("the tree's founders", () => {
   it("adds each founder's number from FounderEggs, keeps a number for good, and asks again about the rest", async () => {
     const pets = [pet("1", "0xA"), pet("2", "0xB"), pet("3", "0xC")];
     const asked: string[][] = [];
@@ -159,7 +159,7 @@ describe("the tree's founders (plan 47, A3)", () => {
   });
 });
 
-describe("the tree's names are read once at a time, whoever asks (A52)", () => {
+describe("the tree's names are read once at a time, whoever asks", () => {
   it("two requests at an expiry make one read per stale pet, never more than eight at once", async () => {
     const pets = Array.from({ length: 30 }, (_, i) => pet(String(i + 1), "0xA"));
     let reads = 0;

@@ -1,5 +1,5 @@
 /**
- * Residents' requests (G4): on about half the days the social daily is a small errand one of the nine residents asks for,
+ * Residents' requests: on about half the days the social daily is a small errand one of the nine residents asks for,
  * a few of something they like that a player can find, grow, buy or make at the bench. Each pays coins and trust, so
  * the residents keep going after their story arcs end, and the daily loop holds a real errand rather than a tap.
  */
@@ -32,7 +32,7 @@ const request = (who: string, k: number, a: Ask): QuestDef =>
     id: `r-${who}-${k}`,
     group: "request",
     giver: who,
-    // D9: found, grown, bought or made, and handed to a resident in another room
+    // found, grown, bought or made, and handed to a resident in another room
     needs: ["map", "bag"],
     title: a.title,
     intro: [a.intro],

@@ -1,5 +1,5 @@
 /**
- * Village happenings (D2, plan 38 section 2: "something new or changing every day through day 90"). Each day the
+ * Village happenings (something new or changing every day through day 90). Each day the
  * village has one happening, the same for every player on the same local day and different every day for 90 days: a
  * rare thing on sale at the Corner Shop, a lucky room where the first look around finds one more thing, or a resident
  * with a small gift for whoever talks to them. Nothing counts down and nothing is lost by missing one.
@@ -52,7 +52,7 @@ export const MARKET_ITEMS: ReadonlyArray<{ item: number; price: number }> = (() 
   found.sort((a, b) => bestChance(a) - bestChance(b) || a - b);
   const finds = found.map((item) => {
     const c = bestChance(item);
-    // D24: "on sale" at prices a player who plays reaches within a day or two (it was 80 and 60 for the rarest, which an
+    // "on sale" at prices a player who plays reaches within a day or two (it was 80 and 60 for the rarest, which an
     // early player could not reach on its market day), the rarest still the dearest
     return { item, price: c < 0.005 ? 50 : c < 0.01 ? 40 : c < 0.02 ? 30 : c < 0.1 ? 20 : 15 };
   });
@@ -120,7 +120,7 @@ export const happeningUsed = (w: WorldState, now: number): boolean =>
 const used = (w: WorldState, now: number): WorldState => ({ ...w, village: { day: villageDay(w, now), used: true } });
 
 /**
- * D24: from this local hour the day's happening comes to the player: a resident's gift is left at the door, the lucky
+ * from this local hour the day's happening comes to the player: a resident's gift is left at the door, the lucky
  * room's extra find drifts home to the first look around there, and the market's last one goes at half price. A pet too
  * tired to walk, or a player who comes once in the evening, still meets the village that day.
  */

@@ -24,7 +24,7 @@ export type Support = "ok" | "needsHomeScreen" | "unsupported" | "noServer";
 
 export function support(): Support {
   if (!BASE) return "noServer";
-  // TG3: inside Telegram the bot sends the reminders, so the browser's own notifications do not matter
+  // inside Telegram the bot sends the reminders, so the browser's own notifications do not matter
   if (inTelegram()) return "ok";
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const standalone =
@@ -92,7 +92,7 @@ export function planSignature(
   return [lang, name, ...needs.map((n) => `${n.kind}@${n.at <= now ? "due" : Math.round(n.at / 1_200_000)}`)].join("|");
 }
 
-/** Where a plan goes: this browser's push subscription, or (TG3) the bot, for the player Telegram signed for. */
+/** Where a plan goes: this browser's push subscription, or the bot, for the player Telegram signed for. */
 type Target = { push: PushSubscription } | { telegram: string };
 
 async function sendPlan(to: Target, pet: Pet, lang: "en" | "zh", force = false): Promise<boolean> {
@@ -137,7 +137,7 @@ export const useReminders = create<RemindState>((set, get) => ({
     set({ busy: true, error: null });
     const initData = telegramInitData();
     if (initData) {
-      // TG3: Telegram's own popup asks the player to let the bot message them
+      // Telegram's own popup asks the player to let the bot message them
       try {
         if (!(await askTelegramToMessage())) return set({ busy: false, error: "denied" });
         if (!(await sendPlan({ telegram: initData }, pet, lang, true))) throw new Error("plan");

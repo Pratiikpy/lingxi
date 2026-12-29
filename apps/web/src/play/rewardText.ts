@@ -1,6 +1,6 @@
 /**
  * A quest's or a goal's reward in words, in the reader's language. Its own module, so the quest book and the
- * community goals can both name rewards without importing each other (P7: Quests > Goals > Quests was a cycle).
+ * community goals can both name rewards without importing each other (Quests > Goals > Quests was a cycle).
  */
 import { wearableOf } from "@lingxi/art";
 import { CHARACTERS, DECOR_BY_ID, ITEM, type Reward, TRAVEL_RECIPES } from "@lingxi/world";

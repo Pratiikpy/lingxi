@@ -1,4 +1,4 @@
-/* the season pass (plan 47 A4): the pass card on the season sheet and in the shops, and the season sheet's free list.
+/* the season pass: the pass card on the season sheet and in the shops, and the season sheet's free list.
    The card's ground is the season's own paper (a petal pink for Blossom, a lantern red for Lantern) under the same
    ink, so it reads as the season it sells */
 .pass-card {
@@ -208,7 +208,7 @@
   cursor: pointer;
   min-height: 32px;
 }
-/* P5 (HB8-16): drawn as words in a line, it answers on 44 px around its centre */
+/* drawn as words in a line, it answers on 44 px around its centre */
 .pass-card .link {
   position: relative;
 }
@@ -276,7 +276,7 @@
   line-height: 1.4;
 }
 
-/* P47-15: the friend's whole address under the field, wrapping in groups of four so every character can be checked */
+/* the friend's whole address under the field, wrapping in groups of four so every character can be checked */
 .pass-friend-full {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
 /**
- * TAP-15's checks on an MCP tool list (plan H7): the digest a manifest pins as `mcp.toolsSha256` and the hidden-text
+ * TAP-15's checks on an MCP tool list: the digest a manifest pins as `mcp.toolsSha256` and the hidden-text
  * rule. Both follow TapeAPI's reference `sdk/src/mcp.js` (`normalizeTools`, `toolsDigest`, `invisibleProblems`, 1.8.1)
  * and are tested on every vector TAP-15 publishes.
  */

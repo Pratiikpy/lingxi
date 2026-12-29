@@ -1,8 +1,8 @@
 /**
- * Is a taught lesson seen? (plan G1.) For each Pet School lesson, on each egg line and at several visit hours, a
+ * Is a taught lesson seen? For each Pet School lesson, on each egg line and at several visit hours, a
  * pet two hours old is taught the lesson the way the client teaches (`teach`, then one beat with "talk" on the
  * pins) and watched for ten minutes of live beats. Each beat's deciding rule is the brain's own answer (`last.rule`),
- * so "it fired" means the lesson's rule won that beat. Around the pet, the client's light-bulb moment (B4,
+ * so "it fired" means the lesson's rule won that beat. Around the pet, the client's light-bulb moment (
  * lightBulb.ts): a lesson answering an event has it staged in the next beats; one answering a care has the player give
  * it (at minutes 1, 4 and 7); one waiting on the time of day or a need is asked in its moment, on the taught brain.
  */

@@ -24,7 +24,7 @@ describe("diary", () => {
     }
   });
 
-  it("counts the times the owner came over to pat, as the log keeps them, and says so (B6)", () => {
+  it("counts the times the owner came over to pat, as the log keeps them, and says so", () => {
     let pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain: brainFor([]) });
     // five taps in one minute, one the next minute: the log keeps one care a minute
     for (let i = 0; i < 5; i++) pet = care(pet, { kind: "pet" }, T0 + 60_000 + i * 5_000, brainFor([])).pet;
@@ -36,7 +36,7 @@ describe("diary", () => {
     expect(diaryText(line, "zh")).toBe("你过来摸了我 2 回。");
   });
 
-  it("a morning of four cares in one minute writes all four, and a care tapped twice counts once (O03)", () => {
+  it("a morning of four cares in one minute writes all four, and a care tapped twice counts once", () => {
     const b = brainFor([]);
     let pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain: b });
     const t = T0 + 60_000;

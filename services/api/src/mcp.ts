@@ -1,5 +1,5 @@
 /**
- * Lingxi's MCP server at /mcp (plan H7, TAP-15): the Streamable HTTP transport of MCP revision 2025-11-25, stateless.
+ * Lingxi's MCP server at /mcp (TAP-15): the Streamable HTTP transport of MCP revision 2025-11-25, stateless.
  * Every request is one JSON-RPC message parsed with TAP-13's strict parser and answered as application/json; a
  * notification or a response gets 202 with no body; there is no server-to-client stream, so GET and DELETE are 405.
  *
@@ -29,7 +29,7 @@ const RPC = {
   INVALID_PARAMS: -32602,
   INTERNAL: -32603,
   /**
-   * Too many requests from one caller (HB1-4): JSON-RPC 2.0 keeps -32000 to -32099 for the server's own errors, and
+   * Too many requests from one caller: JSON-RPC 2.0 keeps -32000 to -32099 for the server's own errors, and
    * -32603 says the server failed, which a client must not read into a limit it can wait out. The wait is in the
    * error's data as TAP-13's RATE_LIMITED gives it (`retryAfterS`), and in the Retry-After header.
    */

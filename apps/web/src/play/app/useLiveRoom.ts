@@ -1,5 +1,5 @@
 /**
- * P7: the live room, out of PlayApp. Joining the room the pet is in (its space, its name, its chain id), sharing its
+ * the live room, out of PlayApp. Joining the room the pet is in (its space, its name, its chain id), sharing its
  * card every beat and its mood as it changes, and what other pets in the room do: a friend's card arriving opens a
  * spar, another pet sparring with it, an emote answered, ten minutes together remembered, a friendship that grows.
  */
@@ -62,7 +62,7 @@ export function useLiveRoom(space: string, openSpar: () => void): void {
   const takeCard = useEffectEvent((card: NonNullable<ReturnType<typeof useLive.getState>["card"]>) => {
     const partner = card.unavailable ? null : friendPartner(card);
     const p = useGame.getState().pet;
-    // a card the room could not keep is said to be unavailable for now, not a pet that cannot spar (P10)
+    // a card the room could not keep is said to be unavailable for now, not a pet that cannot spar
     if (!partner || !p) return show({ id: Math.round(card.at), text: cannotSparText(card, lang), ms: 3500 });
     startFight(p, partner);
     openSpar();

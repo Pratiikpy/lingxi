@@ -1,5 +1,5 @@
 /**
- * P12: visiting a friend's home while the friend is not there (they are offline, or the link leads nowhere: an id is
+ * visiting a friend's home while the friend is not there (they are offline, or the link leads nowhere: an id is
  * made in the friend's browser, so no server can tell a real one from a wrong one) showed only an empty "A friend's
  * home", with nothing to say why no one came. Once the live room has answered and a few seconds have passed without the
  * home's owner, the room says so plainly, and how they come back. It goes the moment they arrive.

@@ -6,13 +6,13 @@
  * FAILS_TO_ACT beats in a row, and nothing is done again for QUIET_MS after acting, so a slow start is not restarted
  * over and over.
  *
- * P3b: a server that answers here, only too slowly (the beat times out), is alive: on a machine short of memory it was
+ * a server that answers here, only too slowly (the beat times out), is alive: on a machine short of memory it was
  * slow for minutes, and the restart it got took about four minutes to listen. So a streak of beats that are all slow is
  * acted on only after SLOW_FAILS_TO_ACT; any refusal or bad answer in the streak brings back FAILS_TO_ACT.
  */
 
 /**
- * HB3-12: how late the watchdog's own clock may run before a beat says more about this PC than about the server. During
+ * how late the watchdog's own clock may run before a beat says more about this PC than about the server. During
  * the frame test the PC was busy (a video render beside the recording): the watchdog's own minute fired up to 76 s late,
  * and its health checks timed out on a server that answered in milliseconds once the PC had room. Restarting the server
  * then (twice, 07:13 and 07:18 UTC on 2026-12-06) only turned a slow site into a refusing one. A beat whose own timers ran
@@ -39,7 +39,7 @@ export const initialWatch = () => ({ localFails: 0, localSlowOnly: true, publicF
  */
 export function decide(w, beat, now) {
   const localOk = beat.local === true;
-  // HB3-12: a timeout while this PC was too busy to keep the watchdog's own time is not the server's
+  // a timeout while this PC was too busy to keep the watchdog's own time is not the server's
   const hostBusy = (beat.hostLateMs ?? 0) >= HOST_BUSY_MS;
   const localFails = localOk ? 0 : hostBusy && beat.local === "slow" ? w.localFails : w.localFails + 1;
   // whether every missed beat of the current streak was only slow
@@ -64,7 +64,7 @@ export function decide(w, beat, now) {
  * @param {{ local: string; public: string }} why
  */
 /**
- * R17: the watchdog's last action, read back from the status it last wrote. The watchdog is itself restarted with every
+ * the watchdog's last action, read back from the status it last wrote. The watchdog is itself restarted with every
  * release of its code and every reboot, and it began each time with "no action yet", so the health report lost the
  * one line that says the server was restarted and why. A status that is missing or not ours gives the empty answer.
  */

@@ -1,14 +1,13 @@
 /**
- * Levels and the four skill trees (plan 4.4, note B §1, §2, §9.3).
+ * Levels and the four skill trees.
  *
- * Copied from the source: four trees of six tiers by three; tiers 1, 2, 4 and 5 hold rank skills of up to five
- * points, tiers 3 and 6 hold one-point capstones that exclude each other; a tier opens when its tree holds enough
- * points, from one table; one skill point per level; a respec item returns every point; XP is spent at level-up.
+ * Four trees of six tiers by three; tiers 1, 2, 4 and 5 hold rank skills of up to five points, tiers 3 and 6 hold
+ * one-point capstones that exclude each other; a tier opens when its tree holds enough points, from one table; one
+ * skill point per level; a respec item returns every point; XP is spent at level-up.
  *
- * Changed where the source went wrong: the exclusions are written here for every pair (their skill 262 excluded
- * itself instead of 263, so a pet could hold two capstones); the tier table below is the only one, and the screen
- * reads it (theirs had a sheet and a config that disagreed); a refused upgrade says why; and the level curve is a
- * gentle line tuned by simulating real play (theirs reaches the last tier at about 12 million XP).
+ * Every exclusion is written for both sides of its pair, so a pet can never hold two capstones of one tier; the tier
+ * table below is the only one, and the screen reads it; a refused upgrade says why; and the level curve is a gentle
+ * line tuned by simulating real play.
  *
  * Each skill either tunes a number of the pet's life, widens the budget its circuit lives in (gates, memory bits,
  * lesson slots), or, for four capstones, adds a rule to the circuit itself.
@@ -24,7 +23,7 @@ export const TREES: readonly Tree[] = ["care", "mind", "explore", "spar"];
 export const TIER_GATE = [0, 5, 15, 25, 40, 55] as const;
 
 /**
- * Skill gates as a circuit (plan 4.11), taped out with the other rules; the rules and the skills screen both read it.
+ * Skill gates as a circuit, taped out with the other rules; the rules and the skills screen both read it.
  *   in  bits 0-5  points held in the tree (0-63; a full tree holds 62)
  *       bits 6-8  tier (1-6; 0 and 7 are no tier)
  *   out bit  0    the tier is open; bits 1-6 points it needs (63 for no tier)
@@ -184,7 +183,7 @@ export const SKILL_BY_ID: Readonly<Record<number, SkillDef>> = Object.fromEntrie
 
 export const MAX_LEVEL = 99;
 /**
- * XP to go from `level` to the next: a gentle line, tuned in the 90-day simulator (G3) now that only care answering a
+ * XP to go from `level` to the next: a gentle line, tuned in the 90-day simulator now that only care answering a
  * need teaches anything: the three-visit player finishes one tree and starts a second (level 64) on day 78, and no
  * player can tap their way past it (target "level-not-by-tapping": the tapper stands below the carer on day 30).
  */
@@ -230,7 +229,7 @@ export const tierOpen = (g: Growth, tree: Tree, tier: number): boolean => tierOp
 
 export type UpgradeRefusal = "noSkill" | "maxed" | "tier" | "excluded" | "points";
 
-/** Why an upgrade would be refused (the source gave one message for all five), or null when it can be taken. */
+/** Why an upgrade would be refused, or null when it can be taken. */
 export function upgradeRefusal(
   g: Growth,
   id: number,
@@ -324,7 +323,7 @@ export const boosted = (value: number, pct: number): number => Math.floor((value
 export const BASE_GATES = 500;
 export const gateBudget = (g: Growth | undefined): number => BASE_GATES + effectOf(g, "GATES");
 /**
- * G7: gates a pet's taught lessons may add to its starter circuit, by stage (the PRD's capacity growing with age, M12),
+ * gates a pet's taught lessons may add to its starter circuit, by stage (capacity growing with age),
  * widened by every Mind gate skill. The whole circuit still has to fit gateBudget, the on-chain limit; this is the budget
  * a player spends lesson by lesson. A school lesson costs 5 to 14 gates, so a teen's 32 hold three school lessons and rarely a fourth and a
  * fourth often has to be chosen.
@@ -337,7 +336,7 @@ export const TAUGHT_BUDGET: Readonly<Record<"baby" | "child" | "teen" | "adult" 
   elder: 60,
 };
 /**
- * D3: a gate skill widens the lesson budget by a third of what it adds to the whole brain (Wide Mind's 10 gates a point
+ * a gate skill widens the lesson budget by a third of what it adds to the whole brain (Wide Mind's 10 gates a point
  * are 3 for lessons), so each point is a number a player sees without one point ending the choice, and an elder with
  * the slot skills and the gate skills on their path still has room to fill its slots with lessons that share logic.
  */

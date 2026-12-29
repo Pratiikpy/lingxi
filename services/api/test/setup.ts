@@ -8,7 +8,7 @@ import { afterAll } from "vitest";
 process.env.LINGXI_IP_KEY_FILE ??= join(tmpdir(), "lingxi-test-ip-key");
 
 /**
- * R106: every temp folder a test file makes is removed when the file is done. About 25 files made theirs in the system's
+ * every temp folder a test file makes is removed when the file is done. About 25 files made theirs in the system's
  * temp folder and never removed them (decor-, homes-, lane-, lib-, lx- and more: over twelve thousand by 2026-11-29).
  * Each folder made through mkdtempSync is noted, for the file now running, and removed after it. The temp folder itself
  * is left where it is: R106 first pointed it at a folder of each file's own, and the server's worker threads, which

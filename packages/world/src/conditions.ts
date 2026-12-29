@@ -1,16 +1,14 @@
 /**
- * The condition engine (plan 4.1): one record shape for every requirement, objective and gate in the game, after
- * the source's `LibConditional` (note A §1.1): `{type, logic, index, value}`, where logic is HANDLER_OPERATOR.
+ * The condition engine: one record shape for every requirement, objective and gate in the game:
+ * `{type, logic, index, value}`, where logic is HANDLER_OPERATOR.
  *
  *   CURR_MIN / CURR_MAX / CURR_EQUAL   the value now, compared with `value`
  *   INC_MIN / INC_MAX / INC_EQUAL      how much it rose since the quest was accepted (a snapshot)
  *   BOOL_IS / BOOL_NOT                 a yes/no fact, or its opposite
  *
- * A list passes when every condition passes; an empty list passes (as the source). Every type is declared once in
- * TYPES with its kind and what its index names, so a sheet is checked before it can ship (the source's loader only
- * logged a bad row and carried on, note A §2.8). Two deliberate differences from the source: INC reads the same
- * value CURR reads, so it works on every count (theirs only on generic counters, §2.4), and an INC objective whose
- * snapshot is missing never passes (theirs reads a missing snapshot as 0 and completes at once).
+ * A list passes when every condition passes; an empty list passes. Every type is declared once in TYPES with its kind
+ * and what its index names, so a sheet is checked before it can ship. INC reads the same value CURR reads, so it works
+ * on every count, and an INC objective whose snapshot is missing never passes.
  */
 
 import { TRUST_POINTS, trustLevelOf } from "./rules";
@@ -93,8 +91,6 @@ interface TypeSpec {
   /** the index may be left out (reads the total) */
   optional?: boolean;
   read: (v: ConditionView, index: number | string | undefined, value: number | undefined) => number | boolean;
-  /** the closest type in the source, when there is one (note A §8.3) */
-  source?: string;
 }
 
 const t = (type: string) => (v: ConditionView, index: number | string | undefined) =>
@@ -129,7 +125,7 @@ const EVENT_SET = new Set<string>(EVENTS);
 export const LANE = ["behemoth", "mars", "tapboy", "builder", "diver"] as const;
 const LANE_SET = new Set<string>(LANE);
 
-/** Trust with a resident climbs through six levels (0 to 5) and never decays (plan 4.3). */
+/** Trust with a resident climbs through six levels (0 to 5) and never decays. */
 /** Trust levels begin at these points; the level itself is read from the trust circuit (rules.ts). */
 export const TRUST_LEVELS = TRUST_POINTS;
 export const trustLevel = (points: number): number => trustLevelOf(points);
@@ -144,31 +140,31 @@ const stageRank = (s: StageName | undefined) => (s ? STAGE_ORDER.indexOf(s) : -1
 
 export const TYPES = {
   // ── counted by the tally, bumped by the actions themselves ──
-  GIVE: { kind: "count", index: "item", optional: true, read: t("GIVE"), source: "ITEM_BURN" },
-  GIVE_TO: { kind: "count", index: "giveTo", read: t("GIVE_TO"), source: "ITEM_BURN" },
-  TOGETHER: { kind: "count", index: "room", optional: true, read: t("TOGETHER"), source: "HARVEST_TIME" },
-  TOGETHER_NIGHT: { kind: "count", index: "none", read: t("TOGETHER_NIGHT"), source: "HARVEST_TIME_MOONSIDE" },
-  FORAGE: { kind: "count", index: "room", optional: true, read: t("FORAGE"), source: "SCAV_CLAIM_NODE" },
-  FIND: { kind: "count", index: "item", optional: true, read: t("FIND"), source: "DROPTABLE_ITEM_TOTAL" },
-  // a room's familiarity bar filled: what the room hides was found there (plan 4.5)
+  GIVE: { kind: "count", index: "item", optional: true, read: t("GIVE") },
+  GIVE_TO: { kind: "count", index: "giveTo", read: t("GIVE_TO") },
+  TOGETHER: { kind: "count", index: "room", optional: true, read: t("TOGETHER") },
+  TOGETHER_NIGHT: { kind: "count", index: "none", read: t("TOGETHER_NIGHT") },
+  FORAGE: { kind: "count", index: "room", optional: true, read: t("FORAGE") },
+  FIND: { kind: "count", index: "item", optional: true, read: t("FIND") },
+  // a room's familiarity bar filled: what the room hides was found there
   FAMILIAR: { kind: "count", index: "room", optional: true, read: t("FAMILIAR") },
-  CRAFT: { kind: "count", index: "item", optional: true, read: t("CRAFT"), source: "CRAFT_ITEM" },
+  CRAFT: { kind: "count", index: "item", optional: true, read: t("CRAFT") },
   MAKE: { kind: "count", index: "word", optional: true, read: t("MAKE") },
-  MOVE: { kind: "count", index: "none", read: t("MOVE"), source: "MOVE" },
-  BUY: { kind: "count", index: "item", optional: true, read: t("BUY"), source: "LISTING_BUY_TOTAL" },
-  COINS_SPENT: { kind: "count", index: "none", read: t("COINS_SPENT"), source: "ITEM_SPEND" },
-  COINS_EARNED: { kind: "count", index: "none", read: t("COINS_EARNED"), source: "ITEM_TOTAL" },
-  USE: { kind: "count", index: "item", optional: true, read: t("USE"), source: "PET_ITEM_USE" },
+  MOVE: { kind: "count", index: "none", read: t("MOVE") },
+  BUY: { kind: "count", index: "item", optional: true, read: t("BUY") },
+  COINS_SPENT: { kind: "count", index: "none", read: t("COINS_SPENT") },
+  COINS_EARNED: { kind: "count", index: "none", read: t("COINS_EARNED") },
+  USE: { kind: "count", index: "item", optional: true, read: t("USE") },
   HARVEST: { kind: "count", index: "word", optional: true, read: t("HARVEST") },
   WALK: { kind: "count", index: "none", read: t("WALK") },
   TRIP: { kind: "count", index: "word", optional: true, read: t("TRIP") },
   // ── counted by the tally, bumped by the game for the pet's events ──
   CARE: { kind: "count", index: "word", optional: true, read: t("CARE") },
-  LESSON: { kind: "count", index: "none", read: t("LESSON"), source: "SKILL_POINTS_USE" },
+  LESSON: { kind: "count", index: "none", read: t("LESSON") },
   SPAR: { kind: "count", index: "none", read: t("SPAR") },
-  SPAR_WIN: { kind: "count", index: "none", read: t("SPAR_WIN"), source: "LIQUIDATE_TOTAL" },
+  SPAR_WIN: { kind: "count", index: "none", read: t("SPAR_WIN") },
   SAVE: { kind: "count", index: "none", read: t("SAVE") },
-  GIFT: { kind: "count", index: "none", read: t("GIFT"), source: "TRADE_EXECUTE" },
+  GIFT: { kind: "count", index: "none", read: t("GIFT") },
   CHOOSE: { kind: "count", index: "word", read: t("CHOOSE") },
   VISIT: { kind: "count", index: "room", optional: true, read: t("VISIT") },
   TOGETHER_WHEN: { kind: "count", index: "word", read: t("TOGETHER_WHEN") },
@@ -183,22 +179,21 @@ export const TYPES = {
   ITEM: { kind: "count", index: "item", read: (v, i) => v.world.bag[Number(i)] ?? 0 },
   COINS: { kind: "count", index: "none", read: (v) => v.world.coins },
   VISITED: { kind: "count", index: "none", read: (v) => v.world.visited.length },
-  PETS: { kind: "count", index: "none", read: (v) => v.pets, source: "PETS_OWNED" },
-  LEVEL: { kind: "count", index: "none", read: (v) => v.pet?.level ?? 0, source: "PET_LEVEL_HIGHEST" },
-  STAGE: { kind: "count", index: "none", read: (v) => stageRank(v.pet?.stage), source: "PET_LEVELS_TOTAL" },
-  TRUST: { kind: "count", index: "resident", read: (v, i) => v.world.trust?.[String(i)] ?? 0, source: "REPUTATION" },
+  PETS: { kind: "count", index: "none", read: (v) => v.pets },
+  LEVEL: { kind: "count", index: "none", read: (v) => v.pet?.level ?? 0 },
+  STAGE: { kind: "count", index: "none", read: (v) => stageRank(v.pet?.stage) },
+  TRUST: { kind: "count", index: "resident", read: (v, i) => v.world.trust?.[String(i)] ?? 0 },
   TRUST_LEVEL: { kind: "count", index: "resident", read: (v, i) => trustLevel(v.world.trust?.[String(i)] ?? 0) },
   NEEDS: { kind: "count", index: "none", read: (v) => v.pet?.needsMin ?? 0 },
   PLACED: { kind: "count", index: "none", read: (v) => v.world.decor?.placed.length ?? 0 },
   BOND: { kind: "count", index: "none", read: (v) => v.bondLevel },
-  NOW: { kind: "count", index: "none", read: (v) => v.now, source: "BLOCKTIME" },
-  ROOM: { kind: "bool", index: "room", read: (v, i) => v.world.room === Number(i), source: "ROOM" },
-  TIME_OF_DAY: { kind: "bool", index: "time", read: (v, i) => TIMES_OF_DAY[v.timeOfDay] === i, source: "PHASE" },
+  NOW: { kind: "count", index: "none", read: (v) => v.now },
+  ROOM: { kind: "bool", index: "room", read: (v, i) => v.world.room === Number(i) },
+  TIME_OF_DAY: { kind: "bool", index: "time", read: (v, i) => TIMES_OF_DAY[v.timeOfDay] === i },
   QUEST: {
     kind: "bool",
     index: "quest",
     read: (v, i) => v.world.quests?.done[String(i)] !== undefined,
-    source: "QUEST",
   },
   QUEST_DELAY: {
     kind: "bool",
@@ -207,10 +202,9 @@ export const TYPES = {
       const at = v.world.quests?.done[String(i)];
       return at !== undefined && v.now - at > (value ?? 0) * 1000;
     },
-    source: "QUEST_COMPLETED_DELAY",
   },
-  GOAL_DONE: { kind: "bool", index: "word", read: (v, i) => v.goalsDone.includes(String(i)), source: "COMPLETE_COMP" },
-  FLAG: { kind: "bool", index: "word", read: (v, i) => (v.world.flags ?? []).includes(String(i)), source: "PET_NAME" },
+  GOAL_DONE: { kind: "bool", index: "word", read: (v, i) => v.goalsDone.includes(String(i)) },
+  FLAG: { kind: "bool", index: "word", read: (v, i) => (v.world.flags ?? []).includes(String(i)) },
   ON_CHAIN: { kind: "bool", index: "none", read: (v) => !!v.pet?.onChain },
   // passes when any condition in `of` passes; read by progressOf itself
   ANY: { kind: "bool", index: "none", read: () => false },
@@ -218,9 +212,6 @@ export const TYPES = {
 
 export type ConditionType = keyof typeof TYPES;
 const spec = (type: string): TypeSpec | undefined => (TYPES as Record<string, TypeSpec>)[type];
-
-/** The source's types we map, and the two left out on purpose (gacha rerolls; a one-off launch flag). */
-export const LEFT_OUT = ["PET_GACHA_REROLL", "SHOP_LAUNCH_FLAG"] as const;
 
 const [handlerOf, operatorOf] = [(l: Logic) => l.split("_")[0] as Handler, (l: Logic) => l.split("_")[1] as Operator];
 
@@ -231,7 +222,7 @@ function compare(a: number, op: Operator, b: number): boolean {
   throw new Error(`${op} is not a comparison`);
 }
 
-/** The key a snapshot is kept under: the source keys it by (logic, type, index) per quest (note A §2.1). */
+/** The key a snapshot is kept under: its type and index, within the quest. */
 export const snapshotKey = (c: Condition): string => `${c.type}:${c.index ?? 0}`;
 
 /** The value a count condition reads now (used for snapshots and progress bars). */

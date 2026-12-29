@@ -1,5 +1,5 @@
 /**
- * G1: why it did that. The rule that won, named for where it came from: the player's own lesson, a parent's lesson (a
+ * why it did that. The rule that won, named for where it came from: the player's own lesson, a parent's lesson (a
  * child's), an instinct switched on at hatching, a skill's rule, or the line it was born with (its starter rules and
  * its "otherwise"). Matched by what the rule says, so it holds whatever order the mind was built in.
  */

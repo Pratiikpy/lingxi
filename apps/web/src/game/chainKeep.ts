@@ -1,6 +1,6 @@
 /**
- * The chain store's actions for keeping a pet on X Layer: with the player's wallet, for free with this device's key (H4), and
- * moving a pet kept for free to a wallet (P7: out of chain.ts, which composes them).
+ * The chain store's actions for keeping a pet on X Layer: with the player's wallet, for free with this device's key, and
+ * moving a pet kept for free to a wallet (out of chain.ts, which composes them).
  */
 import { type Hex } from "viem";
 import {
@@ -43,7 +43,7 @@ import { chain, deployment as networkDeployment, publicClient, rpc } from "./net
 import { following as followingSent, withFollow } from "./sent";
 // a module constant of its own, so a check for it narrows it inside the closures below
 const deployment: Deployment | undefined = networkDeployment;
-/** How often a hatch sent and not yet confirmed is asked about (P7a). */
+/** How often a hatch sent and not yet confirmed is asked about. */
 const FOLLOW_MS = 15_000;
 /** The pending hatches being watched, by pet. */
 const following = new Map<string, ReturnType<typeof setInterval>>();
@@ -73,7 +73,7 @@ export function keepActions(
       brainKey: mindKey([]),
     };
     store(pet, rec);
-    // its log now starts where the hatch took its state, which is where the chain's proof of its memory starts (A66)
+    // its log now starts where the hatch took its state, which is where the chain's proof of its memory starts
     const n = start?.n;
     const memory = start?.memory;
     if (n !== undefined && memory) useGame.getState().rework(pet.bornAt, (p) => restartLog(p, n, memory));
@@ -84,7 +84,7 @@ export function keepActions(
   };
 
   /**
-   * P7a: a hatch sent and not confirmed within the wait is watched until it lands, for as long as a pending hatch is
+   * a hatch sent and not confirmed within the wait is watched until it lands, for as long as a pending hatch is
    * waited for (PENDING_FORGET_MS), and taken up by itself when it does: no second press and no wallet asked. A hatch
    * that failed, or that the chain never tells of, is left for the player's next press, which says what happened.
    */
@@ -95,7 +95,7 @@ export function keepActions(
       clearInterval(following.get(k));
       following.delete(k);
     };
-    // R18: one question at a time. On a slow chain an answer can take longer than the wait between questions; a
+    // one question at a time. On a slow chain an answer can take longer than the wait between questions; a
     // second one asked meanwhile could come back as well, and both would record the same hatch.
     let asking = false;
     const tick = () => {
@@ -119,7 +119,7 @@ export function keepActions(
           const now = useGame.getState().pets.find((x) => petKey(x) === k) ?? pet;
           if (records[k]) return;
           await recordFrom(now, out.petId, sent.tx, sent.owner, sent);
-          // a hatch from a founder egg that landed late: its number is read now, not at the next load (plan 47 A3)
+          // a hatch from a founder egg that landed late: its number is read now, not at the next load
           if ((deployment as FounderDeployment).founderEggs)
             void import("./founders").then((m) => m.refreshNumber(now)).catch(() => undefined);
           const shown = get().error;
@@ -133,11 +133,11 @@ export function keepActions(
         });
     };
     following.set(k, setInterval(tick, FOLLOW_MS));
-    // a hatch found waiting on a new visit (W18) is asked about at once, not a tick later
+    // a hatch found waiting on a new visit is asked about at once, not a tick later
     if (askNow) tick();
   };
   return {
-    // HB7-2 (W18): a hatch sent before the page closed and not yet recorded is watched again on the next visit, and
+    // a hatch sent before the page closed and not yet recorded is watched again on the next visit, and
     // taken up the moment X Layer tells of it, so the panel never offers to keep a pet the chain already holds
     finishHatches: () => {
       for (const pet of useGame.getState().pets) {
@@ -188,7 +188,7 @@ export function keepActions(
             device: true,
           };
           store(pet, record);
-          // its log now starts where the hatch took its state, which is where the chain's proof of its memory starts (A66)
+          // its log now starts where the hatch took its state, which is where the chain's proof of its memory starts
           if (asked.ok) useGame.getState().rework(pet.bornAt, (p) => restartLog(p, start.n, start.memory));
           set({ record: activeRecord() });
         }
@@ -237,7 +237,7 @@ export function keepActions(
           account: key,
         });
         const tx = await (await sessionWallet(chain, rpc)).writeContract(request);
-        // HB8-18: followed while the panel says it was sent, never told as failed while it may still land
+        // followed while the panel says it was sent, never told as failed while it may still land
         const mined = await withFollow(() => paidReceipt(publicClient, tx, "move"), {
           ...followingSent(set, "move"),
           fromReceipt: (m) => m,
@@ -254,17 +254,17 @@ export function keepActions(
     },
     keep: async (pet, egg) => {
       if (!deployment) return set({ error: "notDeployed" });
-      // a second press while a keep is under way does nothing: one pet, one hatch (A20)
+      // a second press while a keep is under way does nothing: one pet, one hatch
       if (get().busy !== "idle") return;
       set({ busy: "connecting", error: null });
       try {
-        // a pet this device has kept already is never hatched again; keeping it again finishes what is left (A20)
+        // a pet this device has kept already is never hatched again; keeping it again finishes what is left
         let record = records[petKey(pet)] ?? null;
-        // a hatch sent before and not yet confirmed is asked about first, never sent again (A30)
+        // a hatch sent before and not yet confirmed is asked about first, never sent again
         const sent = record ? null : (pending[petKey(pet)] ?? null);
         if (sent) {
           set({ busy: "hatching" });
-          // a check X Layer could not answer is never taken for a hatch that was not sent (A82)
+          // a check X Layer could not answer is never taken for a hatch that was not sent
           const out = await hatchOutcome(publicClient, deployment, sent.tx, sent.owner as Hex).catch(
             () => "unchecked" as const,
           );
@@ -287,7 +287,7 @@ export function keepActions(
           const start = { n: pet.pendingLog.length, memory: pet.brain.slice() };
           const state = packState(pet, stageOf(pet, gameNow()));
           const sent = (tx: Hex) => setPending(pet, { tx, owner, at: Date.now(), ...start });
-          // a founder egg (plan 47 A3) hatches the same pet with the same starter brain and state, through FounderEggs,
+          // a founder egg hatches the same pet with the same starter brain and state, through FounderEggs,
           // which burns the egg and records its number; everything after is an ordinary keep
           const { petId, tx } =
             egg === undefined
@@ -330,8 +330,8 @@ export function keepActions(
         }
         set({ record: activeRecord(), busy: "idle" });
       } catch (e) {
-        // an address whose code refuses tokens is told so (A13), a contract's own reason is said (A19); a hatch that
-        // landed before the failure stays shown as kept (A20); one sent and not yet confirmed is said so (A30)
+        // an address whose code refuses tokens is told so, a contract's own reason is said; a hatch that
+        // landed before the failure stays shown as kept; one sent and not yet confirmed is said so
         const hatchPending = e instanceof StillPending && e.what === "hatch";
         if (hatchPending) follow(pet);
         set({

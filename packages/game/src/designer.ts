@@ -1,5 +1,5 @@
 /**
- * Sparring partners designed by search (PRD F27). A partner is a program in the
+ * Sparring partners designed by search. A partner is a program in the
  * pet rule language; the search evolves it against a pool of opponents inside a
  * gate budget for its stage, so every designed partner is a brain a player's pet
  * could also hold at that stage.

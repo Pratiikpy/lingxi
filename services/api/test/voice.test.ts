@@ -45,7 +45,7 @@ describe("the pet's voice", () => {
     expect(voicePrompt(req({ moment: "petted" })).user).toContain("just petted you");
   });
 
-  it("is told the pet's habits and whether its owner taught the choice (G9), and keeps those moments apart", () => {
+  it("is told the pet's habits and whether its owner taught the choice, and keeps those moments apart", () => {
     const shy = req({ habits: ["shy", "calm"], taught: true });
     const { system, user } = voicePrompt(shy);
     expect(system).toContain("Its habits, grown from how it has lived: shy, calm.");

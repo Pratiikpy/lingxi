@@ -1,5 +1,5 @@
 /**
- * A34: today's challenge, as a player meets it on the spar screen. The block that seeds it comes from the game's server,
+ * today's challenge, as a player meets it on the spar screen. The block that seeds it comes from the game's server,
  * which finds it once from X Layer mainnet; the browser never asks a public node (whose rate-limit replies drop their
  * CORS headers and showed as blocked requests in the console). The block is checked here against mainnet itself.
  */

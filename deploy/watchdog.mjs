@@ -16,7 +16,7 @@ const LOCAL = process.env.LINGXI_WATCH_LOCAL ?? "http://127.0.0.1:8790/api/healt
 const PUBLIC = process.env.LINGXI_WATCH_PUBLIC ?? "https://lingxi.knole.me/api/health";
 const BEAT_MS = 60_000;
 const STATUS = join(homedir(), "lingxi-watchdog.json");
-// P8: pm2's logs are rotated once an hour: past 5 MB a log is kept compressed and dated, five of each at most
+// pm2's logs are rotated once an hour: past 5 MB a log is kept compressed and dated, five of each at most
 const LOGS = process.env.LINGXI_PM2_LOGS ?? join(homedir(), ".pm2", "logs");
 const LOG_MAX_BYTES = 5 * 1024 * 1024;
 const LOGS_KEPT = 5;
@@ -47,7 +47,7 @@ const pm2 = (...args) =>
 const CONFIG = join(import.meta.dirname, "pm2.config.cjs");
 
 /**
- * Restarts one app. HB7-1: pm2 can keep a dead process's id and refuse every restart ("Process with pid … already
+ * Restarts one app. pm2 can keep a dead process's id and refuse every restart ("Process with pid … already
  * exists"); on 2026-12-07 that kept the site down for five hours while each restart here failed. When a restart fails,
  * the app's entry is deleted and started again from pm2.config.cjs, which carries the same settings.
  */
@@ -62,7 +62,7 @@ async function restart(name) {
 }
 
 let watch = initialWatch();
-// R17: the last action is read back from the status this watchdog last wrote, so its own restart does not forget it
+// the last action is read back from the status this watchdog last wrote, so its own restart does not forget it
 let last = { action: null, at: null, result: null };
 try {
   last = lastFrom(readFileSync(STATUS, "utf8"));
@@ -70,7 +70,7 @@ try {
   // no status yet: the first run on this PC
 }
 /**
- * HB3-12: how late this process's own timers run while `p` is waited for (a tick every second, each measured against
+ * how late this process's own timers run while `p` is waited for (a tick every second, each measured against
  * when it was due). A PC too busy to run them on time is too busy to judge the server by a 15 s timeout.
  */
 async function timedLate(p) {
@@ -107,13 +107,13 @@ async function beat() {
     now,
   );
   watch = r.watch;
-  // P3b: every missed beat is written down with its reason, so an outage can be read afterwards
+  // every missed beat is written down with its reason, so an outage can be read afterwards
   if (!local || !pub)
     process.stdout
       .write(`${new Date(now).toISOString()} missed: ${describeBeat({ local: localWhy, public: pubWhy })} (${watch.localFails} here, ${watch.publicFails} outside in a row)${hostLateMs >= HOST_BUSY_MS ? `; this PC was busy (the watchdog's own timers ran ${Math.round(hostLateMs / 1000)} s late), not counted` : ""}
 `);
   if (r.action) {
-    // R17: a restart of the server is written in the ledger before it is done, so the start that follows has its cause
+    // a restart of the server is written in the ledger before it is done, so the start that follows has its cause
     if (r.action === "restart-server")
       note("watchdog", `restart-server: ${describeBeat({ local: localWhy, public: pubWhy })}`);
     const result = await restart(r.action === "restart-server" ? "lingxi-server" : "lingxi-tunnel");

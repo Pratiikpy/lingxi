@@ -1,5 +1,5 @@
 /**
- * Lingxi as a Telegram Mini App (PRD S11). Inside Telegram the game takes the
+ * Lingxi as a Telegram Mini App. Inside Telegram the game takes the
  * chat app's light or dark theme and language, fills the screen, uses Telegram's
  * back button to close a sheet, and taps with Telegram's haptics. Telegram's
  * in-app view has no wallet, so anything that needs one moves the pets to the
@@ -46,11 +46,11 @@ export function telegramLang(): "en" | "zh" | null {
   return !code ? null : code.startsWith("zh") ? "zh" : "en";
 }
 
-/** The launch data Telegram signed for this player, which the server checks before the bot messages them (TG3). */
+/** The launch data Telegram signed for this player, which the server checks before the bot messages them. */
 export const telegramInitData = (): string | null => app()?.initData ?? null;
 
 /**
- * TG3: asks the player, in Telegram's own popup, to let the bot message them (Bot API 6.9). True when they allow it; an
+ * asks the player, in Telegram's own popup, to let the bot message them (Bot API 6.9). True when they allow it; an
  * older Telegram without the popup answers false, and the game says reminders need a newer Telegram.
  */
 export function askTelegramToMessage(): Promise<boolean> {

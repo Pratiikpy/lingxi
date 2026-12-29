@@ -1,5 +1,5 @@
 /**
- * P3 (H1's finding): a fresh server walked X Layer from each contract's deployment for its numbers, about twenty minutes
+ * A fresh server walked X Layer from each contract's deployment for its numbers, about twenty minutes
  * over the public RPC. The repo ships a snapshot of the stores those walks build (snapshots/xlayer, made by
  * `pnpm numbers:snapshot` from a running server's stores; chain data only: blocks, ids, public addresses), and a store a
  * server does not have yet starts from it, then indexes onward from the snapshot's block. A snapshot is used only where
@@ -17,7 +17,7 @@ export interface SnapshotMeta {
   registry: { address: string; fromBlock: number };
   processor: { address: string; fromBlock: number } | null;
   markets: Array<{ address: string; fromBlock: number }>;
-  /** the founder eggs' contract and its deploy block (plan 47, A3), when the snapshot holds their index */
+  /** the founder eggs' contract and its deploy block, when the snapshot holds their index */
   founders?: { address: string; fromBlock: number } | null;
 }
 

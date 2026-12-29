@@ -1,5 +1,5 @@
 /**
- * P47-9: the proof page's keepsakes on mainnet. X Layer's public RPCs answer an eth_getLogs spanning more than 100
+ * the proof page's keepsakes on mainnet. X Layer's public RPCs answer an eth_getLogs spanning more than 100
  * blocks with an error, and the row read every Made event from the deploy block to the latest, so it never came. The
  * keepsakes are now read from the contract (made, ownerOf, page) and the transaction is looked for near its own block.
  */
@@ -43,7 +43,7 @@ function chain(made: Record<number, bigint>) {
 
 const d = { keepsakes: KEEPSAKES, keepsakesBlock: Number(DEPLOYED) } as never;
 
-describe("the proof page's keepsakes (P47-9)", () => {
+describe("the proof page's keepsakes", () => {
   it("reads each keepsake from the contract and finds its transaction without one scan over 100 blocks", async () => {
     const { pc, spans } = chain({ 30: 1n });
     const list = await readKeepsakeProof(pc, d, 4n);

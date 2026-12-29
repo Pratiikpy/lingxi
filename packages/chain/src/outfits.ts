@@ -1,5 +1,5 @@
 /**
- * The fashion market (PRD S3, M4) from the game's side: publish a design, buy
+ * The fashion market from the game's side: publish a design, buy
  * copies from its creator, list copies for resale, buy a listing, and collect
  * proceeds. Every write is simulated first, and every result is read back from
  * the transaction's own events.
@@ -504,5 +504,5 @@ export async function bemBurned(pub: PublicClient, m: Market): Promise<bigint> {
   })) as bigint;
 }
 
-/** BEM amounts as people read and type them, in a module of their own (R43). */
+/** BEM amounts as people read and type them, in a module of their own. */
 export { formatBem, parseBem } from "./bem";

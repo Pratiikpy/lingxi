@@ -48,7 +48,7 @@
   transform: translateY(3px) scale(0.98);
   box-shadow: var(--lift-lo);
 }
-/* B5: the chosen egg shows at a glance in either theme: a warm fill, a ring and a check badge. R32: in the dark theme a
+/* the chosen egg shows at a glance in either theme: a warm fill, a ring and a check badge. In the dark theme a
    sunny tint mixed into the dark card turned a muddy olive at 1.8:1 against the others, so there the chosen card is lit
    in the brand's sunny yellow with plum words (about 10:1 against an unchosen card), ringed in the theme's ink */
 .egg {
@@ -105,7 +105,7 @@
   font-size: 14px;
   line-height: 1;
 }
-/* R32: the egg's drawing has empty rows above the egg (its 48-pixel frame leaves room for the hatchling), so each card
+/* the egg's drawing has empty rows above the egg (its 48-pixel frame leaves room for the hatchling), so each card
    shows it through a window cut to the egg itself: rows 25 to 46 of the frame, with as much room below as above, so the
    egg sits in the middle of its card. At three times here (two on a phone, below): 66 pixels of egg in an 84-pixel
    window, its frame's foot 6 pixels above the window's (the frame's last row is blank) */
@@ -118,11 +118,11 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-/* the egg is a canvas in the game and an svg in the first screen drawn at build time (Sprite.tsx): both are .pixel (R50) */
+/* the egg is a canvas in the game and an svg in the first screen drawn at build time (Sprite.tsx): both are .pixel */
 .egg > :first-child .pixel {
   flex: none;
 }
-/* CI-1: the chosen egg's wobble, the shake of the cracking egg and the pet's pop out of it are CSS animations with the
+/* The chosen egg's wobble, the shake of the cracking egg and the pet's pop out of it are CSS animations with the
    keyframes and timing the motion library gave them (a 0.5 s wobble of four degrees, then 1.4 s still, again and again;
    a 0.4 s shake of six; a spring of stiffness 380 and damping 18 from 60% size and clear), so the first screen does not
    run the library's 110 KB of script, which only the full game needs */
@@ -292,7 +292,7 @@
 .hatch-go[disabled] {
   opacity: 0.5;
 }
-/* R32: the Hatch button was below the first screen at every size, so a first visit saw no next step. It now rides in a
+/* the Hatch button was below the first screen at every size, so a first visit saw no next step. It now rides in a
    bar at the foot of the screen while the choices scroll above it, over a fade of the page's own ground, and settles in
    its own place after the name (the page's order, and so the keyboard's, is unchanged) */
 .hatch-bar {
@@ -319,7 +319,7 @@
 html:has(.hatch-bar) {
   scroll-padding-bottom: 96px;
 }
-/* a phone held sideways is short: a slimmer bar, still a 48-pixel button. R35: and the page's first screen closer
+/* a phone held sideways is short: a slimmer bar, still a 48-pixel button. And the page's first screen closer
    together, so the egg cards (and their lift) end above the bar's fade instead of under it */
 @media (max-height: 500px) {
   .hatch {
@@ -341,10 +341,10 @@ html:has(.hatch-bar) {
   min-height: 260px;
   display: grid;
   place-items: center;
-  /* R8: it holds the focus while the egg cracks, so a screen reader is told; it is not a control and shows no ring */
+  /* it holds the focus while the egg cracks, so a screen reader is told; it is not a control and shows no ring */
   outline: none;
 }
-/* H5: on a phone the three eggs are rows, so each is described, not just named: its picture beside its name and
+/* on a phone the three eggs are rows, so each is described, not just named: its picture beside its name and
    what kind of mind it hatches */
 @media (max-width: 480px) {
   .eggs {
@@ -382,7 +382,7 @@ html:has(.hatch-bar) {
     text-wrap: pretty;
   }
 }
-/* the holder perks (H9): a quiet card under the eggs, the check a text button so it never competes with Hatch */
+/* the holder perks: a quiet card under the eggs, the check a text button so it never competes with Hatch */
 .hatch-perk {
   width: 100%;
   display: grid;
@@ -552,7 +552,7 @@ html:has(.hatch-bar) {
   font-variant-numeric: tabular-nums;
 }
 
-/* P3: below the eggs on a phone, the instincts and the name are laid out only as they come near the screen, so the
+/* below the eggs on a phone, the instincts and the name are laid out only as they come near the screen, so the
    hatch screen's first layout (prerendered, then the game's own) does not pay for them; they keep their place, and stay
    in the accessibility tree and in find-in-page */
 .hatch .instincts {
@@ -569,11 +569,11 @@ html:has(.hatch-bar) {
   padding: 6px;
 }
 
-/* the hatch screen's own restore button (P5: its rule lived with the save sheet, which a first visit does not load) */
+/* the hatch screen's own restore button (its rule lived with the save sheet, which a first visit does not load) */
 .hatch-restore {
   justify-self: center;
   margin-top: 4px;
-  /* P5: a 44 px tall target, the text drawn as before */
+  /* a 44 px tall target, the text drawn as before */
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
@@ -585,17 +585,17 @@ html:has(.hatch-bar) {
   cursor: pointer;
 }
 
-/* N5: who counts as a holder, folded away so the egg screen stays about eggs */
+/* who counts as a holder, folded away so the egg screen stays about eggs */
 .hatch-perk-more summary {
   cursor: pointer;
   font-weight: 700;
-  /* a list item keeps the open marker (R68); the padding gives the 44px tap height */
+  /* a list item keeps the open marker; the padding gives the 44px tap height */
   padding: 12px 0;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* CR7: the name's length against its limit, quiet beside the field */
+/* the name's length against its limit, quiet beside the field */
 .name-count {
   align-self: center;
   color: var(--ink-soft);
@@ -603,8 +603,8 @@ html:has(.hatch-bar) {
   white-space: nowrap;
 }
 
-/* the fourth choice (plan 47 A3): hatch from a founder egg the wallet holds, in the dawn shell's colours */
-/* F5: one row at every width, the egg in the same 56-pixel window the phone's egg rows use, so it reads as a fourth
+/* the fourth choice: hatch from a founder egg the wallet holds, in the dawn shell's colours */
+/* one row at every width, the egg in the same 56-pixel window the phone's egg rows use, so it reads as a fourth
    egg rather than a tall empty box with the egg sunk at its foot */
 .egg.founder-choice {
   width: 100%;

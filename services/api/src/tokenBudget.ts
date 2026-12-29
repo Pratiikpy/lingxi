@@ -2,7 +2,7 @@
  * A daily budget of model tokens for teaching in words and the pets' voices. Every call through the wrapped client
  * is counted from the usage the API reports; once the day's tokens are spent, calls are refused until the next UTC
  * day, so a flood of requests cannot run up the bill. The day's spend is kept on disk and survives a restart. A call
- * holds what it may cost before it runs (A121), so calls in flight together count against the share, the quarter kept
+ * holds what it may cost before it runs, so calls in flight together count against the share, the quarter kept
  * and the day as though spent, and settle to what the API reports.
  */
 
@@ -20,7 +20,7 @@ export class BudgetSpent extends Error {
   }
 }
 
-/** One address has spent its share of the day (A53); others may still call. */
+/** One address has spent its share of the day; others may still call. */
 export class ShareSpent extends Error {
   constructor() {
     super("this address's share of today's model budget is spent");
@@ -28,7 +28,7 @@ export class ShareSpent extends Error {
 }
 
 /**
- * The address a model call is made for (A53): a route runs its work inside `modelCaller.run(address, …)`, and every
+ * The address a model call is made for: a route runs its work inside `modelCaller.run(address, …)`, and every
  * model call that work makes, however deep, is charged to that address.
  */
 export const modelCaller = new AsyncLocalStorage<string>();
@@ -36,7 +36,7 @@ export const modelCaller = new AsyncLocalStorage<string>();
 /** Addresses whose spend the day keeps; past this the day's map is full and new addresses share one entry. */
 const MAX_ADDRESSES = 20_000;
 /**
- * The last part of the day kept for those who have spent little (A83): once the day is this far spent, an address that
+ * The last part of the day kept for those who have spent little: once the day is this far spent, an address that
  * has used more than LIGHT of its share waits for tomorrow, so twenty addresses at their full share cannot leave a
  * newcomer nothing. An IPv6 /48 has four addresses' worth (limit.ts), counted under its own key.
  */
@@ -47,13 +47,13 @@ interface DayState {
   day: string;
   used: number;
   calls: number;
-  /** what each caller and each IPv6 /48 spent, by code (never by address, P6a), and "(others)" past MAX_ADDRESSES */
+  /** what each caller and each IPv6 /48 spent, by code (never by address), and "(others)" past MAX_ADDRESSES */
   by: Record<string, number>;
 }
 
 const OTHERS = "(others)";
 
-/** A day's spend kept before addresses were coded, by code; null when it held no address (P6a). */
+/** A day's spend kept before addresses were coded, by code; null when it held no address. */
 function codedSpend(by: Record<string, number>): Record<string, number> | null {
   if (Object.keys(by).every((k) => k === OTHERS || CODE.test(k))) return null;
   const out: Record<string, number> = {};
@@ -82,7 +82,7 @@ export function createTokenBudget(opts: { perDay: number; perAddress?: number; f
         state = { ...fresh(), ...saved, by: coded ?? saved.by ?? {}, calls: saved.calls ?? 0 } as DayState;
       } else raw = codedSpend(saved.by ?? {}) !== null;
     } else if (got.state === "damaged") {
-      // the day's spend cannot be read: the day is taken as spent, never started again (A139); tomorrow starts afresh
+      // the day's spend cannot be read: the day is taken as spent, never started again; tomorrow starts afresh
       process.stderr.write(
         `${opts.file} and its .bak could not be read: both kept aside, today's model budget is taken as spent\n`,
       );
@@ -93,7 +93,7 @@ export function createTokenBudget(opts: { perDay: number; perAddress?: number; f
     if (state.day !== today()) state = fresh();
   };
   const keyOf = (code: string) => (code in state.by || Object.keys(state.by).length < MAX_ADDRESSES ? code : OTHERS);
-  /** tokens held by calls in flight: the day's, and each address's and /48's (A121) */
+  /** tokens held by calls in flight: the day's, and each address's and /48's */
   const held = { used: 0, by: new Map<string, number>() };
   const hold = (key: string, tokens: number) => {
     const n = (held.by.get(key) ?? 0) + tokens;
@@ -135,7 +135,7 @@ export function createTokenBudget(opts: { perDay: number; perAddress?: number; f
       return state.used + held.used < opts.perDay * (1 - KEPT_FOR_LIGHT) || mine < opts.perAddress * LIGHT;
     },
     /**
-     * Holds `tokens` for a call `address` is about to make, when the day and its share allow (A121): "day" or "share"
+     * Holds `tokens` for a call `address` is about to make, when the day and its share allow: "day" or "share"
      * when they do not. The hold counts as spent until `settle` replaces it with what the call actually cost.
      */
     reserve(tokens: number, address: string | undefined): { settle(actual: number): void } | "day" | "share" {
@@ -168,7 +168,7 @@ export function createTokenBudget(opts: { perDay: number; perAddress?: number; f
       roll();
       return state.used;
     },
-    /** the day's calls and the tokens each cost on average, measured from the usage the API reported (A53) */
+    /** the day's calls and the tokens each cost on average, measured from the usage the API reported */
     measured(): { calls: number; perCall: number } {
       roll();
       return { calls: state.calls, perCall: state.calls ? Math.round(state.used / state.calls) : 0 };
@@ -182,7 +182,7 @@ export type TokenBudget = ReturnType<typeof createTokenBudget>;
 type Usage = { usage?: { input_tokens?: number; output_tokens?: number } };
 
 /**
- * What a call may cost, held before it runs (A121): the output it may write (`max_tokens`) and its input, counted at a
+ * What a call may cost, held before it runs: the output it may write (`max_tokens`) and its input, counted at a
  * token for every three characters of what it sends, which is above what the model counts for English or Chinese.
  */
 export function holdFor(args: unknown): number {
@@ -197,7 +197,7 @@ export function budgetedClient(client: Anthropic, budget: TokenBudget): Anthropi
   const wrap = <F extends (...a: never[]) => Promise<unknown>>(create: F): F =>
     (async (...args: Parameters<F>) => {
       const caller = modelCaller.getStore();
-      // the call holds what it may cost before it runs, so calls in flight together cannot overrun (A121)
+      // the call holds what it may cost before it runs, so calls in flight together cannot overrun
       const held = budget.reserve(holdFor(args[0]), caller);
       if (held === "day") throw new BudgetSpent();
       if (held === "share") throw new ShareSpent();

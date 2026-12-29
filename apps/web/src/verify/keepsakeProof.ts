@@ -1,8 +1,8 @@
 /**
- * What the proof page shows of a pet's growing-up keepsakes (plan 47 A5, "How a player meets it" 4): each keepsake made
+ * What the proof page shows of a pet's growing-up keepsakes ("How a player meets it" 4): each keepsake made
  * for it, its day, who made it, when, and the transaction.
  *
- * P47-9: this was a scan of Keepsakes' Made events from the deploy block to the latest, and X Layer's public RPCs answer
+ * this was a scan of Keepsakes' Made events from the deploy block to the latest, and X Layer's public RPCs answer
  * an eth_getLogs over more than 100 blocks with an error, so on mainnet the row never came and the console showed two
  * failed requests. The keepsakes are now read from the contract itself (`made(petId, day)` for each day, then
  * `ownerOf` and `page`), which needs no scan at all. The transaction is then looked for only near the block the page's

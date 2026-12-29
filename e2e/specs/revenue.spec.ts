@@ -1,5 +1,5 @@
 /**
- * H8, the two fee rails, played on the fork. A creator draws two pieces in the studio and publishes one priced in OKB
+ * The two fee rails, played on the fork. A creator draws two pieces in the studio and publishes one priced in OKB
  * and one in BEM, choosing the coin with the studio's own buttons. A second player, on another device in Chinese, buys
  * a copy of each through the fashion market. Each purchase is read back from the chain: the OKB piece's 3% owed to
  * the project wallet (the first market's treasury), the BEM piece's 3% at the dead address. Then the live numbers show
@@ -121,7 +121,7 @@ test("the two fee rails: an OKB piece pays the project, a BEM piece is burned, a
       })
       .toBe(true);
     await expect(earned).toContainText("来自 OKB 衣服市场");
-    // R111: the BEM piece's burn too, before the recount compares: the server counts the two markets in its own minute,
+    // the BEM piece's burn too, before the recount compares: the server counts the two markets in its own minute,
     // and CI on c9eb92b ran the recount while the page still read 0 burned (the chain, 0.015 BEM)
     const burnt = (BEM_PRICE * 300n + 9_999n) / 10_000n;
     await expect
@@ -144,7 +144,7 @@ test("the two fee rails: an OKB piece pays the project, a BEM piece is burned, a
     >;
     const file = join(run.dir, "recount-deployment.json");
     // the server counts the markets from the fork's block, so the recount does too, and it reads the test server's team
-    // file, not this machine's (P3a); the shops' burns are summed over
+    // file, not this machine's; the shops' burns are summed over
     // their whole history (to equal each contract's total), which through a fork can take a quarter of an hour
     writeFileSync(
       file,

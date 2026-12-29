@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * R39: the handheld page as the build renders it, before any of its script: the header, the device with every one of its
+ * the handheld page as the build renders it, before any of its script: the header, the device with every one of its
  * keys, and what the device is doing, in one render for a browser with a pet coming aboard and one for a browser
  * without (the page's first script picks between them by the storage keys this module names).
  */
@@ -19,7 +19,7 @@ beforeAll(async () => {
   }
 });
 
-describe("the handheld rendered at build time (R39)", () => {
+describe("the handheld rendered at build time", () => {
   it("draws the page's header, the device's screen and all seventeen keys", () => {
     const html = mod.render(false);
     expect(html).toContain('class="hh-head"');

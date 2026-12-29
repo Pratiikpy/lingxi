@@ -144,7 +144,7 @@ describe("pet-sitting packs", () => {
     ).toBe(true);
   });
 
-  it("counts every pack an address still has on the shelf, past its end date too, until it is let go (A50)", async () => {
+  it("counts every pack an address still has on the shelf, past its end date too, until it is let go", async () => {
     let t = 1_800_000_000_000;
     const store = createSittingStore(undefined, () => t, { maxBytes: 1_000_000, perOwner: 3, freeShare: 1 });
     // sittings a minute long, sent one after another
@@ -182,14 +182,14 @@ describe("pet-sitting packs", () => {
       }),
     );
     const store = createSittingStore(legacy, () => t);
-    // asked at once, before the move's files can have landed: the store answers only once its move is done (A37)
+    // asked at once, before the move's files can have landed: the store answers only once its move is done
     expect(await store.collect(code)).toEqual({ pack, back: '{"home":1}', backAt: t });
     expect(existsSync(`${legacy}.migrated`)).toBe(true);
     expect(await createSittingStore(legacy, () => t).collect(code)).toEqual({ pack, back: '{"home":1}', backAt: t });
   });
 });
 
-describe("a burst cannot pass the sitting caps (A76)", () => {
+describe("a burst cannot pass the sitting caps", () => {
   it("thirty packs left at once from one address keep to its cap", async () => {
     const t = 1_800_000_000_000;
     const store = createSittingStore(mkdtempSync(join(tmpdir(), "sit-")), () => t, {
@@ -237,7 +237,7 @@ describe("a burst cannot pass the sitting caps (A76)", () => {
     expect(store.stats().bytes).toBe(before + big(500).length);
   });
 
-  it("twenty pets sent home to one code at once never collide on a file, and stray temporary files are cleared (A98)", async () => {
+  it("twenty pets sent home to one code at once never collide on a file, and stray temporary files are cleared", async () => {
     const t = 1_800_000_000_000;
     const dir = mkdtempSync(join(tmpdir(), "sit-"));
     const store = createSittingStore(dir, () => t, { maxBytes: 100_000_000, perOwner: 8, freeShare: 1 });
@@ -264,7 +264,7 @@ describe("a burst cannot pass the sitting caps (A76)", () => {
   });
 });
 
-describe("the shelf holds a bounded number of packs, and each pack's facts in a file of its own (P10)", () => {
+describe("the shelf holds a bounded number of packs, and each pack's facts in a file of its own", () => {
   const t = 1_800_000_000_000;
   const v4 = (i: number) => `10.${(i >> 16) & 255}.${(i >> 8) & 255}.${i & 255}`;
 
@@ -338,13 +338,13 @@ describe("the shelf holds a bounded number of packs, and each pack's facts in a 
   });
 });
 
-describe("a sitting index that cannot be read takes no pack with it (P10)", () => {
+describe("a sitting index that cannot be read takes no pack with it", () => {
   it("keeps every pack on disk when the index and its .bak are damaged, at this start and the next", async () => {
     const t = 1_800_000_000_000;
     const dir = join(mkdtempSync(join(tmpdir(), "lx-sit-")), "sitting");
     const a = createSittingStore(dir, () => t);
     for (let i = 0; i < 3; i++) await a.leave(pack, keyHashOf(KEY), t + 86_400_000, `203.0.113.${i}`);
-    // the layout before P10: an index, no facts beside the packs; and both copies of the index damaged
+    // the earlier layout: an index, no facts beside the packs; and both copies of the index damaged
     for (const n of readdirSync(dir).filter((x) => x.endsWith(".meta"))) rmSync(join(dir, n));
     writeFileSync(join(dir, "index.json"), "{cut sho");
     writeFileSync(join(dir, "index.json.bak"), "{cut");

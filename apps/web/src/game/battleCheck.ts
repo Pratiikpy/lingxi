@@ -1,5 +1,5 @@
 /**
- * Verify a battle against X Layer (PRD A4): read the pet's brain circuit back
+ * Verify a battle against X Layer: read the pet's brain circuit back
  * from the chain, re-run the whole fight with that circuit in place of the one
  * this device compiled, and compare fingerprints. Then ask the chain itself
  * (a free eth_call of PetRegistry.replayStep) what the pet's circuit answers to
@@ -63,7 +63,7 @@ export async function checkSparOnChain(opts: {
     };
   }
   const chainMe: Fighter = { ...opts.me, brain: circuitBrain(circuit), memory: opts.me.memory.slice() };
-  // each spar is re-fought in the version it was fought in (an LX-SPAR/1 spar from before G2 still checks)
+  // each spar is re-fought in the version it was fought in (an LX-SPAR/1 spar from an earlier version still checks)
   const rerun = fight(opts.result.version, chainMe, opts.them(), opts.result.seed, () => [opts.cheer, false]);
   // full stamina as the spar's own version counts it (from LX-SPAR/2 a share of the skills' stamina)
   const rules = rulesOf(opts.result.version);
@@ -141,7 +141,7 @@ export async function checkTeamOnChain(opts: {
       rounds: fought.length,
       differs: 1,
     };
-  // each team battle is re-fought in the version it was fought in (LX-TEAM/1 battles from before B3c still check)
+  // each team battle is re-fought in the version it was fought in (LX-TEAM/1 battles from an earlier version still check)
   const rerun = teamSpar(
     [{ ...pet, brain: circuitBrain(circuit) }, ...mine.slice(1)],
     opts.theirs(),

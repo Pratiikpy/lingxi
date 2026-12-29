@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R60: tapping a Pet School level answers where the player is looking. Its lesson card ("This lesson is… / Teach this")
+ * tapping a Pet School level answers where the player is looking. Its lesson card ("This lesson is… / Teach this")
  * is drawn a screen and a half below the levels, under the sandbox, so the tap changed nothing on screen and the level
  * button the focus was on went disabled under it. The card is now brought into view inside the sheet's own scrolling
  * box (never the page behind) and takes the focus; with reduced motion the box jumps there instead of gliding.
@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
 import { canvasStandIn } from "./canvasStandIn";
 
-/** HB3-6: a press's work follows the frame that shows it (play/pressed.ts); this lets that frame and the work pass. */
+/** a press's work follows the frame that shows it (play/pressed.ts); this lets that frame and the work pass. */
 const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(50)));
 const pressed = async (el: HTMLElement) => {
   await act(async () => el.click());
@@ -63,7 +63,7 @@ async function school(reduce: boolean) {
   return { host, scrolled, pageScrolled, unmount: () => act(async () => root.unmount()) };
 }
 
-describe("a Pet School level answers in view (R60)", () => {
+describe("a Pet School level answers in view", () => {
   it("its lesson card is scrolled into the sheet's view and takes the focus", async () => {
     const { host, scrolled, pageScrolled, unmount } = await school(false);
     const level = host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]");
@@ -109,9 +109,9 @@ describe("a Pet School level answers in view (R60)", () => {
     await unmount();
   });
 
-  // HB3-6: the level drew its lesson card inside the click, so the tap changed nothing on screen for 290 to 380 ms on a
+  // the level drew its lesson card inside the click, so the tap changed nothing on screen for 290 to 380 ms on a
   // mid phone (and the frame test's 267 ms "Teach this"); the press now shows at once and the card follows
-  it("answers the press in the frame after it, before the lesson card is drawn (HB3-6)", async () => {
+  it("answers the press in the frame after it, before the lesson card is drawn", async () => {
     const { host, unmount } = await school(false);
     const level = host.querySelector<HTMLButtonElement>(".level-head[data-hint=teach]")!;
     act(() => level.click());

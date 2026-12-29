@@ -1,5 +1,5 @@
 /**
- * A53: a player whose connection has used its share of the day's teaching in words is told it is theirs, and that
+ * a player whose connection has used its share of the day's teaching in words is told it is theirs, and that
  * Pet School and chip lessons still work. The share itself is proven by `services/api/test/tokenBudget.test.ts`
  * through the real teach route; the suite's server has no model (it must never reach a paid one), so here the server
  * is answered as a teaching server would answer that player.

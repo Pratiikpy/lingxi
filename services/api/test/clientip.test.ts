@@ -48,7 +48,7 @@ describe("who is asking", () => {
   });
 });
 
-describe("an IPv6 network counts as one caller (A54)", () => {
+describe("an IPv6 network counts as one caller", () => {
   it("two addresses in one /64 are one caller, two /64s are two, in any written form", async () => {
     const a = await ipOf({ "cf-connecting-ip": "2001:db8:1:2:aaaa::1" });
     expect(a).toBe("2001:db8:1:2::/64");

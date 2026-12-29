@@ -1,5 +1,5 @@
 /**
- * The room's picture (P7: out of RoomScene): a still image or an animated GIF behind everything, swapped for the time
+ * The room's picture (out of RoomScene): a still image or an animated GIF behind everything, swapped for the time
  * of day's when it changes. A missing picture keeps the last one rather than breaking the scene.
  */
 import { Container, type Sprite } from "pixi.js";

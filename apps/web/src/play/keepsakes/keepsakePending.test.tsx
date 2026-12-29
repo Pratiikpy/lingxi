@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-18, the keepsake's side: a keepsake sent and not confirmed yet was told as "That didn't go through. Nothing
+ * The keepsake's side: a keepsake sent and not confirmed yet was told as "That didn't go through. Nothing
  * changed", the same failure the founder card showed for eggs that were bought (the fork, 2 of 7 setups). It is now said
  * to be on its way, the row offers no second Make while it is followed, and the keepsake is named and its page opens
  * once X Layer confirms it.
@@ -68,7 +68,7 @@ afterEach(() => {
 
 const pet = { name: "Bao", line: 0, bornAt: 1_700_000_000_000 } as never;
 
-describe("a keepsake sent and not confirmed yet (HB8-18)", () => {
+describe("a keepsake sent and not confirmed yet", () => {
   it("is said to be on its way, offers no second Make, and is named once X Layer confirms it", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { KeepsakeChainRow } = await import("./KeepsakeChain");

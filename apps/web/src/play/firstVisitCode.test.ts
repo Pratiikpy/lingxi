@@ -1,5 +1,5 @@
 /**
- * CI-1: play.html sat at Lighthouse's floor (83 to 96 for the same code), because a first visit's page ran 110 KB of the
+ * Play.html sat at Lighthouse's floor (83 to 96 for the same code), because a first visit's page ran 110 KB of the
  * motion library (framer-motion) to draw the egg screen, which only wobbles an egg. The page's first-visit code is what
  * main.tsx, FirstVisit.tsx and Crash.tsx import, walked through their static imports (the build preloads exactly that
  * closure, vite.config.ts PRELOADED): it must not reach the library. The full game, which loads behind the egg screen,
@@ -50,7 +50,7 @@ function packagesReached(): Map<string, string[]> {
   return reached;
 }
 
-describe("the code a first visit runs (CI-1)", () => {
+describe("the code a first visit runs", () => {
   const reached = packagesReached();
 
   it("walks the egg screen's own code, so a pass is not an empty search", () => {

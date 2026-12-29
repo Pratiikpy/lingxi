@@ -1,5 +1,5 @@
 /**
- * P7: the room's panels around the pet, out of PlayApp. CareColumn is the side of the screen: the thinking strip on a
+ * the room's panels around the pet, out of PlayApp. CareColumn is the side of the screen: the thinking strip on a
  * landscape phone, the meters, the care actions and the mind card. RoomNotes are what the room says over itself: the
  * pet away with a friend, the pet away on a trip, and the one message over the world. LockedTab asks before a part of
  * the game opens ahead of its day.
@@ -20,7 +20,7 @@ import { Actions, Meters, type Tab, ThinkStrip } from "../parts";
 import { useScrollEdges } from "../scrollEdges";
 import { MindPanel, mindListIds, useOpenSheets } from "../Sheets";
 
-/** R52: the room card's lists of rules, by which its region is described */
+/** the room card's lists of rules, by which its region is described */
 const MIND_LISTS = "mindcard-rules";
 import { useWorldMessage } from "./worldMessage";
 import { zhText } from "../../i18n/spaced";
@@ -47,7 +47,7 @@ export function CareColumn({
   taught: boolean;
   pick: (t: Tab, force?: boolean) => void;
   /**
-   * R70: the Decorate bar, while decorating: it takes the care column's place (under the room on a phone, beside it
+   * the Decorate bar, while decorating: it takes the care column's place (under the room on a phone, beside it
    * on a wide screen or a phone held sideways), so it never covers the room where its pieces go
    */
   decor?: React.ReactNode;
@@ -55,7 +55,7 @@ export function CareColumn({
   const t = useT();
   const act = useGame((s) => s.act);
   const travelling = useWorld((s) => !!s.world.trip);
-  // R23: the mind card's list fades at the edge that hides more, never ending on half a row with no sign of the rest
+  // the mind card's list fades at the edge that hides more, never ending on half a row with no sign of the rest
   const mindBox = useRef<HTMLDivElement>(null);
   useScrollEdges(mindBox);
   // Play opens the three mini-games
@@ -71,17 +71,17 @@ export function CareColumn({
   return (
     <div className={`side${decor ? " side-decor" : ""}`}>
       {decor}
-      {/* R70: put aside while decorating, not taken down: it keeps its room, so the room beside it keeps its size
+      {/* put aside while decorating, not taken down: it keeps its room, so the room beside it keeps its size
           under the player's finger, and the mind card keeps its place and its scroll's edges */}
       <div className="side-care" data-aside={decor ? "" : undefined}>
-        {/* a landscape phone shows the thinking strip here, beside the room, where it cannot hide the pet (H5) */}
+        {/* a landscape phone shows the thinking strip here, beside the room, where it cannot hide the pet */}
         {!talking && (
           <div className="think-side">
             <ThinkStrip pet={thinking} taught={taught} />
           </div>
         )}
         <Meters pet={pet} />
-        {/* feeding is care: Feed opens the bag on day 1 too, though the Bag tab waits for day 2 (H5b) */}
+        {/* feeding is care: Feed opens the bag on day 1 too, though the Bag tab waits for day 2 */}
         <Actions
           pet={pet}
           absent={travelling}
@@ -100,7 +100,7 @@ export function CareColumn({
             <i />
             {lang === "zh" ? zhText`${pet.name}的心智` : `${pet.name.toLowerCase()}.mind`}
           </div>
-          {/* P5: on a desktop this card scrolls on its own; the keyboard reaches it, named by its heading. R52: and
+          {/* on a desktop this card scrolls on its own; the keyboard reaches it, named by its heading. And
             described by its rules, so a screen reader in focus mode says them on the Tab, not the card's name alone */}
           <div
             ref={mindBox}
@@ -144,7 +144,7 @@ export function RoomNotes({ pet, lang, pick }: { pet: Pet; lang: Lang; pick: (t:
 }
 
 /**
- * The one message over the world. In the room it sits above the thinking strip; HB3-5: while a sheet is open it was
+ * The one message over the world. In the room it sits above the thinking strip; while a sheet is open it was
  * drawn in the room under the sheet and its dim layer (a harvest in the Bag sheet said nothing a phone could see), so
  * then it is shown at the top of the screen, above the sheet.
  */
@@ -189,7 +189,7 @@ export function LockedTab({
         <p>{t(`reveal.${gate}` as Key, { name: petName, day: OPENS_ON[gate] })}</p>
         <p className="small">{t("reveal.why")}</p>
         <div className="row">
-          {/* R73: Escape and Back take this way out, never "Open everything now" */}
+          {/* Escape and Back take this way out, never "Open everything now" */}
           <button type="button" className="btn" onClick={onWait} data-dismiss>
             {t("reveal.wait")}
           </button>

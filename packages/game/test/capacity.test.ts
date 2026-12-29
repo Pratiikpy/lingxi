@@ -13,7 +13,7 @@ const allLessonSkills = {
 
 describe("lesson capacity: stage, skills and quest 65's slot", () => {
   it("adds the skills' slots and at most one quest slot", () => {
-    expect(lessonCapacity("baby")).toBe(2); // D7: the school's first and one of its own
+    expect(lessonCapacity("baby")).toBe(2); // the school's first and one of its own
     expect(lessonCapacity("elder", allLessonSkills)).toBe(13);
     expect(lessonCapacity("elder", allLessonSkills, 1)).toBe(14);
     expect(lessonCapacity("elder", allLessonSkills, 5)).toBe(13 + QUEST_SLOTS_MAX);

@@ -79,7 +79,7 @@ describe("moves waiting at once", () => {
     expect(store.put(save, "198.51.100.1").ok).toBe(true);
   });
 
-  it("no few addresses fill the shelf: one holds at most a largest save and room, and a /48 four of those (A83)", () => {
+  it("no few addresses fill the shelf: one holds at most a largest save and room, and a /48 four of those", () => {
     const store = createMoveStore();
     const big = { "lingxi.pets.v2": "x".repeat(MAX_MOVE_CHARS - 20) };
     expect(store.put(big, "203.0.113.9").ok).toBe(true);
@@ -92,7 +92,7 @@ describe("moves waiting at once", () => {
     let fromNetwork = 0;
     for (let i = 0; i < 100; i++) if (store.put(big, `2001:db8:7:${i.toString(16)}::/64`).ok) fromNetwork++;
     const size = big["lingxi.pets.v2"].length + "lingxi.pets.v2".length;
-    // at most four addresses' worth, and less as the shelf fills (A141)
+    // at most four addresses' worth, and less as the shelf fills
     expect(fromNetwork).toBeGreaterThanOrEqual(1);
     expect(fromNetwork).toBeLessThanOrEqual(Math.floor((MAX_OWNER_CHARS * PREFIX_SHARE) / size));
     // so filling the whole shelf takes many networks, not seven addresses
@@ -113,7 +113,7 @@ describe("moves waiting at once", () => {
   });
 });
 
-describe("a waiting move's save kept in a file, not in memory (P10)", () => {
+describe("a waiting move's save kept in a file, not in memory", () => {
   const folder = () => mkdtempSync(join(tmpdir(), "moves-p10-"));
   const files = (dir: string) => readdirSync(dir).filter((n) => !n.endsWith(".tmp"));
 

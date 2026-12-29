@@ -1,4 +1,4 @@
-/** R29: the Chinese page titles' pixel face holds every character of every title it is used for, and nothing more. */
+/** the Chinese page titles' pixel face holds every character of every title it is used for, and nothing more. */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ const root = join(import.meta.dirname, "..");
 const fonts = join(root, "apps", "web", "src", "styles", "fonts");
 const css = readFileSync(join(root, "apps", "web", "src", "styles", "display-cjk.css"), "utf8");
 
-describe("the pixel face of the Chinese titles (R29)", () => {
+describe("the pixel face of the Chinese titles", () => {
   it("lists each title as its page still writes it", () => {
     for (const t of DISPLAY_CJK_TITLES) expect(readFileSync(join(root, t.file), "utf8"), t.page).toContain(t.text);
   });

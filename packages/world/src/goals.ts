@@ -1,10 +1,10 @@
 /**
- * Community goals (plan 4.10). Everyone works towards one shared target; what counts is read from X Layer, never
+ * Community goals. Everyone works towards one shared target; what counts is read from X Layer, never
  * from a browser, so the total is the same for every player and anyone can recount it.
  *
- * Kept from the source's goals: one objective per goal, the total stops at the target, tiers that stack (reaching
+ * The shape: one objective per goal, the total stops at the target, tiers that stack (reaching
  * 75% pays 25, 50 and 75), a reward for everyone once the goal is complete, and a leaderboard with each player's
- * share. Changed where the source's goals went wrong: every goal has a start and a deadline, a goal that ends short
+ * share. Every goal has a start and a deadline, a goal that ends short
  * still pays the tiers it reached, a contribution of 0 never counts, and tier rewards are fixed amounts, not
  * multiplied by what a player gave (a ratio set for a small goal breaks a big one).
  */

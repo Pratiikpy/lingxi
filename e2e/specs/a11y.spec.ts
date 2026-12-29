@@ -1,5 +1,5 @@
 /**
- * P5: usable by everyone. axe finds nothing serious on any page or state, in both languages and both themes; the room
+ * usable by everyone. axe finds nothing serious on any page or state, in both languages and both themes; the room
  * has one main landmark and one level-one heading; every control a player taps is at least 44 by 44 px; an open sheet
  * keeps the focus inside it and gives it back to the control that opened it.
  */
@@ -19,11 +19,11 @@ const PAGES = [
   "agents.html",
   "handheld.html",
   "circuits.html",
-  // R9: the pages the review found outside this spec
+  // the pages the review found outside this spec
   "privacy.html",
   "terms.html",
   "404.html",
-  // S12: the founders' wall (plan 47 A3); on the run's own game it is the wall before the eggs exist
+  // the founders' wall; on the run's own game it is the wall before the eggs exist
   "founders.html",
 ];
 
@@ -42,7 +42,7 @@ for (const look of LOOKS) {
     expect(found).toEqual({});
   });
 
-  test(`every control on every page is at least 44 px (${look.lang}, ${look.scheme}, ${look.size}) (R9)`, async ({
+  test(`every control on every page is at least 44 px (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(240_000);
@@ -74,7 +74,7 @@ for (const look of LOOKS) {
     await check("hatch");
     await hatch(p);
     await check("room");
-    // R52: the knowledge card is described by its rules, so a screen reader says them on the Tab in either mode
+    // the knowledge card is described by its rules, so a screen reader says them on the Tab in either mode
     const card = page.locator("[role=region][aria-labelledby=mindcard-h]");
     if (await card.isVisible())
       await expect(card, "the knowledge card's description is its rules").toHaveAccessibleDescription(
@@ -107,7 +107,7 @@ for (const look of LOOKS) {
     await hatch(p);
     // the one named exception: the level chip on the face's corner has a 34 by 44 px touch area on a phone (any 44 px
     // square there runs off the screen or takes the face's own corner); its action has a full-size twin, the Skills
-    // button on the Pet sheet, which is held to 44 px below (BUILD-STATUS 325, decision)
+    // button on the Pet sheet, which is held to 44 px below (decision)
     const roomSmall = (await smallTargets(page, "body")).filter((s) => !s.startsWith("button.lv-chip"));
     if (roomSmall.length) small.room = roomSmall;
     await page.locator(".tab[data-hint=tab-me]").click();
@@ -122,7 +122,7 @@ for (const look of LOOKS) {
     expect(small).toEqual({});
   });
 
-  test(`in a list, each row's button says what it acts on (${look.lang}, ${look.scheme}, ${look.size}) (R8)`, async ({
+  test(`in a list, each row's button says what it acts on (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(240_000);
@@ -246,7 +246,7 @@ for (const look of [
 }
 
 for (const look of LOOKS) {
-  test(`in high-contrast mode a tick box still shows whether it is ticked (${look.lang}, ${look.scheme}, ${look.size}) (R89)`, async ({
+  test(`in high-contrast mode a tick box still shows whether it is ticked (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     const p = await player(look);
@@ -281,19 +281,19 @@ for (const look of LOOKS) {
 }
 
 /**
- * Plan 47's pages and sheets (Half B S12, S05b, X11b), on the fork with the founder eggs, the season pass and the
- * keepsakes deployed and a month's state made as a player makes it (helpers/plan47.ts): the founders' wall with a
+ * The founder, season and keepsake pages and sheets, on the fork with the founder eggs, the season pass and the
+ * keepsakes deployed and a month's state made as a player makes it (helpers/saleFork.ts): the founders' wall with a
  * founder, the proof page and the family tree at that founder, the numbers page's new sections, the landing's founder
  * card, the egg screen's sale card and the confirm before an egg is used, the season sheet and its pass card, the
  * courtyard, and the Pet page of the device that raised the founder (its founder row and its 成长纪念 row).
  */
-const PLAN47_LOOKS = LOOKS;
+const SALE_LOOKS = LOOKS;
 
 /**
  * Presses Tab until `target` has the focus, as a keyboard player reaches it; false when `max` presses never do. The
  * target is looked up afresh at each press: a first visit's hatch screen is drawn again by the full game once it has
  * loaded (FirstVisit.tsx), which the first key pressed sets going, so a handle taken before the presses named a control
- * no longer on the page while its twin took the focus (HB8-12).
+ * no longer on the page while its twin took the focus.
  */
 async function tabTo(page: Page, target: Locator, max = 120): Promise<boolean> {
   const focused = () => target.evaluateAll((els) => els.some((x) => x === document.activeElement));
@@ -315,21 +315,21 @@ async function focusStaysIn(page: Page, box: string): Promise<string[]> {
   return out;
 }
 
-for (const look of PLAN47_LOOKS) {
-  test(`plan 47's pages: axe finds nothing serious and every control is 44 px (${look.lang}, ${look.scheme}, ${look.size}) (S12, S05b)`, async ({
+for (const look of SALE_LOOKS) {
+  test(`the founder and season pages: axe finds nothing serious and every control is 44 px (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
-    plan47,
+    saleFork,
   }) => {
     test.setTimeout(300_000);
-    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const p = await player({ ...look, web: saleFork.game, init: saleFork.passWalletInit });
     const { page } = p;
     const found: Record<string, unknown> = {};
     const small: Record<string, string[]> = {};
     const pages = [
       "index.html",
       "founders.html",
-      `verify.html#${plan47.founderPet}`,
-      `tree.html#${plan47.founderPet}`,
+      `verify.html#${saleFork.founderPet}`,
+      `tree.html#${saleFork.founderPet}`,
       "numbers.html",
     ];
     for (const at of pages) {
@@ -341,7 +341,7 @@ for (const look of PLAN47_LOOKS) {
         await expect(page.getByTestId("founder-number")).toContainText(p.t("Founder #1 / 419", "创始 #1 / 419"), {
           timeout: 120_000,
         });
-      // S05b: the tree at a founder shows its number
+      // the tree at a founder shows its number
       if (at.startsWith("tree"))
         await expect(page.locator(".tl-founder").first()).toContainText(p.t("Founder #1", "创始 #1"), {
           timeout: 60_000,
@@ -356,9 +356,9 @@ for (const look of PLAN47_LOOKS) {
     expect(small).toEqual({});
   });
 
-  test(`plan 47's sheets: the sale card, the egg's confirm, the season sheet, the courtyard, the Pet page (${look.lang}, ${look.scheme}, ${look.size}) (S12, X04)`, async ({
+  test(`the founder and season sheets: the sale card, the egg's confirm, the season sheet, the courtyard, the Pet page (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
-    plan47,
+    saleFork,
   }) => {
     test.setTimeout(400_000);
     const found: Record<string, unknown> = {};
@@ -366,17 +366,17 @@ for (const look of PLAN47_LOOKS) {
     const check = async (page: Page, where: string, scope: string) => {
       const f = await seriousFindings(page);
       if (f.length) found[where] = f;
-      // the level chip is the one named exception, as in the room's own check above (BUILD-STATUS 325) (HB8-13)
+      // the level chip is the one named exception, as in the room's own check above
       const sm = (await smallTargets(page, scope)).filter((s) => !s.startsWith("button.lv-chip"));
       if (sm.length) small[where] = sm;
     };
     // a stranger who has bought nothing: the egg screen's sale card offers to buy
-    const buyer = await player({ ...look, web: plan47.buyer });
+    const buyer = await player({ ...look, web: saleFork.buyer });
     await buyer.page.goto(`${buyer.web}/play.html`);
     await buyer.page.locator(".hatch .founder-card .founder-buy").waitFor({ timeout: 120_000 });
     await check(buyer.page, "egg screen, sale card", ".hatch");
     // the pass holder's device, which holds egg #2: the fourth choice and its confirm
-    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const p = await player({ ...look, web: saleFork.game, init: saleFork.passWalletInit });
     const { page } = p;
     await page.goto(`${p.web}/play.html`);
     // a device new to this wallet learns of its egg when the player asks the card to check the wallet
@@ -407,7 +407,7 @@ for (const look of PLAN47_LOOKS) {
     await sheet(page, "me");
     await check(page, "Pet page, the shops' cards", ".sheet");
     // the device that raised Dawn: its founder row and its 成长纪念 row, read from X Layer
-    const owner = await player({ ...look, web: plan47.game, storageState: plan47.owner });
+    const owner = await player({ ...look, web: saleFork.game, storageState: saleFork.owner });
     await owner.page.goto(`${owner.web}/play.html`);
     await owner.page.locator(".stage").waitFor({ timeout: 120_000 });
     await owner.page.waitForTimeout(1_200);
@@ -422,13 +422,13 @@ for (const look of PLAN47_LOOKS) {
     expect(small).toEqual({});
   });
 
-  test(`plan 47's dialogs by keyboard: the egg's confirm, buying, the season sheet, making a keepsake (${look.lang}, ${look.scheme}, ${look.size}) (X11b)`, async ({
+  test(`the founder and season dialogs by keyboard: the egg's confirm, buying, the season sheet, making a keepsake (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
-    plan47,
+    saleFork,
   }) => {
     test.setTimeout(400_000);
     // the egg's confirm: reached by Tab, it takes the focus, keeps it, says what it is, and gives it back
-    const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+    const p = await player({ ...look, web: saleFork.game, init: saleFork.passWalletInit });
     const { page } = p;
     await page.goto(`${p.web}/play.html`);
     // a device new to this wallet learns of its egg when the player asks the card to check the wallet, by keyboard
@@ -458,7 +458,7 @@ for (const look of PLAN47_LOOKS) {
     ).toBe(true);
 
     // buying an egg by keyboard, on the game of a wallet that has bought nothing: the outcome is announced
-    const b = await player({ ...look, web: plan47.buyer });
+    const b = await player({ ...look, web: saleFork.buyer });
     await b.page.goto(`${b.web}/play.html`);
     const card = b.page.locator(".hatch .founder-card");
     await card.locator(".founder-buy").waitFor({ timeout: 120_000 });
@@ -494,7 +494,7 @@ for (const look of PLAN47_LOOKS) {
     ).toBe(true);
 
     // making a keepsake: Dawn's raiser a month on (the game's clock answered ahead, as journeys 6 and 14 do)
-    const o = await player({ ...look, web: plan47.game, storageState: plan47.owner });
+    const o = await player({ ...look, web: saleFork.game, storageState: saleFork.owner });
     await o.page.route("**/api/time", (r) => r.fulfill({ json: { now: Date.now() + 31 * 86_400_000 } }));
     await o.page.goto(`${o.web}/play.html`);
     await o.page.locator(".stage").waitFor({ timeout: 120_000 });
@@ -505,7 +505,7 @@ for (const look of PLAN47_LOOKS) {
       await o.page.waitForTimeout(400);
       await dismiss(o.page);
     }
-    // the Pet tab opened by keyboard, its shops and extras left folded (HB8-17): a player Tabs down from the sheet's top
+    // the Pet tab opened by keyboard, its shops and extras left folded: a player Tabs down from the sheet's top
     // to its 成长纪念 row. Unfolding them (the sheet helper does, to reach the shops) put the focus on the fold's own
     // button at the sheet's foot, from where 200 presses went on through the studio's grid and never came round, and
     // on a phone scrolled the row out of the reach of its lazily drawn panel, so it was never drawn
@@ -527,7 +527,7 @@ for (const look of PLAN47_LOOKS) {
     expect(await tabTo(o.page, make, 200), "the make button is reached by Tab").toBe(true);
     await expect(make).toHaveAccessibleName(/OKB/);
     await o.page.keyboard.press("Enter");
-    // a Latin name in Chinese is spaced from the words around it (fbccd279), in the question too (HB8-17)
+    // a Latin name in Chinese is spaced from the words around it (fbccd279), in the question too
     const ask = o.page.getByRole("dialog", { name: p.t("Make Dawn's Full month keepsake?", "制作 Dawn 的满月纪念？") });
     await expect(ask, "the confirm is a dialog named by its question").toBeVisible();
     await expect(ask).toHaveAccessibleDescription(/OKB/);

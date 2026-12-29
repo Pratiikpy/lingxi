@@ -1,8 +1,8 @@
 /**
- * A10: the site's releases. Each release is a complete build in a folder of its own, `<site>/releases/<name>/`, and
+ * the site's releases. Each release is a complete build in a folder of its own, `<site>/releases/<name>/`, and
  * `<site>/current.json` names the live one. A release goes live when that one small file is replaced, which the file
  * system does in one step (written beside it, then renamed over it), so no request ever finds the site half-written.
- * Releases before the live one stay, and serve the files a page left open asks for later (A4), until the release
+ * Releases before the live one stay, and serve the files a page left open asks for later, until the release
  * command removes them (scripts/site-release.mts).
  */
 

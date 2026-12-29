@@ -1,5 +1,5 @@
 /**
- * A18: the proof page says when a pet's recorded line is not its saved state's. On the fork (X Layer mainnet after
+ * the proof page says when a pet's recorded line is not its saved state's. On the fork (X Layer mainnet after
  * every deployment), pet #2 was hatched as the gentle line with a bold pet's state; pet #3 is the same pet hatched
  * right, and its page says nothing of the kind.
  */

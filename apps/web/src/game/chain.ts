@@ -43,9 +43,9 @@ export interface ChainState {
   /** tape out this pet's current mind with the player's own wallet, verify it, and move the pet onto it */
   selfTape: (pet: Pet, q: TapeQuote, onStep: (s: TapeStep | "setBrain") => void) => Promise<boolean>;
   error: string | null;
-  /** keep the pet on X Layer with the player's wallet; with `egg`, hatched from that founder egg (plan 47 A3) */
+  /** keep the pet on X Layer with the player's wallet; with `egg`, hatched from that founder egg */
   keep: (pet: Pet, egg?: bigint) => Promise<void>;
-  /** whether the server keeps pets on X Layer for players with no wallet (H4); null until asked */
+  /** whether the server keeps pets on X Layer for players with no wallet; null until asked */
   freeOn: boolean | null;
   checkFree: () => Promise<void>;
   /** keep the pet on X Layer for free: hatched to this device's own key, which then saves it with gas the game sends */
@@ -70,24 +70,24 @@ export interface ChainState {
   /** the partner's owner allows the proposer's owner to raise a child with this pet */
   allow: (pet: Pet, partnerOwner: string) => Promise<boolean>;
   /**
-   * the consents standing for this pet on X Layer, each confirmed on its breeder (A63); `partial` when the server's
+   * the consents standing for this pet on X Layer, each confirmed on its breeder; `partial` when the server's
    * index of older ones has not caught up; null when X Layer cannot be read
    */
   consentsOf: (pet: Pet) => Promise<{ consents: GivenConsent[]; partial: boolean } | null>;
-  /** withdraw a consent not yet used (A63) */
+  /** withdraw a consent not yet used */
   withdraw: (pet: Pet, c: GivenConsent) => Promise<boolean>;
   /**
    * hatch the newborn through the Breeder, then save its first day; returns the child's memory as the chain mixed it,
-   * and whether its first day was saved (A33)
+   * and whether its first day was saved
    */
   breed: (
     parent: Pet,
     partner: ChainInfo,
     child: Pet,
   ) => Promise<{ ok: true; memory: number[]; firstDay: boolean } | { ok: false; reason: string }>;
-  /** hatches sent before the page closed and not yet recorded: watched again, and recorded once X Layer tells of them (HB7-2) */
+  /** hatches sent before the page closed and not yet recorded: watched again, and recorded once X Layer tells of them */
   finishHatches: () => void;
-  /** births sent before the page closed and found on X Layer since: recorded, and their children handed back to join the pets (A48) */
+  /** births sent before the page closed and found on X Layer since: recorded, and their children handed back to join the pets */
   finishBirths: () => Promise<Array<{ child: Pet; memory: number[] }>>;
 }
 

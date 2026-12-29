@@ -1,5 +1,5 @@
 /**
- * Interface manifests (PRD F31): what each input and output bit of a circuit
+ * Interface manifests: what each input and output bit of a circuit
  * means, as plain data, so another app can load a Lingxi pet's brain from the
  * chain and know how to drive it, and so Lingxi can load brains made for other
  * apps. The format follows the DUEL-12x3/1 profile TapeFly serves at

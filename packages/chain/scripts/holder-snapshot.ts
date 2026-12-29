@@ -1,5 +1,5 @@
 /**
- * The holder snapshot for the holder gift (plan 4.12): every wallet's BEM and FAB balance on X Layer at one
+ * The holder snapshot for the holder gift: every wallet's BEM and FAB balance on X Layer at one
  * fixed block, rebuilt from the tokens' own Transfer events, checked against `balanceOf` at that block, and
  * committed to as an OpenZeppelin standard Merkle tree. Anyone can run this again and get the same root.
  *

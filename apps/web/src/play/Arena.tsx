@@ -65,7 +65,7 @@ export function ArenaPanel({ pet }: { pet: Pet }) {
 
   const makeLink = async () => {
     const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
-    // a short link when the live server keeps the challenge, the whole code when there is none (A32)
+    // a short link when the live server keeps the challenge, the whole code when there is none
     const url = `${linkPrefix("play.html")}duel=${await linkToken(encodeChallenge({ id, from: duelPetOf(pet), at: now() }))}`;
     setLink(url);
     play("success");

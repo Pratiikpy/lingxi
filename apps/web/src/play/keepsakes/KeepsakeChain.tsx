@@ -1,5 +1,5 @@
 /**
- * The Pet page's "成长纪念" row with the keepsakes (plan 47 A5, "How a player meets it" 1): the pet's three days, 满月, 百日 and 周岁. For
+ * The Pet page's "成长纪念" row with the keepsakes ("How a player meets it" 1): the pet's three days, 满月, 百日 and 周岁. For
  * every pet, each day's free party by its age on this device (not yet with its date, or celebrated). For a pet kept on
  * X Layer with the keepsakes deployed, each day's keepsake as the chain counts it: not yet (with the date it opens),
  * ready (made with the wallet that keeps the pet, after a confirm that says it can never be sold or moved), or made
@@ -61,7 +61,7 @@ export function KeepsakePage({ id, onClose }: { id: bigint; onClose: () => void 
             height={320}
           />
         ) : (
-          // the page's own place, kept while it is read, so the card does not jump when it arrives (P47-2)
+          // the page's own place, kept while it is read, so the card does not jump when it arrives
           <div className="ks-page ks-page-wait">
             {failed ? (
               <p className="small" role="status">
@@ -133,7 +133,7 @@ function MakeConfirm({
           )}
         </p>
         {chainName === "" && (
-          // the page carries the name X Layer holds, for good: say so before it is paid for (P47-3)
+          // the page carries the name X Layer holds, for good: say so before it is paid for
           <p className="small ks-unnamed" role="note">
             {L(
               `${pet.name}'s name isn't on X Layer yet, so the page will say “Lingxi #${petId}”. To have “${pet.name}” on it, claim it first under “Name on chain” on this page.`,
@@ -212,7 +212,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
             : L("Confirm in your wallet.", "请在钱包里确认。"),
         ),
       );
-      // its page is read while the confirm still says "Making…", so it opens drawn, never as a wait (P47-2)
+      // its page is read while the confirm still says "Making…", so it opens drawn, never as a wait
       setStep(L("Drawing its page on X Layer…", "正在 X Layer 上画纪念页……"));
       await pageOf(out.id).catch(() => {});
       play("success");
@@ -225,7 +225,7 @@ export function KeepsakeChainRow({ pet }: { pet: Pet }) {
       setNamed(null);
       const problem = keepsakeProblem(e);
       if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
-        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the row stays busy (no second Make)
+        // sent and not confirmed yet. Said so, with the transaction, and the row stays busy (no second Make)
         // while it is followed; once X Layer confirms it the keepsake is named and its page opens
         setNote({ ok: true, tx: e.tx, text: paidText("stillPending", lang) });
         setStep("");

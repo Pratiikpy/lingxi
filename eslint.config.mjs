@@ -6,7 +6,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import { readFileSync } from "node:fs";
 
-// P7: a non-null assertion (`x!`) tells the compiler a value is there without checking it. New code says why instead:
+// a non-null assertion (`x!`) tells the compiler a value is there without checking it. New code says why instead:
 // a checked value, or an invariant checked at run time. Files that still hold assertions are listed; the list only
 // shrinks (scripts/nonNull.test.mts fails on a listed file that no longer has any), and every other file is held to it.
 const nonNullAllowed = JSON.parse(readFileSync(new URL("./lint/non-null-allowed.json", import.meta.url), "utf8"));
@@ -111,7 +111,7 @@ export default tseslint.config(
         },
       ],
       // a wallet may reject with a bare string or with nothing, and reading its .message then throws inside the catch,
-      // leaving the screen stuck (A21): errors are read through errorText / firstLine (apps/web/src/game/errorText.ts)
+      // leaving the screen stuck: errors are read through errorText / firstLine (apps/web/src/game/errorText.ts)
       "no-restricted-syntax": [
         "error",
         {

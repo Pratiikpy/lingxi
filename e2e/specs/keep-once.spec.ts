@@ -1,5 +1,5 @@
 /**
- * A20: a pet is never hatched on chain twice. A pet hatched with an instinct is kept while Lingxi's relayer turns its
+ * a pet is never hatched on chain twice. A pet hatched with an instinct is kept while Lingxi's relayer turns its
  * circuit down (its answer intercepted, as a busy relayer would answer); the panel then shows the pet as kept, never
  * "Keep on X Layer" again, and says what is left; putting its mind on chain finishes the move with no second pet.
  */

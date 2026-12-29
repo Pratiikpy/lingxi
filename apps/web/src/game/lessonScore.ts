@@ -1,7 +1,7 @@
 /**
- * G1: each lesson keeps score. How many of today's beats each of the pet's lessons decided, from the day's log replayed
+ * each lesson keeps score. How many of today's beats each of the pet's lessons decided, from the day's log replayed
  * with the minds the pet ran (Rewind's own replay), so beats while away count as well as beats watched; and the last of
- * them, kept whole, so the moment can be shown again (B4).
+ * them, kept whole, so the moment can be shown again.
  */
 
 import type { Rule } from "@lingxi/brain";

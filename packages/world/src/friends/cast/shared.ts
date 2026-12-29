@@ -1,4 +1,4 @@
-/** What more than one resident's sheet uses: the two answers at level 3 (P7: out of friends/residents.ts). */
+/** What more than one resident's sheet uses: the two answers at level 3 (out of friends/residents.ts). */
 import { T } from "../helpers";
 
 export const SHOP = T("Buy it from me", "以后从我这儿买");

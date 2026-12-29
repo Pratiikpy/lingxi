@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Seen in the frame test (Half B batch 3): offline, the Pet page still offered to leave the pet with a friend, which
+ * Seen in the frame test (): offline, the Pet page still offered to leave the pet with a friend, which
  * goes through Lingxi's server. Offline the button waits, with a short reason in the player's language; back online it
  * is offered again.
  */

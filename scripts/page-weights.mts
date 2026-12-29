@@ -1,5 +1,5 @@
 /**
- * What each page of a built site loads before it can run (P3): its HTML, the scripts it names, every script those import
+ * What each page of a built site loads before it can run: its HTML, the scripts it names, every script those import
  * statically (followed through the chunks' own import statements), its module preloads, its stylesheets and preloaded
  * fonts, each counted gzip-compressed as a server sends it. `pnpm perf:budget` holds every page to its budget.
  */
@@ -65,7 +65,7 @@ export function pageWeights(site: string): PageWeight[] {
   });
 }
 
-/** What the service worker keeps for the game offline (R61): its list's files, each once. */
+/** What the service worker keeps for the game offline: its list's files, each once. */
 export interface OfflineWeight {
   /** compressed bytes, as a server sends them: text gzip-compressed, faces and pictures as they are */
   total: number;

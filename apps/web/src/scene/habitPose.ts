@@ -1,5 +1,5 @@
 /**
- * D6: a small habit a resting pet shows now and then, by its strongest habit. Timed by the clock (1.6 seconds in every
+ * a small habit a resting pet shows now and then, by its strongest habit. Timed by the clock (1.6 seconds in every
  * seven), never chosen at random, and never shown while it sleeps, is ill, is being cared for, or with reduced motion.
  */
 import type { Expression } from "@lingxi/art";

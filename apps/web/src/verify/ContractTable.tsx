@@ -1,8 +1,8 @@
 /**
- * Open and verified contracts (plan 4.13): every Lingxi contract on X Layer, what it holds, its address on the
+ * Open and verified contracts: every Lingxi contract on X Layer, what it holds, its address on the
  * explorer, and its Solidity source on Sourcify. The state shown is Sourcify's own answer for the bytecode on chain,
  * never a claim written into the page: on the live site asked through Lingxi's server, which keeps each answer up to
- * ten minutes (A71, A91); on the on-chain copy, which has no server, asked of Sourcify each time the page opens.
+ * ten minutes; on the on-chain copy, which has no server, asked of Sourcify each time the page opens.
  */
 
 import { useEffect, useState } from "react";
@@ -141,11 +141,11 @@ const WORD: Record<SourceState, { en: string; zh: string }> = {
   unreachable: { en: "? Sourcify unreachable", zh: "? 连不上 Sourcify" },
 };
 
-/** The live site asks Sourcify through its own server (A71); the on-chain copy, which has none, asks it directly. */
+/** The live site asks Sourcify through its own server; the on-chain copy, which has none, asks it directly. */
 const VIA_SERVER = Boolean(API_BASE);
 
 export function ContractTable({ lang }: { lang: "en" | "zh" }) {
-  // the founder contracts, the season pass and the keepsakes are listed once the record names them (F6)
+  // the founder contracts, the season pass and the keepsakes are listed once the record names them
   const d = deployment as (Deployment & FounderDeployment & PassDeployment & KeepsakeDeployment) | undefined;
   const rows = CONTRACTS.flatMap((c) => {
     const address = d?.[c.key] as Address | undefined;
@@ -165,7 +165,7 @@ export function ContractTable({ lang }: { lang: "en" | "zh" }) {
   }, [addresses]);
   const verified = rows.filter((r) => states[r.address] === "exact").length;
   const checked = rows.filter((r) => states[r.address]).length;
-  // a contract Sourcify could not be asked about is not counted as unverified: it is said apart (A71)
+  // a contract Sourcify could not be asked about is not counted as unverified: it is said apart
   const unreached = rows.filter((r) => states[r.address] === "unreachable").length;
   return (
     <section id="contracts" className="v-card v-proof-table" aria-labelledby="contracts-h">
@@ -194,7 +194,7 @@ export function ContractTable({ lang }: { lang: "en" | "zh" }) {
                   ? zhText`${rows.length} 个合约中 ${verified} 个源码完全匹配（创建码和运行码都一致）${unreached ? zhText`；${unreached} 个暂时连不上 Sourcify，没能核对` : ""}。`
                   : `${verified} of ${rows.length} contracts are an exact match (both creation and runtime bytecode)${unreached ? `; ${unreached} could not be checked, as Sourcify could not be reached` : ""}.`}
           </p>
-          {/* P5: a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}
+          {/* a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}
           <div className="v-table-wrap" tabIndex={0} role="region" aria-labelledby="contracts-h">
             <table>
               <thead>

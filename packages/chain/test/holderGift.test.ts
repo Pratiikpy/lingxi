@@ -71,7 +71,7 @@ function chain(o: { supply: number; mine: number[]; rigs?: number[]; used?: Arra
   return { client, reads, calls: () => multicalls };
 }
 
-describe("finding a holder's TapeCode-Test1 (H9)", () => {
+describe("finding a holder's TapeCode-Test1", () => {
   it("reads every owner from the chain and returns the wallet's tokens, those that have not given the gift first", async () => {
     const c = chain({ supply: 10_000, mine: [7, 4321, 9999], used: [[TEST1, 7]] });
     const found = await test1TokensOf(c.client, terms, ME);

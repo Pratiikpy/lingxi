@@ -1,7 +1,7 @@
 /**
  * The gate in front of the brain relayer, which spends Lingxi's OKB. A request passes only if it is signed, fresh and
  * new by a key that may keep the pet on chain (see `@lingxi/chain`'s relayAuth.ts), and only within quotas per pet,
- * per signer and for everyone each hour, first to pets with standing on chain (A40). The relayer itself adds a daily ceiling, an hourly ceiling and a reserve
+ * per signer and for everyone each hour, first to pets with standing on chain. The relayer itself adds a daily ceiling, an hourly ceiling and a reserve
  * kept for season keepsakes.
  */
 
@@ -34,7 +34,7 @@ export interface RelayRequest {
 const isSignature = (s: string): s is Hex => /^0x[0-9a-fA-F]{130}$/.test(s);
 
 /**
- * The key a nonce is kept under: the first 8 bytes of its text's SHA-256 (P10). Its whole text, the signer and the nonce
+ * The key a nonce is kept under: the first 8 bytes of its text's SHA-256. Its whole text, the signer and the nonce
  * joined, held 445 bytes a nonce, 44.5 MB at the cap; the digest holds about 85. Two texts meeting in 64 bits (about one
  * chance in 10^10 at a full book, and not to be steered without 2^64 work) would only refuse the later one as replayed.
  */
@@ -42,7 +42,7 @@ const nonceKey = (text: string): string => createHash("sha256").update(text).dig
 
 /**
  * Nonces seen in the last window, so a signature is used once. The book lives in memory, so it is empty after a restart;
- * `startedAt` (ms) closes that gap (O06): a request signed before the book began is refused as expired, so a signature
+ * `startedAt` (ms) closes that gap: a request signed before the book began is refused as expired, so a signature
  * used before a restart can never be used again after it. A player whose request was signed in the last minutes before
  * a restart is told to try again, which signs afresh.
  */
@@ -109,7 +109,7 @@ export async function checkRelayAuth(
   return { ok: true, signer };
 }
 
-/** The caps on Lingxi's sponsored tape-outs (A40). */
+/** The caps on Lingxi's sponsored tape-outs. */
 export interface SponsorCaps {
   perPetPerDay: number;
   perSignerPerDay: number;
@@ -120,9 +120,9 @@ export interface SponsorCaps {
   newcomerShare?: number;
   /** sponsored tape-outs a pet may have in all: before it settles, and over its life */
   lifetime?: { newcomer: number; settled: number };
-  /** settled pets' tape-outs one signer may draw each hour (A142) */
+  /** settled pets' tape-outs one signer may draw each hour */
   settledPerSignerPerHour?: number;
-  /** the share of each hour kept for pets not yet served today (A142) */
+  /** the share of each hour kept for pets not yet served today */
   keptForUnserved?: number;
 }
 
@@ -133,12 +133,12 @@ export interface SponsorTicket {
   at: number;
   settled: boolean;
   day: string;
-  /** how many slots it holds (A75: a taught child's halves and glue are three tape-outs) */
+  /** how many slots it holds (a taught child's halves and glue are three tape-outs) */
   n: number;
 }
 
 /**
- * Lingxi's sponsored tape-outs: per pet and per signer each day, for everyone each hour, and (A40) first to pets with
+ * Lingxi's sponsored tape-outs: per pet and per signer each day, for everyone each hour, and first to pets with
  * standing on chain. A pet not yet settled (PetRegistry.isSettled: three days and its third day saved) draws only the
  * newcomers' share of each hour and day, and only so many in all before it settles; a settled pet so many over its
  * life. A slot is taken before the tape-out and given back only if nothing was sent, so no burst can pass a cap. The
@@ -150,7 +150,7 @@ export class RelayQuota {
   private perSigner = new Map<string, number>();
   private hour: Array<{ at: number; settled: boolean; signer: string }> = [];
   private newcomersToday = 0;
-  /** every sponsored tape-out today, settled or not: the relayer's day holds for all (A142) */
+  /** every sponsored tape-out today, settled or not: the relayer's day holds for all */
   private allToday = 0;
   private lifetime = new Map<string, number>();
 
@@ -209,7 +209,7 @@ export class RelayQuota {
       this.hour.length + n > this.caps.perHour
     )
       return { ok: false, reason: "busy" };
-    // the relayer's day holds for settled pets too, and part of each hour stays for pets not yet served today (A142)
+    // the relayer's day holds for settled pets too, and part of each hour stays for pets not yet served today
     if (this.caps.perDay !== undefined && this.allToday + n > this.caps.perDay) return { ok: false, reason: "busy" };
     if (
       (this.perPet.get(petId) ?? 0) > 0 &&

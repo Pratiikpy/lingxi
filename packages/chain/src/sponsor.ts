@@ -1,5 +1,5 @@
 /**
- * A pet kept on X Layer for a player with no wallet (H4). The game's own device key asks the server to hatch a pet
+ * A pet kept on X Layer for a player with no wallet. The game's own device key asks the server to hatch a pet
  * to it; the request is signed by that key, so nobody can have a pet hatched to an address they do not hold, and
  * dated, so an old request cannot be sent again later. The server checks exactly this text.
  */

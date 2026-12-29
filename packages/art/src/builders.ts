@@ -1,5 +1,5 @@
 /**
- * Builders' Lane (PRD R2): the colours and props of the five resident pets.
+ * Builders' Lane: the colours and props of the five resident pets.
  * Behemoth wears its four accumulator lamps (one piece for each of the sixteen
  * numbers they can show, high bit on the left), Little Mars holds a telescope,
  * Tapboy a handheld, Hardhat a helmet, and Diver a snorkel mask and notebook.

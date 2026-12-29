@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the village on the server. The store and its routes always; the weekly
+ * Row V, the village pet: the village on the server. The store and its routes always; the weekly
  * close only when the village signer's key (LINGXI_VILLAGE_KEY_FILE, VILLAGE_PRIVATE_KEY) and VillageBook's address
  * (the deployment's villageBook) are both there, and then the key must be VillageBook's writer. The tally file goes to
  * TapeRelay too when a storage key is set up (LINGXI_TAPERELAY_KEY_FILE, TAPERELAY_KEY: store only, made once by

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R73: a tab not open yet asks "Not open yet" in a dialog. Escape closed every sheet and the quest dialog but not this
+ * a tab not open yet asks "Not open yet" in a dialog. Escape closed every sheet and the quest dialog but not this
  * one (the review's probe: still open after Escape). It now closes on Escape as on "I'll wait", and the focus goes back
  * to the tab that asked.
  */
@@ -14,7 +14,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("the locked tab's dialog and Escape (R73)", () => {
+describe("the locked tab's dialog and Escape", () => {
   it("Escape closes it as 'I'll wait' does, and the focus is back on the tab", async () => {
     await visit({ at: Date.UTC(2026, 10, 28, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

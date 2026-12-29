@@ -1,5 +1,5 @@
 /**
- * Tape out the game's rules as circuits on the deployment's processor (plan 4.11) and record their ids.
+ * Tape out the game's rules as circuits on the deployment's processor and record their ids.
  *
  *   tsx scripts/tape-rules.ts --deployment deployments/xlayer.json --rpc <url> [--key-file <path>] [--mainnet-yes]
  *

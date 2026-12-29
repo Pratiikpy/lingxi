@@ -1,4 +1,4 @@
-/** A110: spelled-out counts, so the landing's "Seventy places" is held to the number of rooms. */
+/** spelled-out counts, so the landing's "Seventy places" is held to the number of rooms. */
 import { describe, expect, it } from "vitest";
 import { chineseCount, englishCount } from "./lib/spelled.mts";
 

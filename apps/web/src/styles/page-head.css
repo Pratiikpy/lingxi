@@ -6,7 +6,7 @@
   align-items: center;
 }
 .v-brand {
-  /* R9: a link a finger can find: 44 px tall, as every control is (it was 27) */
+  /* a link a finger can find: 44 px tall, as every control is (it was 27) */
   display: inline-flex;
   align-items: center;
   min-height: 44px;

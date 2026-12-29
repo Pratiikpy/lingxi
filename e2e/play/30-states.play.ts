@@ -64,8 +64,8 @@ inEveryLook("every screen: empty, loading, error, offline", (look) => async ({ p
 });
 
 /**
- * Plan 47's new screens in the same four states (Half B X04), on the fork with the founder eggs, the season pass and the
- * keepsakes deployed and a founder made (helpers/plan47.ts): the egg screen's founder card, the season sheet and its
+ * The founder, season and keepsake screens in the same four states, on the fork with the founder eggs, the season pass and the
+ * keepsakes deployed and a founder made (helpers/saleFork.ts): the egg screen's founder card, the season sheet and its
  * pass card, the courtyard, the Pet page's shops (the sale card and the pass card) and the 成长纪念 row of the device
  * that raised the founder, and the founders' wall. A page or a fresh egg screen is opened inside the state, so there
  * "unreachable" is every call to the server failing as a dropped network does (a page cannot be opened with the whole
@@ -104,16 +104,16 @@ async function plain(page: Page, scope: string, what: string): Promise<void> {
   expect(text, `${what} shows no raw error`).not.toMatch(RAW);
 }
 
-inEveryLook("plan 47's screens: empty, loading, error, offline (X04)", (look) => async ({ player, plan47 }) => {
-  const p = await player({ ...look, web: plan47.game, init: plan47.passWalletInit });
+inEveryLook("the sale's screens: empty, loading, error, offline", (look) => async ({ player, saleFork }) => {
+  const p = await player({ ...look, web: saleFork.game, init: saleFork.passWalletInit });
   const { page } = p;
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await hatch(p, look.lang === "zh" ? "团团" : "Momo");
-  const owner = await player({ ...look, web: plan47.game, storageState: plan47.owner });
+  const owner = await player({ ...look, web: saleFork.game, storageState: saleFork.owner });
   owner.page.on("pageerror", (e) => errors.push(String(e)));
-  const fresh = await player({ ...look, web: plan47.buyer });
-  const api = plan47.api!;
+  const fresh = await player({ ...look, web: saleFork.buyer });
+  const api = saleFork.api!;
   fresh.page.on("pageerror", (e) => errors.push(String(e)));
 
   for (const state of STATES) {

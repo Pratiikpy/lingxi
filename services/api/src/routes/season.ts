@@ -1,11 +1,11 @@
 /**
- * Seasons and sponsored keeping (P7: out of server.ts): entries, standings and proofs, and the free keep.
+ * Seasons and sponsored keeping (out of server.ts): entries, standings and proofs, and the free keep.
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -63,7 +63,7 @@ export function withSeason(
       r.ok || r.reason === "full" || r.reason === "tooMany" ? 200 : 400,
     );
   });
-  // each week's answer is written once per change of it and served from that text (A78): a week's season carries
+  // each week's answer is written once per change of it and served from that text: a week's season carries
   // every entry's card, and writing it out again for every read took the request thread
   const written = new Map<
     string,
@@ -71,10 +71,10 @@ export function withSeason(
   >();
   app.get("/api/season/:week", (c) => {
     const week = c.req.param("week") === "current" ? weekOf(now()) : c.req.param("week");
-    // a week that does not exist, or has not begun, is refused in words, never answered as an open empty week (HB1-7)
+    // a week that does not exist, or has not begun, is refused in words, never answered as an open empty week
     const refused = refuseWeek(c, week, now());
     if (refused) return refused;
-    // a finished week's answer never changes: written once beside its week's file, and served as written (P10)
+    // a finished week's answer never changes: written once beside its week's file, and served as written
     const finished = store.finishedAnswer(week);
     if (finished !== null) {
       c.header("Cache-Control", "public, max-age=3600");
@@ -82,7 +82,7 @@ export function withSeason(
       return c.body(finished);
     }
     const v = store.view(week);
-    // a week kept whose file cannot be read is not answered as empty, nor as a week that does not exist (P10)
+    // a week kept whose file cannot be read is not answered as empty, nor as a week that does not exist
     if (!v && store.weeks().includes(week)) return c.json({ ok: false, reason: "unavailable" }, 503);
     if (!v) return c.json({ ok: false, reason: "invalid" }, 400);
     // an open week changes with every entry, so it is never served from a cache
@@ -106,7 +106,7 @@ export function withSeason(
         text,
       });
       // the oldest written week leaves once more than two are kept: the open week, and one more while it settles; a
-      // finished week is served from its file instead (P10)
+      // finished week is served from its file instead
       const oldest = written.size > 2 ? written.keys().next() : null;
       if (oldest && !oldest.done) written.delete(oldest.value);
     }
@@ -128,7 +128,7 @@ export interface Sponsoring {
 /**
  * Each refusal's status. One that is normal play (switched off, already had, the network's pet today, the day's budget
  * spent, a request already on its way, the OKB held for keepsakes) answers 200 with its reason, like the tape-out's
- * "newcomer", so the page shows its own message and the browser logs no error (B9); a malformed, forged or stale
+ * "newcomer", so the page shows its own message and the browser logs no error; a malformed, forged or stale
  * request, or a failed send, keeps its error status.
  */
 export const SPONSOR_STATUS: Record<string, 200 | 400 | 401 | 502> = {
@@ -145,7 +145,7 @@ export const SPONSOR_STATUS: Record<string, 200 | 400 | 401 | 502> = {
 };
 
 /**
- * A pet kept on X Layer for a player with no wallet (H4): the relayer hatches it to their device key and sends that
+ * A pet kept on X Layer for a player with no wallet: the relayer hatches it to their device key and sends that
  * key its gas. Off unless the server is switched on for it; every refusal is named and sends nothing.
  */
 export function withSponsor(app: Hono, s: Sponsoring | null, limiter = new RateLimiter(20, 3_600_000)): Hono {

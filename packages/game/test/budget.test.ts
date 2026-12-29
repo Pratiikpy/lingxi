@@ -8,7 +8,7 @@ describe("gate budget", () => {
   it("measures the brain the pet really has", () => {
     const spec = { line: "gentle" as const, lessons: [PET_SCHOOL[0]!.rule], instincts: 1 };
     const gates = gateCount(compileProgram(composeProgram("gentle", spec.lessons, 1)));
-    // G7: and what its lessons add, against its stage's taught budget (an elder's when no stage is given)
+    // and what its lessons add, against its stage's taught budget (an elder's when no stage is given)
     const taught = gates - gateCount(compileProgram(composeProgram("gentle", [], 1)));
     expect(brainSize(spec)).toEqual({ gates, max: MAX_GATES, taught, taughtMax: TAUGHT_BUDGET.elder });
   });

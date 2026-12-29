@@ -1,4 +1,4 @@
-/** A10: making a release live, rolling back, and letting old releases go (scripts/lib/release.mts). */
+/** making a release live, rolling back, and letting old releases go (scripts/lib/release.mts). */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -33,7 +33,7 @@ function site(...hours: number[]): { dir: string; names: string[] } {
   return { dir, names };
 }
 
-describe("a release (A10)", () => {
+describe("a release", () => {
   it("is named by when it was built and the commit it came from", () => {
     expect(releaseName(T0, "0123456789abcdef0123456789abcdef01234567", false)).toBe("20261119T050000Z-0123456789ab");
     expect(releaseName(T0, "0123456789abcdef0123456789abcdef01234567", true)).toBe(

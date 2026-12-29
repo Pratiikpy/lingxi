@@ -1,18 +1,18 @@
 /**
- * T16: the screen changes plan 47 B1 recorded by hand (T01 the hatch and the room on a fresh load, T02 every tab, T04
+ * the screen changes recorded by hand (T01 the hatch and the room on a fresh load, T02 every tab, T04
  * teaching, T06 a story taken and a quest handed in), recorded on every push with helpers/frames.ts on a production
  * build of the game, served by `vite preview` against the suite's fork and server. Each moment fails on:
- *   - a blank room: the room's box shown with nothing drawn in it, for any frame (F7);
+ *   - a blank room: the room's box shown with nothing drawn in it, for any frame;
  *   - a half-drawn room: the room's picture standing in without the pet for longer than a placeholder may (100 ms),
  *     except on a fresh load, where the picture stands until the scene's first frame by design (F7's fix);
  *   - a placeholder (a waiting card, busy dots) shown longer than 100 ms, a screen coming back, a wrong name in the
  *     header, or a jump in the layout the player did not cause (frames.ts's own thresholds);
- *   - at normal speed, a press whose next painted frame came later than 100 ms after it (T17, the browser's own Event
- *     Timing: batch 3 and 4's measure).
+ *   - at normal speed, a press whose next painted frame came later than 100 ms after it (the browser's own Event
+ *     Timing).
  * Two looks: a phone in English at normal speed, held to all of the above, and a phone in Chinese with the processor four
- * times slower and Fast 3G (plan 47 B1's slowed run), held to the room never blank or half-drawn, no screen coming back
+ * times slower and Fast 3G (the slowed run), held to the room never blank or half-drawn, no screen coming back
  * and no wrong name; there the waiting cards, jumps and press timings are recorded in its summary, not failed: a slowed
- * phone still shows sheets growing as their parts arrive (FINDINGS HB5-8, open).
+ * phone still shows sheets growing as their parts arrive.
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -22,10 +22,10 @@ import { answers, start, stop, waitFor, type Started } from "../harness/procs";
 import { expect, patPet, test, zoneWithHour } from "../fixtures";
 import { type Moment, MomentRecorder } from "../helpers/frames";
 
-/** a press answered later than this, at normal speed, fails (T17) */
+/** a press answered later than this, at normal speed, fails */
 const PRESS_MS = 100;
 /**
- * HB9-7: and later than this many of the page's own frames. Event Timing's duration runs to the next frame painted, so
+ * and later than this many of the page's own frames. Event Timing's duration runs to the next frame painted, so
  * it is counted in the device's frames: 100 ms is six frames on a 60 Hz phone, but a CI runner drawing without a GPU
  * paints about one frame in 39 ms, and the same build passed and failed there by runner (bisect of 2026-12-08: 57ade66a
  * failed at 152 ms, two later commits passed). Four frames is stricter than 100 ms on a phone, so the bar is the larger
@@ -194,7 +194,7 @@ for (const look of LOOKS)
     };
     const act = (id: string) => page.locator(`.act[data-hint=${id}]`);
 
-    // T01: the egg screen to home, a first visit in a fresh browser
+    // the egg screen to home, a first visit in a fresh browser
     await page.goto(`${site}/play.html`);
     await page.locator(".hatch").first().waitFor({ timeout: 120_000 });
     await page.locator("div[data-prerender]").waitFor({ state: "detached", timeout: 120_000 });
@@ -220,7 +220,7 @@ for (const look of LOOKS)
       { freshLoad: true },
     );
     await dismiss();
-    // the game warms its sheets a moment after it is up (HB3-1): a player's first tap comes after that
+    // the game warms its sheets a moment after it is up: a player's first tap comes after that
     await page.waitForTimeout(4_000);
 
     // every part opened (day one keeps some shut), as "Open everything now" does
@@ -243,7 +243,7 @@ for (const look of LOOKS)
     await closeSheet();
     await dismiss();
 
-    // T02: every tab, open and close
+    // every tab, open and close
     for (const tab of ["map", "bag", "mind", "spar", "me"]) {
       await moment("T02", `tab-${tab}`, async () => {
         await page.locator(`.tab[data-hint=tab-${tab}]`).click();
@@ -254,7 +254,7 @@ for (const look of LOOKS)
       await dismiss();
     }
 
-    // T04: teaching, Pet School's first lesson, then a rule built from chips (typed teaching costs the project, G10)
+    // teaching, Pet School's first lesson, then a rule built from chips (typed teaching costs the project)
     await moment("T04", "school-lesson", async () => {
       await openTab("mind");
       await page.locator(".levels .level-head[data-hint=teach]").first().click();
@@ -280,7 +280,7 @@ for (const look of LOOKS)
     await dismiss();
     await closeSheet();
 
-    // T06: a story offered by the pet's bubble and taken; the quest book; a quest handed in from the book
+    // a story offered by the pet's bubble and taken; the quest book; a quest handed in from the book
     await moment("T06", "story-offer-take", async () => {
       const bubble = page.locator("[aria-label*='wants to say something'], [aria-label*='想说']").first();
       await bubble.waitFor({ timeout: 30_000 });
@@ -359,7 +359,7 @@ for (const look of LOOKS)
           handedIn,
           errors,
           found,
-          // a slowed look's waiting cards and jumps, recorded only (HB5-8)
+          // a slowed look's waiting cards and jumps, recorded only
           recorded: look.slow
             ? Object.fromEntries(
                 moments

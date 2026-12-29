@@ -1,12 +1,12 @@
 /**
- * What visitors see of a home, checked against X Layer (plan 4.9). A home's device may link wallets to it by
+ * What visitors see of a home, checked against X Layer. A home's device may link wallets to it by
  * signing one message with each (no transaction, no cost). The server then shows a home's on-chain pieces only while
  * a linked wallet holds them, lets it show 12 pieces plus 4 for each room pack its linked wallets hold, and gives a
  * pet's name its colour, and the pet its founder number, only while a linked wallet owns that pet. A home with no
  * linked wallet shows its game pieces, up to 12, as it always did. Chain readings are cached briefly; when X Layer
  * cannot be read, the last good reading stands, and with none the home shows only what needs no chain.
  *
- * A74: linking costs only a free signature, so the store remembers when each home was last seen (linked, or its owner
+ * linking costs only a free signature, so the store remembers when each home was last seen (linked, or its owner
  * in a room) and, when full, lets go of the home seen longest ago rather than refusing every new home for good. A home
  * let go keeps nothing the chain does not: its wallets can link it again with the same signature.
  */
@@ -24,15 +24,15 @@ export const MAX_LINKED = 4;
 /** Homes with linked wallets the server keeps, in all. */
 export const MAX_LINKED_HOMES = 50_000;
 /**
- * Entries in each of the two chain-read caches, and players whose colour reads are counted (P10): 5,000 each, about
+ * Entries in each of the two chain-read caches, and players whose colour reads are counted: 5,000 each, about
  * 190 bytes an entry, so 2.8 MB for the three where 20,000 held 11 MB. A reading let go is read from the chain again; the
- * visitor's limit on uncached views (A81) and the player's on colours (A52) still bound how often.
+ * visitor's limit on uncached views and the player's on colours still bound how often.
  */
 export const CACHE_ENTRIES = 5_000;
 const CACHE_MS = 60_000;
-/** Uncached home views a visitor may cause a minute: each is two reads of X Layer (A81). */
+/** Uncached home views a visitor may cause a minute: each is two reads of X Layer. */
 const VIEWS_PER_MINUTE = 20;
-/** Distinct pets a player may have name colours read for in an hour: each is two reads of X Layer (A52). */
+/** Distinct pets a player may have name colours read for in an hour: each is two reads of X Layer. */
 const COLOUR_PETS_PER_HOUR = 12;
 /** Remembers `value` under `key`, forgetting the oldest entry once the cache holds `most`. */
 const remember = <V>(cache: Map<string, V>, key: string, value: V, most: number) => {
@@ -50,14 +50,14 @@ export interface HomeChain {
   roomPacks: (wallets: readonly Address[]) => Promise<number>;
   /** the on-chain decorations any of these wallets holds, by the game's piece id (the shop's and the passes' pieces) */
   piecesHeld: (wallets: readonly Address[]) => Promise<string[]>;
-  /** the seasons whose pass any of these wallets holds (plan 47, A4); absent before the pass is deployed */
+  /** the seasons whose pass any of these wallets holds; absent before the pass is deployed */
   passesHeld?: (wallets: readonly Address[]) => Promise<PassSeason[]>;
   ownerOf: (petId: bigint) => Promise<Address>;
   nameColour: (petId: bigint) => Promise<number>;
   /** the pet's founder number on FounderEggs (0 = none); absent before the founder eggs are deployed */
   founderNumber?: (petId: bigint) => Promise<number>;
   /**
-   * who holds each keepsake and its day (plan 47, A5), null for one that does not exist; throws when X Layer cannot be
+   * who holds each keepsake and its day, null for one that does not exist; throws when X Layer cannot be
    * read. Absent before the keepsakes are deployed.
    */
   keepsakes?: (ids: readonly bigint[]) => Promise<Array<KeepsakeFact | null>>;
@@ -104,22 +104,22 @@ export interface Homes {
     { ok: true; wallets: Address[] } | { ok: false; reason: "invalid" | "signature" | "full" | "serverFull" }
   >;
   unlink: (owner: string, wallet: unknown) => { ok: true; wallets: Address[] } | { ok: false; reason: "invalid" };
-  /** what visitors see of `owner`'s home; `who`, the visitor, may cause only so many uncached reads a minute (A81) */
+  /** what visitors see of `owner`'s home; `who`, the visitor, may cause only so many uncached reads a minute */
   view: (owner: string, who?: string) => Promise<HomeView>;
   /**
-   * Of the keepsakes `owner`'s frames name (plan 47, A5), those a wallet linked to the home holds, by token id, with
+   * Of the keepsakes `owner`'s frames name, those a wallet linked to the home holds, by token id, with
    * each one's day, read from X Layer. Nothing on the owner's word: no linked wallet, no keepsakes contract, a keepsake
    * that does not exist or is held by another wallet, or a chain that cannot be read (with nothing read before) each
    * leave it out. A keepsake never moves and its page never changes, so what the chain said of one is kept; that it
    * does not exist is kept only briefly.
    */
   keepsakesVouched: (owner: string, ids: readonly string[]) => Promise<Map<string, number>>;
-  /** the owner of `owner`'s home is here now (in a room): its links are the last to go when the store is full (A74) */
+  /** the owner of `owner`'s home is here now (in a room): its links are the last to go when the store is full */
   seen: (owner: string) => void;
   /** the colour a pet's name shows with in this player's company: 0 unless a linked wallet owns the pet. `fresh`
    * looks at the chain again (after the player changed it), at most once every few seconds per pet. */
   colourOf: (owner: string, petId: unknown, fresh?: boolean) => Promise<number>;
-  /** the founder number a pet shows with in this player's company (plan 47, A3): 0 unless a linked wallet owns the
+  /** the founder number a pet shows with in this player's company: 0 unless a linked wallet owns the
    * pet, by the same rule, cache and limits as its name colour (both are read together). `fresh` looks again, after
    * the player crowned it, at most once every few seconds per pet. */
   founderOf: (owner: string, petId: unknown, fresh?: boolean) => Promise<number>;
@@ -153,7 +153,7 @@ export function createHomes(
     try {
       const raw = readStore(opts.file) as Record<string, unknown>;
       for (const [owner, entry] of Object.entries(raw)) {
-        // the shape since A74: { w: wallets, seen: ms }; before it: wallets alone
+        // the shape now: { w: wallets, seen: ms }; before it: wallets alone
         const list = Array.isArray(entry)
           ? entry
           : entry && typeof entry === "object"
@@ -195,11 +195,11 @@ export function createHomes(
   const views = new Map<string, { at: number; view: HomeView }>();
   /** what the chain said of each keepsake, by token id; `fact` null: it did not exist when read at `at` */
   const keepsakeFacts = new Map<string, { at: number; fact: KeepsakeFact | null }>();
-  /** uncached home views each visitor may cause a minute (A81) */
+  /** uncached home views each visitor may cause a minute */
   const viewers = new RateLimiter(VIEWS_PER_MINUTE, 60_000);
   /** name colours and founder numbers read, by `owner:petId` */
   const colours = new Map<string, { at: number; marks: Marks }>();
-  /** colour reads under way, and the pets each player has had read this hour (A52) */
+  /** colour reads under way, and the pets each player has had read this hour */
   const reading = new Map<string, Promise<Marks>>();
   const askedBy = new Map<string, { since: number; pets: Set<string> }>();
   const forget = (owner: string) => {
@@ -212,7 +212,7 @@ export function createHomes(
   /**
    * A pet's name colour and founder number in `owner`'s company, both 0 unless a wallet linked to the home owns the pet
    * (one ownerOf read vouches for both). Cached a minute, or `freshMs` when asked fresh; at most COLOUR_PETS_PER_HOUR
-   * distinct pets read per player an hour (A52), the rest answered from what is known.
+   * distinct pets read per player an hour, the rest answered from what is known.
    */
   const marksOf = async (owner: string, petId: unknown, fresh: boolean): Promise<Marks> => {
     if (typeof petId !== "string" || !/^\d{1,20}$/.test(petId) || petId === "0") return PLAIN;
@@ -221,7 +221,7 @@ export function createHomes(
     const key = `${owner}:${petId}`;
     const cached = colours.get(key);
     if (cached && now() - cached.at < (fresh ? freshMs : CACHE_MS)) return cached.marks;
-    // the same pet asked again while it is being read waits for that read (A52)
+    // the same pet asked again while it is being read waits for that read
     const flying = reading.get(key);
     if (flying) return flying;
     const t = now();
@@ -285,7 +285,7 @@ export function createHomes(
       const cur = wallets(owner);
       if (cur.includes(w)) return { ok: true, wallets: cur };
       if (cur.length >= MAX_LINKED) return { ok: false, reason: "full" };
-      // full: the home seen longest ago is let go, so the store never closes to new players (A74)
+      // full: the home seen longest ago is let go, so the store never closes to new players
       if (!cur.length && links.size >= maxHomes) {
         let oldest: string | null = null;
         for (const [o, t] of lastSeen) if (oldest === null || t < lastSeen.get(oldest)!) oldest = o;
@@ -320,7 +320,7 @@ export function createHomes(
       if (!ws.length || !opts.chain) return BARE;
       const cached = views.get(owner);
       if (cached && now() - cached.at < CACHE_MS) return cached.view;
-      // a visitor past their reads this minute sees what is known of the home, or its game pieces (A81)
+      // a visitor past their reads this minute sees what is known of the home, or its game pieces
       if (who !== undefined && !viewers.take(who, now())) return cached?.view ?? BARE;
       try {
         const [packs, held, passes] = await Promise.all([

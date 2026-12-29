@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G7: the Teach screen's gate meter shows what the pet's lessons use against its stage's taught budget, measured with the pet's own
+ * the Teach screen's gate meter shows what the pet's lessons use against its stage's taught budget, measured with the pet's own
  * skills, so a Mind gate skill visibly widens it.
  */
 import { act, createElement } from "react";
@@ -42,7 +42,7 @@ async function teachScreen(
   return { host, pet, close };
 }
 
-describe("the Teach screen shows the taught budget (G7)", () => {
+describe("the Teach screen shows the taught budget", () => {
   it("says what the lessons use of a teen's budget, in English and Chinese", async () => {
     for (const lang of ["en", "zh"] as const) {
       const { host, pet, close } = await teachScreen(lang);
@@ -61,7 +61,7 @@ describe("the Teach screen shows the taught budget (G7)", () => {
 
   it("a Mind gate skill widens the number shown", async () => {
     const { host, close } = await teachScreen("en", { level: 10, points: 0, skills: { 211: 2 } });
-    // two points of Wide Mind: 20 gates for the brain, a third of them (6) for lessons (D3)
+    // two points of Wide Mind: 20 gates for the brain, a third of them (6) for lessons
     expect(host.querySelector(".gates")!.textContent).toContain(`of ${TAUGHT_BUDGET.teen + 6} gates`);
     close();
   });

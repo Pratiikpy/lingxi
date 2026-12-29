@@ -1,5 +1,5 @@
 /**
- * Community goals in the game (plan 4.10). The standing of every goal comes from our server, which reads it from
+ * Community goals in the game. The standing of every goal comes from our server, which reads it from
  * X Layer (services/api/src/goals.ts); this module fetches it for the wallets that own this device's pets, takes
  * the rewards into the saved world, and says when a tier this player can take has been reached. The DeWEB build
  * has no server, so there the goals say where to see them instead.
@@ -91,7 +91,7 @@ export const goalsDone = (reports = useGoals.getState().reports): string[] =>
   GOALS.filter((g) => (reports[g.id]?.total ?? 0) >= g.target).map((g) => g.id);
 
 /**
- * HB8-6: the goal gifts this device has seen taken, per player (the world's seed), kept outside the save file: a save
+ * the goal gifts this device has seen taken, per player (the world's seed), kept outside the save file: a save
  * file does not carry it (saveFile.ts LEFT_OUT) and a restore or a move does not replace it (move.ts NEVER). So a save
  * restored from before a gift was taken cannot take it again; still once per player per goal, as the world's own record.
  */

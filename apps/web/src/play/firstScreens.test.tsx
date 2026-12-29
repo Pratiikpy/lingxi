@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * B5: the first screens. The room's familiarity meter is a labelled chip a phone player can read and tap; a badge
+ * the first screens. The room's familiarity meter is a labelled chip a phone player can read and tap; a badge
  * earned by teaching waits while Try it asks about the lesson; the "Rules verified" mark pops up once for a set of
  * rules, not on every load.
  */
@@ -32,11 +32,11 @@ async function mount(el: () => ReactElement) {
   };
 }
 
-describe("the first screens (B5)", () => {
+describe("the first screens", () => {
   it("the familiarity meter says what it is in words, at nothing known too, and explains itself on a tap", async () => {
     await visit({ at: Date.UTC(2026, 10, 22, 9) });
     const { Familiar, FamiliarWhy } = await import("./Familiar");
-    // P4: the chip in the room, its explanation in the notice lane, as the game lays them out
+    // the chip in the room, its explanation in the notice lane, as the game lays them out
     const { host, close, rerender } = await mount(() =>
       createElement("div", null, createElement(Familiar, { known: 0, size: 5 }), createElement(FamiliarWhy)),
     );

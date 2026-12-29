@@ -1,5 +1,5 @@
 /**
- * Whether PetLook's installed palettes draw as meant (A17), read before the art is frozen for good. A palette is 16
+ * Whether PetLook's installed palettes draw as meant, read before the art is frozen for good. A palette is 16
  * colours of 4 bytes (RGBA); PetLook writes a see-through colour as `fill-opacity:.PP`, and alpha 254 writes
  * `fill-opacity:.:0`, which no browser reads.
  */

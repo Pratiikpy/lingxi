@@ -1,5 +1,5 @@
 /**
- * The season's sheet (plan 47 A4, "How a player meets it" 1), opened from the home screen's season line: what the
+ * The season's sheet ("How a player meets it" 1), opened from the home screen's season line: what the
  * season brings free for everyone (its line, its visitors, its rotating game), then the season pass shown on the
  * player's own pet with the courtyard's picture. Code fetched only when the sheet opens.
  */

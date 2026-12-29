@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G8: a newcomer's mailbox. Letters sent before the player first opened the game stay in the mailbox, gifts and all,
+ * a newcomer's mailbox. Letters sent before the player first opened the game stay in the mailbox, gifts and all,
  * but only the welcome letter counts as unread; a player who had the mailbox before keeps their count.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -42,7 +42,7 @@ describe("unread letters", () => {
   });
 });
 
-describe("the welcome is dated the day the player arrived (R54)", () => {
+describe("the welcome is dated the day the player arrived", () => {
   it("a letter that greets a newcomer, sent before they came, is dated their arrival; the rest keep their own date", () => {
     const s = { letters: sent, local: [], since: 5_000 };
     expect(datedAt(s, sent[0]!)).toBe(5_000);
@@ -85,7 +85,7 @@ describe("a newcomer's arrival", () => {
   });
 });
 
-describe("the on-chain copy's mailbox, with no server (H11)", () => {
+describe("the on-chain copy's mailbox, with no server", () => {
   const day = 86_400_000;
   const now = 1_800_000_000_000;
   const file = [
@@ -142,7 +142,7 @@ describe("the on-chain copy's mailbox, with no server (H11)", () => {
   });
 });
 
-describe("a fetch that does not bring the letters (R40)", () => {
+describe("a fetch that does not bring the letters", () => {
   afterEach(() => leave());
 
   it("tells the letters from an error or a page that is not them", () => {

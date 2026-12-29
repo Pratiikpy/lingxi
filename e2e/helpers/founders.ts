@@ -1,5 +1,5 @@
 /**
- * The founder eggs on the suite's fork (plan 47 A3), shared by the founder spec and journey 32: FounderEggs and
+ * The founder eggs on the suite's fork, shared by the founder spec and journey 32: FounderEggs and
  * FounderLook deployed by the contracts' own script as a rehearsal (the registry's owner impersonated, the sale opened
  * a day ago so the holders' day is over), and a server and games started against that deployment, as the real site
  * would run once the record names the eggs. Every write is to the local fork.
@@ -155,7 +155,7 @@ export async function startFounders(run: Run, opts: FounderOptions = {}): Promis
   });
   procs.push(server);
   await waitFor("the founders' server", () => answers(`${api}/api/founders`), 120_000, server.log);
-  // as the harness does for its own server (run.ts, P3a): the server's background readings fetch thousands of slots from
+  // as the harness does for its own server (run.ts): the server's background readings fetch thousands of slots from
   // X Layer through the fork on their first pass, and a player's transaction waits behind them; specs start after
   await waitFor(
     "the founders' server's first pass",

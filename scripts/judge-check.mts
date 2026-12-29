@@ -157,7 +157,7 @@ async function everyInput(
   ok(bad === 0, `${label}: ${65536 - bad} of 65,536 inputs match (${Math.round((Date.now() - t0) / 1000)} s)`);
 }
 
-// at the memory pet #1 saved on chain, as the landing, README and proof page say (A56)
+// at the memory pet #1 saved on chain, as the landing, README and proof page say
 const savedMemory = unpackState(pet.state, pet.brainBits).brain;
 await everyInput(
   `pet #1's brain at its saved memory (${savedMemory.join("")}), via PetRegistry.replayStep → processor.step`,

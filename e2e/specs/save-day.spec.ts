@@ -1,6 +1,6 @@
 /**
- * A18: a day saved on chain from the game, as a player saves it, and what the chain then holds. No browser test pressed
- * "Save today on chain" before A18, which now reads the pet's recorded line before the save is signed; the saved state
+ * a day saved on chain from the game, as a player saves it, and what the chain then holds. No browser test pressed
+ * "Save today on chain", which now reads the pet's recorded line before the save is signed; the saved state
  * must be the pet's own line, and the save must land.
  */
 import { parseAbi } from "viem";

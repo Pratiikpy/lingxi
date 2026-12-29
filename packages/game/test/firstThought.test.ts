@@ -1,11 +1,11 @@
-/** B5: a newly hatched pet thinks once at hatch, so the room, the strip and the circuit show a real decision at once. */
+/** a newly hatched pet thinks once at hatch, so the room, the strip and the circuit show a real decision at once. */
 import { describe, expect, it } from "vitest";
 import { STARTERS, compileProgram, traceBeat } from "@lingxi/brain";
 import { composeProgram, createPet, firstThought, mindBrain } from "../src";
 
 const T0 = Date.UTC(2026, 10, 22, 9, 30);
 
-describe("a new pet's first thought (B5)", () => {
+describe("a new pet's first thought", () => {
   for (const line of Object.keys(STARTERS) as (keyof typeof STARTERS)[]) {
     it(`${line}: decides on its real senses, and the circuit traced on that word says the same`, () => {
       const brain = mindBrain({ line, lessons: [] });

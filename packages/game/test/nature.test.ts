@@ -1,5 +1,5 @@
 /**
- * R64: a Bold egg ("brave and greedy") read "Nature: gentle, greedy" on the Pet sheet after a few pats and its first
+ * a Bold egg ("brave and greedy") read "Nature: gentle, greedy" on the Pet sheet after a few pats and its first
  * lesson. The sheet named as the pet's nature the two traits with the most drift, from a single point (of fifteen):
  * the share lesson's one nudge on meeting a friend made a Bold pet "gentle", and a curious pat at breakfast could make
  * it "curious". The egg's line is the nature it hatched with; traits are habits, and the rest of the game (the voice,
@@ -10,7 +10,7 @@ import { ACTION, EVENT, HABIT, PET_SCHOOL, TRAITS, care, createPet, instinctBits
 
 const zero = Object.fromEntries(TRAITS.map((t) => [t, 0])) as Record<(typeof TRAITS)[number], number>;
 
-describe("a pet's nature on its sheet (R64)", () => {
+describe("a pet's nature on its sheet", () => {
   it("is its egg's line, whatever a point or two of drift says", () => {
     expect(natureOf({ line: "bold", traits: zero })).toEqual({ line: "bold", habits: [], growing: null });
     expect(natureOf({ line: "bold", traits: { ...zero, gentle: 2, greedy: 1 } })).toEqual({

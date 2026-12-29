@@ -1,11 +1,11 @@
-/** HB1-6: the pet's button covers the drawn pet at its own stage, not a grown pet's height above a baby. */
+/** the pet's button covers the drawn pet at its own stage, not a grown pet's height above a baby. */
 import { describe, expect, it } from "vitest";
 import { HEAD, PET_FEET } from "../scene/floor";
 import { petBox } from "./PetButton";
 
 const o = { x: 0, y: 0, scale: 3 };
 
-describe("the pet's button (HB1-6)", () => {
+describe("the pet's button", () => {
   it("reaches only a little above the drawn head at every stage", () => {
     for (const stage of ["baby", "child", "teen", "adult"] as const) {
       const b = petBox(o, stage);

@@ -48,7 +48,7 @@ export async function proveSeasonEntry(
     brainOf: (petId: string) => Promise<Brain>;
     now: () => number;
     nonces: NonceBook;
-    /** the server's way (A62): the pet's circuit read here, the comparison run off the request thread */
+    /** the server's way: the pet's circuit read here, the comparison run off the request thread */
     circuitOf?: (petId: string) => Promise<Circuit>;
     check?: MindCheck;
   },

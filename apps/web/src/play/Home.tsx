@@ -1,9 +1,9 @@
 /**
- * A home of its own (PRD Z4): at adulthood, the owner may open the TapeOut
+ * A home of its own: at adulthood, the owner may open the TapeOut
  * container of a circuit they hold, the pet's own brain taped out by them, as
  * the pet's home. The cost is read from the chain and shown first; skipping it
  * loses nothing in play. An open home can hold keepsakes (circuits sent into
- * it). Letters between homes (Z5) use TapeSend, which opens here as soon as its
+ * it). Letters between homes use TapeSend, which opens here as soon as its
  * hub accepts circuits on this processor.
  */
 
@@ -59,7 +59,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
   const grown = stage === "adult" || stage === "elder";
   const deed = record?.brainKey ? record.brains?.[record.brainKey] : undefined;
 
-  // the home as X Layer holds it now, the opening fee, and whether letters between homes can open (A12)
+  // the home as X Layer holds it now, the opening fee, and whether letters between homes can open
   const readAll = useCallback(
     () =>
       Promise.all([
@@ -107,7 +107,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
       setNote(L(`${pet.name} has a home of its own.`, zhText`${pet.name}有了自己的家。`));
       await load();
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home", () => load()))) {
         play("error");
         setNote(
@@ -144,7 +144,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
       );
       setKeep("");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
         play("error");
         setNote(
@@ -265,7 +265,7 @@ export function HomePanel({ pet }: { pet: Pet }) {
   );
 }
 
-/** Z4: a page of its own, published into the home and named `<circuit>.2.<processor>.tape` on DeWEB. */
+/** a page of its own, published into the home and named `<circuit>.2.<processor>.tape` on DeWEB. */
 function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string }) {
   const lang = useLang((s) => s.lang);
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -317,7 +317,7 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
       setNote(L(`${pet.name}'s page is live at ${name}.`, zhText`${pet.name}的页面已上线：${name}。`));
       await read();
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home page", () => read()))) {
         play("error");
         setNote(
@@ -365,7 +365,7 @@ function HomePage({ pet, home, petId }: { pet: Pet; home: Home; petId: string })
   );
 }
 
-/** Z4: outfits kept in the home stay wearable; taking one back is a call from the home, which TapeOut charges for. */
+/** outfits kept in the home stay wearable; taking one back is a call from the home, which TapeOut charges for. */
 function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
   const lang = useLang((s) => s.lang);
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -394,7 +394,7 @@ function HomeOutfits({ pet, home }: { pet: Pet; home: Home }) {
       play("success");
       await refresh(accountOf(w).address);
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "home"))) {
         play("error");
         setNote(

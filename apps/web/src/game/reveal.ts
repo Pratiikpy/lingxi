@@ -1,6 +1,6 @@
 /**
- * Reveal the game gradually (PRD U6): day 1 is hatch, name, feed, play and
- * teaching (H5: teaching is the game's heart, and what someone trying it meets
+ * Reveal the game gradually: day 1 is hatch, name, feed, play and
+ * teaching (teaching is the game's heart, and what someone trying it meets
  * first); the world opens on day 2, spars on day 3; families need a grown pet
  * anyway. A quest that points at a part opens it from the moment it is taken,
  * so no quest ever sends the player to a lock. Locked tabs stay in sight and say when they open, and anyone can
@@ -22,7 +22,7 @@ export const OPENS_ON: Record<Gated, number> = { map: 2, bag: 2, spar: 3 };
 /** The part each first-arc quest's hint rings, when it is one that opens by day. */
 const HINT_OPENS: Partial<Record<string, Gated>> = { map: "map", bag: "bag" };
 
-/** The parts opened early because a quest taken (or finished) points at them (H5). */
+/** The parts opened early because a quest taken (or finished) points at them. */
 export function openedByQuests(statuses: Readonly<Record<string, QuestStatus>>): Gated[] {
   const out = new Set<Gated>();
   for (const id of ONBOARDING) {

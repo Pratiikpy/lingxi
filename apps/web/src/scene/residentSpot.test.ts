@@ -1,5 +1,5 @@
 /**
- * P7: where the pet and a resident stand, out of RoomScene's frame loop so it can be checked on its own. With floor to
+ * where the pet and a resident stand, out of RoomScene's frame loop so it can be checked on its own. With floor to
  * spare the resident keeps its own spot and the pet stays home; with too little (a phone crops the room), the two stand
  * side by side, centred in what shows, the resident on the side it lives on.
  */
@@ -8,10 +8,10 @@ import { HALF, PET_HOME, ROOM } from "./floor";
 import { placeResident } from "./residentSpot";
 
 const whole = { left: 0, right: ROOM };
-// a phone shows about 71 of the room's 128 pixels (A69)
+// a phone shows about 71 of the room's 128 pixels
 const phone = { left: 28, right: 99 };
 
-describe("placeResident (P7)", () => {
+describe("placeResident", () => {
   it("with no resident, the pet stands home and nobody has a spot", () => {
     const at = placeResident(null, "adult", whole);
     expect(at.petX).toBe(PET_HOME);
@@ -46,7 +46,7 @@ describe("placeResident (P7)", () => {
     }
   });
 
-  it("an adult pet and an adult resident on a phone both stand whole, overlapping only as much as they must (P7b)", () => {
+  it("an adult pet and an adult resident on a phone both stand whole, overlapping only as much as they must", () => {
     // two adults side by side need 2 * 18 + 2 * 18 + 6 = 78 pixels; a phone shows 71
     for (const x of [104, 20]) {
       const at = placeResident({ id: "r", stage: "adult", x }, "adult", phone);
@@ -68,10 +68,10 @@ describe("placeResident (P7)", () => {
     }
   });
 
-  it("every pair that fitted side by side on a phone stands exactly where it did (P7b)", () => {
+  it("every pair that fitted side by side on a phone stands exactly where it did", () => {
     const stages = ["baby", "child", "teen"] as const;
     const was = {
-      // the rule before P7b, for pairs whose two widths and gap fit in what shows
+      // the rule before this one, for pairs whose two widths and gap fit in what shows
       place: (hp: number, hr: number, onRight: boolean) => {
         const total = 2 * hp + 2 * hr + 6;
         const start = phone.left + Math.max(2, (phone.right - phone.left - total) / 2);

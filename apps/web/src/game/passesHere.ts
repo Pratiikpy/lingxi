@@ -1,5 +1,5 @@
 /**
- * Whether the game plays against a deployment with the season pass or the keepsakes (plan 47 A4, A5), and the
+ * Whether the game plays against a deployment with the season pass or the keepsakes, and the
  * courtyards' pictures. Kept tiny and apart from passes.ts and keepsakes.ts, so the first screens can ask without
  * fetching either: before the contracts are in the deployment record nothing of them shows and no code of theirs loads.
  */

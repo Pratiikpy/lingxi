@@ -1,13 +1,13 @@
 import type { Chain, PublicClient } from "viem";
 import { lazyPublicClient } from "./chainClient";
 /**
- * One JSON-RPC request for a verification, tried endpoint by endpoint: the judge's own RPC first, then X Layer's public
+ * One JSON-RPC request for a verification, tried endpoint by endpoint: the reader's own RPC first, then X Layer's public
  * RPCs (paced), and Lingxi's server only when every one of those failed. The answer says which host gave it.
  * Pure: no browser state, so it is tested on its own (rpcAsk.test.ts).
  */
 
 export interface Endpoints {
-  /** the judge's own RPC, asked first */
+  /** the reader's own RPC, asked first */
   mine: string | null;
   /** X Layer's public RPCs, in the order to ask */
   publicRpcs: readonly string[];
@@ -32,7 +32,7 @@ export class RpcAnswerError extends Error {
   }
 }
 
-/** A list turned to start at item `n` (wrapping round): each request starts at the next public node (A29). */
+/** A list turned to start at item `n` (wrapping round): each request starts at the next public node. */
 export const rotated = <T>(list: readonly T[], n: number): T[] => list.map((_, i) => list[(i + n) % list.length]!);
 
 const TIMEOUT_MS = 15_000;
@@ -41,7 +41,7 @@ const GAP_MS = 45;
 const lastStart = new Map<string, number>();
 const hostOf = (url: string) => new URL(url).host;
 
-// R39: the gaps are measured on the page's own steady clock: a gap is an interval, not a time of day, and the game's clock
+// the gaps are measured on the page's own steady clock: a gap is an interval, not a time of day, and the game's clock
 // (which follows the server's time) would bring the game's save runtime into the proof page and the handheld with it
 async function paced(url: string): Promise<void> {
   const host = hostOf(url);
@@ -95,7 +95,7 @@ export async function proofRequest(
 }
 
 /**
- * A client for verification reads (A29): each request starts at the next public node (`endpointsFor(n)` for the n-th
+ * A client for verification reads: each request starts at the next public node (`endpointsFor(n)` for the n-th
  * request), and reads made together go as one Multicall3 call, so a page asks a few times instead of thirty, no node
  * takes the whole load, and a burst never meets a node's rate limit (whose reply carries no CORS headers, so the browser
  * reports it as a blocked request).
@@ -108,7 +108,7 @@ export function makeProofClient(
   fetcher?: typeof fetch,
 ): PublicClient {
   let asked = start;
-  // built, with viem's client half, the first time a verification reads (P3)
+  // built, with viem's client half, the first time a verification reads
   return lazyPublicClient(
     ({ createPublicClient, custom }) =>
       createPublicClient({

@@ -1,5 +1,5 @@
 /**
- * Takes the README's phone images from the live site (A100): each scene is a pet hatched in a fresh phone browser, with
+ * Takes the README's phone images from the live site: each scene is a pet hatched in a fresh phone browser, with
  * every part of the game opened (the player's own "open everything" choice), walked to one screen; four scenes are set
  * side by side in phone frames, at the size the README's images share (2364 x 1216). Run with `pnpm readme:phones`
  * after a screen they show changes, so the README never shows wording or names the game no longer has.
@@ -163,7 +163,7 @@ async function shot(browser: Browser, s: Scene): Promise<string> {
   await ctx.addInitScript((lang) => {
     localStorage.setItem("lingxi.lang", lang);
     localStorage.setItem("lingxi.reveal.v1", "1");
-    // the Pet tab's shops and extras sit behind its More fold (H5), open as a player who has opened it once finds it
+    // the Pet tab's shops and extras sit behind its More fold, open as a player who has opened it once finds it
     localStorage.setItem("lingxi.meMore.v1", "1");
   }, s.lang);
   const page = await ctx.newPage();
@@ -222,5 +222,5 @@ try {
 } finally {
   await browser.close();
 }
-// which live build these images show, for the status check (A100)
+// which live build these images show, for the status check
 await recordShots(join(import.meta.dirname, ".."), SITE, ["play.png", "world.png", "chain.png"]);

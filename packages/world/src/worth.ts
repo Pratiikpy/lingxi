@@ -1,5 +1,5 @@
 /**
- * G6: no recipe or trust branch strictly worse than its alternative. Three checks, each a list of findings (empty means
+ * no recipe or trust branch strictly worse than its alternative. Three checks, each a list of findings (empty means
  * met), read by the tests and by the balance simulator:
  *   - dominated: another everyday recipe (not one a trip or a friend teaches, which is meant to be the better way)
  *     makes the same thing from a subset of its inputs, no more of any per piece, with no tool it does not also need;

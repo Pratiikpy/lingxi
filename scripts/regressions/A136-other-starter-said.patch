@@ -1,9 +1,0 @@
---- a/apps/web/src/verify/starterNote.ts
-+++ b/apps/web/src/verify/starterNote.ts
-@@ -13,5 +13,5 @@ export function otherStarter(
- ): number | null {
-   if (!circuits) return null;
-   const of = LINES.findIndex((l) => circuits[l]?.id === brainId.toString());
--  return of >= 0 && of !== line ? of : null;
-+  return of >= 0 && of !== line && false ? of : null;
- }

@@ -1,6 +1,6 @@
 /**
- * The tools Lingxi's MCP server offers (plan H7, TAP-15): reading a pet, running a spar, proposing a lesson, and
- * reading the village pet's board and weeks (row V). Kept free
+ * The tools Lingxi's MCP server offers (TAP-15): reading a pet, running a spar, proposing a lesson, and
+ * reading the village pet's board and weeks. Kept free
  * of the game's packages so the manifest script can hash exactly what the server lists: the manifest pins the SHA-256
  * of these definitions, and a change to any covered member makes the signed methods refuse with TOOLS_CHANGED until a
  * new manifest is published. The text is plain ASCII on purpose (TAP-15 §3.4).

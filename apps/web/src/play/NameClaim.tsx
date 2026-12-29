@@ -73,7 +73,7 @@ export function NameClaim({ pet, record }: { pet: Pet; record: ChainRecord }) {
       useWorld.getState().flag("named");
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setErr, lang === "zh" ? "zh" : "en", "name"))) {
         const m = errorText(e);
         setErr(

@@ -1,12 +1,12 @@
 /**
- * The game's own routes (P7: out of server.ts): voice, sitting, the arena, moves between devices, push, the
+ * The game's own routes (out of server.ts): voice, sitting, the arena, moves between devices, push, the
  * mail, and the library of lessons.
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -87,7 +87,7 @@ export function withSitting(app: Hono, store: SittingStore, writes = new RateLim
     return c.json(await store.leave(body.pack, body.keyHash, body.until, who(c)));
   });
   app.get("/api/sit/:code", async (c) => {
-    // the code is the pack's key: never kept by a shared cache; heavy, so limited per caller (A119)
+    // the code is the pack's key: never kept by a shared cache; heavy, so limited per caller
     c.header("Cache-Control", "no-store");
     const r = await store.collect(c.req.param("code"));
     return c.json(r ? { ok: true, ...r } : { ok: false, reason: "unknown" });
@@ -119,7 +119,7 @@ export function withArena(app: Hono, store: ArenaStore, writes = new RateLimiter
       return c.json({ ok: false, reason: "invalid" }, 400);
     }
     const r = store.save(body.round, body.pet, body.team, body.device, clientIp(c));
-    // a sender past its share of the round is an answer, not an error (A144)
+    // a sender past its share of the round is an answer, not an error
     return c.json(r, r.ok || r.reason === "busy" ? 200 : 400);
   });
   app.get("/api/arena/opponent", (c) => {
@@ -188,7 +188,7 @@ export function withPush(app: Hono, pusher: Pusher, limiter = new RateLimiter(30
 
 /**
  * Reminders, when a key file (VAPID_PUBLIC / VAPID_PRIVATE / VAPID_SUBJECT) is configured; with the bot's sender
- * (TG3), a player inside Telegram can have them by message too.
+ *, a player inside Telegram can have them by message too.
  */
 export function makePusher(
   telegram?: (userId: number, text: string, lang: "en" | "zh") => Promise<{ gone: boolean }>,

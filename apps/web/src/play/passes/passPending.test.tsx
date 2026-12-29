@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-18, the season pass's side: a pass bought and not confirmed yet was told as "That didn't go through. Nothing
+ * The season pass's side: a pass bought and not confirmed yet was told as "That didn't go through. Nothing
  * changed", the same failure the founder card showed for eggs that were bought (the fork, 2 of 7 setups). It is now said
  * to be on its way, the card offers no second Buy while it is followed, and says whose pass it is once X Layer confirms
  * it.
@@ -62,7 +62,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("a season pass sent and not confirmed yet (HB8-18)", () => {
+describe("a season pass sent and not confirmed yet", () => {
   it("is said to be on its way, offers no second Buy, and says whose it is once X Layer confirms it", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({

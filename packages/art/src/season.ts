@@ -1,5 +1,5 @@
 /**
- * The season passes' pieces (plan 47 A4, BUILD-STATUS 403): for each of the four seasons an outfit set of three
+ * The season passes' pieces: for each of the four seasons an outfit set of three
  * (head, face, held) with its set title, and two home pieces. Drawn in the same format as Lingxi's own wearables
  * (wear.ts) and home decorations (@lingxi/world decor.ts), so they sit on every line, stage and adult form the same way.
  *
@@ -413,7 +413,7 @@ export const SEASON_WEARABLE: Readonly<Record<string, Wearable>> = Object.fromEn
 /** The season pieces as the map wearOverlay draws from, for a screen or a test that lends them. */
 export const seasonPieces = (): ReadonlyMap<string, Wearable> => new Map(SEASON_WEARABLES.map((w) => [w.id, w]));
 
-/* ── Growing-up keepsakes (plan 47 A5) ─────────────────────────────────────────────────────────────────────────────── */
+/* ── Growing-up keepsakes ─────────────────────────────────────────────────────────────────────────────── */
 
 const LOCK_GOLD = "#FFC83D";
 const LOCK_DEEP = "#C98A00";
@@ -471,7 +471,7 @@ export const KEEPSAKE_WEARABLES: readonly Wearable[] = [
 export const KEEPSAKE_SET = "keepsake";
 
 /**
- * A keepsake's frame for the home (plan 47 A5): the frame is drawn here; its window (`P`) holds the portrait the chain
+ * A keepsake's frame for the home: the frame is drawn here; its window (`P`) holds the portrait the chain
  * drew for that keepsake (Keepsakes.portraitOf), painted in by the game. One frame for each day, each in its colours:
  * 满月 red and gold, 百日 gold and peach, 周岁 jade.
  */

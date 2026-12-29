@@ -1,5 +1,5 @@
 /**
- * The season pass and the growing-up keepsakes on the server (plan 47, A4 and A5): the pass's home pieces placed and
+ * The season pass and the growing-up keepsakes on the server: the pass's home pieces placed and
  * shown only while held, the courtyard a visitor is shown only when the chain says the host holds that season's pass,
  * the courtyard's dress travelling with the home, the numbers page's counts, and the agent read's keepsakes. The chain
  * here is a fake; passes.fork.test.ts runs the same code against the real contracts on a fork.
@@ -51,7 +51,7 @@ const SEASON_ITEMS = {
   lantern: { "lantern-hat": 46, "firefly-blush": 47, "rabbit-lantern": 48, "lantern-string": 49, "riddle-stand": 50 },
 };
 
-describe("the season pass's home pieces (plan 47, A4)", () => {
+describe("the season pass's home pieces", () => {
   it("are the art's eight home pieces, items on X Layer like the shop's, and none of the game's own", () => {
     expect([...SEASON_HOME_PIECES].sort()).toEqual(SEASON_DECOR.map((d) => d.id).sort());
     expect([...SEASON_HOME_PIECES].sort()).toEqual([
@@ -125,7 +125,7 @@ describe("the season pass's home pieces (plan 47, A4)", () => {
   });
 });
 
-describe("the courtyard's own pieces (plan 47, A4)", () => {
+describe("the courtyard's own pieces", () => {
   const eight = FREE.slice(0, 8);
 
   it("are placed as the home's are: known pieces, each once, inside the room, at most eight whatever the room packs", () => {
@@ -171,7 +171,7 @@ describe("the courtyard's own pieces (plan 47, A4)", () => {
   });
 });
 
-describe("the courtyard's dress travels with the home (plan 47, A4)", () => {
+describe("the courtyard's dress travels with the home", () => {
   it("is set with the pieces, kept when not named, taken away with null, refused when not a season", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "yard-")), "home-decor.json");
     const s = createDecorStore(file);
@@ -230,7 +230,7 @@ function fakeHomeChain() {
   return { state, chain };
 }
 
-describe("a home's passes, read from the chain (plan 47, A4)", () => {
+describe("a home's passes, read from the chain", () => {
   it("the view names the seasons a linked wallet's pass holds, cached and kept through an outage like the pieces", async () => {
     const { state, chain } = fakeHomeChain();
     let t = 1_000;
@@ -268,7 +268,7 @@ describe("a home's passes, read from the chain (plan 47, A4)", () => {
   });
 });
 
-describe("the courtyard in a visited home (plan 47, A4)", () => {
+describe("the courtyard in a visited home", () => {
   const { state, chain } = fakeHomeChain();
   const rooms = new LiveRooms(createDecorStore(), createHomes({ chain, freshMs: 0 }));
   const http = createServer();
@@ -485,7 +485,7 @@ const EDITIONS = [
   { season: 1, price: 120_000_000_000_000_000n, sold: 2, items: [46n, 47n, 48n, 49n, 50n] },
 ];
 
-describe("reading the passes from the chain (plan 47, A4)", () => {
+describe("reading the passes from the chain", () => {
   const d = { registry: "0x103d7252eb6b2fec22b3f65a6bb605945f280e99", outfitMarketV2: MARKET } as never;
 
   it("the seasons any linked wallet holds, in season order, from one editions read and one multicall", async () => {
@@ -516,7 +516,7 @@ describe("reading the passes from the chain (plan 47, A4)", () => {
   });
 });
 
-describe("keepsakes made per day, from the contract (plan 47, A5)", () => {
+describe("keepsakes made per day, from the contract", () => {
   it("counts each day, and reads only the keepsakes made since the last count", async () => {
     const days = [30, 30, 100];
     const { pub, calls } = fakePub({ keepsakeDays: days });
@@ -532,7 +532,7 @@ describe("keepsakes made per day, from the contract (plan 47, A5)", () => {
   });
 });
 
-describe("the numbers page's passes and keepsakes (plan 47, A4 and A5)", () => {
+describe("the numbers page's passes and keepsakes", () => {
   const base = (pub: PublicClient) => ({
     pub,
     counts: () => ({ hatched: 0, children: 0, saves: 0, savedSince: 0, hatchers: 0 }),
@@ -585,7 +585,7 @@ describe("the numbers page's passes and keepsakes (plan 47, A4 and A5)", () => {
   });
 });
 
-describe("a pet's keepsakes, as agents read it (plan 47, A5)", () => {
+describe("a pet's keepsakes, as agents read it", () => {
   const app = (deployment: object, pub: PublicClient) =>
     withAgentApi(new Hono(), {
       agents: createAgentStore(undefined, () => Date.UTC(2026, 11, 5)),

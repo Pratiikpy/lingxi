@@ -1,5 +1,5 @@
 /**
- * The season pass (plan 47, A4): one pass per season of the world, bought once in OKB while that season is on and kept
+ * The season pass: one pass per season of the world, bought once in OKB while that season is on and kept
  * for good. It gives the season's five pieces (an outfit set of three and two home pieces) as item copies on the BEM
  * market, and records that the wallet holds the pass, which opens the season's courtyard. The contract counts seasons
  * from the same clock as the game (16 November 2026, 28 days each); everything the game shows about passes is read

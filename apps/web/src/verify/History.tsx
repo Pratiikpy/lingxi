@@ -1,5 +1,5 @@
 /**
- * A pet's life on chain, day by day (B5, Z1): when it hatched, every daily save with
+ * A pet's life on chain, day by day: when it hatched, every daily save with
  * the meters it recorded, every new brain, and its family. Listed by Lingxi's indexer
  * from PetRegistry's events; each row links to its transaction, so anyone can check
  * it on the explorer. The on-chain copy asks the live site's indexer for the same list.
@@ -76,7 +76,7 @@ export function PetHistory({
   // a pet's history, with the pet it was read for: another pet's never shows while this one's is read
   const [read, setRead] = useState<{ id: string; h: History | "none" } | null>(null);
   const h = read?.id === id ? read.h : null;
-  // a pet born or kept a moment ago is not indexed yet: ask again a few times while there is nothing (A31)
+  // a pet born or kept a moment ago is not indexed yet: ask again a few times while there is nothing
   useEffect(
     () =>
       askHistory(
@@ -126,7 +126,7 @@ export function PetHistory({
           )}
         </p>
       )}
-      {/* a child's parents are where it came from; whether its brain is still theirs is read from the chain (A24) */}
+      {/* a child's parents are where it came from; whether its brain is still theirs is read from the chain */}
       {lineageNow(h, brainNow) && (
         <p className="v-note v-lineage">{lineageNow(h, brainNow) === "kept" ? t.lineageKept : t.lineageChanged}</p>
       )}

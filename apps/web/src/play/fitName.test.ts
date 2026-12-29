@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R101: the pet's name in the room's header is never cut inside a word while a smaller size would hold it. On a phone
+ * the pet's name in the room's header is never cut inside a word while a smaller size would hold it. On a phone
  * "Numibo" was drawn "Numib" over "o" (R75's overflow-wrap, meant to put "Piggy Jay" on two lines, also broke one-word
  * names). The name now steps down from its own size to a floor until its longest word fits; only a word too long even
  * at the floor breaks. The steps are chosen here from a measure; the browser's own layout is checked in
@@ -42,7 +42,7 @@ describe("a name two lines cannot hold, shortened between its characters (R104)"
 });
 
 /**
- * P7: a one-word name in a phone's header box (59 px at 390) is drawn whole as small as WHOLE_MIN_PX before a word is
+ * a one-word name in a phone's header box (59 px at 390) is drawn whole as small as WHOLE_MIN_PX before a word is
  * broken. The element's text grows with its size as the pixel font's does (about 0.55 em a letter), measured from the
  * live site: nine letters fit at 11 px, eleven need less than 10.
  */
@@ -66,7 +66,7 @@ function headerName(name: string, box = 59): HTMLElement {
   return el;
 }
 
-describe("a one-word name kept whole as small as it may go before it breaks (P7)", () => {
+describe("a one-word name kept whole as small as it may go before it breaks", () => {
   it("a nine-letter name is drawn whole at 11 px, not broken at 14", () => {
     const el = headerName("Momobalon");
     fitName(el, null);

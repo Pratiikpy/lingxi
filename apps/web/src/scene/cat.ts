@@ -1,5 +1,5 @@
 /**
- * The resident cat (P7: out of RoomScene). Its lane runs behind the pet, along the hut's doorstep: it walks, sits,
+ * The resident cat (out of RoomScene). Its lane runs behind the pet, along the hut's doorstep: it walks, sits,
  * grooms and naps on its own clock (more naps at night or while the pet sleeps), and runs off when tapped. With reduced
  * motion it sits still.
  */

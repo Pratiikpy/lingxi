@@ -1,5 +1,5 @@
 /**
- * The circuit a pet takes on the handheld (plan 4.14), built from the pet as the game holds it, and the check that
+ * The circuit a pet takes on the handheld, built from the pet as the game holds it, and the check that
  * it thinks exactly as the game's own brain does before the pet may leave.
  *
  * A child's mind is composed by REF of its two halves and an owned instinct by REF of the pet's own circuit and the

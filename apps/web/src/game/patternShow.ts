@@ -1,5 +1,5 @@
 /**
- * The timing of "Follow the Pattern"'s showing (A9). A round is shown as a list of steps: the press that ended the
+ * The timing of "Follow the Pattern"'s showing. A round is shown as a list of steps: the press that ended the
  * last round goes out, the pads stay dark for a clear pause, then each pad is lit for half a step with dark between.
  * The game waits each step's time from when the step before reached the screen, so a busy or slow phone stretches the
  * showing and never cuts a light short; and the showing owns every light while it plays, so the player's last press

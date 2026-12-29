@@ -9,7 +9,7 @@ import { createClock } from "./clock";
 import { keepInTime, savedClock, serverTime } from "./clockSources";
 import { saveWrite } from "./saveRuntime";
 
-/** Bumped each time the server's time is taken, so a screen that shows what it has vouched for draws again (HB8-5). */
+/** Bumped each time the server's time is taken, so a screen that shows what it has vouched for draws again. */
 export const useClockSynced = create<{ n: number }>(() => ({ n: 0 }));
 
 export const clock = createClock({

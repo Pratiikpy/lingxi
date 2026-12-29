@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { canonicalJSON, strictParse } from "../src/tap";
 import { hiddenText, normaliseTools, toolsDigest } from "../src/tapTools";
 
-// TAP-15's vectors (CC0), copied from TapeOutProtocol/TAPs at 527477e
+// TAP-15's vectors, copied from TapeOutProtocol/TAPs at 527477e
 const dir = join(dirname(fileURLToPath(import.meta.url)), "vectors", "tap");
 const load = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 const parse = (text: string): unknown => {

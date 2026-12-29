@@ -1,5 +1,5 @@
 /**
- * TG1: sets up Lingxi's Telegram bot once its server is live: the webhook (with the secret the server checks), the
+ * sets up Lingxi's Telegram bot once its server is live: the webhook (with the secret the server checks), the
  * commands, the descriptions a stranger sees before tapping Start, and the profile picture. Every public word the bot
  * says about itself is here or in services/api/src/telegramBot.ts, so it is reviewed in one place.
  *

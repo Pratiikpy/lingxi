@@ -2,7 +2,7 @@
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -87,10 +87,10 @@ export type HealthDetail = () => Promise<Record<string, unknown>> | Record<strin
 /** Who may keep a pet on chain right now (PetRegistry.isKeeper): the relayer only tapes out for them. */
 export type KeeperCheck = (petId: string, who: `0x${string}`) => Promise<boolean>;
 
-/** A pet's brain on chain and its parents (null when it was hatched, not born), or null when there is no such pet (A75). */
+/** A pet's brain on chain and its parents (null when it was hatched, not born), or null when there is no such pet. */
 export type PetOnChainReader = (petId: string) => Promise<{ brainId: string; parents: [string, string] | null } | null>;
 
-/** Whether a pet has standing on chain (PetRegistry.isSettled): sponsored tape-outs go first to such pets (A40). */
+/** Whether a pet has standing on chain (PetRegistry.isSettled): sponsored tape-outs go first to such pets. */
 export type SettledCheck = (petId: string) => Promise<boolean>;
 
 export function createApp(
@@ -105,7 +105,7 @@ export function createApp(
   quota = new RelayQuota({ perPetPerDay: 6, perSignerPerDay: 12, perHour: 12 }),
   // with no chain to ask (tests), every pet counts as settled
   isSettled: SettledCheck = async () => true,
-  // a pet's brain and parents on chain (A75); with no chain to ask (tests), the relay's own checks only
+  // a pet's brain and parents on chain; with no chain to ask (tests), the relay's own checks only
   petOnChain?: PetOnChainReader,
 ) {
   const app = new Hono();
@@ -114,7 +114,7 @@ export function createApp(
   const origins = (process.env.LINGXI_ORIGINS ?? "http://localhost:5199,http://localhost:4173").split(",");
   // the agent API, and a pet's public log and history, are open to any origin; the rest answers only the game's pages
   // the origin headers come first, so a refusal from any guard below (too large, busy, wrong origin) reaches the game's
-  // own page as a readable answer and not as a cross-origin failure (HB2-1)
+  // own page as a readable answer and not as a cross-origin failure
   app.use(
     "/api/*",
     cors({
@@ -132,13 +132,13 @@ export function createApp(
   );
   // every write is held to its route's size before a byte of it is parsed (bodyLimits.ts)
   withBodyLimits(app);
-  // and every heavy read is limited per caller (readLimits.ts, A78)
+  // and every heavy read is limited per caller (readLimits.ts)
   withReadLimits(app);
-  // and a write is taken only from the game's own pages (originCheck.ts, R13)
+  // and a write is taken only from the game's own pages (originCheck.ts)
   withOriginCheck(app, origins);
 
   // the parts are booleans (true when on), for anyone; `detail` (balances, usage, memory, stores) is everything else
-  // worth watching, and goes only to a request made on this machine directly: the status check (A64)
+  // worth watching, and goes only to a request made on this machine directly: the status check
   app.get("/api/health", async (c) =>
     c.json({
       ok: true,
@@ -146,13 +146,13 @@ export function createApp(
       voice: client !== null,
       relay: relayer !== null,
       live: live !== null,
-      // R45: whether the server can save (no write failed in the last ten minutes, the data disk not low)
+      // whether the server can save (no write failed in the last ten minutes, the data disk not low)
       store: storeOk(),
       ...(detail && directLocal(c) ? { detail: await detail() } : {}),
     }),
   );
   app.get("/api/live/stats", (c) => c.json(live ? live.stats() : { online: 0, spaces: 0 }));
-  // the game's clock is corrected against this one, so a device clock set wrong cannot move a pet's day (P1); the
+  // the game's clock is corrected against this one, so a device clock set wrong cannot move a pet's day; the
   // on-chain copy reads X Layer's block time instead, so this answers the game's own pages only
   app.get("/api/time", (c) => c.json({ now: Date.now() }, 200, { "cache-control": "no-store" }));
 
@@ -168,7 +168,7 @@ export function createApp(
     }
     const mind = mindOf(body);
     if (!mind) return c.json({ ok: false, reason: "invalid", detail: "bad request" }, 400);
-    // every model call this lesson makes is charged to the address that asked (A53)
+    // every model call this lesson makes is charged to the address that asked
     const result = await modelCaller.run(ip, () =>
       teachInWords(client, {
         words: body.words,
@@ -218,8 +218,8 @@ export function createApp(
       }
       const gate = await checkRelayAuth(req, { isKeeper, now: () => Date.now(), nonces });
       if (!gate.ok) return c.json({ ok: false, reason: gate.reason }, refusalStatus[gate.reason] ?? 401);
-      // the slot is taken before the tape-out, so a burst cannot pass a cap; it is given back when nothing was sent (A40)
-      // as many slots as this request may send tape-outs, all at once; those it does not send come back (A75)
+      // the slot is taken before the tape-out, so a burst cannot pass a cap; it is given back when nothing was sent
+      // as many slots as this request may send tape-outs, all at once; those it does not send come back
       const slot = quota.take(
         req.petId,
         gate.signer,
@@ -251,7 +251,7 @@ export function createApp(
     "child",
     ChildRelayPayload,
     async (b, petId, r) => {
-      // only for this pet as the chain has it: a birth's first parent is its own brain, a taught child's card a child's (A75)
+      // only for this pet as the chain has it: a birth's first parent is its own brain, a taught child's card a child's
       const pet = petOnChain ? await petOnChain(petId).catch(() => undefined) : null;
       if (pet === undefined) return { ok: false, reason: "error", detail: "X Layer could not be read" };
       if (petOnChain && pet === null) return { ok: false, reason: "invalid", detail: "no such pet" };
@@ -298,7 +298,7 @@ function makeRelayer(): BrainRelayer | null {
 }
 
 // the server starts when it is the program being run: directly (node or tsx name it as the first argument), or by pm2,
-// which runs it through a wrapper of its own and names it in pm_exec_path (P3b: the built server, started by pm2, never
+// which runs it through a wrapper of its own and names it in pm_exec_path (the built server, started by pm2, never
 // listened while only the first argument was looked at). Imported by a test, it does not start.
 const self = fileURLToPath(import.meta.url);
 const samePath = (p: string | undefined) =>
@@ -317,7 +317,7 @@ if (isMain) {
   const jobs = createJobs();
   const key = loadKey();
   // teaching and voices share one daily token budget, kept on disk so a restart does not reset it (tokenBudget.ts)
-  // each address may spend a twentieth of the day (A53), so no one address can leave everyone's teaching resting
+  // each address may spend a twentieth of the day, so no one address can leave everyone's teaching resting
   const modelPerDay = Number(process.env.LINGXI_MODEL_TOKENS_PER_DAY ?? 2_000_000);
   const modelBudget = createTokenBudget({
     perDay: modelPerDay,
@@ -330,7 +330,7 @@ if (isMain) {
   const rpcMain = process.env.LINGXI_RPC ?? "https://rpc.xlayer.tech";
   const { chainCtx, visitorPub } = readChain({ rpcMain });
   // made after the record is read: it tapes out on the deployment's processor. A relayer that cannot start (its store
-  // unreadable) takes only relaying down, never the whole server (A139)
+  // unreadable) takes only relaying down, never the whole server
   let relayer: BrainRelayer | null = null;
   try {
     relayer = makeRelayer();
@@ -346,9 +346,9 @@ if (isMain) {
   // what /api/health reports beyond its switches; chain reads are cached so a busy health check costs nothing
   const watch: { indexed?: () => number; head?: () => Promise<bigint>; packets?: () => number } = {};
   const dataDir = resolve(dirname(fileURLToPath(import.meta.url)), "../data");
-  // P8: the game's own uncaught errors, reported by players' browsers; each also goes to this server's log
+  // the game's own uncaught errors, reported by players' browsers; each also goes to this server's log
   const errors = createErrorLog({ log: (line) => process.stderr.write(line) });
-  // R45: the disk that holds the stores is watched, so a disk running full is said before a write fails
+  // the disk that holds the stores is watched, so a disk running full is said before a write fails
   watchDisk(dataDir);
   const { detail } = healthDetail({ jobs, client, modelBudget, relayer, watch, dataDir, errors });
   const { isKeeper, isSettled, quota, petOnChain } = relayChecks({ chainCtx, dataDir });
@@ -368,18 +368,18 @@ if (isMain) {
   const { sponsorOn } = mountSponsor({ chainCtx, relayer, dataDir, app });
   const { seasons, prove } = createSeasons({ chainCtx, visitorPub, dataDir, isKeeper });
   withSeason(app, seasons, undefined, undefined, prove);
-  // plan 41 row V: the village pet's week, and its close when the village signer is set up
+  // the village pet's week, and its close when the village signer is set up
   const village = mountVillage({ app, jobs, chainCtx, dataDir, isKeeper, rpc: rpcMain });
   mountOpenApis({ jobs, rpcMain, chainCtx, visitorPub, dataDir, app, seasons, village: village.store });
-  // plan 41 row M: FabX's PoD claims, for the miner's lamp
+  // FabX's PoD claims, for the miner's lamp
   mountLamp({ app, jobs, dataDir, rpc: rpcMain });
   startKeepsakes({ jobs, chainCtx, relayer, seasons });
 
-  // plan 47, A3: the founder eggs' index and wall, answered (empty) before the contract is deployed
+  // the founder eggs' index and wall, answered (empty) before the contract is deployed
   const founders = startFounders({ jobs, chainCtx, visitorPub, dataDir });
   withFounders(app, founders.reads);
   startRegistryJobs({ jobs, chainCtx, visitorPub, relayer, watch, dataDir, app, sponsorOn, founders });
-  // TG1/TG3: the Telegram bot, when its token file is configured: its webhook, and reminders by message
+  // the Telegram bot, when its token file is configured: its webhook, and reminders by message
   const botToken = readBotToken(process.env.LINGXI_TELEGRAM_BOT_FILE);
   const bot = botToken ? { token: botToken, call: botApi(botToken) } : null;
   const pusher = makePusher(
@@ -390,7 +390,7 @@ if (isMain) {
     jobs.every("reminders", 60_000, () => pusher.tick(Date.now()));
   }
   if (bot) withTelegram(app, bot, pusher);
-  // the site: the live release of a releases folder (A10), or one folder as it is
+  // the site: the live release of a releases folder, or one folder as it is
   if (process.env.LINGXI_SITE) withSite(app, releaseSource(process.env.LINGXI_SITE));
   else if (process.env.LINGXI_STATIC) withSite(app, process.env.LINGXI_STATIC);
   // loopback only: the world reaches it through the Cloudflare tunnel, so no one can send a request around it with a
@@ -399,7 +399,7 @@ if (isMain) {
   const server = serve({ fetch: app.fetch, port, hostname });
   // the tunnel keeps idle connections 90 s; the server must keep them longer, or a reused one is reset (a 502)
   outwaitTheTunnel(server as import("node:http").Server);
-  // R17: each start is written down, so the report can say which had no release or watchdog action before it
+  // each start is written down, so the report can say which had no release or watchdog action before it
   if (LEDGER_FILE) noteRestart(LEDGER_FILE, "server", "start");
   attachLive(server, live, origins);
   process.stdout.write(

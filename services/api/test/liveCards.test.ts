@@ -1,5 +1,5 @@
 /**
- * P10: a connection remembers which card version it was sent of each pet it asked about (A61), so an unchanged card is
+ * a connection remembers which card version it was sent of each pet it asked about, so an unchanged card is
  * answered short. That record had no bound: one entry for every pet a connection ever asked about or was answered by,
  * kept for as long as it stays connected, so a long-lived connection in a room whose pets come and go grew without end.
  * It now keeps the most recent `cardsKept` pets; asked again about one it let go, it is sent the card whole, as a
@@ -55,7 +55,7 @@ function ask(asker: FakeSocket, who: string): "whole" | "unchanged" | "none" {
   return !got ? "none" : got.unchanged === true ? "unchanged" : "whole";
 }
 
-describe("a connection remembers the cards of a bounded number of pets (P10)", () => {
+describe("a connection remembers the cards of a bounded number of pets", () => {
   it("keeps a bound under a full room's worth of cards, and above it", () => {
     expect(CARDS_KEPT).toBeGreaterThanOrEqual(2 * CAPACITY);
     expect(CARDS_KEPT).toBeLessThanOrEqual(256);

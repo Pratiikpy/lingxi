@@ -1,5 +1,5 @@
 /**
- * R13: a write is taken only from the game's own pages. A page on another site can post to this server from a
+ * a write is taken only from the game's own pages. A page on another site can post to this server from a
  * visitor's browser without asking first (a "simple" request: text/plain, no-cors), and the write routes took it: the
  * visitor's address then spent that visitor's limits and filled our stores with what the other site chose. A browser
  * names the page a cross-site write comes from (the Origin header), so a write from a page that is not ours is refused.
@@ -23,7 +23,7 @@ function app() {
 const post = (path: string, headers: Record<string, string>) =>
   app().request(`http://server.internal${path}`, { method: "POST", headers, body: "{}" });
 
-describe("writes are taken only from the game's own pages (R13)", () => {
+describe("writes are taken only from the game's own pages", () => {
   it("a write from another site's page is refused, whatever its content type", async () => {
     for (const type of ["text/plain", "application/json"]) {
       const r = await post("/api/errors", { origin: "https://evil.example", "content-type": type });

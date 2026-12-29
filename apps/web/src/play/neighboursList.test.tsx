@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R71: the Pet sheet's list of neighbours. The Builders' Lane pets showed placeholders ("13" for Behemoth, "◆" for the
+ * the Pet sheet's list of neighbours. The Builders' Lane pets showed placeholders ("13" for Behemoth, "◆" for the
  * rest) beside the residents' portraits, and every one of the fourteen carried the step-waiting star on day 1: each
  * friendship's first step is open from the start, most of them with someone in a room the player has never been to.
  * The lane pets are drawn as themselves, and the star stands only where a step waits with a neighbour the player has
@@ -38,7 +38,7 @@ async function list() {
   return { view, row, useBuilders, useBadges };
 }
 
-describe("the neighbours list (R71)", () => {
+describe("the neighbours list", () => {
   it("draws every Builders' Lane pet as itself, never a placeholder", async () => {
     const { view } = await list();
     const lane = Array.from(document.querySelectorAll(".nb-list .nb-lane-face"));

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * CI-1: code is fetched ahead of the moment it runs (modulepreload fetches and parses, never runs): the room a first pet
+ * Code is fetched ahead of the moment it runs (modulepreload fetches and parses, never runs): the room a first pet
  * hatches into, with the home's pictures, and the rest of the game; the build lists each group in play.html.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -20,7 +20,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("code fetched ahead of the moment it runs (CI-1)", () => {
+describe("code fetched ahead of the moment it runs", () => {
   it("fetches each file of a group once, as a modulepreload, beside those the page already preloads", () => {
     page(
       JSON.stringify({ code: ["assets/RoomScene-a.js", "assets/shared-b.js", "assets/RoomScene-a.js"], pictures: [] }),

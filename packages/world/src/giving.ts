@@ -1,6 +1,5 @@
 /**
- * Giving things to the residents (plan 4.1). A gift leaves the bag for good, like the source's "Give" button that
- * burns items (note A §1.3, ITEM_BURN); quests ask for it by item, by resident, or both.
+ * Giving things to the residents. A gift leaves the bag for good; quests ask for it by item, by resident, or both.
  */
 
 import { CHARACTERS } from "./characters";

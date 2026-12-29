@@ -1,5 +1,5 @@
 /**
- * A38: season standings, fought out off the request thread. Every pet in a week's season fights every other from
+ * season standings, fought out off the request thread. Every pet in a week's season fights every other from
  * both sides; a full season of the largest honest pets takes about 4.3 s to fight (measured 2026-11-19), and on the
  * request thread that stalled every visitor while it ran. Here each set of entries is fought once, in a worker thread
  * with a time budget, and the result is kept on disk, so a restart does not fight it again. Until a set's standings

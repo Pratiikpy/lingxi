@@ -1,5 +1,5 @@
 /**
- * P3: what a page loads before it runs, as the speed budget counts it: the scripts it names and every script they import
+ * what a page loads before it runs, as the speed budget counts it: the scripts it names and every script they import
  * statically, its module preloads, stylesheets and preloaded fonts, each counted once and gzip-compressed; not what loads
  * later (a dynamic import), and not what another host serves.
  */
@@ -21,7 +21,7 @@ function site(files: Record<string, string>): string {
 
 const gz = (s: string) => gzipSync(Buffer.from(s), { level: 6 }).length;
 
-describe("what a page loads before it runs (P3)", () => {
+describe("what a page loads before it runs", () => {
   const files = {
     "index.html": `<html><head><script type="module" crossorigin src="./assets/main.js"></script><link rel="modulepreload" crossorigin href="./assets/pre.js"><link rel="stylesheet" href="./assets/a.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/f.woff2"><script src="https://telegram.org/x.js"></script></head><body></body></html>`,
     "assets/main.js": `import{a}from"./shared.js";import"./side.js";const later=()=>import("./later.js");export{a};`,
@@ -62,7 +62,7 @@ describe("what a page loads before it runs (P3)", () => {
   });
 });
 
-describe("what the service worker keeps for the game offline (R61)", () => {
+describe("what the service worker keeps for the game offline", () => {
   const list = (files: string[]) =>
     `/*\n * worker\n */\nconst PRECACHE = ${JSON.stringify({ version: "v1", files })};\nconst KEEP = 1;`;
 

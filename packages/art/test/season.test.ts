@@ -36,7 +36,7 @@ describe("season pass wearables", () => {
     expect(SEASON_SETS["lantern-bearer"]?.title).toEqual({ en: "Lantern bearer", zh: "提灯人" });
     expect(SEASON_SETS["harvest-hand"]?.title).toEqual({ en: "Harvest hand", zh: "丰收人" });
     expect(SEASON_SETS["snow-walker"]?.title).toEqual({ en: "Snow walker", zh: "踏雪人" });
-    // plan 47 A4's pieces, by their Chinese names
+    // the season's pieces, by their Chinese names
     const zh = (set: string) => SEASON_WEARABLES.filter((w) => w.set === set).map((w) => w.name.zh);
     expect(zh("harvest-hand")).toEqual(["草帽", "麦穗", "苹果篮"]);
     expect(zh("snow-walker")).toEqual(["耳罩", "红鼻头", "冰糖葫芦"]);
@@ -143,7 +143,7 @@ describe("season pass home pieces", () => {
   });
 });
 
-describe("the growing-up keepsakes' art (plan 47 A5)", () => {
+describe("the growing-up keepsakes' art", () => {
   it("the 长命锁 hangs below the mouth on every line, stage and adult form, inside the picture", () => {
     const pieces = new Map(KEEPSAKE_WEARABLES.map((w) => [w.id, w]));
     const lock = KEEPSAKE_WEARABLES[0]!;

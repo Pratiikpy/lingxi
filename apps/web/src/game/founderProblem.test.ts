@@ -1,4 +1,4 @@
-/** Plan 47 A3: what a founder screen says went wrong, read from the contract's own refusal or from the wallet. */
+/** What a founder screen says went wrong, read from the contract's own refusal or from the wallet. */
 import { describe, expect, it } from "vitest";
 import { encodeErrorResult } from "viem";
 import { founderEggsAbi } from "@lingxi/chain";

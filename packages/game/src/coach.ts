@@ -53,7 +53,7 @@ export const FIGHT_LESSONS: readonly FightLesson[] = [
 ];
 
 /**
- * Practice spars the coach fights for each lesson. G2: 24 picked the luckiest of ten lessons often enough that a
+ * Practice spars the coach fights for each lesson. 24 picked the luckiest of ten lessons often enough that a
  * suggestion could lose more fights on fresh seeds than the pet did before; 96, with a clear margin, does not.
  */
 export const PRACTICE_SEEDS = 96;
@@ -77,7 +77,7 @@ const FIXES: Record<string, CoachKey> = {
 export interface CoachNote {
   key: CoachKey;
   lesson?: FightLesson;
-  /** when the mind is full: the lesson (its index in the pet's lessons) to swap out for `lesson` (B2) */
+  /** when the mind is full: the lesson (its index in the pet's lessons) to swap out for `lesson` */
   replace?: number;
   /** wins out of PRACTICE_SEEDS before and after the suggested lesson */
   before: number;
@@ -109,7 +109,7 @@ export function fighterOfMind(
   };
 }
 
-/** What a pet's Spar skills bring to a fight (plan 4.4), or nothing for a pet without them, so its fights are unchanged. */
+/** What a pet's Spar skills bring to a fight, or nothing for a pet without them, so its fights are unchanged. */
 export function fighterMods(growth: Growth | undefined): FighterMods | undefined {
   const m = sparMods(growth);
   const { winCoins: _w, lossCoins: _l, ...fight } = m;
@@ -117,7 +117,7 @@ export function fighterMods(growth: Growth | undefined): FighterMods | undefined
 }
 
 /** The fighter for a sparring partner: its program, or both halves of a friend's child. */
-/** A partner as a fighter, with its brain for the fight's version (B3b). */
+/** A partner as a fighter, with its brain for the fight's version. */
 export function fighterOfPartner(
   p: {
     name: { en: string };
@@ -155,7 +155,7 @@ export function fighterFrom(
   };
 }
 
-/** Practice spars in the version the fight was fought in, so the advice holds for the fight it is about (B3). */
+/** Practice spars in the version the fight was fought in, so the advice holds for the fight it is about. */
 function winsAgainst(me: Fighter, them: Fighter, base: number, version: SparVersion = CURRENT_SPAR): number {
   let w = 0;
   for (let i = 0; i < PRACTICE_SEEDS; i++) if (fight(version, me, them, base + i * 7919).winner === 0) w++;
@@ -228,7 +228,7 @@ export function coach(input: {
   if (best)
     return { key: FIXES[best.lesson.id] ?? diagnose(result, side), lesson: best.lesson, before, after: best.wins };
   // nothing it has room for helps (or it has no room): try each lesson it holds swapped for each fight lesson, the new one
-  // on top as a swap teaches it (B2), so the coach never says nothing helps when a swap would
+  // on top as a swap teaches it, so the coach never says nothing helps when a swap would
   let swap: { lesson: FightLesson; replace: number; wins: number } | null = null;
   for (let i = 0; i < lessons.length; i++) {
     const rest = lessons.filter((_, k) => k !== i);

@@ -14,7 +14,7 @@ type Lang = "en" | "zh";
 const DressedStrip = lazy(() => import("./LandingScenes").then((m) => ({ default: m.DressedStrip })));
 
 /**
- * P3: a demo's place, held at its size, mounting the demo only once it comes within 200 px of view (or at once
+ * a demo's place, held at its size, mounting the demo only once it comes within 200 px of view (or at once
  * without IntersectionObserver), so the first screen loads none of the game and nothing below moves when it arrives.
  */
 export function Near({
@@ -190,7 +190,7 @@ export function LandingFoot({ lang }: { lang: Lang }) {
         [c.proofPage, "verify.html#1"],
         [c.numbers, "numbers.html"],
         [c.tree, "tree.html"],
-        // anyone can read what runs, on chain and in the repo (A60)
+        // anyone can read what runs, on chain and in the repo
         [c.contracts, "verify.html#contracts"],
       ],
     ],

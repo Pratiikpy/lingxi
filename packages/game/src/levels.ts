@@ -1,5 +1,5 @@
 /**
- * Levels and skills on the pet (plan 4.4): the moves the owner makes. The rules themselves are in skills.ts; here
+ * Levels and skills on the pet: the moves the owner makes. The rules themselves are in skills.ts; here
  * they are applied to a pet, with its log segments kept right when a skill changes what its circuit holds.
  */
 

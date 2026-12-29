@@ -1,5 +1,5 @@
 /**
- * What an error says, whatever was thrown (A21). A wallet may reject with a bare string ("User denied account access")
+ * What an error says, whatever was thrown. A wallet may reject with a bare string ("User denied account access")
  * or with nothing at all, and reading `(e as Error).message` of those throws inside the catch: the chain panel was left
  * on "connecting" with every button disabled. Every catch in the game reads its error through these, which never throw.
  */

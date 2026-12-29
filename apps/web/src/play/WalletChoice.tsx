@@ -1,5 +1,5 @@
 /**
- * HB7-8 (W12): the question asked once when a browser holds two or more wallets: which one Lingxi should use. Each is
+ * the question asked once when a browser holds two or more wallets: which one Lingxi should use. Each is
  * named and shown by the icon it announced (EIP-6963); the answer is kept on this device (game/wallets.ts).
  */
 import { useLang } from "../i18n";

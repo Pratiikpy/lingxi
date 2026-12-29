@@ -1,5 +1,5 @@
 /**
- * A42: a red packet's link key is kept before its money is sent. A player fills a packet, and the page closes after
+ * a red packet's link key is kept before its money is sent. A player fills a packet, and the page closes after
  * the wallet sent it but before the node told of its receipt (the receipt is held for the first visit only). On the
  * next visit the game finds the packet on X Layer by what it kept, lists it under the packets sent, and offers its
  * link again; the link carries the key the packet on chain was made with.

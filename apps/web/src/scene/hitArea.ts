@@ -1,5 +1,5 @@
 /**
- * A25: a sprite in the room answers a tap only on its drawn pixels. Pixi tests a sprite's whole rectangle by default,
+ * a sprite in the room answers a tap only on its drawn pixels. Pixi tests a sprite's whole rectangle by default,
  * transparent margin included, and the player's pet is drawn over visitors, so a tap on a friend standing close beside
  * it patted the pet instead. With this hit area a tap on a transparent margin passes to whatever is drawn behind.
  * Which pixels are drawn is read once from each texture's own canvas and kept; one room pixel of allowance is given

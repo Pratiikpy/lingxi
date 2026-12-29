@@ -1,5 +1,5 @@
 /**
- * A lesson proposed to the pet (P7: out of Teach.tsx): what it would do, what it costs, and whether the pet
+ * A lesson proposed to the pet (out of Teach.tsx): what it would do, what it costs, and whether the pet
  * takes it.
  */
 /**
@@ -50,12 +50,12 @@ export function Proposal({
   const [share, setShare] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const said = useId();
-  // R60: the card answers the tap that made it where the player can see it (Pet School's levels are a screen and a
+  // the card answers the tap that made it where the player can see it (Pet School's levels are a screen and a
   // half above it), and takes the focus, since the level or the form that asked for it is disabled or gone now
   useEffect(() => {
     if (card.current) bringIntoView(card.current);
   }, []);
-  // G7: a lesson too big for the taught budget is taught as a swap too, forgetting one that makes room
+  // a lesson too big for the taught budget is taught as a swap too, forgetting one that makes room
   const stage = stageOf(pet, now());
   const fitCheck = useMemo(() => {
     try {
@@ -67,7 +67,7 @@ export function Proposal({
   }, [pet, rule, stage]);
   const tooBig = !fitCheck.fits;
   const swap = full || tooBig;
-  // a full pet forgets the lesson the player picks, the newest unless they choose another (B2); when the lesson is too
+  // a full pet forgets the lesson the player picks, the newest unless they choose another; when the lesson is too
   // big, the first one whose place makes room
   const [drop, setDrop] = useState(() => (tooBig ? (fitCheck.makers[0] ?? 0) : 0));
   const onTopTraps = trapsAfter(specOf(pet), [rule, ...pet.lessons]);
@@ -75,7 +75,7 @@ export function Proposal({
     onTopTraps.length > 0 && pet.lessons.length > 0 && trapsAfter(specOf(pet), [...pet.lessons, rule]).length === 0;
   const confirm = (at: "top" | "bottom" = "top") => {
     // Try it follows a lesson taught: a badge the teaching earns waits for it from this moment, not from Try it's first
-    // paint, or it shows over Try it for a frame and leaves (B5); Try it clears the hold when it is answered
+    // paint, or it shows over Try it for a frame and leaves; Try it clears the hold when it is answered
     useTrial.setState({ offering: true });
     const r = swap ? swapLesson(drop, rule) : learn(rule, at);
     if (!r.ok) useTrial.setState({ offering: false });

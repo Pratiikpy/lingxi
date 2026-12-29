@@ -1,5 +1,5 @@
 /**
- * Who opened each red packet (A1). The contract keeps no list of claims, only its events, and X Layer's public nodes
+ * Who opened each red packet. The contract keeps no list of claims, only its events, and X Layer's public nodes
  * answer log queries over at most 100 blocks, while a packet lives for days. So the server walks forward in windows
  * from the contract's deploy block, keeps its place in a file, and serves each packet's claims. Every claim it lists
  * is an on-chain event anyone can re-read: each carries its transaction.

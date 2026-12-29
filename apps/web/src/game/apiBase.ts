@@ -1,5 +1,5 @@
 /**
- * The game's server address and its live rooms' address, read in one place (R3). The web build names its server (VITE_API_URL); the on-chain copy
+ * The game's server address and its live rooms' address, read in one place. The web build names its server (VITE_API_URL); the on-chain copy
  * on DeWEB is built with it empty and has no server; a page on localhost with no address talks to the local server.
  * Every module takes its server address from here; a guard (scripts/apiBase.test.mts) fails on any other reader.
  */

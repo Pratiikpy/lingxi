@@ -1,5 +1,5 @@
 /**
- * A25: a tap reaches the pet it lands on. A friend standing close beside the player's pet (lanes 42 and 86, inside the
+ * a tap reaches the pet it lands on. A friend standing close beside the player's pet (lanes 42 and 86, inside the
  * pet's picture but outside its body) opens its card when tapped, and the player's pet is not patted by that tap; a tap
  * on the pet's own body still pats it.
  */
@@ -9,7 +9,7 @@ import { careCount, expect, hatch, patPet, test } from "../fixtures";
 import { RoomSocket, keyedId, stored } from "../helpers/browser";
 import { spotFor, tapVisitor } from "../helpers/room";
 
-/** A28: the visitor card and every control in it lie inside the room, and every button's text reads at 4.5:1 or more. */
+/** the visitor card and every control in it lie inside the room, and every button's text reads at 4.5:1 or more. */
 async function cardFitsAndReads(page: Page): Promise<void> {
   const r = await page.evaluate(() => {
     const room = document.querySelector(".stage")!.getBoundingClientRect();
@@ -81,7 +81,7 @@ for (const look of [
       }
       await expect(card, `the friend at lane ${lane} is picked (last tap ${last})`).toBeVisible();
       await expect(card.locator("b")).toHaveText(`Lane${lane}`);
-      // CI-2: the pet's quest call steps aside while the card is open; it lay over the card's close button
+      // The pet's quest call steps aside while the card is open; it lay over the card's close button
       await expect(page.locator(".pet-quest"), "the pet's call is not over the open card").toBeHidden();
       await cardFitsAndReads(page);
       expect(await careCount(page, "pet"), `tapping the friend at lane ${lane} does not pat the pet`).toBe(pats);

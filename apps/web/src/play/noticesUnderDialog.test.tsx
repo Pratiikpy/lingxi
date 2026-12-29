@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * R40: while a dialog lies over the room (a quest's lines, a gift, a proposal) its dim leaves only the dialog to look
- * at. The room's news waits for it, as the pet's passing words already do (R36): a new badge and a quest's toast drawn
+ * while a dialog lies over the room (a quest's lines, a gift, a proposal) its dim leaves only the dialog to look
+ * at. The room's news waits for it, as the pet's passing words already do: a new badge and a quest's toast drawn
  * near white were the lightest things under the dim. Each waits whole, so its few seconds on screen begin once the
  * dialog has closed, and a screen reader hears it then.
  */
@@ -55,7 +55,7 @@ async function room(lang: "en" | "zh" = "en") {
   };
 }
 
-describe("the room's news under a dialog (R40)", () => {
+describe("the room's news under a dialog", () => {
   it("a badge earned while a dialog is open waits for it, then has its full time", async () => {
     const r = await room();
     const { useBadges } = await import("../game/badges");

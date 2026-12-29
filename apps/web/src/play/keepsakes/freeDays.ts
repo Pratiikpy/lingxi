@@ -1,5 +1,5 @@
 /**
- * The free part of a pet's growing-up days (plan 47 A5) as the Pet page says it: each day's party at home by the pet's
+ * The free part of a pet's growing-up days as the Pet page says it: each day's party at home by the pet's
  * own age on this device. Shared by the free row (every build) and the row with the keepsakes (where deployed).
  */
 import type { Milestone } from "@lingxi/world";

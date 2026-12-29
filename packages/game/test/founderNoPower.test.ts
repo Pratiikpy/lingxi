@@ -1,5 +1,5 @@
 /**
- * Plan 47 A3, done check 4: a founder and an ordinary pet with the same history think, fight, grow, earn and find
+ * A founder and an ordinary pet with the same history think, fight, grow, earn and find
  * identically. Founder status lives only in FounderEggs on X Layer and in the chain record the browser keeps (where
  * only the drawing reads it); here a founder number is carried on the pet itself, as a leak of it would be, and every
  * rule of the game is run on both pets over many seeds and histories: the evaluator (a day's beats and care), a spar,
@@ -41,7 +41,7 @@ const CARES = [
   { kind: "pet" },
 ] as const;
 
-describe("a founder number gives no power (plan 47 A3, done check 4)", () => {
+describe("a founder number gives no power (done check 4)", () => {
   for (let seed = 1; seed <= 12; seed++) {
     const rnd = xorshift(seed * 7919);
     const line = LINES[seed % 3]!;

@@ -1,6 +1,5 @@
 /**
- * Journey 32, founder eggs with a real wallet (BUILD-STATUS 402, done checks 1, 2, 7 and 9; QA_MASTER_GUIDE Parts 7
- * and 10). FounderEggs and FounderLook are deployed on the suite's fork with the sale open (helpers/founders.ts), and the
+ * Journey 32, founder eggs with a real wallet. FounderEggs and FounderLook are deployed on the suite's fork with the sale open (helpers/founders.ts), and the
  * game is served twice without a built-in key, as a player gets it (two origins, two devices' saves, one Rabby).
  *
  * As a player, with Rabby (a throwaway key, test account 5, funded only on the fork):
@@ -297,7 +296,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       });
       const page = await ctx.newPage();
       const pic = async (l: L, what: string, full = false) => {
-        // a whole page is pictured with every section laid out, as a reader scrolling to it sees it (play.ts, H12)
+        // a whole page is pictured with every section laid out, as a reader scrolling to it sees it (play.ts)
         const lay = full ? await page.addStyleTag({ content: "*{content-visibility:visible !important}" }) : null;
         await page.screenshot({ path: join(dir, `${s.size}-${l.scheme}-${l.lang}-${what}.png`), fullPage: full });
         if (lay) await lay.evaluate((el) => (el as Element).remove());
@@ -378,7 +377,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
         for (const l of [...looks.slice(1), looks[0]]) {
           await toHome(l);
           await sheet(page, "me");
-          // after a reload the game asks to check the wallet again before offering its egg (F4)
+          // after a reload the game asks to check the wallet again before offering its egg
           await page.locator(".founder-row, .founder-check").first().waitFor({ timeout: 60_000 });
           const recheck = page.locator(".founder-check .link");
           if (await recheck.isVisible().catch(() => false)) await recheck.click();
@@ -411,7 +410,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
       const want = s.way === "hatch" ? 1 : 2;
       const t0 = Date.now();
       // the wall is a heavy read limited to 30 a minute for each caller (readLimits.ts), and the pages call from this
-      // same machine: it is asked every 5 s, and the minute is let pass before the pages read it (as helpers/plan47.ts)
+      // same machine: it is asked every 5 s, and the minute is let pass before the pages read it (as helpers/saleFork.ts)
       await waitFor(
         `the wall to list ${want} founder(s)`,
         async () => {
@@ -646,7 +645,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
           }
           await readAlerts(popup);
           // Rabby estimates X Layer gas on its own server against mainnet, where these contracts do not exist (they
-          // are on the fork only): it proposes a plain transfer's limit, which runs out of gas (H12). The player's own
+          // are on the fork only): it proposes a plain transfer's limit, which runs out of gas. The player's own
           // way round it: Advanced Settings, a gas limit, Confirm; the limit is read back from the chain afterwards
           if (first && want.fn !== "registry") await setGasLimit(popup, `${label}-popup-${n}`);
           for (let i = 0; i < 3 && !popup.isClosed(); i++) await pressMain(popup, 15);
@@ -936,7 +935,7 @@ test.describe("journey 32: founder eggs with a real wallet", () => {
         });
         await done();
         await shot(page2, "31-crowned");
-        // plan 47 B1 (T15): the Pet sheet closed by its own button and opened again on the founder's row
+        // the Pet sheet closed by its own button and opened again on the founder's row
         const sheetMoment = await record(page2, "pet-sheet-close-open", EMBER);
         await page2.locator(".sheet .shead .round-btn").last().click();
         await page2.locator(".founder-row").first().waitFor({ state: "detached", timeout: 30_000 });

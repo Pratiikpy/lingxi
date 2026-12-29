@@ -1,4 +1,4 @@
-/** Holder cosmetics (PRD X2): connect a wallet, see what it holds, and the cosmetic things that unlocks. */
+/** Holder cosmetics: connect a wallet, see what it holds, and the cosmetic things that unlocks. */
 
 import { useState } from "react";
 import type { Pet } from "@lingxi/game";

@@ -1,5 +1,5 @@
 /**
- * The note on every page names everything the game reads from Lingxi's server (A95). Every server route the web client
+ * The note on every page names everything the game reads from Lingxi's server. Every server route the web client
  * calls is read from its source, and each must be named in the note's server list, in English and in Chinese, by the
  * words this table gives it; a route the game starts to read that the note does not name fails.
  */
@@ -68,7 +68,7 @@ function routes(): Set<string> {
   return found;
 }
 
-describe("the note names everything the game reads from the server (A95)", () => {
+describe("the note names everything the game reads from the server", () => {
   it("every route the client calls has a name in the note, in both languages", () => {
     const note = readFileSync(join(web, "OnChainNote.tsx"), "utf8");
     const called = routes();

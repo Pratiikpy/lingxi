@@ -1,5 +1,5 @@
 /**
- * A pet's brain as Verilog (PRD F9), from the same netlist that is taped out:
+ * A pet's brain as Verilog, from the same netlist that is taped out:
  * one NAND per gate, one register per memory latch. Two modules:
  *
  *   <name>_step  combinational: the 16 input pins and the memory in, the 8

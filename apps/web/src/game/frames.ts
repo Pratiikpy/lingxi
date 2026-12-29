@@ -1,5 +1,5 @@
 /**
- * The portraits in the keepsakes' frames (plan 47 A5): for each day's frame, the keepsake it shows and the picture the
+ * The portraits in the keepsakes' frames: for each day's frame, the keepsake it shows and the picture the
  * chain drew of it (Keepsakes.portraitOf, an SVG document), turned into an image the room can draw. A friend's home
  * names each frame's keepsake (the server shows a frame only when the chain vouches for it), and its portraits are
  * kept by token id. Kept apart from keepsakes.ts so the room's scene can read it without loading the chain code.

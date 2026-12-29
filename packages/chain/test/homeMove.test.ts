@@ -1,5 +1,5 @@
 /**
- * P7, check 4: moving a circuit into a home asks X Layer who holds it. A circuit that does not exist has no holder,
+ * Moving a circuit into a home asks X Layer who holds it. A circuit that does not exist has no holder,
  * which is "not yours to move"; a moment when X Layer cannot be read is not that answer, and must not be said as it.
  */
 import { describe, expect, it } from "vitest";
@@ -32,7 +32,7 @@ const reverted = () =>
     functionName: "ownerOf",
   });
 
-describe("moving a circuit into a home asks who holds it (P7)", () => {
+describe("moving a circuit into a home asks who holds it", () => {
   it("a circuit that does not exist has no holder: not yours to move", async () => {
     await expect(moveIntoHome(failing(reverted()), wallet, processor, 7n, home)).rejects.toMatchObject({
       code: "notHolder",

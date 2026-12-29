@@ -1,4 +1,4 @@
-/** Plan 47 A4: every season's courtyard is painted, and the screens find its three pictures. */
+/** Every season's courtyard is painted, and the screens find its three pictures. */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

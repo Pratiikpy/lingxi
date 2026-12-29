@@ -1,5 +1,5 @@
 /**
- * Row T, the circuit toy (BUILD-STATUS 398): which brain on X Layer the toy may honestly compare a pet with, and the one
+ * Row T, the circuit toy: which brain on X Layer the toy may honestly compare a pet with, and the one
  * read that asks it.
  *
  * - A pet kept on X Layer whose saved brain is its brain now: PetRegistry.replayStep (the same call the proof page and a
@@ -17,7 +17,7 @@ import { mindKey } from "./chainRecords";
 
 export type ToyTarget =
   | { kind: "starter"; line: Pet["line"]; circuitId: bigint }
-  /** any taped-out brain read through the processor's step, named for the reader (the village pet's week, row V) */
+  /** any taped-out brain read through the processor's step, named for the reader (the village pet's week) */
   | { kind: "circuit"; circuitId: bigint; name: { en: string; zh: string } }
   | { kind: "pet"; petId: bigint }
   | { kind: "stale"; petId: bigint }

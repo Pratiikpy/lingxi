@@ -1,5 +1,5 @@
 /**
- * Arcs 2 to 5 (36-QUEST-LINE.md §3): Wick the lantern keeper, Praline at the Corner Shop, Yonder the wayfinder and
+ * Arcs 2 to 5: Wick the lantern keeper, Praline at the Corner Shop, Yonder the wayfinder and
  * Bolt the tinker. Each resident's arc opens the first time you walk into their room. Changes from the outline,
  * because the mechanic belongs to a later package, are noted beside the quest.
  */
@@ -64,7 +64,7 @@ export const ARC_2_TO_5: QuestDef[] = [
         "真好。再给你一颗松果和一朵红宝石蘑菇：灯笼剩下要用的都在这儿了。",
       ),
     ],
-    // the outline asked for a glass jar; since finds follow rarity tiers (plan 4.5) a jar takes most of a day to turn up, so it is an old bottle
+    // the outline asked for a glass jar; since finds follow rarity tiers a jar takes most of a day to turn up, so it is an old bottle
     objectives: [
       obj(from("FIND", 1003, 1), "Find an old bottle", "找到一个旧瓶子"),
       obj(from("FIND", 1001, 1), "Find a stick", "找到一根小棍"),
@@ -560,7 +560,7 @@ export const ARC_2_TO_5: QuestDef[] = [
         "三样都齐了。再给你这些：我好多年前挖到的发光根，还有视觉之火花。仪器两样都要。",
       ),
     ],
-    // a glow root drops in one room at 0.2% (rarity tiers, plan 4.5): Bolt gives it rather than sending you to dig for weeks
+    // a glow root drops in one room at 0.2% (rarity tiers): Bolt gives it rather than sending you to dig for weeks
     objectives: [
       obj(from("FIND", 1017, 1), "Find a green pipe", "找到一根绿管子"),
       obj(from("FIND", 1005, 1), "Find some scrap", "找到一些废铁"),

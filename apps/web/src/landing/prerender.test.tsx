@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * R53: the landing as the build draws it marks the visitor's time of day before its code arrives. The build cannot know
+ * the landing as the build draws it marks the visitor's time of day before its code arrives. The build cannot know
  * the hour, so the page it drew marked Day and flipped to Dusk or Night when its code came; the script the build writes
  * in after the page now marks the right one at once, by the same hours as the page's code (phaseAt).
  */
@@ -30,7 +30,7 @@ const firstPaintAt = (hour: number) => {
 const checked = (radios: HTMLElement[]) =>
   radios.filter((r) => r.getAttribute("aria-checked") === "true").map((r) => r.textContent);
 
-describe("the landing's first paint shows the visitor's time of day (R53)", () => {
+describe("the landing's first paint shows the visitor's time of day", () => {
   it("marks Night at night, Dusk in the evening and Day in the day, in both copies", () => {
     expect(checked(firstPaintAt(23))).toEqual(["Night", "夜晚"]);
     expect(checked(firstPaintAt(3))).toEqual(["Night", "夜晚"]);

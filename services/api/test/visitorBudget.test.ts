@@ -1,8 +1,8 @@
-/** A81: visitor reads that fall back to the jobs' node have a budget. */
+/** visitor reads that fall back to the jobs' node have a budget. */
 import { describe, expect, it } from "vitest";
 import { budgetedRequest } from "../src/visitorBudget";
 
-describe("the fallback to the jobs' node is budgeted (A81)", () => {
+describe("the fallback to the jobs' node is budgeted", () => {
   it("passes calls up to its budget and refuses the next at once, without reaching the node", async () => {
     let reached = 0;
     const node = async () => (reached++, "0x1");

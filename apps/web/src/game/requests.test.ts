@@ -54,7 +54,7 @@ describe("the game's requests are the server's own types", () => {
 });
 
 describe("what the builders send is what the server accepts", () => {
-  it("teaching, with the pet's whole mind as its card and the player's quest slots (A11)", () => {
+  it("teaching, with the pet's whole mind as its card and the player's quest slots", () => {
     const pet = {
       name: "Mochi",
       line: "bold" as const,

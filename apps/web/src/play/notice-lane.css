@@ -1,11 +1,11 @@
-/* A15: the room's notices in one lane. NoticeLane.tsx measures where it goes: under the room's top row (one line, on a phone
+/* the room's notices in one lane. NoticeLane.tsx measures where it goes: under the room's top row (one line, on a phone
    too since R21) and clear of the pet's "!" corner. The notices stack in order with a gap, above sheets as
    the quest and badge toasts always were; each keeps its own look, and loses only its own placement. */
 .notice-lane {
   position: fixed;
   z-index: 61;
   top: var(--lane-top, calc(112px + env(safe-area-inset-top, 0px)));
-  /* P7d: over an open sheet the lane is anchored by its bottom, just above the sheet's top edge */
+  /* over an open sheet the lane is anchored by its bottom, just above the sheet's top edge */
   bottom: var(--lane-bottom, auto);
   left: var(--lane-left, 16px);
   width: var(--lane-width, calc(100vw - 96px));
@@ -14,18 +14,18 @@
   align-items: center;
   gap: 8px;
   pointer-events: none;
-  /* R21: a notice takes its shape from the lane's width: on a phone's room it keeps to one line */
+  /* a notice takes its shape from the lane's width: on a phone's room it keeps to one line */
   container: lane / inline-size;
 }
-/* R35: under a dialog over the room (family.css's .fam-modal, z-index 40): its dim covers the notices and its card lies
+/* under a dialog over the room (family.css's .fam-modal, z-index 40): its dim covers the notices and its card lies
    over them, so none is drawn across the dialog's words; the lane rises again when the dialog closes */
 .notice-lane[data-under-dialog] {
   z-index: 39;
 }
-/* R40: and nothing in it is drawn there: a notice under the dim (a badge, a quest's toast, drawn near white) was still
+/* and nothing in it is drawn there: a notice under the dim (a badge, a quest's toast, drawn near white) was still
    the lightest thing behind the dialog. The news waits for the dialog to close and then has its full time (the badge,
    the quest's toast, the rules mark and the pet's words each wait in their own code); a passing care note may lapse
-   unseen, as it may behind a weightier notice (H5); the offline note, a state, shows again once the dialog closes.
+   unseen, as it may behind a weightier notice; the offline note, a state, shows again once the dialog closes.
    Hidden from the eye only: a screen reader's live regions stay */
 .notice-lane[data-under-dialog] > :not(.sr-only) {
   visibility: hidden;
@@ -39,7 +39,7 @@
   max-width: 100%;
   pointer-events: auto;
 }
-/* B4: in the lane the pet's words sit far above the pet, so they carry its face instead of a tail pointing down */
+/* in the lane the pet's words sit far above the pet, so they carry its face instead of a tail pointing down */
 .notice-lane > .voice {
   display: flex;
   align-items: center;
@@ -65,7 +65,7 @@
   width: 26px;
   height: 26px;
 }
-/* H5: one notice at a time. The lane's children are in order of weight (the quest toast, a badge, a care note, the
+/* one notice at a time. The lane's children are in order of weight (the quest toast, a badge, a care note, the
    rules mark, the pet's own words) and each is there only while it has something to say, so the first is the one
    that matters most. The others are not shown meanwhile, and each keeps its own few seconds, so a lighter one may pass
    unseen behind a heavier one rather than pile on top of it. Each notice sets its own display in its own sheet, at
@@ -75,7 +75,7 @@
 .notice-lane > :not(.sr-only, .offline-note) ~ :not(.sr-only, .offline-note) {
   display: none !important;
 }
-/* R24: the offline note is a state, not a passing notice: it heads the lane for as long as the connection is down, takes
+/* the offline note is a state, not a passing notice: it heads the lane for as long as the connection is down, takes
    no part in H5's turns (above: it neither counts as the first notice nor waits behind one), and lets every tap through
    to the room under it, which it only labels */
 .notice-lane > .offline-note {
@@ -93,7 +93,7 @@
 .notice-lane[data-place="in-sheet"] > .offline-note {
   display: none;
 }
-/* P7d: how tall a phone's notch is, read by NoticeLane to keep notices above a sheet clear of it */
+/* how tall a phone's notch is, read by NoticeLane to keep notices above a sheet clear of it */
 .notice-lane-notch {
   position: fixed;
   top: 0;
@@ -103,7 +103,7 @@
   visibility: hidden;
   pointer-events: none;
 }
-/* R21: a narrow lane (a phone's room) keeps the rules mark to one line, so it lies as a strip over the room's sky and
+/* a narrow lane (a phone's room) keeps the rules mark to one line, so it lies as a strip over the room's sky and
    never over the pet; the count of circuits leaves the line, not the link's name, and the circuit view still says it */
 @container lane (max-width: 300px) {
   .notice-lane > .rules-mark:not(.is-bad) {
@@ -117,7 +117,7 @@
     height: 22px;
     font-size: 12px;
   }
-  /* R24: the offline note in one line, as the rules mark: the whole sentence stays for a screen reader */
+  /* the offline note in one line, as the rules mark: the whole sentence stays for a screen reader */
   .notice-lane > .offline-note {
     padding: 5px 12px;
     white-space: nowrap;
@@ -136,7 +136,7 @@
     white-space: nowrap;
   }
 }
-/* P5: the rules mark is a link a finger finds: drawn slim, it answers on 44 px around its centre */
+/* the rules mark is a link a finger finds: drawn slim, it answers on 44 px around its centre */
 .notice-lane > a.rules-mark::after {
   content: "";
   position: absolute;

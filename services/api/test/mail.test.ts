@@ -19,7 +19,7 @@ describe("mail", () => {
     }
   });
 
-  it("the welcome letter greets every newcomer, and says so to the game (G8)", async () => {
+  it("the welcome letter greets every newcomer, and says so to the game", async () => {
     const letters = loadLetters(shipped);
     expect(letters.filter((l) => l.greets).map((l) => l.id)).toEqual(["welcome"]);
     const app = withMail(

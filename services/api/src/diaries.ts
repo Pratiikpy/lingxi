@@ -1,10 +1,10 @@
 /**
- * Public diaries (PRD Z1): an owner publishes the log their pet's last checkpoint
+ * Public diaries: an owner publishes the log their pet's last checkpoint
  * committed to, so the pet's public page can show its diary to anyone. A log is
  * kept only if its hash chain equals the log hash saved on chain for that pet, so
  * nothing here can put words in a pet's mouth; the page checks it again itself.
  *
- * A39: no log is held in memory. Each is a file, and a read streams it. Three
+ * no log is held in memory. Each is a file, and a read streams it. Three
  * bounds are checked before anything is written: a log holds no more words than
  * its pet could have lived (ten a minute since it hatched on chain, never fewer
  * than a floor, never more than the send limit); an address publishes so much a
@@ -28,10 +28,10 @@ export const DIARY_FLOOR_WORDS = 5_000;
 const TOTAL_BYTES = 256 * 1024 * 1024;
 const PER_ADDRESS_BYTES_PER_DAY = 16 * 1024 * 1024;
 const DAY_MS = 86_400_000;
-/** what a log that does not match costs its sender at the least, however small it is (A145) */
+/** what a log that does not match costs its sender at the least, however small it is */
 const MIN_MISMATCH_CHARGE = 64 * 1024;
 /**
- * The callers (addresses, and IPv6 /48s) the day's map keeps its own count for (P10); past them a newcomer's bytes count
+ * The callers (addresses, and IPv6 /48s) the day's map keeps its own count for; past them a newcomer's bytes count
  * in one count shared by every newcomer, "(others)", held to one address's day. A crowd of addresses cannot grow the
  * map, and none gets an allowance of its own by coming once it is full.
  */
@@ -61,7 +61,7 @@ export const diaryMaxWords = (born: number, now: number) =>
     Math.max(DIARY_FLOOR_WORDS, Math.ceil(Math.max(0, now / 1000 - born) / 60) * DIARY_WORDS_PER_MINUTE),
   );
 
-/** A read marks a diary at most this often, on its file too (A80). */
+/** A read marks a diary at most this often, on its file too. */
 const TOUCH_MS = 60_000;
 
 export function createDiaryStore(
@@ -75,7 +75,7 @@ export function createDiaryStore(
   if (dir && !existsSync(dir)) mkdirSync(dir, { recursive: true });
   const file = (id: string) => join(dir!, `${id}.json`);
   /**
-   * what is kept, by pet: its size, its word count once read (a start reads no diary, A80), and when it was last
+   * what is kept, by pet: its size, its word count once read (a start reads no diary), and when it was last
    * published or read, which decides what a full shelf lets go
    */
   const index = new Map<string, { bytes: number; words?: number; at: number }>();
@@ -83,10 +83,10 @@ export function createDiaryStore(
   const texts = new Map<string, string>();
   let total = 0;
   if (dir) {
-    // only each file's size and time: no diary is read to open the shelf, however many it holds (A80); a file a write
+    // only each file's size and time: no diary is read to open the shelf, however many it holds; a file a write
     // left half-done is a `.tmp`, never listed
     for (const name of readdirSync(dir)) {
-      // a write a crash cut short left a temporary file: it is cleared, never listed (A123)
+      // a write a crash cut short left a temporary file: it is cleared, never listed
       if (name.endsWith(".tmp")) {
         rmSync(join(dir, name), { force: true });
         continue;
@@ -133,7 +133,7 @@ export function createDiaryStore(
 
   /**
    * The map for `day`. An earlier day's spending is never read again (spentToday counts only the day asked for), so a
-   * new day lets it go, as duels.ts does: kept, it held one entry for every address that ever published, for good (P10)
+   * new day lets it go, as duels.ts does: kept, it held one entry for every address that ever published, for good
    */
   const roll = (day: number) => {
     if (day <= spentDay) return;
@@ -141,8 +141,8 @@ export function createDiaryStore(
     spent.clear();
   };
   /**
-   * The counts `from`'s spending goes to (A123): its own and its IPv6 /48's, each its own while the map has room or
-   * already holds it, else the one shared count (P10). Both shared is one count, held to one address's day.
+   * The counts `from`'s spending goes to: its own and its IPv6 /48's, each its own while the map has room or
+   * already holds it, else the one shared count. Both shared is one count, held to one address's day.
    */
   const keysOf = (from: string): Array<{ key: string; day: number }> => {
     const keyOf = (k: string, adding = 0) => (spent.has(k) || spent.size + adding < maxSpenders ? k : OTHERS);
@@ -162,7 +162,7 @@ export function createDiaryStore(
     const mine = spent.get(key);
     return mine?.day === day ? mine.bytes : 0;
   };
-  /** spends `bytes` of `from`'s day, and of its IPv6 /48's (A123) */
+  /** spends `bytes` of `from`'s day, and of its IPv6 /48's */
   const addSpent = (from: string, day: number, bytes: number) => {
     roll(day);
     for (const { key } of keysOf(from)) spent.set(key, { day, bytes: spentToday(key, day) + bytes });
@@ -179,15 +179,15 @@ export function createDiaryStore(
     if (log.words.length > diaryMaxWords(chain.born, chain.at !== undefined ? chain.at * 1000 : t))
       return { ok: false, reason: "tooLong" };
     const held = index.get(log.petId);
-    // the kept diary's length, read from its file the first time it is needed (A80)
+    // the kept diary's length, read from its file the first time it is needed
     const heldWords = held ? (held.words ?? read(log.petId)?.words.length ?? 0) : 0;
     if (held && heldWords > log.words.length) return { ok: false, reason: "older" };
     const body = JSON.stringify(log);
     const grows = Math.max(0, body.length - (held?.bytes ?? 0));
     const day = Math.floor(t / DAY_MS);
     roll(day);
-    // an address publishes its day's bytes, and its IPv6 /48 four addresses' worth (A123); past MAX_SPENDERS callers,
-    // a newcomer's bytes count in the one shared count (P10)
+    // an address publishes its day's bytes, and its IPv6 /48 four addresses' worth; past MAX_SPENDERS callers,
+    // a newcomer's bytes count in the one shared count
     if (keysOf(from).some(({ key, day: most }) => spentToday(key, day) + grows > most))
       return { ok: false, reason: "busy" };
     // a full shelf can let go of every other diary; one too big even for that is refused before it is hashed
@@ -198,7 +198,7 @@ export function createDiaryStore(
   /** Keeps a log that matched: makes room on a full shelf, writes it, and spends its sender's bytes. */
   const commit = (log: PublishedLog, plan: Plan, from: string): PublishResult => {
     const { body, held, t, day, grows } = plan;
-    // a full shelf lets go the diaries quiet longest (published or read longest ago), never this pet's (A80)
+    // a full shelf lets go the diaries quiet longest (published or read longest ago), never this pet's
     if (body.length - (held?.bytes ?? 0) + total > totalBytes) {
       const others = [...index].filter(([id]) => id !== log.petId).sort((x, y) => x[1].at - y[1].at);
       let free = totalBytes - total + (held?.bytes ?? 0);
@@ -218,7 +218,7 @@ export function createDiaryStore(
     }
     if (dir) {
       writeFlushed(`${file(log.petId)}.tmp`, body);
-      // the file keeps the store's own time, as a read does, so a restart orders the shelf on one clock (A80)
+      // the file keeps the store's own time, as a read does, so a restart orders the shelf on one clock
       utimesSync(`${file(log.petId)}.tmp`, t / 1000, t / 1000);
       renameSync(`${file(log.petId)}.tmp`, file(log.petId));
     } else texts.set(log.petId, body);
@@ -253,7 +253,7 @@ export function createDiaryStore(
     },
     /**
      * Keep a log once it matches the chain's saved hash and every bound holds; a shorter log never replaces a longer
-     * one. Every cheap bound is checked before the hash is worked out (A114), the hash runs where `hash` runs it (a
+     * one. Every cheap bound is checked before the hash is worked out, the hash runs where `hash` runs it (a
      * worker on the server), and the bounds are checked again after it, since another publish may have landed while it
      * ran. A log that does not match still spends its sender's daily bytes: junk costs the one who sends it.
      */
@@ -288,7 +288,7 @@ export function createDiaryStore(
       }
       return commit(log, first, from);
     },
-    /** How many logs are held in memory: none with a folder (A39). */
+    /** How many logs are held in memory: none with a folder. */
     heldInMemory: () => texts.size,
     /** what is shelved, and how many senders (and IPv6 /48s) today's spending holds */
     stats: () => ({ diaries: index.size, bytes: total, spenders: spent.size }),

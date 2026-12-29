@@ -10,7 +10,7 @@ import { PLAYER_SECRET, playerIdFor } from "@lingxi/chain/player";
 import { isRelayAddress, shownName } from "@lingxi/game";
 import { relayAddress } from "./relayAddress";
 
-/** This player's letters address for the room's presence, once it exists (H13). */
+/** This player's letters address for the room's presence, once it exists. */
 const relayField = (): { relay?: string } => {
   const relay = relayAddress();
   return relay ? { relay } : {};
@@ -19,10 +19,10 @@ import { noteEvent } from "./tally";
 import { saveWrite } from "./saveRuntime";
 import { LIVE_URL } from "./apiBase";
 
-/** The server's longest pet name; every name that arrives is shown as shownName shows it (A16), whatever a server sent. */
+/** The server's longest pet name; every name that arrives is shown as shownName shows it, whatever a server sent. */
 const NAME_MAX = 12;
 const nameIn = (m: Record<string, unknown>): string => shownName(m.name, NAME_MAX) || "Pet";
-/** A founder number as the server vouches for it (plan 47 A3): a whole number from 1; anything else is no number. */
+/** A founder number as the server vouches for it: a whole number from 1; anything else is no number. */
 export const vouchedFounder = (v: unknown): number | undefined =>
   typeof v === "number" && Number.isInteger(v) && v > 0 && v < 1_000_000 ? v : undefined;
 const named = (x: LiveMember): LiveMember => {
@@ -97,14 +97,14 @@ export interface LiveMember {
   stage: string;
   mood: number;
   x: number;
-  /** the pet's name colour (plan 4.9), sent only when the server checked a linked wallet owns the pet */
+  /** the pet's name colour, sent only when the server checked a linked wallet owns the pet */
   colour?: number;
   /**
-   * the pet's founder number (plan 47 A3), sent only by the server, which reads it from FounderEggs on X Layer for the
+   * the pet's founder number, sent only by the server, which reads it from FounderEggs on X Layer for the
    * pet id it checked a linked wallet owns; never what another client says
    */
   founder?: number;
-  /** the owner's TapeRelay address for pet letters (H13), as the server passed it on (checked again here) */
+  /** the owner's TapeRelay address for pet letters, as the server passed it on (checked again here) */
   relay?: string;
   emote?: { kind: string; at: number };
   say?: { text: string; at: number };
@@ -123,7 +123,7 @@ interface LiveState {
   status: "off" | "connecting" | "on";
   space: string | null;
   members: Record<string, LiveMember>;
-  /** wallets linked to this player's home (plan 4.9); null until the server answers */
+  /** wallets linked to this player's home; null until the server answers */
   links: string[] | null;
   /** the last link or unlink answer, for the panel to report */
   linkAnswer: { ok: boolean; reason?: string; at: number } | null;
@@ -134,11 +134,11 @@ interface LiveState {
   unlink: (wallet: string) => void;
   /** after the player changed the pet's name colour on chain: ask the server to look again */
   recolour: () => void;
-  /** after a pet here was made a founder on chain (plan 47 A3): ask the server to read its number again */
+  /** after a pet here was made a founder on chain: ask the server to read its number again */
   recrown: () => void;
   /** last emote others sent to us, for the scene */
   incoming: { from: string; kind: string; at: number } | null;
-  /** a friend's pet card we asked for, to spar against; one the room could not keep is unavailable (P10) */
+  /** a friend's pet card we asked for, to spar against; one the room could not keep is unavailable */
   card: FriendCard | null;
   /** someone just sparred against our pet */
   asked: { name: string; at: number } | null;
@@ -146,18 +146,18 @@ interface LiveState {
   shareCard: (card: string) => void;
   /**
    * the decorations of the home we are in, as its owner left them; a keepsake's frame names the keepsake it shows,
-   * which the server vouched for on X Layer (plan 47 A5)
+   * which the server vouched for on X Layer
    */
   homeDecor: {
     owner: string;
     placed: SharedPiece[];
-    /** the courtyard's dress, as the server vouches for it from the owner's linked wallets (plan 47 A4); null: none */
+    /** the courtyard's dress, as the server vouches for it from the owner's linked wallets; null: none */
     courtyard?: string | null;
     courtyardPlaced?: SharedPiece[];
   } | null;
   /**
    * keep our home's decorations on the server so visitors see them; with `yard`, the courtyard's chosen dress and its
-   * own pieces too (plan 47 A4), which the server shows only while a linked wallet holds that pass
+   * own pieces too, which the server shows only while a linked wallet holds that pass
    */
   shareDecor: (placed: SharedPiece[], yard?: { dress: string | null; placed: SharedPiece[] }) => void;
   /** a family proposal another owner sent us */
@@ -170,13 +170,13 @@ interface LiveState {
     line?: string;
     stage?: string;
     card?: string;
-    /** the other pet's card is one the room could not keep (P10) */
+    /** the other pet's card is one the room could not keep */
     cardUnavailable?: true;
     chain?: ChainInfo;
     at: number;
   } | null;
   propose: (to: string, chain?: ChainInfo) => void;
-  /** tells the room this player's letters address, made after it came in (H13) */
+  /** tells the room this player's letters address, made after it came in */
   shareRelay: (relay: string) => void;
   reply: (to: string, yes: boolean, chain?: ChainInfo) => void;
   clearFamily: () => void;
@@ -196,14 +196,13 @@ export interface FriendCard {
   line: string;
   stage: string;
   lessons: string;
-  /** a card the room could not keep: there are no lessons to read, and the game says it is unavailable (P10) */
+  /** a card the room could not keep: there are no lessons to read, and the game says it is unavailable */
   unavailable?: true;
   at: number;
 }
 
 /**
- * Reads the room's answer to an ask for a card: sent whole, "unchanged" since this game was sent it (the one it kept,
- * A61), or unavailable (P10); null when it names a card this game no longer keeps.
+ * Reads the room's answer to an ask for a card: sent whole, "unchanged" since this game was sent it (the one it kept), or unavailable; null when it names a card this game no longer keeps.
  */
 export function friendCardOf(
   m: Record<string, unknown>,
@@ -217,7 +216,7 @@ export function friendCardOf(
   return lessons === undefined ? null : { ...about, lessons };
 }
 
-/** Reads the card in an answer to a family proposal, as an ask's (A77, P10). */
+/** Reads the card in an answer to a family proposal, as an ask's. */
 export function answerCardOf(
   m: Record<string, unknown>,
   kept: ReadonlyMap<string, string>,
@@ -235,7 +234,7 @@ let want: string | null = null;
 let lessonsCard: string | null = null;
 let decorShared: string | null = null;
 
-/** A piece of a shared home; a keepsake's frame carries the keepsake it shows, by token id (plan 47 A5). */
+/** A piece of a shared home; a keepsake's frame carries the keepsake it shows, by token id. */
 export interface SharedPiece {
   id: string;
   x: number;
@@ -254,9 +253,9 @@ export function sharedPieces(v: unknown): SharedPiece[] {
     return [{ id, x: x as number, y: y as number, ...(shows ? { keepsake } : {}) }];
   });
 }
-/** the cards friends' pets have been sent whole, by member id: the room answers a repeat ask "unchanged" (A61) */
+/** the cards friends' pets have been sent whole, by member id: the room answers a repeat ask "unchanged" */
 const keptCards = new Map<string, string>();
-/** Keeps a pet's card as it was sent whole, the newest 200 (A61, A77). */
+/** Keeps a pet's card as it was sent whole, the newest 200. */
 const keep = (id: string, card: string): string => {
   keptCards.delete(id);
   keptCards.set(id, card);
@@ -373,7 +372,7 @@ export const useLive = create<LiveState>((set, get) => {
             });
           return;
         case "relay": {
-          // a pet in the room made its letters address after it came in (H13)
+          // a pet in the room made its letters address after it came in
           const x = members[m.id as string];
           if (!x || !isRelayAddress(m.relay)) return;
           members[x.id] = { ...x, relay: m.relay };
@@ -413,7 +412,7 @@ export const useLive = create<LiveState>((set, get) => {
           });
           return;
         case "card": {
-          // an "unchanged" answer means the card this game was sent before still stands (A61)
+          // an "unchanged" answer means the card this game was sent before still stands
           const card = friendCardOf(m, keptCards, performance.now());
           if (!card) return;
           if (!card.unavailable && m.unchanged !== true) keep(card.id, card.lessons);
@@ -440,8 +439,8 @@ export const useLive = create<LiveState>((set, get) => {
               yes: m.yes === true,
               ...(typeof m.line === "string" ? { line: m.line } : {}),
               ...(typeof m.stage === "string" ? { stage: m.stage } : {}),
-              // a card sent whole is kept; "unchanged" means the one kept from this pet before (A77); one the room
-              // could not keep is unavailable (P10)
+              // a card sent whole is kept; "unchanged" means the one kept from this pet before; one the room
+              // could not keep is unavailable
               ...(typeof m.card === "string" ? { card: keep(m.from as string, m.card) } : answerCardOf(m, keptCards)),
               ...(asChain(m.chain) ? { chain: asChain(m.chain)! } : {}),
               at: performance.now(),
@@ -464,7 +463,7 @@ export const useLive = create<LiveState>((set, get) => {
       if (ws !== sock) return;
       ws = null;
       set({ status: "off", members: {} });
-      // let go for being idle: back when the player acts or the tab is shown again, not in a loop by itself (A61)
+      // let go for being idle: back when the player acts or the tab is shown again, not in a loop by itself
       if (e.code === 4001) {
         resting = true;
         const back = () => {

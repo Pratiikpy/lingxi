@@ -1,5 +1,5 @@
 /**
- * F9, whole game: a Latin name set into Chinese text is spaced from the Chinese beside it (the rule is `spaceAround` in
+ * A Latin name set into Chinese text is spaced from the Chinese beside it (the rule is `spaceAround` in
  * @lingxi/world, applied by the `zhText` tag). The first fix covered the translations file and the founder screens;
  * about 750 other Chinese sentences that put a pet's, a resident's or a player's name in a template did not. This
  * reads every source of the game and its packages and fails any Chinese text that has a value set into it without the
@@ -93,7 +93,7 @@ export function unspacedChinese(source: string, fileName: string): string[] {
   return found;
 }
 
-describe("every Chinese sentence with a value in it spaces a Latin name (F9)", () => {
+describe("every Chinese sentence with a value in it spaces a Latin name", () => {
   it("finds the three shapes that run a name into Chinese, and passes the tagged one", () => {
     expect(unspacedChinese("const a = `给${name}戴上`;", "a.ts")).toHaveLength(1);
     expect(unspacedChinese("const a = zhText`给${name}戴上`;", "a.ts")).toHaveLength(0);
@@ -125,7 +125,7 @@ describe("every Chinese sentence with a value in it spaces a Latin name (F9)", (
   });
 });
 
-describe("representative screens read with a space beside a Latin name (F9)", () => {
+describe("representative screens read with a space beside a Latin name", () => {
   const name = "Ember";
 
   it("the family, the wardrobe and the diary sentences set the name apart", () => {

@@ -30,7 +30,7 @@ describe("a set of who has been seen, in a fixed size", () => {
   });
 });
 
-describe("the same set in memory, compact (P10)", () => {
+describe("the same set in memory, compact", () => {
   it("answers as the set it is made from, and writes the same JSON, exact or a filter", () => {
     for (const count of [0, 1, 100, EXACT_MAX, EXACT_MAX + 1, 3_000]) {
       let s = emptySeen();

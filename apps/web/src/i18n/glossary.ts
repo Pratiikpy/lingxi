@@ -1,5 +1,5 @@
 /**
- * P6: the game's terms, one word each in English and in Chinese. A player who meets the same thing under two names
+ * the game's terms, one word each in English and in Chinese. A player who meets the same thing under two names
  * thinks they are two things; glossary.test.ts fails when any shown text uses a word this list rules out. Where a
  * Chinese word has another, unrelated meaning the game also uses (托管 is the red packet's escrow), only the phrasing
  * that means this term is ruled out.

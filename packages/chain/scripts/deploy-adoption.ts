@@ -1,5 +1,5 @@
 /**
- * Deploys the adoption centre (plan 4.8) against the deployment's registry and BEM, and records it.
+ * Deploys the adoption centre against the deployment's registry and BEM, and records it.
  * Reads before it writes: an existing centre on record is checked and kept. Every value is read back.
  *
  *   tsx scripts/deploy-adoption.ts --deployment <json> [--rpc <url>] [--key-file <path>] [--mainnet-yes]

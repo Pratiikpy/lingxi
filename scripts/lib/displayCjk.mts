@@ -1,5 +1,5 @@
 /**
- * R29: the Chinese page titles drawn in the pixel face, as the English ones are in Pixelify Sans. Pixelify has no Chinese,
+ * the Chinese page titles drawn in the pixel face, as the English ones are in Pixelify Sans. Pixelify has no Chinese,
  * so these titles take a second face, Ark Pixel Font 12px (OFL 1.1), cut to exactly the characters below
  * (scripts/display-cjk-font.mts builds the file and its @font-face). Each entry is a title as its page writes it: a title
  * that changes, or a new one, is added here and the font rebuilt, or the test fails (scripts/displayCjk.test.mts), so no

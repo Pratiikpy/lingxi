@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** A127: the proof page says where its proofs come from as each build does it: the on-chain copy has no server. */
+/** the proof page says where its proofs come from as each build does it: the on-chain copy has no server. */
 import { describe, expect, it } from "vitest";
 import { sourcesLede } from "./Endpoints";
 

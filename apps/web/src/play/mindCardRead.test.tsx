@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
- * R52: the knowledge card in the room is read on Tab. It is a scrolling region the keyboard reaches; NVDA in focus mode
+ * the knowledge card in the room is read on Tab. It is a scrolling region the keyboard reaches; NVDA in focus mode
  * (where it is after the hatch and the care buttons) speaks a focused region's name, role and description, so the card
- * said only its name until the player switched modes (R38). The region is now described by its own lists of rules, so
+ * said only its name until the player switched modes. The region is now described by its own lists of rules, so
  * the rules are what is said on the Tab, as spoken sentences (the chips are hidden from a screen reader), in either mode.
  */
 import { act, createElement } from "react";
@@ -41,7 +41,7 @@ async function roomCard(lang: "en" | "zh") {
   return { region, host, unmount: () => act(async () => root.unmount()) };
 }
 
-describe("the knowledge card is read on Tab (R52)", () => {
+describe("the knowledge card is read on Tab", () => {
   for (const lang of ["en", "zh"] as const) {
     it(`${lang}: the card's region is described by its rules, each a spoken sentence`, async () => {
       const { region, host, unmount } = await roomCard(lang);

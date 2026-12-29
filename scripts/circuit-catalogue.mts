@@ -1,5 +1,5 @@
 /**
- * The circuit catalogue (H6): every Lingxi circuit on X Layer that another project can call, with its pins, what each
+ * The circuit catalogue: every Lingxi circuit on X Layer that another project can call, with its pins, what each
  * bit means, its netlist's hash and test vectors, written to apps/web/public/circuits.json for the catalogue page and
  * the repository. Before anything is written, every vector is run on X Layer itself (processor.eval for a rule,
  * processor.step for a brain) and must give the catalogue's answer, and every netlist read from chain must hash to the
@@ -31,7 +31,7 @@ import { BUILDER_PETS } from "@lingxi/game";
 import { CHARACTERS } from "../packages/world/src/characters";
 import { MOOD_NAMES, VALUE_NAMES, WANT_NAMES } from "../apps/web/src/play/ruleText";
 
-/** Each input pin's name in Chinese, as the game's screens speak of it (C5). */
+/** Each input pin's name in Chinese, as the game's screens speak of it. */
 const FIELD_ZH: Record<string, string> = {
   hunger: "饱饿",
   joy: "快乐",
@@ -43,7 +43,7 @@ const FIELD_ZH: Record<string, string> = {
   owner: "你在不在",
 };
 /**
- * Each rule's input and answer fields named in Chinese (R75), by the rule's family (the part of its name before a colon),
+ * Each rule's input and answer fields named in Chinese, by the rule's family (the part of its name before a colon),
  * in the words of each field's own Chinese meaning, so the catalogue page in Chinese reads a run's answer in Chinese.
  */
 const RULE_FIELD_ZH: Record<string, Record<string, string>> = {
@@ -76,7 +76,7 @@ const RULE_FIELD_ZH: Record<string, Record<string, string>> = {
   },
   builder: { slot: "时段", time: "时间", met: "见过", mood: "心情", line: "说哪句" },
 };
-/** A rule's own name in Chinese: what it decides, and whose it is for a resident's or a builder pet's (R75). */
+/** A rule's own name in Chinese: what it decides, and whose it is for a resident's or a builder pet's. */
 function ruleNameZh(name: string): string {
   const [family, who] = name.split(":");
   if (family === "drop") return "找东西";
@@ -184,7 +184,7 @@ const rules = RULES.map((rule) => {
 });
 
 /**
- * H6/A12: a circuit that uses one of Lingxi's by REF, taped out as another project would (scripts/ref-example.mts):
+ * a circuit that uses one of Lingxi's by REF, taped out as another project would (scripts/ref-example.mts):
  * listed with the rule it REFs, the same pins and the same vectors, which X Layer must answer through the REF.
  */
 const refExample = (() => {
@@ -296,7 +296,7 @@ const catalogue = {
     eval: "processor.eval(uint256 id, bytes inputs) view returns (bytes outputs)",
     step: "processor.step(uint256 id, bytes state, bytes inputs) view returns (bytes newState, bytes outputs)",
   },
-  // the same notes in Chinese (C5), beside the English so a reader of either can call a circuit; keys match `encoding`
+  // the same notes in Chinese, beside the English so a reader of either can call a circuit; keys match `encoding`
   encodingZh: {
     abi: "标准 Solidity ABI：eval 的调用数据依次是 4 字节选择器、32 字节的 id、inputs 的偏移量（0x40）、inputs 的字节长度，再是补齐到 32 字节的 inputs；step 的依次是选择器、id、state 的偏移量（0x60）、inputs 的偏移量（0x60 加上 state 长度占的 32 字节和补齐后的 state），然后是 state 的长度和补齐后的字节，再是 inputs 的长度和补齐后的字节。返回值也按同样方式 ABI 编码：eval 返回一个 bytes（偏移量、长度、数据）；step 返回两个，先 newState 后 outputs。选择器：eval 0x934d06ea，step 0xe8281a1a（签名的 keccak256）。",
     ids: "这里每个电路的 id 都是 uint256，写成十进制字符串",

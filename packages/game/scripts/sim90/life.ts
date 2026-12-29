@@ -122,7 +122,7 @@ export function costOfEverything(): number {
   const decor = DECOR.filter((d) => !d.gift && !d.chain).reduce((s, d) => s + d.price, 0);
   const pieces = Object.values(PIECE_PRICES).reduce((s, n) => s + n, 0);
   const tools = new Set(Object.values(ROOMS).flatMap((r) => r.shop.filter((i) => ITEM[i]?.kind === "tool")));
-  // G6: the Builder's commissions are in DECOR (priced in coins, plus materials); the garden's extra plots too
+  // the Builder's commissions are in DECOR (priced in coins, plus materials); the garden's extra plots too
   const plots = PLOT_SALE.reduce((s, p) => s + p.price, 0);
   return decor + pieces + plots + [...tools].reduce((s, i) => s + (ITEM[i]?.price ?? 0), 0);
 }
@@ -251,7 +251,7 @@ export class Life {
   /** The player opens the game: every minute away is replayed with the away surprises, as the client's returnTo does. */
   arrive(t: number): void {
     const seed = this.seedOfPet;
-    // the travelling pets who came by while it was away, as the welcome card counts them, and their keepsakes (G4)
+    // the travelling pets who came by while it was away, as the welcome card counts them, and their keepsakes
     const p0 = this.pet;
     const stage = stageOf(p0, t);
     const visits = visitorsDuring(awaySeed(p0), p0.beat, beatOf(t), {
@@ -268,7 +268,7 @@ export class Life {
       this.keepsakes += kept.length;
       this.album = addToAlbum(this.album, visits);
     }
-    // what the pet chose of its own accord, awake, while away counts as the client counts it (store.ts returnTo, G8)
+    // what the pet chose of its own accord, awake, while away counts as the client counts it (store.ts returnTo)
     const wants: Record<string, number> = {};
     this.set(
       settleForm(
@@ -291,7 +291,7 @@ export class Life {
 
   /** One minute with the game open and the owner watching (the client's tick). */
   watch(t: number): void {
-    // the client's tick: watched minutes bring the living room's events (store.ts tick, G1)
+    // the client's tick: watched minutes bring the living room's events (store.ts tick)
     this.set(settleForm(liveBeat(this.pet, t, this.brain(), watchEvent(this.seedOfPet, beatOf(t))), t));
     this.note(minuteTally(this.world.room, this.pet, t));
     this.today.watched++;
@@ -459,22 +459,22 @@ export class Life {
     return true;
   }
   /** Look around the room the pet is in (the client's forage); what was found, or null when the room would not allow it. */
-  /** today's village happening (D2): its id, for the simulator's "something new or changing" */
+  /** today's village happening: its id, for the simulator's "something new or changing" */
   happeningId(t: number): string {
     return happeningAt(this.world, t).id;
   }
-  /** D16: whether the player can reach today's happening: the map is open (the pet's day 2) and, at the market, it can pay */
+  /** whether the player can reach today's happening: the map is open (the pet's day 2) and, at the market, it can pay */
   happeningReachable(t: number): boolean {
     if (dayOf(this.pet, t) < 2) return false;
     const h = happeningAt(this.world, t);
     return h.kind !== "market" || this.world.coins >= marketPrice(this.world, t);
   }
-  /** D16: whether today's happening has been made use of (bought, looked around in, or the gift taken) */
+  /** whether today's happening has been made use of (bought, looked around in, or the gift taken) */
   happeningMet(t: number): boolean {
     return happeningUsed(this.world, t);
   }
   /**
-   * D16: go to today's happening once the map is open and use it, as a player who reads the home screen's village line
+   * go to today's happening once the map is open and use it, as a player who reads the home screen's village line
    * does: buy the market's find when it can pay, look around in the lucky room (as far as its energy allows), or talk to the
    * resident with a gift; then home.
    */
@@ -482,7 +482,7 @@ export class Life {
     if (!this.happeningReachable(t) || happeningUsed(this.world, t) || this.pet.asleep) return;
     const h = happeningAt(this.world, t);
     const home = this.world.room;
-    // D24: in the evening the village comes home: the gift at the door, the lucky find at home's first look around
+    // in the evening the village comes home: the gift at the door, the lucky find at home's first look around
     if (villageEvening(this.world, t) && home === HOME && h.kind !== "market") {
       if (h.kind === "gift") {
         const r = takeVillageGift(this.world, "door", t);
@@ -512,7 +512,7 @@ export class Life {
     const r = forage(this.world, t, this.energy(), mods, kin);
     if (!r.ok) return null;
     this.world = r.world;
-    // the village's lucky room, as the client's forage takes it (D2)
+    // the village's lucky room, as the client's forage takes it
     const lucky = luckyFind(this.world, t, mods);
     if (lucky.ok) this.world = lucky.world;
     this.set(exert(this.pet, mods.forageEnergy, t, this.brain()));
@@ -625,11 +625,11 @@ export class Life {
   finds(): string[] {
     return Object.keys(this.world.tally ?? {}).filter((k) => k.startsWith("FIND:") && k !== "FIND:0");
   }
-  /** the visitor album and the keepsakes its visitors left (G4) */
+  /** the visitor album and the keepsakes its visitors left */
   album: Album = {};
   keepsakes = 0;
   /**
-   * G4: what is left to do at the end of a day: open story quests (taken or ready to take), today's dailies not done,
+   * what is left to do at the end of a day: open story quests (taken or ready to take), today's dailies not done,
    * the Builder's commissions and the garden's next plot the pet is old enough for and has not got.
    */
   thingsLeft(t: number): number {
@@ -637,7 +637,7 @@ export class Life {
     const story = STORY.filter((q) => ["available", "active", "ready"].includes(questStatus(q, this.world, v))).length;
     const stage = stageOf(this.pet, t);
     const owned = this.world.decor?.owned ?? [];
-    // D2: only what can be done today: a commission or plot the pet is old enough for and the player can pay for, and
+    // only what can be done today: a commission or plot the pet is old enough for and the player can pay for, and
     // today's village happening while it is unused
     const coins = this.world.coins;
     const commissions = COMMISSIONS.filter(
@@ -648,7 +648,7 @@ export class Life {
         coins >= d.price,
     ).length;
     const plot = nextPlot(this.world);
-    // D16: the happening only while the player can reach it (the map open, the market's price in hand) and has not used it
+    // the happening only while the player can reach it (the map open, the market's price in hand) and has not used it
     const village = !happeningUsed(this.world, t) && this.happeningReachable(t) ? 1 : 0;
     return (
       story +
@@ -658,7 +658,7 @@ export class Life {
       village
     );
   }
-  /** today's resident request, if today offers one (G4) */
+  /** today's resident request, if today offers one */
   requestToday(): string | null {
     return this.world.quests?.today?.offered.find((id) => id.startsWith("r-")) ?? null;
   }

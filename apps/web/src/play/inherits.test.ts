@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { newbornInherits, proposalInherits } from "./inherits";
 
-describe("what a little one inherits, said before it is welcomed (A27)", () => {
+describe("what a little one inherits, said before it is welcomed", () => {
   it("the proposal names how many of the pet's lessons go into it, none and one read naturally", () => {
     expect(proposalInherits("Kiri", 13, "en")).toBe(
       "All 13 of Kiri's lessons go into the little one, with its instincts and skills.",

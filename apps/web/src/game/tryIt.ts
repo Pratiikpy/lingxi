@@ -1,5 +1,5 @@
 /**
- * H5: the "try it" moment. Right after a lesson is taught, the game stages that lesson's situation on the pet's real
+ * the "try it" moment. Right after a lesson is taught, the game stages that lesson's situation on the pet's real
  * mind (its memory exactly as it is; nothing changes and nothing is logged) and the room shows, for a few seconds, what
  * the pet does and which rule decided. A lesson that waits on a memory the pet does not have yet says so.
  */
@@ -45,7 +45,7 @@ export function tryLesson(
 }
 
 interface TrialState {
-  /** Try it is on screen after a lesson was taught: a badge earned by that teaching waits until it is answered (B5) */
+  /** Try it is on screen after a lesson was taught: a badge earned by that teaching waits until it is answered */
   offering: boolean;
   /** a request to go back to the room and watch (the light bulb), bumped each time */
   watching: number;

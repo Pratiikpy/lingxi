@@ -139,7 +139,7 @@ describe("team spar records", () => {
   });
 });
 
-/** LX-TEAM/1 fingerprints recorded before LX-TEAM/2 (row B3c) and identical after it: every team battle fought in it replays. */
+/** LX-TEAM/1 fingerprints recorded before LX-TEAM/2 and identical after it: every team battle fought in it replays. */
 const TEAM_V1_PINS: [number, string][] = [
   [0, "9f082d7e"],
   [1, "0fc47eeb"],
@@ -173,7 +173,7 @@ const TEAM_V1_PINS: [number, string][] = [
   [29, "7ca33bec"],
 ];
 
-describe("team battle versions (B3c)", () => {
+describe("team battle versions", () => {
   const unitOf = (id: string, program: Parameters<typeof fighterFrom>[1], hp: number, level = 0) => {
     const f = fighterFrom(id, program, level);
     return { id, name: id, brain: f.brain, memory: f.memory, hp, level };

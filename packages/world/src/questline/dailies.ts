@@ -1,5 +1,5 @@
 /**
- * The daily pool (36-QUEST-LINE.md §4): three a day, one care, one social, one explore. Each is a small gesture,
+ * The daily pool: three a day, one care, one social, one explore. Each is a small gesture,
  * not a chore; each pays a little; any seven days with a daily done earn the weekly gift. Missing a day costs
  * nothing. Dailies count from the moment the day begins (story.ts rollDailies).
  */
@@ -57,7 +57,7 @@ export const DAILIES: QuestDef[] = [
     rewards: [coins(10)],
   }),
   // ── social ──
-  // row V: the village votes on the weekend, so this one is offered only then
+  // the village votes on the weekend, so this one is offered only then
   d("green-vote", "village", {
     weekdays: [6, 0],
     needs: ["map"],
@@ -218,5 +218,5 @@ export const DAILIES: QuestDef[] = [
 ];
 
 /** The weekly gift: one for every seven days with a daily done, any seven. */
-// the Golden Box (plan 4.5) "for those who keep showing up": five Booster Packs and something rarer
+// the Golden Box "for those who keep showing up": five Booster Packs and something rarer
 export const WEEKLY_GIFT: readonly Reward[] = [coins(60), item(21007), item(11313), item(21008)];

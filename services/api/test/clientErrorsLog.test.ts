@@ -1,5 +1,5 @@
 /**
- * R13: what a reported error may put in the server's log, and what it may carry. A report is written to the log as
+ * what a reported error may put in the server's log, and what it may carry. A report is written to the log as
  * one line; its message, its place and its build each came from a browser and may hold line breaks, so a report could
  * write lines of its own into the log under any date and name it chose. And an error's message can carry a network
  * address (a failed fetch names its host), which names a player's network as surely as a wallet address names a
@@ -13,7 +13,7 @@ const SEPARATORS = String.fromCharCode(0x2028, 0x2029);
 /** A line break, a control character or a line separator: nothing of the kind may be in a logged line. */
 const CONTROL = new RegExp(`[\\x00-\\x1f\\x7f-\\x9f${SEPARATORS}]`);
 
-describe("a reported error in the log (R13)", () => {
+describe("a reported error in the log", () => {
   it("is one line: no line break or control character from the report reaches the log or the store", () => {
     const lines: string[] = [];
     const log = createErrorLog({ log: (l) => lines.push(l) });
@@ -42,7 +42,7 @@ describe("a reported error in the log (R13)", () => {
   });
 });
 
-describe("scrub and network addresses (R13)", () => {
+describe("scrub and network addresses", () => {
   it("removes an IPv4 and an IPv6 address, keeping what is around them", () => {
     expect(scrub("fetch to 203.0.113.7:8443 failed")).toBe("fetch to ip…:8443 failed");
     expect(scrub("peer 2001:db8:85a3:0:0:8a2e:370:7334 refused")).toBe("peer ip… refused");

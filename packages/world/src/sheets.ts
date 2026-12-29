@@ -18,7 +18,7 @@ const GOAL_IDS = new Set(GOALS.map((g) => g.id));
 const rowsOf = (defs: typeof STORY) =>
   defs.map((q) => ({ id: q.id, conditions: [...q.requires, ...q.objectives.map((o) => o.cond)] }));
 
-/** The sheets in the game: story quests and dailies (plan 4.2). Community goals count chain events, not conditions; their own check is goalErrors. */
+/** The sheets in the game: story quests and dailies. Community goals count chain events, not conditions; their own check is goalErrors. */
 export const SHEETS: Sheet[] = [
   { name: "story", rows: rowsOf(STORY), refs: { quests: QUEST_IDS, goals: GOAL_IDS } },
   { name: "daily", rows: rowsOf(DAILIES), refs: { quests: QUEST_IDS, goals: GOAL_IDS } },

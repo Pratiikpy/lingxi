@@ -1,4 +1,4 @@
-/* founder eggs (plan 47 A3): the sale card, the founder row, the confirm screen. The dawn shell's own sky (FOUNDER_SHELL)
+/* founder eggs: the sale card, the founder row, the confirm screen. The dawn shell's own sky (FOUNDER_SHELL)
    gives the card its ground, so it reads as the egg it sells and never as the gilded holder shell */
 .founder-card {
   width: 100%;
@@ -32,7 +32,7 @@
 .founder-card p {
   margin: 0;
 }
-/* F8: the card's small lines are set here, not by the game's .small (play.css), which the egg screen of a first visit
+/* the card's small lines are set here, not by the game's .small (play.css), which the egg screen of a first visit
    has not loaded: there "Open to everyone until…" and the wallet line came out at the page's body size */
 .founder-card .small,
 .founder-confirm .small,
@@ -136,7 +136,7 @@
   cursor: pointer;
   min-height: 32px;
 }
-/* P5 (HB8-16): drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
+/* drawn as words in a line, each answers on 44 px around its centre, as play.css's small controls do */
 .founder-card .link,
 .founder-row .link,
 .founder-check .link {
@@ -198,7 +198,7 @@
   font-weight: 800;
 }
 .founder-row a {
-  /* P5 (HB8-16): each link a full 44 px row of its own height, so two that wrap stay apart */
+  /* each link a full 44 px row of its own height, so two that wrap stay apart */
   display: inline-flex;
   align-items: center;
   min-height: 44px;

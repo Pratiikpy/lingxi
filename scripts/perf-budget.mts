@@ -1,8 +1,8 @@
 /**
  * `pnpm perf:budget [site]`: every page of a built site against its budget (scripts/perf-budget.json), in KB of what it
  * loads before it runs, gzip-compressed (page-weights.mts). Fails when a page is past its budget, or a page of 10 KB or
- * more has no budget, so a page can neither grow nor appear unweighed (P3). What the service worker keeps for the game
- * offline is held to its own budget, so the download a first visit makes behind the game cannot grow unseen (R61).
+ * more has no budget, so a page can neither grow nor appear unweighed. What the service worker keeps for the game
+ * offline is held to its own budget, so the download a first visit makes behind the game cannot grow unseen.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

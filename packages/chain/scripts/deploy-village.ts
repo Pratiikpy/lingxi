@@ -1,5 +1,5 @@
 /**
- * Deploys VillageBook (plan 41 row V) from the village signer, its one writer, and records it in the deployment file.
+ * Deploys VillageBook from the village signer, its one writer, and records it in the deployment file.
  * The writer and TapeOut's factory are read back from the chain before the file is written; on X Layer the contract
  * is then verified on Sourcify. The village signer's key is read from a key file (VILLAGE_PRIVATE_KEY), never from
  * the command line, and never printed.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P3: panels the game's start-up does not carry. A deferred component draws nothing until its code arrives and never
+ * panels the game's start-up does not carry. A deferred component draws nothing until its code arrives and never
  * suspends what is around it (which would blank the whole game behind its splash); the warm-up fetches every deferred
  * component's code later, one at a time, once the game has been up a while or the player first touches it.
  */
@@ -33,7 +33,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("a deferred component (P3)", () => {
+describe("a deferred component", () => {
   it("draws nothing in its place until its code arrives, then draws itself, never showing the outer fallback", async () => {
     const { deferred } = await fresh();
     const Panel = ({ word }: { word: string }) => createElement("p", { className: "panel" }, word);
@@ -63,7 +63,7 @@ describe("a deferred component (P3)", () => {
   });
 });
 
-describe("warming the deferred code (P3)", () => {
+describe("warming the deferred code", () => {
   const idleNow = () => vi.stubGlobal("requestIdleCallback", (f: () => void) => setTimeout(f, 0));
 
   it("waits for the game to have been up a while, then loads each component's code one at a time", async () => {
@@ -104,7 +104,7 @@ describe("warming the deferred code (P3)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fetches the panel marked warmFirst before code added earlier, and only that one (T16-3)", async () => {
+  it("fetches the panel marked warmFirst before code added earlier, and only that one", async () => {
     vi.useFakeTimers();
     idleNow();
     const { deferred, deferredPanel, warmDeferred } = await fresh();
@@ -127,7 +127,7 @@ describe("warming the deferred code (P3)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("goes on through the queue on a page that is never idle, a module every WARM_IDLE_MS at the most (HB9-9)", async () => {
+  it("goes on through the queue on a page that is never idle, a module every WARM_IDLE_MS at the most", async () => {
     vi.useFakeTimers();
     // a page always drawing: an idle callback only ever runs when its timeout is reached
     vi.stubGlobal("requestIdleCallback", (f: () => void, o?: { timeout?: number }) => setTimeout(f, o?.timeout ?? 0));

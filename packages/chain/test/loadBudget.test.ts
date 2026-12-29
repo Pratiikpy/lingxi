@@ -1,5 +1,5 @@
 /**
- * A38: a brain loaded from the chain to be run (the proof page, the battle check, the season proof) is read circuit by
+ * a brain loaded from the chain to be run (the proof page, the battle check, the season proof) is read circuit by
  * circuit, each distinct circuit once, and refused before it is run when it would expand past what an honest pet's
  * whole mind can (`MAX_RUN_GATES`). Anyone can point a pet at any circuit on the processor with `setBrain`, so the
  * chain is no more trusted than a card.
@@ -43,7 +43,7 @@ const refs = (n: number, nIn: number, to: number): Element[] =>
   );
 const leaf = { nIn: 1, nOut: 1, els: [{ op: NAND, ins: [2, 2], nOut: 1, firstOut: 3 } as Element] };
 
-describe("a brain loaded from the chain to be run (A38)", () => {
+describe("a brain loaded from the chain to be run", () => {
   it("reads each distinct circuit once, however many paths lead to it", async () => {
     // a diamond: the top REFs 2 and 3, both REF 4, which REFs the leaf 5
     const { pub, reads } = processor({

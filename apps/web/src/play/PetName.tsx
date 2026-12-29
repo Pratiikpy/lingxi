@@ -1,4 +1,4 @@
-/** A pet's name as a label, in its name colour when it has one (plan 4.9). The colour follows the theme. */
+/** A pet's name as a label, in its name colour when it has one. The colour follows the theme. */
 
 import { useExtras } from "../game/extras";
 import { Named } from "./Named";

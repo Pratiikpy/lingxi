@@ -60,7 +60,7 @@ describe("the proof page's reads of X Layer", () => {
     expect(asked.at(-1)).toBe("https://lingxi.example/api/rpc");
   });
 
-  it("asks the judge's own endpoint first, before any of ours", async () => {
+  it("asks the reader's own endpoint first, before any of ours", async () => {
     const { fetcher, asked } = scripted({ "https://mine.example": [ok("0x3")] });
     const r = await proofRequest({ ...ends, mine: "https://mine.example" }, { method: "eth_blockNumber" }, { fetcher });
     expect(r.host).toBe("mine.example");
@@ -88,7 +88,7 @@ describe("the proof page's reads of X Layer", () => {
   });
 });
 
-describe("spreading a page's requests over the public nodes (A29)", () => {
+describe("spreading a page's requests over the public nodes", () => {
   it("starts each request at the next node, so no node takes the page's whole load", () => {
     const nodes = ["https://a.example", "https://b.example"];
     expect([0, 1, 2, 3].map((n) => rotated(nodes, n)[0])).toEqual([
@@ -102,7 +102,7 @@ describe("spreading a page's requests over the public nodes (A29)", () => {
   });
 });
 
-describe("the proof client asks the public nodes little, and in turn (A29)", () => {
+describe("the proof client asks the public nodes little, and in turn", () => {
   const nodes = ["https://a.example", "https://b.example"];
   const ends = (n: number): Endpoints => ({ mine: null, publicRpcs: rotated(nodes, n), fallback: null });
   /** A node that answers a block number, and a Multicall3 call with 42 for every read in it; it records each request. */

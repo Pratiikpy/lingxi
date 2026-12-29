@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P6: a link in the address is read when the player follows it, and put aside, once, when the page's own back (taken
+ * a link in the address is read when the player follows it, and put aside, once, when the page's own back (taken
  * because something closed) lands on an entry that still holds it.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ afterEach(() => {
   history.replaceState(null, "", location.pathname);
 });
 
-describe("following a link versus our own back landing on one (P6)", () => {
+describe("following a link versus our own back landing on one", () => {
   it("a link followed is read", () => {
     let read = 0;
     stop = watchLinks(

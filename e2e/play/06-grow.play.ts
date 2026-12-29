@@ -78,7 +78,7 @@ inEveryLook("journey 6: growing up across days away", (look) => async ({ player 
     await snap(p, J, `back-day${day}`);
     await dismiss(page);
     // the header names its stage and its day ("child · day 2"). Time with a need at zero does not count toward growing
-    // up (G5), so a pet left alone for days may be a stage behind: the stage expected is the game's own rule on the save
+    // up, so a pet left alone for days may be a stage behind: the stage expected is the game's own rule on the save
     const saved = (await savedPet(page)) as { bornAt: number; stalledBeats?: number };
     const want = stageOf(saved, Date.now() + later);
     const STAGE = {

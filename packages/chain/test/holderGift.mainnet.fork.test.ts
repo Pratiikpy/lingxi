@@ -1,5 +1,5 @@
 /**
- * H9 on a fork of X Layer mainnet, against the deployed holder gift and real holders' wallets: a wallet from the BEM and
+ * On a fork of X Layer mainnet, against the deployed holder gift and real holders' wallets: a wallet from the BEM and
  * FAB snapshot, a real TapeOut Rig holder and a real TapeCode-Test1 holder each have their way to the pin found from the
  * chain by the game's own helper (no number typed), claim it through the game's helper, and hold the pin after; a
  * second claim is refused; and a Test1 that has given its pin, handed to a stranger, is not offered again.

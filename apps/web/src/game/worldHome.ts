@@ -1,5 +1,5 @@
 /**
- * The world store's actions for the home: the garden's plots and compost, and the decorations bought, commissioned and placed (P7: out of world.ts, which composes them).
+ * The world store's actions for the home: the garden's plots and compost, and the decorations bought, commissioned and placed (out of world.ts, which composes them).
  */
 import {
   buyDecor as buyDecorRule,

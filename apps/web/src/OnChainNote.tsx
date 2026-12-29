@@ -1,5 +1,5 @@
 /**
- * The plain note on every page (PRD F20): what lives on X Layer, what stays on
+ * The plain note on every page: what lives on X Layer, what stays on
  * the player's device, and what passes through our server. Written to be true on
  * the worst day: nothing here is a promise the code does not keep.
  */

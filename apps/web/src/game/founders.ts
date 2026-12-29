@@ -1,11 +1,11 @@
 /**
- * Founder eggs in the browser (plan 47 A3, BUILD-STATUS 402): the sale as X Layer holds it, the unused eggs a wallet
+ * Founder eggs in the browser: the sale as X Layer holds it, the unused eggs a wallet
  * holds, buying (in the open sale, or on the holders' first day with the same proof the holder pin takes), crowning a
  * pet the wallet keeps, and each of this device's pets' founder numbers, read from FounderEggs on every load. Hatching
  * a new pet from an egg (and keeping a pet raised here as a founder) goes through the chain store's keep, which treats it
  * like any other keep: one hatch, never sent twice, the starter brain, then the pet's own circuit.
  *
- * Loaded only when a founder screen opens or the game reads its pets' numbers (P3): nothing here is in the first screen.
+ * Loaded only when a founder screen opens or the game reads its pets' numbers: nothing here is in the first screen.
  */
 import { create } from "zustand";
 import type { Address } from "viem";
@@ -56,7 +56,7 @@ interface FounderState {
 }
 
 /**
- * F4: the wallet checked or connected here survives a reload, so the game does not offer eggs a wallet may no longer buy
+ * the wallet checked or connected here survives a reload, so the game does not offer eggs a wallet may no longer buy
  * or ask to check it again. Only its public address is kept, never a key; it is a save like the others (it travels when
  * the pets move, and nothing in it can act for the player).
  */
@@ -247,11 +247,11 @@ export async function buyEggs(
   return { tx: out.tx, eggs: out.eggs.map(Number), wallet: who.toLowerCase(), holder: way?.label ?? null };
 }
 
-/** How long a purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+/** How long a purchase X Layer has not confirmed yet is followed after the card has said so. */
 const FOLLOW_MS = 10 * 60_000;
 
 /**
- * A purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: the eggs it bought,
+ * A purchase sent and not confirmed yet (StillPending), followed until X Layer confirms it: the eggs it bought,
  * or null when it was turned down or still not confirmed. Either way the counts and the wallet's eggs are read again,
  * so the card shows what X Layer holds.
  */
@@ -315,7 +315,7 @@ export async function refreshNumber(pet: Pet): Promise<number> {
 }
 
 /**
- * A crown sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: the pet's founder
+ * A crown sent and not confirmed yet (StillPending), followed until X Layer confirms it: the pet's founder
  * number, or null when it was turned down or still not confirmed. The pet's number, the wallet's eggs and the sale are
  * read again either way.
  */

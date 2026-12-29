@@ -1,5 +1,5 @@
 /**
- * F9 (journey 32 pictures, 2026-12-05): in Chinese a Latin pet name ran into the characters around it ("也可以用这颗蛋
+ * In Chinese a Latin pet name ran into the characters around it ("也可以用这颗蛋
  * 把Ember存上 X Layer", "关于Ember") while "X Layer" beside it had a space on each side. A Latin name is now spaced
  * wherever it meets a Chinese character, in the keyed strings and in the founder screens' own sentences.
  */
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { translate } from "./index";
 import { spaceAround, zhText } from "./spaced";
 
-describe("a Latin name in Chinese text (F9)", () => {
+describe("a Latin name in Chinese text", () => {
   it("is spaced from the Chinese characters on either side", () => {
     const name = "Ember";
     expect(zhText`也可以用这颗蛋把${name}存上 X Layer`).toBe("也可以用这颗蛋把 Ember 存上 X Layer");

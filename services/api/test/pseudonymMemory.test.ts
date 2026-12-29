@@ -1,5 +1,5 @@
 /**
- * P10: what a code costs to keep. Every share a store counts is kept as codes (src/pseudonym.ts), and the lesson library
+ * what a code costs to keep. Every share a store counts is kept as codes (src/pseudonym.ts), and the lesson library
  * keeps up to 512 of them a lesson. A code was the first 16 characters of the HMAC's hex digest, taken with slice(): in
  * V8 a slice that long is a view that keeps its whole 64-character parent alive, 122.5 bytes a code held in an array,
  * against 42.5 for the same 16 characters made on their own (measured 2026-11-27), and the library at its cap held
@@ -22,7 +22,7 @@ const heap = () => {
   return process.memoryUsage().heapUsed;
 };
 
-describe("a code costs only its own sixteen characters to keep (P10)", () => {
+describe("a code costs only its own sixteen characters to keep", () => {
   it("keeps under 70 bytes a code held in an array (a slice of the digest kept 122.5)", () => {
     const n = 100_000;
     const before = heap();

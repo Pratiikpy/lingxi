@@ -1,5 +1,5 @@
 /**
- * School and jobs as life stages (PRD M8, after Tamagotchi Connection's jobs).
+ * School and jobs as life stages.
  * A child or teen goes to Pet School; a grown pet takes shifts at a job, a short
  * mini-game the owner plays, paid in in-game coins only.
  *

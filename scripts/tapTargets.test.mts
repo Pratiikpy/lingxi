@@ -1,8 +1,8 @@
 /**
- * R96: the game's controls meet its own 44 px rule. A select cannot carry the touch area the small buttons have (an
+ * the game's controls meet its own 44 px rule. A select cannot carry the touch area the small buttons have (an
  * `::after` drawn round them): a browser draws no pseudo-elements on a select, so a select reaches 44 px only by being
  * drawn that size. The review found the Mind sandbox's at 34 px; the rule builder's were 40, the pet letter's about 36,
- * and the sitting and chain panels' set none. And "Back to the list" (R72) was drawn 32 px, not its intended 36: the
+ * and the sitting and chain panels' set none. And "Back to the list" was drawn 32 px, not its intended 36: the
  * quests sheet's `.btn.small-btn` outranked its one-class rule.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -24,7 +24,7 @@ const rules = (text: string): Array<{ selector: string; body: string }> =>
     body: m[2]!,
   }));
 
-describe("the game's controls are at least 44 px (R96)", () => {
+describe("the game's controls are at least 44 px", () => {
   it("every select in the game is drawn at least 44 px tall", () => {
     const play = readFileSync(join(src, "play", "play.css"), "utf8");
     expect(play, "a rule for every select in the game").toMatch(/(^|\n)select \{\s*min-height: 44px;/);

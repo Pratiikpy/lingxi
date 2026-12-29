@@ -1,5 +1,5 @@
 /**
- * A pet's trip on the handheld (plan 4.14), the game's side.
+ * A pet's trip on the handheld, the game's side.
  *
  * `tripPacket` hands the pet over: its state, its skill effects, a ration of snacks, what the handheld's screen
  * needs, and the brain as read from X Layer with every circuit its REFs name. `petDigest` is the fixed encoding of
@@ -144,7 +144,7 @@ export function petDigest(p: Pet, logLength: number): string {
   w.u8(p.sick ? 1 : 0);
   w.i32(p.starvingBeats);
   w.i32(p.dirtyBeats ?? 0);
-  // G5, D1: beats since each need was answered, and beats spent with a need at zero
+  // beats since each need was answered, and beats spent with a need at zero
   for (const v of sinceCaredOf(p)) w.i32(v);
   w.i32(p.stalledBeats ?? 0);
   w.i32(p.mistakes ?? 0);
@@ -165,7 +165,7 @@ export function petDigest(p: Pet, logLength: number): string {
   w.i32(p.traitCarry ?? 0);
   for (const c of [p.counts.feed, p.counts.play, p.counts.clean, p.counts.pet, p.counts.lessons]) w.i32(c);
   for (const d of DIETS) w.i32(p.diet[d]);
-  // G3: the enjoyment bar, the beat of the last care thought about, and the care that answered a need
+  // the enjoyment bar, the beat of the last care thought about, and the care that answered a need
   w.i32(p.enjoy ?? 0);
   w.u8(p.careBeat === undefined ? 0 : 1);
   w.i32(p.careBeat ?? 0);
@@ -199,7 +199,7 @@ export function tripPacket(p: Pet, brain: TripBrain, snacks: readonly Snack[], s
   w.u8(p.sick ? 1 : 0);
   w.i32(p.starvingBeats);
   w.i32(p.dirtyBeats ?? 0);
-  // G5, D1: beats since each need was answered, and beats spent with a need at zero
+  // beats since each need was answered, and beats spent with a need at zero
   for (const v of sinceCaredOf(p)) w.i32(v);
   w.i32(p.stalledBeats ?? 0);
   w.i32(p.mistakes ?? 0);
@@ -220,7 +220,7 @@ export function tripPacket(p: Pet, brain: TripBrain, snacks: readonly Snack[], s
   w.i32(p.traitCarry ?? 0);
   for (const c of [p.counts.feed, p.counts.play, p.counts.clean, p.counts.pet, p.counts.lessons]) w.i32(c);
   for (const d of DIETS) w.i32(p.diet[d]);
-  // G3: the enjoyment bar, the beat of the last care thought about, and the care that answered a need
+  // the enjoyment bar, the beat of the last care thought about, and the care that answered a need
   w.i32(p.enjoy ?? 0);
   w.u8(p.careBeat === undefined ? 0 : 1);
   w.i32(p.careBeat ?? 0);

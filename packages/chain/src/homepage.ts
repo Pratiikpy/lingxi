@@ -1,5 +1,5 @@
 /**
- * A home's own page on DeWEB (PRD Z4). Once a pet's home is open, its owner can
+ * A home's own page on DeWEB. Once a pet's home is open, its owner can
  * publish a page into the home's container through TapeKit's SiteRegistry and
  * activate its name `<circuit>.2.<processor index>.tape` through TapeKit's
  * DomainBinding, so the pet has an address of its own, served from X Layer by any
@@ -98,7 +98,7 @@ export function homePageHtml(p: HomePageInput): string {
   const image = p.image && /^data:image\/(svg\+xml|png);base64,[A-Za-z0-9+/=]+$/.test(p.image) ? p.image : "";
   const call = encodeFunctionData({ abi: registryRead, functionName: "pet", args: [p.petId] });
   const owner = encodeFunctionData({ abi: registryRead, functionName: "ownerOf", args: [p.petId] });
-  // F9: the pet’s name sits in a Chinese sentence, so it is spaced from the characters beside it
+  // the pet’s name sits in a Chinese sentence, so it is spaced from the characters beside it
   const noteZh = zhText`这个页面就在${name}位于 X Layer 上的家里。上面的数字是你打开页面时从链上读到的。`;
   const proof = /^https:\/\/[^\s"'<>]+$/.test(p.proofUrl) ? p.proofUrl : "";
   return `<!doctype html>

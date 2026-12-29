@@ -49,7 +49,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
     let cleanup = () => {};
     const app = new Application();
     (async () => {
-      // P3: the scene starts once the browser is idle after the first paint (at most 1.5 s later), so the headline and
+      // the scene starts once the browser is idle after the first paint (at most 1.5 s later), so the headline and
       // its buttons are drawn and answer taps before the animation's setup runs
       await new Promise<void>((r) =>
         "requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 200),
@@ -130,7 +130,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
       const catState = { x: 30, dir: 1, mode: "walk" as "walk" | "sit" | "nap", until: performance.now() + 6000 };
       state.x = state.target = Math.round(span * PET_AT);
       catState.x = Math.round(span * 0.22);
-      // Prateek, 2026-11-29: the pet and the cat keep to clear ground, never standing behind a word or a button
+      // the pet and the cat keep to clear ground, never standing behind a word or a button
       // (heroArt.clearSpans): the pet starts, wanders and answers a tap there, and the cat turns where its ground ends
       let petSpans: Span[] = [];
       let catHome: Span | undefined;
@@ -178,7 +178,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
       let blinkAt = performance.now() + 1500;
       const tick = () => {
         const now = performance.now();
-        // movement is per 60th of a second, scaled by the frames that passed (the ticker runs at 30, P3)
+        // movement is per 60th of a second, scaled by the frames that passed (the ticker runs at 30)
         const frames = Math.min(4, app.ticker.deltaTime);
         if (!reduceMotion) {
           if (now > state.nextWander && Math.abs(state.target - state.x) < 1) {
@@ -209,7 +209,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
         }
         const breath: 0 | 1 = reduceMotion ? 0 : Math.sin(now / 620) > 0.35 ? 1 : 0;
         pet.texture = petTexture("gentle", {
-          // on a phone's band the pet is the child its stage is measured for (heroArt.isNarrowBand, R28)
+          // on a phone's band the pet is the child its stage is measured for (heroArt.isNarrowBand)
           stage: isNarrowBand(el.clientWidth) ? "child" : "adult",
           expression: state.hopAt >= 0 ? "love" : blinking ? "asleep" : walking ? "happy" : "neutral",
           breath,
@@ -257,7 +257,7 @@ export function HeroScene({ reduceMotion, phase }: { reduceMotion: boolean; phas
           }
         }
       };
-      // P3: a pixel-art scene reads the same at 30 frames a second, at half the main-thread time on a phone
+      // a pixel-art scene reads the same at 30 frames a second, at half the main-thread time on a phone
       app.ticker.maxFPS = 30;
       app.ticker.add(tick);
       const onVis = () => (document.hidden ? app.ticker.stop() : app.ticker.start());

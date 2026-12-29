@@ -69,7 +69,7 @@ const idOf = (who: string) => playerIdFor(keyOf(who));
 /**
  * Resolves once the room has handled everything `from` sent before it was called: one connection's messages are handled
  * in order, so a position `from` sends now reaching `to` (in the same room) proves the rest came first. A marker the
- * rate limit drops costs nothing and is sent again. Waits for the room itself, not for a length of time (A37).
+ * rate limit drops costs nothing and is sent again. Waits for the room itself, not for a length of time.
  */
 async function handled(from: Peer, to: Peer, x: number): Promise<void> {
   for (let tries = 0; tries < 30; tries++) {
@@ -83,7 +83,7 @@ async function handled(from: Peer, to: Peer, x: number): Promise<void> {
   throw new Error(`the room never handled position ${x}`);
 }
 
-/** `attempt` until it succeeds, for something the server does in its own time (A37). */
+/** `attempt` until it succeeds, for something the server does in its own time. */
 async function eventually<T>(attempt: () => Promise<T>, tries = 50, gapMs = 100): Promise<T> {
   for (let i = 1; ; i++) {
     try {
@@ -146,7 +146,7 @@ describe("live rooms", () => {
     a.ws.close();
   });
 
-  it("passes on a pet's relay address for letters only in its exact form (H13)", async () => {
+  it("passes on a pet's relay address for letters only in its exact form", async () => {
     const a = await connect();
     const b = await connect();
     const c = await connect();
@@ -229,7 +229,7 @@ describe("live rooms", () => {
     hello(c, "cardc03", "room:31", "Far");
     await c.next("room");
     const lessons = JSON.stringify([{ when: { event: [3] }, then: { want: 5, mood: 1 } }]);
-    // junk first (kept as a damaged mark, A77), then a real card, which replaces it
+    // junk first (kept as a damaged mark), then a real card, which replaces it
     a.ws.send(JSON.stringify({ t: "card", lessons: "x".repeat(10_500) }));
     a.ws.send(JSON.stringify({ t: "card", lessons }));
     await handled(a, b, 31);
@@ -270,7 +270,7 @@ describe("live rooms", () => {
     for (const x of [a, b, c]) x.ws.close();
   });
 
-  it("a card of the game's whole budget, with every lesson a pet can hold, reaches a friend who asks (A26)", async () => {
+  it("a card of the game's whole budget, with every lesson a pet can hold, reaches a friend who asks", async () => {
     const a = await connect();
     const b = await connect();
     hello(a, "cardbig1", "room:32", "Mochi");
@@ -300,7 +300,7 @@ describe("live rooms", () => {
     await handled(a, b, 47);
     b.ws.send(JSON.stringify({ t: "ask", to: idOf("cardbig1") }));
     expect((await b.next("card")).lessons).toBe(full);
-    // a card over the budget is refused: the card kept is the one before it, which the friend already has (A61)
+    // a card over the budget is refused: the card kept is the one before it, which the friend already has
     a.ws.send(
       JSON.stringify({
         t: "card",
@@ -317,7 +317,7 @@ describe("live rooms", () => {
     b.ws.close();
   });
 
-  it("a name with a character that shows as nothing reaches the room with it shown, never as another pet's name (A16)", async () => {
+  it("a name with a character that shows as nothing reaches the room with it shown, never as another pet's name", async () => {
     const mochi = await connect();
     hello(mochi, "mochi01", "room:22", "Mochi");
     await mochi.next("room");
@@ -431,7 +431,7 @@ describe("live rooms", () => {
   });
 });
 
-describe("live rooms send a card once per change, limit asks, and let quiet connections go (A61)", () => {
+describe("live rooms send a card once per change, limit asks, and let quiet connections go", () => {
   it("a second ask for an unchanged card gets the short answer, and a changed card is sent whole again", async () => {
     const a = await connect();
     const b = await connect();
@@ -484,7 +484,7 @@ describe("live rooms send a card once per change, limit asks, and let quiet conn
   it("a connection silent past the idle time is closed with 4001, and one that does not answer pings is dropped", async () => {
     // the idle time far past the ping cycle, so which rule closed a socket shows in its close code alone (an idle close
     // is 4001), never in a wall-clock bound a busy machine can miss. The ping cycle is a bound too: a live socket's pong
-    // must come back within one cycle, and at 150 ms a loaded machine (the full parallel run, R83) delayed it past that,
+    // must come back within one cycle, and at 150 ms a loaded machine (the full parallel run) delayed it past that,
     // so the quiet socket was dropped as dead (1006). A cycle of 1.5 s leaves that margin ten times over; the dead socket
     // still goes within two cycles, well before the idle time
     const quiet = new LiveRooms(undefined, undefined, { idleMs: 7_500, pingMs: 1_500 });
@@ -508,7 +508,7 @@ describe("live rooms send a card once per change, limit asks, and let quiet conn
   });
 });
 
-describe("a pet's proposals stay few and fresh (A64)", () => {
+describe("a pet's proposals stay few and fresh", () => {
   it("a target keeps at most 16: the oldest is dropped, and a fresh one is still answered", async () => {
     const t = await connect();
     hello(t, "prop000", "room:36", "Mochi");
@@ -534,7 +534,7 @@ describe("a pet's proposals stay few and fresh (A64)", () => {
   });
 });
 
-describe("live rooms key their limits as every route does (A74)", () => {
+describe("live rooms key their limits as every route does", () => {
   it("an IPv6 caller is its /64 and a mapped IPv4 its IPv4", () => {
     const req = (ip: string) =>
       ({ headers: { "cf-connecting-ip": ip }, socket: { remoteAddress: "127.0.0.1" } }) as never;
@@ -544,7 +544,7 @@ describe("live rooms key their limits as every route does (A74)", () => {
     expect(addressOf(req("198.51.100.9"))).toBe("198.51.100.9");
   });
 
-  it('a header that is not an address is "invalid" here as on every HTTP route, never the socket\'s address (P7)', () => {
+  it('a header that is not an address is "invalid" here as on every HTTP route, never the socket\'s address', () => {
     const req = (ip: string) =>
       ({ headers: { "cf-connecting-ip": ip }, socket: { remoteAddress: "198.51.100.77" } }) as never;
     expect(addressOf(req("not an address"))).toBe("invalid");
@@ -603,7 +603,7 @@ describe("live rooms key their limits as every route does (A74)", () => {
   });
 });
 
-describe("a card travels small, and once per change on every path (A77)", () => {
+describe("a card travels small, and once per change on every path", () => {
   it("a padded card is kept in its own shape, and answering twice sends it once", async () => {
     const a = await connect();
     const b = await connect();

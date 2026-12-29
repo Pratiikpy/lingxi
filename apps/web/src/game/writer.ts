@@ -17,7 +17,7 @@ export const RENEW_MS = 2_000;
 /**
  * Without Web Locks: how long a tab watches a lease that is not its own for the renewal a live tab makes every
  * RENEW_MS. Not renewed in that time, the page that held it is gone (a crash, a tab the system killed) and its lease is
- * taken over, so a player is never kept out by a page that no longer exists (A8).
+ * taken over, so a player is never kept out by a page that no longer exists.
  */
 export const WATCH_MS = 3_000;
 
@@ -33,7 +33,7 @@ interface Stamp {
   id: string;
   until: number;
   /**
-   * Raised each time a tab takes the game (A97): another tab's write reaches this one a moment late, so a tab renewing
+   * Raised each time a tab takes the game: another tab's write reaches this one a moment late, so a tab renewing
    * from a stale view could write over the stamp of the tab that just took over. The newest generation wins. A stamp
    * written by a page from before generations has none, and is respected as a claim.
    */
@@ -56,14 +56,14 @@ export interface WriterOptions {
   /**
    * Without Web Locks: tells `fn` the key another page of this site just wrote and its new value (the browser's storage
    * event; the value is the one written, where this page's storage may still lag behind it), so a
-   * tab whose game was taken says so at once rather than on its next renewal, which a hidden page runs late (A70).
+   * tab whose game was taken says so at once rather than on its next renewal, which a hidden page runs late.
    * Returns a stop function.
    */
   watch?: (fn: (key: string, value?: string | null) => void) => () => void;
   id?: string;
 }
 
-/** The browser's storage event, as `WriterOptions.watch` takes it: the key another page of this site just wrote (A70). */
+/** The browser's storage event, as `WriterOptions.watch` takes it: the key another page of this site just wrote. */
 export const browserStorageWatch: WriterOptions["watch"] =
   typeof window === "undefined"
     ? undefined
@@ -86,11 +86,11 @@ export function createWriter(o: WriterOptions) {
   const lockName = o.lockName ?? LOCK_NAME;
   const stampKey = o.stampKey ?? STAMP_KEY;
   let held = false;
-  // without Web Locks: this page gave its lease up as it went (A8), and may take it back if the browser restores it
+  // without Web Locks: this page gave its lease up as it went, and may take it back if the browser restores it
   let gaveUp = false;
   let stopRenewing: (() => void) | null = null;
   let stopWatching: (() => void) | null = null;
-  /** the generation of this tab's claim (A97) */
+  /** the generation of this tab's claim */
   let gen = 0;
 
   const parseStamp = (raw: string | null): Stamp | null => {
@@ -116,7 +116,7 @@ export function createWriter(o: WriterOptions) {
   /**
    * a claim newer than this tab's, from another tab: the game is theirs. A claim without a generation comes from a
    * page of the build before generations, which knows no other way to say it took the game: it is respected. Two tabs
-   * that claimed the same generation at once (no Web Locks) break the tie by id, so exactly one keeps it (A122); a page
+   * that claimed the same generation at once (no Web Locks) break the tie by id, so exactly one keeps it; a page
    * that gave its lease up as it went yields to any claim, whatever its id, as its own reload is one.
    */
   const newer = (s: Stamp | null) =>
@@ -165,7 +165,7 @@ export function createWriter(o: WriterOptions) {
         now !== null && now.id !== id && now.until > o.now() && (now.id !== stamp.id || now.until !== stamp.until);
       if (renewed) return false;
     }
-    // taking the game: a generation past the newest this tab has seen (A97)
+    // taking the game: a generation past the newest this tab has seen
     gen = Math.max(gen, readStamp()?.gen ?? 0) + 1;
     if (!writeStamp()) {
       set(true);
@@ -177,7 +177,7 @@ export function createWriter(o: WriterOptions) {
       if (newer(readStamp())) set(false);
       else writeStamp();
     }, RENEW_MS);
-    // another page wrote the stamp: read what it wrote, not this page's storage, which may still lag (A70, A97)
+    // another page wrote the stamp: read what it wrote, not this page's storage, which may still lag
     stopWatching?.();
     stopWatching =
       o.watch?.((key, value) => {
@@ -239,7 +239,7 @@ export interface LockQuery {
 }
 
 /**
- * Whether some tab holds the game (or another lock) right now, read without taking anything (A7): from the browser's
+ * Whether some tab holds the game (or another lock) right now, read without taking anything: from the browser's
  * own record of held Web Locks where it has them, else from a lease stamp still fresh. A writer with Web Locks stamps
  * once and never renews, so its stamp is read only when the browser cannot say.
  */

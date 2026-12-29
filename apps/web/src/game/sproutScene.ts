@@ -24,7 +24,7 @@ const WANT_LINES: Record<number, { en: string; zh: string }> = {
 };
 
 /**
- * P34: what a want sounds like while Sprout is being cared for. Fed, its brain wants to eat, which is it eating, not
+ * what a want sounds like while Sprout is being cared for. Fed, its brain wants to eat, which is it eating, not
  * asking for food; petted, resting is enjoying it and wanting a cuddle is leaning in. Any other want keeps its everyday line.
  */
 const CARE_LINES: Record<VillageCare, Partial<Record<number, { en: string; zh: string }>>> = {

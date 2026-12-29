@@ -1,5 +1,5 @@
 /**
- * The castle quest's keys and the rest of the world's items that mean something here. (P7: out of the item table in items.ts, which merges every group.)
+ * The castle quest's keys and the rest of the world's items that mean something here. (out of the item table in items.ts, which merges every group.)
  */
 import type { ItemDef } from "./items";
 import { I } from "./itemMaker";
@@ -37,5 +37,5 @@ export const WORLD_ITEMS: Record<number, ItemDef> = {
     "treasure",
   ),
 
-  // plan 4.5: the rest of the world's items that mean something here
+  // the rest of the world's items that mean something here
 };

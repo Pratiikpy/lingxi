@@ -33,7 +33,7 @@ const relayer = mnemonicToAccount("test test test test test test test test test 
 const vitest = join(root, "node_modules/vitest/vitest.mjs");
 /**
  * The packages with fork tests. The chain package's (hatching, saving, PetLook, the markets, buying) ran nowhere
- * automatically before A18.
+ * automatically before this script.
  */
 const PACKAGES = ["services/api", "packages/chain"];
 const onlyAt = process.argv.indexOf("--only");
@@ -91,10 +91,10 @@ async function forkTestsIn(pkg: string): Promise<boolean> {
 
     console.log(`\nfork tests in ${pkg}`);
     // one file at a time: the fork tests share one relayer, and two of them sending at once would race for its nonce
-    // P6b: awaited, never spawnSync. The fork's log is piped through this process (harness start()), and spawnSync
+    // awaited, never spawnSync. The fork's log is piped through this process (harness start()), and spawnSync
     // stops this process's event loop for the whole run: once anvil had written a pipe's worth of log, its write
     // blocked and the fork stopped answering anything, its CPU idle, about 80 s in; every fork test after that timed
-    // out, while each alone passed (BUILD-STATUS section 328)
+    // out, while each alone passed
     const status = await new Promise<number | null>((done, fail) => {
       const run = spawn(process.execPath, [vitest, "run", "--no-file-parallelism", ...vitestArgs], {
         cwd: join(root, pkg),
@@ -113,7 +113,7 @@ async function forkTestsIn(pkg: string): Promise<boolean> {
     ok = status === 0;
   } finally {
     await stopSaving(anvil);
-    // the chain states anvil spilled go once it has stopped, after a failing run too: its logs stay, not them (R86)
+    // the chain states anvil spilled go once it has stopped, after a failing run too: its logs stay, not them
     removeAnvilStates(dir);
     if (ok) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
     else console.error(`fork tests in ${pkg} failed; the fork's log and files are in ${dir}`);

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * P3: a sprite rendered at build time (the prerendered hatch screen) has no canvas to draw on, so it is drawn as an SVG
+ * a sprite rendered at build time (the prerendered hatch screen) has no canvas to draw on, so it is drawn as an SVG
  * of the same pixels, one path per colour: every painted pixel inside the crop is covered once, in its colour, and
  * nothing else is.
  */
@@ -24,7 +24,7 @@ function pixelsOf(html: string): Map<string, string> {
   return out;
 }
 
-describe("a sprite rendered at build time (P3)", () => {
+describe("a sprite rendered at build time", () => {
   it("is an SVG of exactly the canvas's painted pixels, at its size and scale", () => {
     const canvas = drawEgg("coral", 0);
     const html = renderToString(<Sprite canvas={canvas} palette={CORAL} scale={5} label="An egg" />);

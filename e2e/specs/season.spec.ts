@@ -10,7 +10,7 @@ import { type Opened, dismiss, expect, hatch, sheet, test } from "../fixtures";
 import { forkOf, keepOnChain, reach, teach } from "../helpers/chain";
 
 type StoredWeek = { entries: Array<{ key: string }>; pets?: Record<string, string> };
-/** The season store the server writes, one file a week (A123): week → its entries and its proven pets (key → pet id). */
+/** The season store the server writes, one file a week: week → its entries and its proven pets (key → pet id). */
 const stored = (dir: string): Record<string, StoredWeek> => {
   const weeks = join(dir, "stores", "season.json.d");
   return Object.fromEntries(
@@ -118,7 +118,7 @@ for (const look of [
   },
   { lang: "zh", scheme: "dark", size: "desktop", said: "灵犀正在对照 X Layer 核对很多只宠物，所以这次没有参赛。" },
 ] as const) {
-  test(`a proof the server cannot check just now enters nothing and says to try again (${look.lang}, ${look.scheme}, ${look.size}) (A62)`, async ({
+  test(`a proof the server cannot check just now enters nothing and says to try again (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
     run,
   }) => {

@@ -1,5 +1,5 @@
 /**
- * B9: keeping a pet with no wallet (H4), played before it is switched on for real players. On the fork, sponsoring is
+ * keeping a pet with no wallet, played before it is switched on for real players. On the fork, sponsoring is
  * on (harness/run.ts). A player who has handed in "First lesson" is offered "Keep … on X Layer, free"; the pet is then
  * owned on chain by a key this browser keeps, and the Pet tab says so, with the risk and the way to a wallet. A second
  * player on the same network that day is told, in their language, that the network has had its free pet.
@@ -22,7 +22,7 @@ async function firstLessonHandedIn(page: Page): Promise<void> {
   await page.locator(".stage").waitFor();
 }
 
-test("a pet kept free is owned by this browser's key, and the next on the same network is told why not (B9)", async ({
+test("a pet kept free is owned by this browser's key, and the next on the same network is told why not", async ({
   player,
   run,
 }) => {

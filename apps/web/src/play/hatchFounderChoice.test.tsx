@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * F5 (journey 32 with Rabby, 2026-12-05): when a founder egg purchase succeeded, the egg screen's fourth choice ("Hatch
+ * When a founder egg purchase succeeded, the egg screen's fourth choice ("Hatch
  * from founder egg #n") was inserted above the sale card, so the card jumped 271 px down and its "the egg is yours" note
  * and transaction link fell behind the Hatch button. The choice now comes after the card: the card stays where it was.
- * F15 (found while picturing F5): the choice, and its confirm screen, were the screen's own state, so when the full game
+ * The choice, and its confirm screen, were the screen's own state, so when the full game
  * took over from a first visit's screen the egg fell back to an ordinary one and an open confirm screen vanished.
  */
 import { act, createElement } from "react";
@@ -22,7 +22,7 @@ vi.mock("./founders/FounderEggCard", () => ({
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("the egg screen once a wallet holds a founder egg (F5)", () => {
+describe("the egg screen once a wallet holds a founder egg", () => {
   it("draws the fourth choice after the sale card, so a purchase never moves the card", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     MotionGlobalConfig.skipAnimations = true;
@@ -78,7 +78,7 @@ describe("the egg screen once a wallet holds a founder egg (F5)", () => {
     MotionGlobalConfig.skipAnimations = false;
   });
 
-  it("keeps the founder egg chosen when the full game takes over from the first visit's screen (F15)", async () => {
+  it("keeps the founder egg chosen when the full game takes over from the first visit's screen", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     MotionGlobalConfig.skipAnimations = true;
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({

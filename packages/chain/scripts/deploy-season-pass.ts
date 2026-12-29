@@ -1,7 +1,7 @@
 /**
- * Deploys the season pass (plan 47, A4; BUILD-STATUS section 403): SeasonPass, then on the BEM market (whose owner is
+ * Deploys the season pass: SeasonPass, then on the BEM market (whose owner is
  * the deployer) the five item kinds of each season ready to sell (Blossom and Lantern: the art package's season
- * pieces), each granted to the pass as a minter, then one edition per season at plan 47's price. Every step prints its
+ * pieces), each granted to the pass as a minter, then one edition per season at the season's price. Every step prints its
  * transaction and gas, and every value is read back: the season clock against the game's, each edition's items and
  * price, each grant.
  *

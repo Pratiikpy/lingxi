@@ -1,5 +1,5 @@
 /**
- * The balance targets as permanent tests (plan row G0): the 90-day simulator runs once, through the game's own rules,
+ * The balance targets as permanent tests: the 90-day simulator runs once, through the game's own rules,
  * and every target recorded as met in balanceMeasured.generated.ts must still hold. Open targets are listed by the
  * row that owns them, so the suite shows what is still to be made true; when a row meets one, `sim90.ts --write`
  * records it and from then on it is guarded here.
@@ -17,7 +17,7 @@ beforeAll(async () => {
   n = await runSimYielding({ seed: DEFAULT_SEED, days: DEFAULT_DAYS });
 }, slow(480_000));
 
-describe("the balance targets (38-PLAN-GAME-DESIGN.md section 2)", () => {
+describe("the balance targets", () => {
   for (const t of balanceTargets()) {
     const name = `${t.owner} ${t.id}: ${t.target}`;
     if (t.status === "met") it(name, () => expect(t.met(n), t.value(n)).toBe(true));
@@ -38,7 +38,7 @@ describe("the balance targets (38-PLAN-GAME-DESIGN.md section 2)", () => {
   });
 });
 
-describe("level-not-by-tapping tries every tapping path (B8)", () => {
+describe("level-not-by-tapping tries every tapping path", () => {
   const target = BALANCE_TARGETS.find((t) => t.id === "level-not-by-tapping")!;
   it("measures each path, and fails when any one of them levels too fast", () => {
     expect(Object.keys(n.tapPaths ?? {}).sort()).toEqual(["clean", "feed", "petTalk", "play3"]);

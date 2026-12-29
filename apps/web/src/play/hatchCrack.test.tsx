@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R8: while the egg cracks, the focus is on the egg and a screen reader is told it is hatching. The Hatch button goes
+ * while the egg cracks, the focus is on the egg and a screen reader is told it is hatching. The Hatch button goes
  * with the form, and the focus used to fall back to the page: NVDA said "document" and nothing of the egg.
  */
 import { act, createElement } from "react";
@@ -9,7 +9,7 @@ import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
 
-// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (CI-1b's wait
+// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (the wait
 // for the room is hatchWarm.test.tsx's)
 vi.mock("../scene/sceneLoader", () => ({
   loadRoomScene: async () => ({ warmRoom: async () => {} }),
@@ -18,7 +18,7 @@ vi.mock("../scene/sceneLoader", () => ({
 
 afterEach(() => (vi.restoreAllMocks(), leave()));
 
-describe("the egg as it cracks (R8)", () => {
+describe("the egg as it cracks", () => {
   it("takes the focus from the Hatch button and says, in words, that the pet is on the way", async () => {
     await visit({ at: Date.UTC(2026, 10, 26, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

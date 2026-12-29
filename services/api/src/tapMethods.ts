@@ -1,5 +1,5 @@
 /**
- * The agent API's operations as TAP-13 methods (plan H7): each one's descriptor for the TAP-11 manifest and the REST
+ * The agent API's operations as TAP-13 methods: each one's descriptor for the TAP-11 manifest and the REST
  * route its params become. Shared by the server (tapApi.ts) and the manifest script, so the two cannot drift.
  */
 
@@ -64,7 +64,7 @@ export const TAP_METHODS: readonly TapMethod[] = [
     description:
       "Spar a brain against a partner or fly:<rival>; give exactly one brain: program (a Lingxi program code), p1 or chips (a TapeFly brain); a fixed seed gives a fixed fight",
     route: (p) => {
-      // exactly one brain, said before the route runs (C6): the REST route would refuse it too, with less to go on
+      // exactly one brain, said before the route runs: the REST route would refuse it too, with less to go on
       if (["program", "p1", "chips"].filter((k) => p[k] !== undefined).length !== 1)
         return "give exactly one brain: program (a Lingxi program code), p1 or chips (a TapeFly brain)";
       const q = new URLSearchParams();

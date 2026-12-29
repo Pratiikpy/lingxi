@@ -21,7 +21,7 @@ const PAGES = [
   "handheld.html",
   "privacy.html",
   "terms.html",
-  // S12: the founders' wall (plan 47 A3); on the run's own game, the wall before the eggs exist
+  // the founders' wall; on the run's own game, the wall before the eggs exist
   "founders.html",
   "no-such-page",
 ] as const;
@@ -74,17 +74,17 @@ inEveryLook("journey 25: every page around the game, read", (look) => async ({ p
 });
 
 /**
- * Plan 47's pages with the founder eggs, the season pass and the keepsakes on the fork and a founder made
- * (helpers/plan47.ts; Half B S12, S05b): the landing's founder card and where it leads, the founders' wall with founder
+ * The founder, season and keepsake pages with the founder eggs, the season pass and the keepsakes on the fork and a founder made
+ * (helpers/saleFork.ts): the landing's founder card and where it leads, the founders' wall with founder
  * #1, the proof page and the family tree at that founder (each saying its number), and the numbers page's sections for
  * the eggs, the passes and the keepsakes.
  */
-inEveryLook("journey 25: plan 47's pages, with a founder made", (look) => async ({ player, plan47 }) => {
+inEveryLook("journey 25: the sale's pages, with a founder made", (look) => async ({ player, saleFork }) => {
   // the fork only: it needs a founder made, which costs gas
   test.skip(!!process.env.LINGXI_PLAY_SITE, "the fork only: a founder is made");
-  const p = await player({ ...look, firstVisit: true, web: plan47.game });
+  const p = await player({ ...look, firstVisit: true, web: saleFork.game });
   const { page } = p;
-  const pet = plan47.founderPet;
+  const pet = saleFork.founderPet;
   await read(p, "index.html", "p47-landing");
   const card = page.locator("a.l-founder");
   await expect(card, "the landing's founder card").toBeVisible();
@@ -97,7 +97,7 @@ inEveryLook("journey 25: plan 47's pages, with a founder made", (look) => async 
     timeout: 120_000,
   });
   await snap(p, J, "p47-proof-founder", true);
-  // S05b: the tree at a founder says its number, and leads to the wall
+  // the tree at a founder says its number, and leads to the wall
   await read(p, `tree.html#${pet}`, "p47-tree");
   await expect(page.locator(".tl-founder").first()).toContainText(p.t("Founder #1", "创始 #1"), { timeout: 60_000 });
   await snap(p, J, "p47-tree-founder", true);

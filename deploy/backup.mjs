@@ -2,7 +2,7 @@
  * The server's data, backed up once a day (run by pm2 at 03:30; see pm2.config.cjs):
  *   1. copied to a dated folder outside the repo (kept 14 days), which survives a bad write or a deleted file;
  *   2. copied to Google Drive with rclone and checked file by file, which survives the disk; Drive keeps 30 days, so
- *      what is removed from the server is gone from every copy within a month (R5).
+ *      what is removed from the server is gone from every copy within a month.
  * The server's address key (data/ip-key) never goes to Drive: with it, a coded IPv4 address can be reversed by trying
  * every address. It is in the local copies, on the same disk as the key itself; if the disk is lost, the restored
  * server makes a new key and its abuse limits start afresh.
@@ -26,7 +26,7 @@ const DIR = process.env.LINGXI_BACKUP_DIR ?? join(homedir(), "lingxi-backups");
 const REMOTE = process.env.LINGXI_BACKUP_REMOTE ?? "gdrive:lingxi-backups";
 const KEEP_DAYS = 14;
 const DRIVE_KEEP_DAYS = 30;
-/** files that never leave this PC (R5) */
+/** files that never leave this PC */
 const STAYS_HERE = ["ip-key"];
 const stayHere = STAYS_HERE.flatMap((f) => ["--exclude", `/${f}`]);
 
@@ -107,10 +107,10 @@ try {
   const cutoff = Date.now() - KEEP_DAYS * 86_400_000;
   for (const d of readdirSync(DIR))
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d) < cutoff) rmSync(join(DIR, d), { recursive: true, force: true });
-  // a passing Drive fault is waited out: rclone's retries, spread over minutes (R81)
+  // a passing Drive fault is waited out: rclone's retries, spread over minutes
   execFileSync("rclone", ["copy", dest, `${REMOTE}/${date}`, ...stayHere, ...DRIVE_RETRY], { stdio: "pipe" });
   // the same files, the same sizes, or it does not count (the files kept here are left out of both sides). rclone's
-  // check compares once, whatever its --retries, so a passing fault is waited out here (R91)
+  // check compares once, whatever its --retries, so a passing fault is waited out here
   retrying(() =>
     execFileSync("rclone", ["check", dest, `${REMOTE}/${date}`, "--size-only", "--one-way", ...stayHere], {
       stdio: "pipe",
@@ -118,7 +118,7 @@ try {
   );
   status.drive = true;
   // older Drive copies than 30 days go. Today's copy is there and checked whatever happens here, so a prune that keeps
-  // failing is reported beside it, not as the day's Drive copy failing (R91)
+  // failing is reported beside it, not as the day's Drive copy failing
   try {
     retrying(() => {
       const driveCutoff = Date.now() - DRIVE_KEEP_DAYS * 86_400_000;
@@ -132,7 +132,7 @@ try {
     status.error = `older Drive copies not removed: ${failureReason(e.stderr ?? e.message ?? e)}`;
   }
 } catch (e) {
-  // the reason, kept past rclone's long request addresses (R81)
+  // the reason, kept past rclone's long request addresses
   status.error = failureReason(e.stderr ?? e.message ?? e);
 }
 writeFileSync(join(DIR, "last.json"), JSON.stringify(status, null, 1));

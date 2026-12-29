@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * P6 (the play-test, 2026-11-30): every set the wardrobe names can be worn whole and gives its title. The wardrobe asked
+ * Every set the wardrobe names can be worn whole and gives its title. The wardrobe asked
  * for a piece of one theme in all three slots, so Winter walk (a beanie and a flag) and Scholar (glasses and a
  * sunflower), two pieces each, could never give "Snow strider" or "Bookish". A set is now complete when the outfit is
  * wholly that set, one of its pieces in every slot it has; the game's rule (@lingxi/world setOf) and the art's
@@ -17,7 +17,7 @@ function whole(set: string): Outfit {
   return outfit;
 }
 
-describe("every set the wardrobe names can be worn whole (P6)", () => {
+describe("every set the wardrobe names can be worn whole", () => {
   it("each set in SETS gives its title from a whole outfit, in the game's rule and the art's", () => {
     for (const set of Object.keys(SETS)) {
       const outfit = whole(set);

@@ -1,5 +1,5 @@
 /**
- * Growing-up keepsakes (plan 47 A5), played on the fork. Keepsakes is deployed on the suite's fork by its own script (a
+ * Growing-up keepsakes, played on the fork. Keepsakes is deployed on the suite's fork by its own script (a
  * rehearsal) and a game is started against it with no server, so the game's clock is X Layer's latest block: moving the
  * fork's clock moves the pet's days as well, and time is tested by moving the clock, never by editing a pet (done check
  * 6). The fork is snapshotted first and put back after, clock and all, so no later spec sees the months that passed.
@@ -102,7 +102,7 @@ test.describe.serial("growing-up keepsakes on the fork", () => {
     await test.step("31 days on: the 满月 party plays once at home, with red eggs and a letter", async () => {
       await moveClock(ks.pub, 31);
       await page.reload();
-      // HB9-1 (harness): a month away opens on "While you were away", and the party waits for it to close (HB5-1), as
+      // (harness): a month away opens on "While you were away", and the party waits for it to close, as
       // a player sees it: the welcome back first, then the party
       const away = page.getByRole("dialog", { name: /While you were away/ });
       await away.waitFor({ timeout: 120_000 });

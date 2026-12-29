@@ -1,5 +1,5 @@
 /**
- * The 90-day simulator (plan row G0): five simulated players through the game's real rules for 90 days, the spar
+ * The 90-day simulator: five simulated players through the game's real rules for 90 days, the spar
  * field, and a watch of every school lesson, deterministic from a seed. No network, no chain, no model.
  *
  *   npx tsx scripts/sim90.ts                  the readable report
@@ -32,7 +32,7 @@ const number = (name: string, fallback: number) => {
 };
 
 if (flag("--check") || flag("--write")) {
-  // D13: the exhaustive gate-budget measure is cached; --write brings the cache current first
+  // the exhaustive gate-budget measure is cached; --write brings the cache current first
   if (flag("--write") && BUDGET_CHOICE_CACHE.key !== budgetChoiceKey()) writeBudgetChoiceCache();
   const n = runSim({ seed: DEFAULT_SEED, days: DEFAULT_DAYS });
   const now = evaluateTargets(n);
@@ -52,8 +52,8 @@ if (flag("--check") || flag("--write")) {
       process.stdout.write(`now met, not yet recorded (run --write): ${t.id}\n`);
     for (const t of unrecorded) process.stdout.write(`not recorded (run --write): ${t.id}\n`);
     for (const t of regressed) process.stderr.write(`REGRESSED ${t.id}: recorded met, now ${t.value}\n`);
-    // D21: a recorded value that no longer matches what the simulator measures is stale, whatever its status, so the
-    // record cannot quietly drift from the game (it had, from D9 to D12, while every status still held)
+    // a recorded value that no longer matches what the simulator measures is stale, whatever its status, so the
+    // record cannot quietly drift from the game (it once had, while every status still held)
     const staleIds = staleTargets(now, BALANCE_MEASURED.targets);
     const stale = now.filter((t) => staleIds.includes(t.id));
     for (const t of stale)

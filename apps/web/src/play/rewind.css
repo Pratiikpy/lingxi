@@ -8,7 +8,7 @@
   border: 2px solid var(--line);
   border-radius: 999px;
 }
-/* R35: the slider answers on 44 px of height (it was 34) while it is drawn as before: the input reaches 5 px above and
+/* the slider answers on 44 px of height (it was 34) while it is drawn as before: the input reaches 5 px above and
    below the strip, and the handle is drawn 34 px tall in the middle of it */
 .rw-track input[type="range"] {
   position: absolute;
@@ -56,7 +56,7 @@
   justify-content: space-between;
   gap: var(--s2);
 }
-/* R35: 44 px tall, the game's touch size (they were 38) */
+/* 44 px tall, the game's touch size (they were 38) */
 .rw-nav .btn {
   min-height: 44px;
   font-size: 13px;
@@ -121,7 +121,7 @@
   min-height: 24px;
   font-size: 12.5px;
 }
-/* R35: and so do their chips, as the thinking strip's do (in the dark theme they were white islands on the dark card);
+/* and so do their chips, as the thinking strip's do (in the dark theme they were white islands on the dark card);
    the decision keeps its want's own colour and plum ink */
 .rw-rows .chip:not(.out) {
   background: var(--card);

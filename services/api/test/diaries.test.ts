@@ -9,7 +9,7 @@ import { withDiaries } from "../src/server";
 import { createLogHasher } from "../src/logHash";
 
 /**
- * R110: the diaries' hasher with a budget these tests' own time allows: cold, on a busy machine, a worker's first hash
+ * the diaries' hasher with a budget these tests' own time allows: cold, on a busy machine, a worker's first hash
  * may pass the server's 5 s budget and be answered "busy", which is not what these tests ask about (logHash.test.ts
  * tests the budget itself)
  */
@@ -72,7 +72,7 @@ describe("public diaries", () => {
   });
 });
 
-describe("diaries bounded (A39)", () => {
+describe("diaries bounded", () => {
   it("holds no log in memory: what it keeps is read from its file when asked", () => {
     const dir = tmp();
     const store = createDiaryStore(dir, { now: () => NOW });
@@ -128,7 +128,7 @@ describe("diaries bounded (A39)", () => {
     expect(store.publish(b.log, onChain(b.hash), "5.6.7.8").ok, "another address is not held up").toBe(true);
   });
 
-  it("a full shelf takes a new diary by letting the least recently published or read go, and keeps that order across a restart (A80)", () => {
+  it("a full shelf takes a new diary by letting the least recently published or read go, and keeps that order across a restart", () => {
     const dir = tmp();
     let t = NOW;
     const size = JSON.stringify(longLog("41", 8_000).log).length;
@@ -159,7 +159,7 @@ describe("diaries bounded (A39)", () => {
     ).toEqual([false, true, true]);
   });
 
-  it("opens a folder of large diaries without reading them, and still refuses a shorter republish (A80)", () => {
+  it("opens a folder of large diaries without reading them, and still refuses a shorter republish", () => {
     const dir = tmp();
     // one real diary and five files that are not diaries at all: a shelf that read or parsed its files to open would
     // throw on them or leave them out, so six counted proves none was read (a timing bound lost under a loaded suite)
@@ -191,7 +191,7 @@ describe("diaries bounded (A39)", () => {
   });
 });
 
-describe("what a diary's sender spent, kept for its day only (P10)", () => {
+describe("what a diary's sender spent, kept for its day only", () => {
   it("lets go of an earlier day's senders: the map holds today's alone", () => {
     let now = NOW;
     const store = createDiaryStore(undefined, { now: () => now });
@@ -216,7 +216,7 @@ describe("what a diary's sender spent, kept for its day only (P10)", () => {
   });
 });
 
-describe("a day's map of 20,000 callers, and the day a publish is charged to (P10)", () => {
+describe("a day's map of 20,000 callers, and the day a publish is charged to", () => {
   const diary = (petId: string) => ({ ...log, petId });
   const size = JSON.stringify(diary("10")).length;
 

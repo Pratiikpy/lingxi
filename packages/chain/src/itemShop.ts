@@ -1,5 +1,5 @@
 /**
- * The item shop (plan 4.6): on-chain items are item kinds on the BEM market, made only by the shop, which sells
+ * The item shop: on-chain items are item kinds on the BEM market, made only by the shop, which sells
  * them at a fixed BEM price (burned whole) or redeems a voucher our server signed for something earned in play.
  */
 

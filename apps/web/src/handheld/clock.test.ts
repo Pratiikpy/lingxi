@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BEAT_MS } from "@lingxi/game";
 
-describe("the browser handheld's minute (A6)", () => {
+describe("the browser handheld's minute", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();

@@ -72,7 +72,7 @@ describe("the same-origin RPC door", () => {
     expect(r.status).toBe(502);
   });
 
-  it("hands back a node's own refusal of bad input instead of a 502 (HB1-1)", async () => {
+  it("hands back a node's own refusal of bad input instead of a 502", async () => {
     const refusal = { jsonrpc: "2.0", id: 1, error: { code: -32602, message: "invalid transaction" } };
     const { a, calls } = app({
       "https://a": () => json(refusal, 400),
@@ -181,7 +181,7 @@ describe("the same-origin RPC door", () => {
     expect((await post(a, blockNumber, { "cf-connecting-ip": "4.4.4.4" })).status).toBe(429);
   });
 
-  it("shares that ceiling: three callers running hot cannot shut a fourth out of the door (A83)", async () => {
+  it("shares that ceiling: three callers running hot cannot shut a fourth out of the door", async () => {
     vi.useFakeTimers({ now: 0, toFake: ["Date"] });
     try {
       const { a } = app(

@@ -1,5 +1,5 @@
 /**
- * A Cardputer over USB (plan 4.14): the game talks to the handheld's firmware through Web Serial with the link in
+ * A Cardputer over USB: the game talks to the handheld's firmware through Web Serial with the link in
  * @lingxi/handheld (core/link.h has the protocol). Chrome and Edge on a computer have Web Serial; phones and
  * Safari do not, and there the browser handheld is the way to take a pet along.
  */

@@ -1,5 +1,5 @@
 /**
- * A31: a little one born on chain, as two players make it. Two grown pets that know each other well, each kept on
+ * a little one born on chain, as two players make it. Two grown pets that know each other well, each kept on
  * X Layer by its own player's wallet: one player proposes a family from the room, the other says yes and signs one
  * consent, and the little one is born through the Breeder, which burns the fee. The Breeder first refuses, since the
  * pets have lived on chain for less than its 7 days; the fork's clock moves on, and the birth goes through.
@@ -7,7 +7,7 @@
  * Growing the pets takes days of game time, which a test cannot wait for: each pet's hatch time is moved back 9 days in
  * its own save, and the two are given the bond three meetings a day would build; everything on chain is done for real.
  *
- * A33: the Breeder records only the little one's mixed memory, so its first day is saved right after the birth; when
+ * the Breeder records only the little one's mixed memory, so its first day is saved right after the birth; when
  * that save does not happen the birth stands, the player is told, and the Save button puts it right.
  */
 import { type Hex, parseAbi, parseTransaction, toFunctionSelector } from "viem";
@@ -28,7 +28,7 @@ const consentOnChain = (fork: Awaited<ReturnType<typeof forkOf>>, pet: string, p
     args: [BigInt(pet), partner as Hex],
   });
 
-/** Opens the pet sheet's consents on X Layer and waits for them to be read (A63). */
+/** Opens the pet sheet's consents on X Layer and waits for them to be read. */
 async function consentsPanel(page: Page) {
   await sheet(page, "me");
   const panel = await reach(page, ".fam-consents");
@@ -50,7 +50,7 @@ test("a little one is born on chain from two players' grown pets (zh dark deskto
     },
     { family: "家人", yes: "Yes" },
   );
-  // the consent goes to the wallet that owns Mochi on X Layer, shown in full, whoever is asking (A63)
+  // the consent goes to the wallet that owns Mochi on X Layer, shown in full, whoever is asking
   const to = ask.locator(".fam-consent-to");
   await expect(to).toContainText(
     `It goes to the wallet that owns pet #${petA} on X Layer, whoever is asking in this room`,
@@ -64,7 +64,7 @@ test("a little one is born on chain from two players' grown pets (zh dark deskto
   await b.page.screenshot({ path: test.info().outputPath("birth-proposal-en-light-phone.png") });
   await yes.click();
   await expect(ask).toHaveCount(0, { timeout: 120_000 });
-  // Tofu's sheet lists the consent it just gave, confirmed on X Layer (A63)
+  // Tofu's sheet lists the consent it just gave, confirmed on X Layer
   expect(await consentOnChain(fork, petB, walletOf(run, a)), "the consent stands on chain").toBe(true);
   const listed = await consentsPanel(b.page);
   await expect(listed.locator(".fam-consent-list li")).toHaveCount(1);
@@ -104,7 +104,7 @@ test("a little one is born on chain from two players' grown pets (zh dark deskto
     "its parents on chain are Mochi and Tofu",
   ).toEqual([petA, petB].sort());
 
-  // the consent was used by the birth: it no longer stands, and Tofu's sheet lists none (A63)
+  // the consent was used by the birth: it no longer stands, and Tofu's sheet lists none
   expect(await consentOnChain(fork, petB, walletOf(run, a)), "used once, it is gone").toBe(false);
   await b.page.reload();
   await b.page.locator(".stage").waitFor();
@@ -114,7 +114,7 @@ test("a little one is born on chain from two players' grown pets (zh dark deskto
   );
   await b.page.keyboard.press("Escape");
 
-  // its first day was saved right after the birth: X Layer holds the baby it is, not an egg of zeros (A33)
+  // its first day was saved right after the birth: X Layer holds the baby it is, not an egg of zeros
   expect(onChain.day, "its first day is saved").toBe(1);
   const state = unpackState(onChain.state, onChain.brainBits);
   expect(state.stage, "a baby on chain, not an egg").toBe("baby");
@@ -124,7 +124,7 @@ test("a little one is born on chain from two players' grown pets (zh dark deskto
     "with its own meters",
   ).toBe(true);
 
-  // its proof page names its parents, says its brain is still the one checked at birth (A24), and shows its state
+  // its proof page names its parents, says its brain is still the one checked at birth, and shows its state
   await a.page.goto(`${a.web}/verify.html#${child}`);
   await expect(
     a.page.locator(".v-lineage"),
@@ -253,7 +253,7 @@ test("a little one whose first day does not save is still born, and its player i
   await expect(a.page.locator(".v-unsaved"), "saved now, so no longer called unsaved").toHaveCount(0);
 });
 
-test("a birth whose page closed before its receipt comes home on the next visit (en light phone proposes, zh dark desktop agrees) (A48)", async ({
+test("a birth whose page closed before its receipt comes home on the next visit (en light phone proposes, zh dark desktop agrees)", async ({
   player,
   run,
 }) => {
@@ -350,7 +350,7 @@ test("a birth whose page closed before its receipt comes home on the next visit 
   expect(await stored(a.page, "lingxi.chain.births.v1")).toBe("{}");
 });
 
-test("a consent given in a room is listed from X Layer and can be withdrawn (en light phone proposes, zh dark desktop agrees) (A63)", async ({
+test("a consent given in a room is listed from X Layer and can be withdrawn (en light phone proposes, zh dark desktop agrees)", async ({
   player,
   run,
 }) => {

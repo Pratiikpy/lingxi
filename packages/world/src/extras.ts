@@ -1,5 +1,5 @@
 /**
- * Paid extras (plan 4.9): what a player's wallets bought on X Layer from the Extras contract, as last read from
+ * Paid extras: what a player's wallets bought on X Layer from the Extras contract, as last read from
  * the chain, and what it opens in the game. Room space lets more pieces stand in the home; saved looks keep whole
  * outfits to put on in one tap; a name colour shows a pet's name in one of eight colours. All of it is looks or
  * convenience, never play: the core game never needs any of it.
@@ -159,7 +159,7 @@ export const NAME_COLOUR_BY_ID: Readonly<Record<number, NameColour>> = Object.fr
 );
 
 /**
- * The message a wallet signs to be linked to a player's home (plan 4.9): the game signs it, the server checks it.
+ * The message a wallet signs to be linked to a player's home: the game signs it, the server checks it.
  * It names the home, so a signature serves no other home.
  */
 export const homeLinkMessage = (owner: string): string =>

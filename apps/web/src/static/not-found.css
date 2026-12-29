@@ -1,4 +1,4 @@
-/* R27: the page the site answers an address it does not have with (404.html), in the brand's look: the shared header,
+/* the page the site answers an address it does not have with (404.html), in the brand's look: the shared header,
    the display face for its title, the theme's grounds, both themes, one language at a time with the round switch. */
 @import "./brand.css";
 
@@ -31,7 +31,7 @@
 }
 .nf-card h1 {
   margin: var(--s3) 0 0;
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: clamp(28px, 7vw, 40px);
   line-height: 1.1;

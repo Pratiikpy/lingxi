@@ -1,5 +1,5 @@
 /**
- * Player-made outfits (PRD S3): a small pixel drawing in one of the three slots,
+ * Player-made outfits: a small pixel drawing in one of the three slots,
  * stored as compact bytes so it can live on chain in the fashion market.
  *
  * Bytes: slot (0 head, 1 face, 2 held) · width (1-13) · height (1-10) · colour

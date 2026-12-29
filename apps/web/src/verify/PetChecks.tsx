@@ -1,5 +1,5 @@
 /**
- * The proof page's checks of one pet, as panels (P7: out of VerifyApp): asking all 65,536 inputs, the 32 beats of the
+ * The proof page's checks of one pet, as panels (out of VerifyApp): asking all 65,536 inputs, the 32 beats of the
  * spot check side by side with the open evaluator, and the published diary once it has passed against the chain.
  */
 import { decodeSenses, wordToBits } from "@lingxi/brain";
@@ -109,7 +109,7 @@ export function SpotRows({
     <>
       {rows.length > 0 && (
         <>
-          {/* the verdict only once all 32 are compared (A57) */}
+          {/* the verdict only once all 32 are compared */}
           {running ? (
             <p className="v-note">{t.comparing.replace("{k}", String(rows.length))}</p>
           ) : (

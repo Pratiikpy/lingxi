@@ -1,5 +1,5 @@
 /**
- * The season passes' pieces, the keepsakes' lock and frames, and the courtyard (plan 47 A4, A5), as the world's rules
+ * The season passes' pieces, the keepsakes' lock and frames, and the courtyard, as the world's rules
  * hold them: worn and placed only while a wallet holds them, the set titles through the one sets rule, the courtyard's
  * own eight spaces, and a growing-up party due once on the right day.
  */
@@ -69,7 +69,7 @@ describe("the season passes' pieces in the wardrobe", () => {
   });
 });
 
-describe("every season's pass (plan 47 A4)", () => {
+describe("every season's pass", () => {
   it("gives three pieces, one in each slot, all of one set, and two home pieces of its season", () => {
     const bySet = new Map<string, string[]>();
     for (const [id, p] of Object.entries(PASS_PIECES))

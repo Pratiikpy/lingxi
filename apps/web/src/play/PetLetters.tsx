@@ -1,5 +1,5 @@
 /**
- * Pet letters (H13): a pet writes to a friend's pet over TapeRelay. Write to a friend whose address came with your
+ * Pet letters: a pet writes to a friend's pet over TapeRelay. Write to a friend whose address came with your
  * friendship, see where each letter stands, read letters from friends (each sealed and signed, checked on arrival),
  * accept or ignore a stranger's first letter, and read plainly what TapeRelay is and keeps. Letter text is shown only as
  * text.

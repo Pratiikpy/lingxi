@@ -1,5 +1,5 @@
 /**
- * The room's character (P7: out of RoomScene): its portrait stands to the right, behind the pets, at the world's own
+ * The room's character (out of RoomScene): its portrait stands to the right, behind the pets, at the world's own
  * pixel scale, breathing by a pixel; over its head, a pixel quest mark ("!" a quest to take, a tick one to hand in, a
  * star a friendship step). Tapping either opens the talk.
  */
@@ -17,7 +17,7 @@ export function createCharacter(world: Container, onTap: () => void): Character 
   npc.anchor.set(0.5, 1);
   npc.eventMode = "static";
   npc.cursor = "pointer";
-  // every tappable sprite answers only on its drawn pixels, so a tap on one's margin reaches what is behind (A25)
+  // every tappable sprite answers only on its drawn pixels, so a tap on one's margin reaches what is behind
   npc.hitArea = bodyHitArea(npc);
   npc.visible = false;
   npc.on("pointertap", () => onTap());

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB3-2, HB3-3 (frame test, Half B batch 3): an open sheet changed height in one frame when what it holds changed. The
+ * (frame test): an open sheet changed height in one frame when what it holds changed. The
  * spar sheet snapped from half height to almost full when the fight's result appeared (the ring jumped 320 px, a layout
  * shift of 0.32 on a phone), and on a slowed phone a sheet whose panel arrived late jumped to full height. The sheet now
  * moves between the two heights in one animated move.
@@ -51,7 +51,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("an open sheet whose content changes size (HB3-2, HB3-3)", () => {
+describe("an open sheet whose content changes size", () => {
   it("grows from the height it had to the new one in one animated move, not a jump", async () => {
     const { Sheet } = await import("./Sheets");
     const host = document.createElement("div");

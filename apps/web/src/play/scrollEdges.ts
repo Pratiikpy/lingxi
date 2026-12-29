@@ -1,5 +1,5 @@
 /**
- * R23: a box that scrolls on its own says which of its edges hide more, so its stylesheet can fade that edge rather
+ * a box that scrolls on its own says which of its edges hide more, so its stylesheet can fade that edge rather
  * than slice a row in two with nothing to show there is more. The answer is written to the box as `data-more`
  * ("none", "below", "above" or "both"), straight to the element, so a scroll never re-renders the game.
  */

@@ -1,5 +1,5 @@
 /**
- * G9: personality every day. The choice is the circuit's; the words follow the pet's strongest habit. The day's
+ * personality every day. The choice is the circuit's; the words follow the pet's strongest habit. The day's
  * choices are counted from the same replay the Rewind shows.
  */
 import { describe, expect, it } from "vitest";
@@ -19,7 +19,7 @@ const zero = Object.fromEntries(TRAITS.map((t) => [t, 0])) as Record<(typeof TRA
 const frame = (want: number, at: number, rule = -1): Frame =>
   ({ want, at, rule, program: { rules: [], memory: [] } }) as unknown as Frame;
 
-describe("personality every day (G9)", () => {
+describe("personality every day", () => {
   it("a pet's strongest habit is a trait at the habit level or more", () => {
     expect(strongestHabit(zero)).toBeNull();
     expect(strongestHabit({ ...zero, shy: HABIT - 1 })).toBeNull();
@@ -57,7 +57,7 @@ describe("personality every day (G9)", () => {
     expect(day.taught).toBe(0);
   });
 
-  it("has two lines for every habit and choice, and a story of moments does not repeat one sentence (D6)", async () => {
+  it("has two lines for every habit and choice, and a story of moments does not repeat one sentence", async () => {
     const { HABIT_LINES_2, HABIT_REST, habitLine } = await import("../src");
     const keys = ["idle", "eat", "play", "sleep", "explore", "sulk", "cuddle", "share"] as const;
     for (const t of TRAITS) {
@@ -77,7 +77,7 @@ describe("personality every day (G9)", () => {
   });
 });
 
-describe("one card never says a sentence twice (D18)", () => {
+describe("one card never says a sentence twice", () => {
   it("many moments of one choice, with a habit or without, are told with no sentence repeated; past its lines a moment is told without words", async () => {
     const { tellMoments } = await import("../src");
     for (const habit of ["shy", "playful", null] as const)

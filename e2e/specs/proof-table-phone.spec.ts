@@ -1,5 +1,5 @@
 /**
- * A68: the proof table's check, the column that matters most, is readable on a phone. Each circuit's name and check
+ * the proof table's check, the column that matters most, is readable on a phone. Each circuit's name and check
  * come first, inside the card, and the table no longer scrolls sideways; a desktop keeps the full table.
  */
 import { expect, test } from "../fixtures";
@@ -9,9 +9,7 @@ for (const look of [
   { lang: "zh", scheme: "dark", size: "phone", match: "✓ 与 X Layer 一致" },
   { lang: "en", scheme: "dark", size: "desktop", match: "✓ matches X Layer" },
 ] as const) {
-  test(`the proof table's check reads on the page (${look.lang}, ${look.scheme}, ${look.size}) (A68)`, async ({
-    player,
-  }) => {
+  test(`the proof table's check reads on the page (${look.lang}, ${look.scheme}, ${look.size})`, async ({ player }) => {
     test.setTimeout(240_000);
     const p = await player({ lang: look.lang, scheme: look.scheme, size: look.size });
     const { page } = p;

@@ -1,5 +1,5 @@
 /**
- * What the player sees when the save rules step in (P1): the game is open in another tab; a save would not parse; a
+ * What the player sees when the save rules step in: the game is open in another tab; a save would not parse; a
  * write failed or storage is nearly full. Each says what happened and what to do, in both languages.
  */
 

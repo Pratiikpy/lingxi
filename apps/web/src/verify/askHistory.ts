@@ -1,5 +1,5 @@
 /**
- * A31: a pet born or kept a moment ago is not indexed yet, so its proof page asks for its history again, every
+ * a pet born or kept a moment ago is not indexed yet, so its proof page asks for its history again, every
  * `every` ms up to `retries` more times, while the answer is empty; it stops at the first history it gets.
  */
 

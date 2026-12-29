@@ -1,5 +1,5 @@
 /**
- * Surprises while you are away (PRD U4, after Neko Atsume): while the game is
+ * Surprises while you are away: while the game is
  * closed, small things happen around the pet (a friend wanders by, a toy rolls
  * into reach, something startles it) and its own brain decides what to do about
  * each. They are senses like any other, so they are logged, replayed in the
@@ -35,7 +35,7 @@ export function awayEvent(petSeed: number, beat: number): number {
 }
 
 /**
- * Events while the owner watches (G1): a living room, so a lesson about a friend, a toy or a fright has something to
+ * Events while the owner watches: a living room, so a lesson about a friend, a toy or a fright has something to
  * answer while the player is there to see it. Chance per minute, out of 10,000: a toy about every 12 minutes, a friend
  * about every 17, a noise about every hour; never two within WATCH_GAP minutes. Fixed by the pet and the beat, like the
  * away events, so a visit brings the same events on any device and the chain's replay of the day sees the same words.
@@ -83,8 +83,8 @@ export function awayFind(
 }
 
 /**
- * How the pet's needs held up while its owner was away (G5), for the welcome-back card: well; waiting at the floor (and
- * which ones); fallen past the floor once it stopped holding (HB8-1: after FLOOR_HOLDS without the care that answers a
+ * How the pet's needs held up while its owner was away, for the welcome-back card: well; waiting at the floor (and
+ * which ones); fallen past the floor once it stopped holding (after FLOOR_HOLDS without the care that answers a
  * need, it falls on, and can reach zero); ill after days without care; or in a long sleep because its food ran out.
  * Hibernation is told first: a pet asleep from hunger needs waking before anything else. `empty` names the needs at zero.
  */

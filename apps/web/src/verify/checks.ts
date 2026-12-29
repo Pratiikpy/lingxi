@@ -1,5 +1,5 @@
 /**
- * The proof page's two checks of a pet's brain against X Layer (P7: out of VerifyApp, with the chain passed in so they
+ * The proof page's two checks of a pet's brain against X Layer (out of VerifyApp, with the chain passed in so they
  * can be tested). The spot check asks 32 inputs, the first at the pet's saved memory, and shows each as it arrives.
  * The full check asks every one of the 65,536 inputs at the saved memory, in batches across four workers that each
  * start at a different public endpoint; a batch the chain never answers is asked three times and then counted as bad,

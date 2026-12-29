@@ -39,13 +39,13 @@
   overflow: hidden;
   flex: none;
 }
-/* P5: the heading around the pet's name takes nothing of its own: the name keeps its look */
+/* the heading around the pet's name takes nothing of its own: the name keeps its look */
 .who-title {
   margin: 0;
   font: inherit;
   min-width: 0;
 }
-/* R75: the name keeps its letters' tails: its 1.05 line is shorter than the face's letters, and clipped to it the g and
+/* the name keeps its letters' tails: its 1.05 line is shorter than the face's letters, and clipped to it the g and
    the y of "Piggy Jay" lost their tails; 4 px of padding hold them, taken back by the margin, so nothing moves. A name
    too long for its place on a phone (that one cut to "Piggy…" at 390) goes on to a second line, and only a name too
    long for two ends in "…" */
@@ -60,7 +60,7 @@
   line-height: 1.05;
   overflow: hidden;
   overflow-wrap: anywhere;
-  /* R101: a word too long for its box even at its smallest (fitName.ts) breaks with a hyphen where the browser can */
+  /* a word too long for its box even at its smallest (fitName.ts) breaks with a hyphen where the browser can */
   hyphens: auto;
   padding-block: 4px;
   margin-block: -4px;
@@ -131,7 +131,7 @@
   margin-left: 2px;
 }
 /*
- * P5: every control a player taps answers on at least 44 by 44 px. Where the design draws one smaller (the header's
+ * every control a player taps answers on at least 44 by 44 px. Where the design draws one smaller (the header's
  * round buttons and the face on a narrow phone, the quest mark, the room's pills, the day's card), an invisible area
  * grows it to exactly 44 px around its centre and never shrinks a larger one: inset min(0, 50% - 22px) on each side.
  */
@@ -145,7 +145,7 @@
 .decor-shelf {
   position: relative;
 }
-/* R35: and the controls the screen inventory measured short of 44 px past each sheet's first screen: the quest book's
+/* and the controls the screen inventory measured short of 44 px past each sheet's first screen: the quest book's
    and the mail's tabs (40), the Decorate bar's shelves (30), a spar's hint (32), the wardrobe's slots (36), the
    lessons' and the sandbox's values (34), the red packet's split (38), the handheld's steppers (40) and the sheets'
    fold-outs (20 to 42). Where they wrap in rows the rows were spaced so the areas do not overlap */
@@ -162,7 +162,7 @@
   position: absolute;
   inset: min(0px, calc(50% - 22px));
 }
-/* R35: the face is a button, and play.css's .who-face clipped what overflows it, so on a 360 px phone (where it is drawn
+/* the face is a button, and play.css's .who-face clipped what overflows it, so on a 360 px phone (where it is drawn
    36 px) its 44 px touch area above was cut back to 36, and a pet count's badge on its corner was cut too. The face's
    drawing is never larger than the face, so nothing needs clipping */
 .who-face.who-face-btn {
@@ -179,7 +179,7 @@
 }
 .stage {
   position: relative;
-  /* R21: the room's own controls take their shape from the room's width (world.css), not the window's */
+  /* the room's own controls take their shape from the room's width (world.css), not the window's */
   container: room / inline-size;
   aspect-ratio: 1;
   max-width: 100%;
@@ -200,10 +200,10 @@
   background-size: cover;
   background-position: center;
   image-rendering: pixelated;
-  /* it stands over the scene until the scene's first frame (F7): a tap goes through to the room beneath */
+  /* it stands over the scene until the scene's first frame: a tap goes through to the room beneath */
   pointer-events: none;
 }
-/* P5: the pet's own button, over where the pet is drawn: no pointer events (a tap reaches the canvas as before), and
+/* the pet's own button, over where the pet is drawn: no pointer events (a tap reaches the canvas as before), and
    seen only as a ring when the keyboard is on it */
 .pet-button-box {
   position: absolute;
@@ -234,7 +234,7 @@
   flex-wrap: wrap;
   padding: 6px 8px;
   border-radius: 14px;
-  /* R31: the theme's strip ground and inks (tokens.css): in the dark theme no light bar on the dark stage */
+  /* the theme's strip ground and inks (tokens.css): in the dark theme no light bar on the dark stage */
   background: var(--strip);
   border: 2px solid var(--line);
   color: var(--ink);
@@ -263,7 +263,7 @@
   color: var(--ink-soft);
   margin-right: 2px;
 }
-/* H5: the staged moment after a lesson: the strip says the decision was the player's own lesson */
+/* the staged moment after a lesson: the strip says the decision was the player's own lesson */
 .think.taught {
   border-color: #ff7a6b;
   box-shadow: 0 0 0 3px rgba(255, 122, 107, 0.35);
@@ -271,7 +271,7 @@
 .think.taught em {
   color: var(--taught-ink);
 }
-/* G1: where the deciding rule came from */
+/* where the deciding rule came from */
 .rule-tag {
   margin-left: auto;
   padding: 1px 8px;
@@ -310,7 +310,7 @@
 .chip.out {
   background: var(--sunny);
 }
-/* P30: the mood a rule sets sits beside its behaviour, quieter than it: dashed, no fill */
+/* the mood a rule sets sits beside its behaviour, quieter than it: dashed, no fill */
 .chip.mood {
   border-style: dashed;
   background: transparent;
@@ -323,7 +323,7 @@
   font-size: 12.5px;
   color: #5b4e73;
 }
-/* R34: in Chinese a connector is a single character (且, 就), which sat 6 pixels from the chips either side and read as
+/* in Chinese a connector is a single character (且, 就), which sat 6 pixels from the chips either side and read as
    part of them; it gets 3 more each side, the room a word like "and" or "then" has of its own */
 :lang(zh) .op {
   margin-inline: 3px;
@@ -384,7 +384,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
-/* R35: a meter's name is never broken inside itself (at 320 px "饱腹" stood as 饱 over 腹, and "Rested 80" ran its number
+/* a meter's name is never broken inside itself (at 320 px "饱腹" stood as 饱 over 腹, and "Rested 80" ran its number
    out past the card's edge): where the name and its number do not fit on one line, the number takes the next */
 @media (max-width: 340px) {
   .meters > .meter {
@@ -403,7 +403,7 @@
     margin-left: auto;
   }
 }
-/* HB6-2: the theme's warning ink, not the brand coral (2.5:1 on the light card) */
+/* the theme's warning ink, not the brand coral (2.5:1 on the light card) */
 .meter.low .meter-head span {
   color: var(--warn-ink);
   font-weight: 800;
@@ -468,7 +468,7 @@
   transform: translateY(3px) scale(0.97);
   box-shadow: var(--lift-lo);
 }
-/* R35: a care button that cannot be used now is drawn as one, as R30's disabled buttons: flat on the track with a
+/* a care button that cannot be used now is drawn as one, as R30's disabled buttons: flat on the track with a
    dashed edge and its word in the soft ink, where half opacity left the word under 3:1 */
 .act[disabled] {
   background: var(--track);
@@ -515,7 +515,7 @@
   flex-direction: column;
   gap: 6px;
 }
-/* R69: a rule's spoken sentence (.sr-only, laid out where it stands) belongs to its row. Placed by a box outside the
+/* a rule's spoken sentence (.sr-only, laid out where it stands) belongs to its row. Placed by a box outside the
    room card's scrolling list it escaped the list's clipping, and on a desktop the rules below the card's fold made the
    room page 1198 px tall in an 800 px window, so a sheet's scroll ran on into the page behind it */
 .rules li {
@@ -607,7 +607,7 @@
 .tab:active {
   transform: scale(0.96);
 }
-/* HB3-6: a press whose work follows in the next moment (play/pressed.ts) keeps its pressed look until the work starts,
+/* a press whose work follows in the next moment (play/pressed.ts) keeps its pressed look until the work starts,
    so the tap is answered in the frame after it, however long the work takes */
 [data-pressing] {
   transform: scale(0.96);
@@ -619,7 +619,7 @@
   color: var(--page);
 }
 
-/* R75: the game's own tick box, the same in each theme. The browser's own, drawn for a dark page, was a dark square
+/* the game's own tick box, the same in each theme. The browser's own, drawn for a dark page, was a dark square
    with a faint grey edge on the dark card ("Cheer from the side" nearly vanished); this one is the card's colour with
    the ink's edge and lift, and coral with the ink's tick when on. A line's own rule may size it (20 to 22 px). */
 input[type="checkbox"] {
@@ -668,7 +668,7 @@ input[type="checkbox"]:disabled {
     transition: none;
   }
 }
-/* R89: in high-contrast mode the system paints every background in its own colours, the tick's among them, so the tick
+/* in high-contrast mode the system paints every background in its own colours, the tick's among them, so the tick
    took the box's colour and a ticked box looked like an empty one. There the system's own tick box is used, drawn in
    the system's colours, ticked or not */
 @media (forced-colors: active) {
@@ -684,7 +684,7 @@ input[type="checkbox"]:disabled {
   }
 }
 
-/* R96: every select in the game is at least 44 px tall. A browser draws no pseudo-elements on a select, so the touch
+/* every select in the game is at least 44 px tall. A browser draws no pseudo-elements on a select, so the touch
    area the small buttons carry (::after) cannot reach it: it is drawn that size instead. A sheet's own rule may style
    it, never shorter */
 select {
@@ -692,14 +692,14 @@ select {
 }
 
 /* sheets */
-/* HB4-4: while the page scrolls it keeps its scrollbar's room, so locking it under a sheet (below) changes no width: a
-   desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways. CI-3: only while it
+/* while the page scrolls it keeps its scrollbar's room, so locking it under a sheet (below) changes no width: a
+   desktop browser no longer takes the scrollbar away and moves the whole home 16 px sideways. Only while it
    scrolls (scrollbarRoom.ts sets the class): a page that does not scroll has no scrollbar to lose, and keeping the room
    anyway narrowed it by 16 px for nothing */
 html.scrolls {
   scrollbar-gutter: stable;
 }
-/* R69: a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,
+/* a sheet is modal, so while one is open the page behind it holds still (a wheel or a swipe past the sheet's end,
    or over its head or the dim around it, moved the room up under it), and the room is where it was when it closes */
 html:has(.sheet) {
   overflow: hidden;
@@ -746,7 +746,7 @@ html:has(.sheet) {
 .sbody {
   overflow: auto;
   overscroll-behavior: contain;
-  /* R35: 6 px of the gap under the sheet's title belongs to the scrolling box, so the first row's 44 px touch areas
+  /* 6 px of the gap under the sheet's title belongs to the scrolling box, so the first row's 44 px touch areas
      (tabs drawn 34 to 40 px) are not cut at the box's top edge; where the content sits is unchanged */
   margin-top: -6px;
   padding-top: 6px;
@@ -754,10 +754,10 @@ html:has(.sheet) {
   flex-direction: column;
   gap: 12px;
   min-height: 0;
-  /* R33: what a sheet holds lays itself out by the sheet's own width (one column in a phone's sheet, two in a wider one) */
+  /* what a sheet holds lays itself out by the sheet's own width (one column in a phone's sheet, two in a wider one) */
   container: sheet / inline-size;
 }
-/* R33: a phone held sideways. The sheet was a 540-pixel column showing two to four rows, cut at its foot, with the
+/* a phone held sideways. The sheet was a 540-pixel column showing two to four rows, cut at its foot, with the
    dimmed page wasted on both sides: here it takes the width there is (up to a comfortable reading width) and the full
    height, its handle and head are slimmer, and its foot fades rather than slicing a row in two; its last row comes to
    rest whole above the fade. It still scrolls, and its head with the close button stays put above what scrolls. */
@@ -771,7 +771,7 @@ html:has(.sheet) {
   .grab {
     margin-bottom: 4px;
   }
-  /* the gap under the title is the scrolling box's own top (R35, above): here it is all of it, so the box never runs
+  /* the gap under the title is the scrolling box's own top (above): here it is all of it, so the box never runs
      up under the close button */
   .shead {
     margin-bottom: 0;
@@ -855,7 +855,7 @@ html:has(.sheet) {
   gap: 3px;
   flex-wrap: wrap;
 }
-/* R30: a heart is its edge, and an earned one is filled too. A heart not yet earned is the edge alone in the soft ink
+/* a heart is its edge, and an earned one is filled too. A heart not yet earned is the edge alone in the soft ink
    (7:1 and more on the card in each theme, where the old empty fill was near the card's own colour); an earned one is
    the pink inside the full ink, so neither leans on the pink to read as a heart */
 .hearts > span {
@@ -871,7 +871,7 @@ html:has(.sheet) {
 .hearts .heart-fill {
   color: var(--heart);
 }
-/* R30: Friendship's row: the word level with its line of hearts (the row's first line), and a little apart from the
+/* Friendship's row: the word level with its line of hearts (the row's first line), and a little apart from the
    Level row above, so the hearts are read as Friendship's and not as part of the Level */
 .rows dt.kin-dt {
   align-self: start;
@@ -930,13 +930,13 @@ html:has(.sheet) {
     min-height: 0;
   }
   .mindcard .pad {
-    /* R69: a box that scrolls holds what it scrolls, whatever is placed inside it */
+    /* a box that scrolls holds what it scrolls, whatever is placed inside it */
     position: relative;
     flex: 1 1 auto;
     overflow: auto;
     min-height: 0;
   }
-  /* R23: the list never ends on half a row with nothing to say there is more. The edge that hides more fades out
+  /* the list never ends on half a row with nothing to say there is more. The edge that hides more fades out
      (scrollEdges.ts marks which), so a row cut by the card's border melts away instead; the end of the list, scrolled
      to, rests whole with no fade under it */
   .mindcard .pad[data-more="below"] {
@@ -1045,7 +1045,7 @@ html:has(.sheet) {
   display: flex;
   flex-direction: column;
 }
-/* P5 (play-test, 2026-11-30): the circuit takes the height its caption and buttons leave, not all of it: at 100% the
+/* The circuit takes the height its caption and buttons leave, not all of it: at 100% the
    caption and "TapeOut bytes" and "Verilog" ran past the overlay's foot, under the thinking strip */
 .circuit-overlay .brainview canvas {
   flex: 1 1 0;
@@ -1068,7 +1068,7 @@ html:has(.sheet) {
 :has(> .circuit-overlay) .pet-quest {
   display: none;
 }
-/* CI-2: as it does while a visitor's card is open: the call is drawn after the card, so in a short room it lay over the
+/* As it does while a visitor's card is open: the call is drawn after the card, so in a short room it lay over the
    card's close button and took its taps */
 :has(> .visitor-card) .pet-quest {
   display: none;
@@ -1159,11 +1159,11 @@ html:has(.sheet) {
   top: auto;
   /* above the thinking strip (bottom 10px), however many lines the strip wraps to on a phone */
   bottom: calc(10px + var(--think-h, 46px) + 10px);
-  /* HB6-1: the brand sky a shade deeper, so the cream words read at 5:1 (on --sky they were 3.8:1, under the 4.5:1
+  /* the brand sky a shade deeper, so the cream words read at 5:1 (on --sky they were 3.8:1, under the 4.5:1
      that 14px bold needs) */
   background: #276cb8;
 }
-/* HB3-5: said while a sheet is open: at the top of the screen, under the header and above the sheet and its dim layer
+/* said while a sheet is open: at the top of the screen, under the header and above the sheet and its dim layer
    (where the badge and quest notes appear), not in the room beneath them */
 .world-toast.over-sheet {
   position: fixed;
@@ -1192,7 +1192,7 @@ html:has(.sheet) {
   border: 2px solid #2b2140;
   color: #2b2140;
 }
-/* the count opens the list of who is here (A69) */
+/* the count opens the list of who is here */
 .social .here {
   flex: none;
   min-height: 34px;
@@ -1309,7 +1309,7 @@ html:has(.sheet) {
   font-size: 12.5px;
 }
 
-/* A28: the card keeps its light paper in both looks, so everything inside reads from the light tokens (as the arena's
+/* the card keeps its light paper in both looks, so everything inside reads from the light tokens (as the arena's
    TapeFly panel does); it wraps to two rows (who, then what to do) and never grows past the room */
 .visitor-card {
   --ink: var(--plum);
@@ -1386,7 +1386,7 @@ html:has(.sheet) {
   color: var(--ink-soft);
 }
 
-/* the level, its bar and the skills button wrap on a narrow phone rather than push the sheet sideways (A125) */
+/* the level, its bar and the skills button wrap on a narrow phone rather than push the sheet sideways */
 .lv {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1424,7 +1424,7 @@ html:has(.sheet) {
   color: var(--warn-ink);
   font-weight: 700;
 }
-/* R64: habits not yet formed (a leaning, or none) read as a note beside the pet's nature, not as a second nature */
+/* habits not yet formed (a leaning, or none) read as a note beside the pet's nature, not as a second nature */
 .rows dd.me-quiet {
   font-size: 14px;
   font-weight: 600;
@@ -1456,7 +1456,7 @@ html:has(.sheet) {
 .sit-form .row {
   align-items: center;
 }
-/* R75: 44 px, like every control a player taps (the sitting panel's Days was 40) */
+/* 44 px, like every control a player taps (the sitting panel's Days was 40) */
 .chainpanel .input {
   min-height: 44px;
   padding: 0 12px;
@@ -1480,7 +1480,7 @@ html:has(.sheet) {
 .keeping .row .btn {
   justify-self: start;
 }
-/* a pet kept for free (H4): its key, shown only when asked, wraps on a phone and is easy to select whole */
+/* a pet kept for free: its key, shown only when asked, wraps on a phone and is easy to select whole */
 .device-key {
   display: grid;
   gap: var(--s2);
@@ -1560,7 +1560,7 @@ html:has(.sheet) {
        care buttons and the tab bar still fit without scrolling */
     min-height: max(180px, min(calc(100vw - 32px), 380px, calc(100dvh - 312px)));
   }
-  /* R22: the tab bar floats over the page as it scrolls, so it stands on a dock of the page's own colour, from just
+  /* the tab bar floats over the page as it scrolls, so it stands on a dock of the page's own colour, from just
      above it to the screen's edges: what scrolls beneath it fades out over the gap above the bar and is never seen
      sliced through the gap below it or round its corners. The bar's card is drawn on a layer of its own over the dock,
      both under the tabs themselves, in the bar's own stacking context. The page ends at least as far below the bar as
@@ -1601,7 +1601,7 @@ html:has(.sheet) {
 .think-side {
   display: none;
 }
-/* G1/H5: a short phone held upright (360x640 and the like): the strip, two lines once it names where the rule came
+/* a short phone held upright (360x640 and the like): the strip, two lines once it names where the rule came
    from, would lie over the pet in a room this short, so it sits just under the room instead */
 @media (orientation: portrait) and (max-width: 480px) and (max-height: 720px) {
   /* the room gives up the strip's height (two lines and its gap), so the care buttons and tabs still fit unscrolled */
@@ -1617,7 +1617,7 @@ html:has(.sheet) {
   .think-side .think {
     position: static;
   }
-  /* R21: with the strip beside the room the pet stands on its floor (floor.ts FLOOR_ROOM), not a strip's height above
+  /* with the strip beside the room the pet stands on its floor (floor.ts FLOOR_ROOM), not a strip's height above
      it, clear of the room's top row; the bar of who is here still lies over the foot when there is one */
   .stage {
     --strip-room: 12px;
@@ -1626,7 +1626,7 @@ html:has(.sheet) {
     --strip-room: 76px;
   }
 }
-/* H5: a phone turned sideways. Above, the room would be a wide strip with the pet below its edge; here it is a square
+/* a phone turned sideways. Above, the room would be a wide strip with the pet below its edge; here it is a square
    as tall as the screen allows under the top bar, the meters and buttons beside it, and the tabs a slim column at the
    right edge, so the pet, its words and the thinking strip all fit in view. */
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 919px) {
@@ -1662,7 +1662,7 @@ html:has(.sheet) {
   .side {
     max-height: var(--room);
     overflow-y: auto;
-    /* R22: the column scrolls on its own beside the room. Its foot fades rather than slicing a line in two, and its
+    /* the column scrolls on its own beside the room. Its foot fades rather than slicing a line in two, and its
        last line comes to rest whole above the fade */
     padding-bottom: 20px;
     mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
@@ -1676,7 +1676,7 @@ html:has(.sheet) {
   .tabs::after {
     content: none;
   }
-  /* the strip leaves the room for the side column: the pet stands on the floor where it used to lie (R21: as above) */
+  /* the strip leaves the room for the side column: the pet stands on the floor where it used to lie (as above) */
   .stage .think {
     display: none;
   }
@@ -1762,7 +1762,7 @@ html:has(.sheet) {
 .tab {
   position: relative;
 }
-/* R35: a tab not open yet says so by its lock and the soft ink, not by fading its name under 4.5:1 */
+/* a tab not open yet says so by its lock and the soft ink, not by fading its name under 4.5:1 */
 .tab-locked {
   color: var(--ink-soft);
 }
@@ -1825,7 +1825,7 @@ html:has(.sheet) {
   margin-left: 12px;
   vertical-align: middle;
 }
-/* B5: the downloads are real buttons, readable on the circuit's dark veil and on a light page */
+/* the downloads are real buttons, readable on the circuit's dark veil and on a light page */
 .bv-export .link {
   min-height: 32px;
   padding: 0 12px;
@@ -1909,7 +1909,7 @@ html:has(.sheet) {
 .wd-slot {
   display: flex;
   flex-wrap: wrap;
-  /* R35: rows 8 px apart, so each 36 px chip's 44 px touch area stays clear of the row below */
+  /* rows 8 px apart, so each 36 px chip's 44 px touch area stays clear of the row below */
   gap: 8px 6px;
   align-items: center;
 }
@@ -1936,7 +1936,7 @@ html:has(.sheet) {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
-/* saved looks (plan 4.9) */
+/* saved looks */
 .wd-looks {
   display: grid;
   gap: 8px;
@@ -1961,7 +1961,7 @@ html:has(.sheet) {
   border-radius: var(--r-sm);
   background: var(--card);
 }
-/* R35: a saved look past what can be worn now is drawn as one, not faded (0.6 opacity left its name near 4:1): a fainter
+/* a saved look past what can be worn now is drawn as one, not faded (0.6 opacity left its name near 4:1): a fainter
    dashed edge, its words in the soft ink, as R30's locked lessons */
 .wd-look.is-locked {
   border-style: dashed;
@@ -2013,7 +2013,7 @@ html:has(.sheet) {
     justify-content: flex-start;
   }
 }
-/* R30: a recipe that cannot be made yet keeps its words readable (a faded line fell under 3:1). The row says "not yet"
+/* a recipe that cannot be made yet keeps its words readable (a faded line fell under 3:1). The row says "not yet"
    with a dashed edge, as a collection piece not yet found does; what is short is marked in the line itself (.short);
    and its button is drawn as one that cannot be used now (teach.css) */
 .bag-item.is-dim {
@@ -2049,7 +2049,7 @@ html:has(.sheet) {
   padding: 0;
   list-style: none;
 }
-/* R40: the game's own letters are listed, but Lingxi's could not be fetched: one line above them, and the way back */
+/* the game's own letters are listed, but Lingxi's could not be fetched: one line above them, and the way back */
 .mail-failed {
   display: flex;
   flex-wrap: wrap;
@@ -2127,7 +2127,7 @@ html:has(.sheet) {
     gap: 8px;
   }
   .who-face {
-    /* P5: 44 px, as on a desktop: the face is a button, and the level chip on its corner now reaches away from it */
+    /* 44 px, as on a desktop: the face is a button, and the level chip on its corner now reaches away from it */
     width: 44px;
     height: 44px;
   }
@@ -2137,7 +2137,7 @@ html:has(.sheet) {
   .daily {
     gap: 2px;
   }
-  /* B6: on a phone the marks are the four care icons alone, faded until done and coral once done (no frame to fit);
+  /* on a phone the marks are the four care icons alone, faded until done and coral once done (no frame to fit);
      12px boxes, the icons' own size, so the header keeps the room the old squares took (B9 found the day cut off) */
   .daily i {
     width: 12px;
@@ -2162,10 +2162,10 @@ html:has(.sheet) {
     gap: 3px;
   }
   .top-right {
-    /* P5: 6 px apart, so each round button's 44 px touch area stays clear of its neighbour's */
+    /* 6 px apart, so each round button's 44 px touch area stays clear of its neighbour's */
     gap: 6px;
   }
-  /* P7: the daily marks go under the name, so the name has the row the pill took (about 150 px at 390 rather than
+  /* the daily marks go under the name, so the name has the row the pill took (about 150 px at 390 rather than
      56): a one-word name of twelve letters is drawn whole. The round buttons stay beside the name, 6 px apart */
   .top {
     display: grid;
@@ -2239,7 +2239,7 @@ html:has(.sheet) {
 .album-card.rarity-rare:not(.is-unknown) {
   box-shadow: inset 0 0 0 2px #ffc83d;
 }
-/* G4: a once-a-season visitor, and the hint and keepsake lines on every card */
+/* a once-a-season visitor, and the hint and keepsake lines on every card */
 .album-card.rarity-epic:not(.is-unknown) {
   box-shadow:
     inset 0 0 0 2px #ff7a59,
@@ -2256,7 +2256,7 @@ html:has(.sheet) {
   background: transparent;
   border-style: dashed;
 }
-/* R35: a visitor not met yet is a shadow in the plum ink, which on the dark theme's card all but vanished: there the
+/* a visitor not met yet is a shadow in the plum ink, which on the dark theme's card all but vanished: there the
    shadow is drawn light instead (the same see-through amount), so it reads as it does on the light card */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .album-card.is-unknown .album-art .pixel {
@@ -2402,7 +2402,7 @@ html:has(.sheet) {
 .job-card:active:not(:disabled) {
   transform: scale(0.98);
 }
-/* R35: drawn as a button that cannot be used now (R30), not faded */
+/* drawn as a button that cannot be used now, not faded */
 .job-card:disabled {
   background: var(--track);
   color: var(--ink-soft);
@@ -2598,7 +2598,7 @@ html:has(.sheet) {
   border-radius: var(--r-sm);
   background: var(--card);
 }
-/* why a circuit cannot be taught, on its own line under its name (A38) */
+/* why a circuit cannot be taught, on its own line under its name */
 .owned-why {
   display: block;
   margin-top: 2px;
@@ -2647,13 +2647,13 @@ html:has(.sheet) {
   display: grid;
   gap: 8px;
 }
-/* R36: the studio lays its tool out by its own width (a phone, the desktop's sheet, a phone held sideways) */
+/* the studio lays its tool out by its own width (a phone, the desktop's sheet, a phone held sideways) */
 .studio {
   container: studio / inline-size;
   /* the paper the piece is drawn on: light in both themes, so dark inks show as they will on the pet */
   --studio-paper: #fffdf8;
 }
-/* R40: on the dark theme the first ink (#2b2140) lay on a ground of almost its own colour (1.07:1) and its tile and
+/* on the dark theme the first ink (#2b2140) lay on a ground of almost its own colour (1.07:1) and its tile and
    swatch read as empty. There every colour chip (the inks, the swatches, the well) shows its colour on a mat of the
    drawing paper, as the grid shows it; an ink's chip is drawn 6 px larger there, so its colour inside the mat stays
    18 px. The ink's own colour is never changed: it is the player's drawing. Inside the mat a hairline of plum at 45%
@@ -2679,7 +2679,7 @@ html:has(.sheet) {
   align-items: center;
   gap: 6px;
 }
-/* R36: the drawing tool in one piece. The preview sits right beside the grid it previews (the grid's column was the
+/* the drawing tool in one piece. The preview sits right beside the grid it previews (the grid's column was the
    whole width, so on a wide sheet the preview floated far off at its other edge), the inks and the swatches below.
    On a phone it all stacks; where the sheet is wide (a phone held sideways) the inks and the swatches join the preview
    beside the grid, so the whole tool shows at once on the short screen */
@@ -2777,7 +2777,7 @@ html:has(.sheet) {
 .studio-ink > input[type="radio"] {
   position: absolute;
   opacity: 0;
-  /* the whole tile, its border too, and none of a radio's own margins: the ink answers on all 44 px (HB8-16) */
+  /* the whole tile, its border too, and none of a radio's own margins: the ink answers on all 44 px */
   inset: -2px;
   width: calc(100% + 4px);
   height: calc(100% + 4px);
@@ -2800,7 +2800,7 @@ html:has(.sheet) {
   box-shadow: none;
   font: 700 0.75rem var(--round);
 }
-/* R36: each swatch answers on 44 px, and so does the well for a colour of the player's own at the row's end. Each is
+/* each swatch answers on 44 px, and so does the well for a colour of the player's own at the row's end. Each is
    drawn 32 in the middle of a 44 px place of its own (rows 12 apart), so its touch area fills that place: it meets its
    neighbours' without lying over them, and the first in a row is not cut by the sheet's scrolling edge, which a
    touch area reaching out past the drawing was. Where there is room the thirteen sit in two even rows of seven and
@@ -2911,7 +2911,7 @@ html:has(.sheet) {
   cursor: pointer;
   font: 800 0.9rem var(--round);
 }
-/* R36: the fold-out's 44 px touch area reaches 10 px above its line; spaced so it no longer lies over the name's field
+/* the fold-out's 44 px touch area reaches 10 px above its line; spaced so it no longer lies over the name's field
    and Keep and wear, which answered on 42 */
 .studio-publish {
   margin-top: 4px;
@@ -3060,7 +3060,7 @@ html:has(.sheet) {
   justify-self: start;
 }
 
-/* S11: Telegram Mini App */
+/* Telegram Mini App */
 .move-card {
   display: grid;
   gap: 10px;
@@ -3166,7 +3166,7 @@ html:has(.sheet) {
   min-width: 88px;
 }
 
-/* R2: Builders' Lane */
+/* Builders' Lane */
 .builder-card {
   display: grid;
   gap: 12px;
@@ -3445,7 +3445,7 @@ html:has(.sheet) {
   filter: brightness(0) opacity(0.35);
 }
 
-/* H5: the Pet tab's one entry to its shops, friends and extras */
+/* the Pet tab's one entry to its shops, friends and extras */
 .me-more {
   display: grid;
   gap: var(--s3);
@@ -3472,7 +3472,7 @@ html:has(.sheet) {
   gap: 2px;
 }
 .me-more-open small {
-  /* P5: the soft ink on its own is muted enough (7.4:1); faded further it fell under 4.5:1 */
+  /* the soft ink on its own is muted enough (7.4:1); faded further it fell under 4.5:1 */
   color: var(--ink-soft, var(--ink));
 }
 .me-more-open:focus-visible {
@@ -3489,7 +3489,7 @@ html:has(.sheet) {
   display: grid;
   gap: var(--s3);
 }
-/* R72: the fold in named parts: their list at its top, each part a jump away, a heading and a way back at each */
+/* the fold in named parts: their list at its top, each part a jump away, a heading and a way back at each */
 .me-parts {
   display: grid;
   gap: var(--s5);
@@ -3537,8 +3537,7 @@ html:has(.sheet) {
   font: 800 18px/1.25 var(--round);
   color: var(--ink);
 }
-/* its own size, whatever other sheet's styles have loaded; a 44 px touch area round it (.btn.small-btn::after). R96:
-   three classes, so the quests sheet's .btn.small-btn (32 px), which loads after, cannot outrank it */
+/* its own size, whatever other sheet's styles have loaded; a 44 px touch area round it (.btn.small-btn::after). three classes, so the quests sheet's .btn.small-btn (32 px), which loads after, cannot outrank it */
 .btn.small-btn.me-part-back {
   flex: none;
   min-height: 36px;
@@ -3546,7 +3545,7 @@ html:has(.sheet) {
   font-size: 13px;
 }
 
-/* G3: how much the pet is enjoying the attention, under the care buttons */
+/* how much the pet is enjoying the attention, under the care buttons */
 .enjoy {
   grid-column: 1 / -1;
   display: flex;
@@ -3577,7 +3576,7 @@ html:has(.sheet) {
 .enjoy.full .enjoy-bar > i {
   background: #c2410c;
 }
-/* B5: the start-up rules check, kept in the circuit's caption */
+/* the start-up rules check, kept in the circuit's caption */
 .bv-rules {
   display: block;
   margin: 2px 0 4px;
@@ -3595,13 +3594,13 @@ html:has(.sheet) {
 .circuit-overlay .bv-rules.is-bad {
   color: #ffb4a8;
 }
-/* B7: the friendship note sits on its own line under the hearts */
+/* the friendship note sits on its own line under the hearts */
 .kin-note {
   display: block;
   margin-top: 2px;
 }
 
-/* B9, R33: the stage word in the header gives way to the day on a phone held upright, 360 and 390 alike (with both,
+/* the stage word in the header gives way to the day on a phone held upright, 360 and 390 alike (with both,
    "baby · day 1" needs 72 pixels where those widths leave under 60), so "day 1" is never cut off */
 .who-stage {
   font-style: normal;
@@ -3611,7 +3610,7 @@ html:has(.sheet) {
     display: none;
   }
 }
-/* H13: the mailbox's two kinds of letter, and pet letters */
+/* the mailbox's two kinds of letter, and pet letters */
 .mail-tabs {
   display: flex;
   gap: 6px;
@@ -3703,10 +3702,10 @@ html:has(.sheet) {
 .pl-checked {
   color: var(--ink-soft);
 }
-/* G4: the world's season under the care buttons */
-/* the season line opens the season's sheet once the deployment has the season pass (plan 47 A4) */
+/* the world's season under the care buttons */
+/* the season line opens the season's sheet once the deployment has the season pass */
 .season-line .season-open {
-  /* the whole line is the control: a full row, at least 44 px tall (P5, HB8-16) */
+  /* the whole line is the control: a full row, at least 44 px tall */
   display: block;
   width: 100%;
   min-height: 44px;
@@ -3740,7 +3739,7 @@ html:has(.sheet) {
 .season-line span {
   white-space: nowrap;
 }
-/* G4: what visitors left, as plain lines under who came by */
+/* what visitors left, as plain lines under who came by */
 .welcome-keepsakes {
   margin: 0;
   padding: 6px 10px;
@@ -3754,7 +3753,7 @@ html:has(.sheet) {
   font-size: 13px;
   font-weight: 600;
 }
-/* G9: what the pet chose today */
+/* what the pet chose today */
 .today-choices {
   grid-column: 1 / -1;
   display: flex;
@@ -3776,7 +3775,7 @@ html:has(.sheet) {
   font-weight: 700;
   white-space: nowrap;
 }
-/* HB3-4: before the day's first choice, a chip-sized "nothing yet", so the first choice takes its place without a jump */
+/* before the day's first choice, a chip-sized "nothing yet", so the first choice takes its place without a jump */
 .today-choices .tc-none {
   padding: 1px 7px;
   border: 1.5px dashed var(--line);
@@ -3788,7 +3787,7 @@ html:has(.sheet) {
   color: #2f8a4c;
   white-space: nowrap;
 }
-/* G10: today's errands and the collection, on the first screen */
+/* today's errands and the collection, on the first screen */
 .today-card {
   grid-column: 1 / -1;
   display: grid;
@@ -3830,7 +3829,7 @@ html:has(.sheet) {
   font-weight: 700;
   color: var(--coral-ink);
 }
-/* D2: the village's gift in a resident's talk */
+/* the village's gift in a resident's talk */
 .talk-gift {
   margin: 6px 0 0;
   padding: 6px 10px;
@@ -3840,7 +3839,7 @@ html:has(.sheet) {
   font-size: 13px;
   font-weight: 700;
 }
-/* D2: today's village happening */
+/* today's village happening */
 .village-line {
   grid-column: 1 / -1;
   margin: 0;
@@ -3852,11 +3851,11 @@ html:has(.sheet) {
 .village-line b {
   color: var(--ink);
 }
-/* R35: a day's village errand done says so in words ("(done)"); it is not faded under 4.5:1 as well */
+/* a day's village errand done says so in words ("(done)"); it is not faded under 4.5:1 as well */
 .village-line.done b {
   color: var(--ink-soft);
 }
-/* P6: the gift waiting at the door, taken in with one tap: a small pill in the game's own look (it was the browser's
+/* the gift waiting at the door, taken in with one tap: a small pill in the game's own look (it was the browser's
    grey default button, 3:1 in the dark theme), answering on 44 px through the shared hit area above */
 .village-door {
   position: relative;
@@ -3874,12 +3873,12 @@ html:has(.sheet) {
 .village-door:active {
   translate: 0 1px;
 }
-/* D4: an errand ready to hand in */
+/* an errand ready to hand in */
 .today-card .tcard-errands .tcard-ready {
   color: #2f8a4c;
   font-weight: 700;
 }
-/* D5: the collection sheet's home pieces */
+/* the collection sheet's home pieces */
 .collection {
   display: grid;
   gap: var(--s3);
@@ -3921,7 +3920,7 @@ html:has(.sheet) {
   line-height: 1.25;
 }
 
-/* P6: the note while the connection is down. R24: it never floats over the page. In the room it is the first notice in
+/* the note while the connection is down. It never floats over the page. In the room it is the first notice in
    the room's lane (notice-lane.css); before there is a pet it heads the page, in its flow, over nothing */
 .offline-note {
   width: fit-content;
@@ -3945,7 +3944,7 @@ html:has(.sheet) {
 }
 
 /* three dots that come and go after words that are waiting on something (a lesson being read, X Layer being asked, a
-   panel's code on the way); here with the game's own rules rather than the lessons' (R33: a panel waiting outside the
+   panel's code on the way); here with the game's own rules rather than the lessons' (a panel waiting outside the
    Mind sheet had none, as the lessons' rules arrive with the lessons) */
 .thinking-dots::after {
   content: "";
@@ -3965,12 +3964,12 @@ html:has(.sheet) {
     content: "...";
   }
 }
-/* R33: a sheet's panel whose code is still on the way (play/Lazy.tsx deferredPanel). It appears only after a moment, so
+/* a sheet's panel whose code is still on the way (play/Lazy.tsx deferredPanel). It appears only after a moment, so
    code that arrives at once never flashes it */
 .panel-wait {
   animation: panel-wait-in var(--t-std) var(--ease) 300ms both;
 }
-/* HB3-2: a sheet's main panel waits at the sheet's full height (its max-height less its handle and head), so the sheet
+/* a sheet's main panel waits at the sheet's full height (its max-height less its handle and head), so the sheet
    opens at the size its panel fills and does not jump when the panel arrives */
 .panel-wait.panel-hold {
   min-height: calc(84dvh - 96px);
@@ -3989,7 +3988,7 @@ html:has(.sheet) {
   gap: var(--s2);
   justify-items: start;
 }
-/* R40: the cat and its line span the panel, as an empty list's do; the button's lift is kept clear of the sheet's
+/* the cat and its line span the panel, as an empty list's do; the button's lift is kept clear of the sheet's
    scrolling edge, which cut it flat when the panel was the last thing in the sheet (the mail's failure) */
 .panel-failed > .cute-state {
   justify-self: stretch;

@@ -1,8 +1,8 @@
 /**
- * Arena companions (PRD A1, A2): small helpers who stand in line behind your
+ * Arena companions: small helpers who stand in line behind your
  * pet. Each has its own brain in the same rule language as a pet, read through
  * the same fight pins, and its strength comes from a balance table, never from
- * its brain (25-PRD B2): a brain only chooses what to do.
+ * its brain: a brain only chooses what to do.
  *
  * Fight pins (team spar): hunger ← own health (0 full … 3 nearly out),
  * joy ← team momentum, energy ← stamina, clean ← enemy front's health (3 high),

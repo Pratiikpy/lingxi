@@ -1,5 +1,5 @@
 /**
- * `pnpm coverage`: how much of each part's code its tests run, held to at least 80% of lines and of branches (P2, N5).
+ * `pnpm coverage`: how much of each part's code its tests run, held to at least 80% of lines and of branches.
  * - the rules (`packages/brain`, `packages/game`, `packages/world`): their unit tests;
  * - the game's four stores (`store.ts`, `world.ts`, `chain.ts`, `saveRuntime.ts` in `apps/web/src/game`): the web
  *   package's tests; the rest of the game's folder is browser glue the end-to-end suite runs for real;
@@ -19,7 +19,7 @@ const BAR = 80;
 const vitest = join(root, "node_modules/vitest/vitest.mjs");
 /**
  * Coverage instruments every line, and the simulation suites run several times slower under it: on CI the game's
- * balance setup passed its 480 s limit while it takes 106 s uninstrumented (P6b). Each suite's long limits and its
+ * balance setup passed its 480 s limit while it takes 106 s uninstrumented. Each suite's long limits and its
  * defaults are multiplied by this (tests' slow(), the packages' vitest configs); a plain run is unchanged.
  */
 const SLOWED = { ...process.env, LINGXI_SLOW_TESTS: "5" };
@@ -93,7 +93,7 @@ const refusedByRpc = (said: string): boolean => /HTTP error (403|429)/.test(said
   // node refuses them (HTTP 403); `forge test` runs them as always
   // and the fork is read slowly and retried: a refused burst (HTTP 403 or 429) waits and asks again, at most 60 compute
   // units a second, instead of failing the whole run on the first refusal (CI f322e388, 2026-12-06: the same 403)
-  // HB9-8: and when one public endpoint still refuses the runner, the other is asked. The retries above did not stop it:
+  // and when one public endpoint still refuses the runner, the other is asked. The retries above did not stop it:
   // coverage failed on a CloudFront 403 in 6 of the 12 CI runs to 2026-12-08 (48029530803 among them), each time from
   // the first endpoint only. The fork's cache from the refused try is kept, so the second reads less.
   const forgeCoverage = (url: string) =>

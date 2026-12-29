@@ -1,4 +1,4 @@
-/** A85: one rule for whether a site serves this commit, for the status check and the claims check alike. */
+/** one rule for whether a site serves this commit, for the status check and the claims check alike. */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -14,7 +14,7 @@ import {
 const head = "b".repeat(40);
 const old = "a".repeat(40);
 
-describe("whether a site is current (A85)", () => {
+describe("whether a site is current", () => {
   it("built from this commit, it is current", () => {
     expect(currentness({ commit: head, dirty: false, builtAt: "now" }, head, () => false).current).toBe(true);
   });

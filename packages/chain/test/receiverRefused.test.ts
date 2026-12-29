@@ -1,5 +1,5 @@
 /**
- * P47-1 (found on a fork, 2026-12-05): a wallet carrying EIP-7702 code whose delegate rejects tokens reverts a safe mint
+ * Seen on found on a fork, 2026-12-05: a wallet carrying EIP-7702 code whose delegate rejects tokens reverts a safe mint
  * with data no contract here names, so the pass, keepsake and founder screens could only say "it didn't go through".
  * A simulated mint that reverts unexplained, to an address that runs code, is now reported as `cannotReceive`.
  */
@@ -22,7 +22,7 @@ const reverted = (data: Hex) =>
     { abi: seasonPassAbi, functionName: "buy", args: [0n, TO, 0n] },
   );
 
-describe("a mint refused by its receiver (P47-1)", () => {
+describe("a mint refused by its receiver", () => {
   it("is the receiver when the revert is unexplained and the address runs code", async () => {
     expect(await receiverRefused(chainWith("0xef0100aa"), TO, reverted("0xdeadbeef"), seasonPassAbi)).toBe(true);
   });

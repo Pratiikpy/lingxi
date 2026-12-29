@@ -1,12 +1,12 @@
 // @vitest-environment node
 /**
- * R39: the proof page as the build renders it, before any of its script and before X Layer has answered: its header,
+ * the proof page as the build renders it, before any of its script and before X Layer has answered: its header,
  * explanation and pet-number box, the pet's card holding its place, and every section below it as it reads while its
  * checks are still to run. Nothing of the page waits on its script to be shown.
  */
 import { describe, expect, it } from "vitest";
 
-describe("the proof page rendered at build time (R39)", () => {
+describe("the proof page rendered at build time", () => {
   it("draws every section of the page, the pet's card waiting for X Layer", async () => {
     // the page's modules read `location` as they load when no API address is built in, and the build renders each
     // language in its own copy of the modules: this one is the English page (i18n's initialLang), as the build gives it

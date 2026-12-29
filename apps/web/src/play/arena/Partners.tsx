@@ -1,5 +1,5 @@
 /**
- * Choosing whom to spar with (P7: out of Arena.tsx): the designed partners, the Fly brains, a brain read from X
+ * Choosing whom to spar with (out of Arena.tsx): the designed partners, the Fly brains, a brain read from X
  * Layer, an adopted pet, a partner's card, and the daily partner.
  */
 /**
@@ -40,7 +40,7 @@ import "../rewind.css";
 import { DEFAULT_PROCESSOR, LINE_ZH, type Lang, PetArt, READ_ERR, STAGE_INDEX, coloursOf, short } from "./shared";
 import { zhText } from "../../i18n/spaced";
 
-/** F27: partners whose brains were evolved by search, one per stage, each shown with how it was made and a way to beat it. */
+/** partners whose brains were evolved by search, one per stage, each shown with how it was made and a way to beat it. */
 export function DesignedPartners({ onPick }: { onPick: (p: Partner) => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -107,7 +107,7 @@ export function DesignedPartners({ onPick }: { onPick: (p: Partner) => void }) {
   );
 }
 
-/** A1b: brains written for TapeFly's brawl, run as the same NAND circuits TapeFly compiles. */
+/** brains written for TapeFly's brawl, run as the same NAND circuits TapeFly compiles. */
 export function FlyBrains({ pet, onFight }: { pet: Pet; onFight: (partner: Partner, opponent: Fighter) => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -252,7 +252,7 @@ export function FlyBrains({ pet, onFight }: { pet: Pet; onFight: (partner: Partn
   );
 }
 
-/** Z7: any circuit on X Layer by processor and number, as a sparring partner or an adopted instinct. */
+/** any circuit on X Layer by processor and number, as a sparring partner or an adopted instinct. */
 export function ChainBrain({ pet, onFight }: { pet: Pet; onFight: (partner: Partner, opponent: Fighter) => void }) {
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
@@ -479,7 +479,7 @@ export function PartnerCard({
   );
 }
 
-/** Today's challenge: the same partner and the same seed for everyone, the seed from X Layer (PRD F19, F22). */
+/** Today's challenge: the same partner and the same seed for everyone, the seed from X Layer. */
 export function DailyCard({
   pet,
   onStart,

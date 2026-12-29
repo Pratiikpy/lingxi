@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 /**
- * F1 and F2 (found by the founder end-to-end spec on a fork, 2026-12-05): the number of eggs chosen on the founder card
+ * The number of eggs chosen on the founder card
  * was the card's own state, so when the egg screen was drawn again (the full game taking over from the first visit's
  * screen) the choice fell back to one, and a player who chose two paid for one. And the choice offered every wallet the
  * full per-wallet cap, so a wallet that had already bought one egg was offered two and then refused. The choice now lives
- * outside the card, and the eggs offered are the cap less what the wallet has bought. F3 (journey 32 with Rabby): a
+ * outside the card, and the eggs offered are the cap less what the wallet has bought. Journey 32 with Rabby: a
  * wallet that had bought its two was still offered "Buy 1 egg"; it is now told it has its two instead.
  */
 import { act, createElement } from "react";
@@ -64,7 +64,7 @@ async function mount() {
 }
 
 describe("the founder card's choice of how many eggs", () => {
-  it("keeps the number chosen when the card is drawn again (F1)", async () => {
+  it("keeps the number chosen when the card is drawn again", async () => {
     const { host, root, FounderEggCard } = await mount();
     const two = Array.from(host.querySelectorAll<HTMLButtonElement>(".founder-qty button")).find(
       (b) => b.textContent === "2",
@@ -80,7 +80,7 @@ describe("the founder card's choice of how many eggs", () => {
     root.unmount();
   });
 
-  it("offers a wallet only the eggs it may still buy (F2)", async () => {
+  it("offers a wallet only the eggs it may still buy", async () => {
     const { useFounders } = await import("../../game/founders");
     useFounders.setState({ wallet: "0xabc", bought: { "0xabc": 1 } } as never);
     const { host, root } = await mount();
@@ -90,7 +90,7 @@ describe("the founder card's choice of how many eggs", () => {
     root.unmount();
   });
 
-  it("offers a wallet that has bought its cap no further egg, and says why (F3)", async () => {
+  it("offers a wallet that has bought its cap no further egg, and says why", async () => {
     const { useFounders } = await import("../../game/founders");
     useFounders.setState({ wallet: "0xabc", bought: { "0xabc": 2 } } as never);
     const { host, root } = await mount();
@@ -99,7 +99,7 @@ describe("the founder card's choice of how many eggs", () => {
     root.unmount();
   });
 
-  it("offers no egg while a wallet known from an earlier visit is still being read (F4)", async () => {
+  it("offers no egg while a wallet known from an earlier visit is still being read", async () => {
     const { useFounders } = await import("../../game/founders");
     useFounders.setState({ wallet: "0xdef", bought: {}, unread: {} } as never);
     const { host, root } = await mount();

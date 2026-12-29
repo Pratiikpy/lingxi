@@ -1,4 +1,4 @@
-/* R27: the circuit catalogue (circuits.html) in the proof page's look: its header, the display face for its title, the
+/* the circuit catalogue (circuits.html) in the proof page's look: its header, the display face for its title, the
    theme's grounds and cards, pill controls 44 px or more to a finger. Its script is its own (it uses none of the game's
    code); only its look comes from the brand. */
 @import "./brand.css";
@@ -26,7 +26,7 @@
 }
 .cx h1 {
   margin: var(--s4) 0 var(--s2);
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: clamp(30px, 5vw, 46px);
   line-height: 1.05;
@@ -93,7 +93,7 @@
 .cx details {
   margin-top: var(--s2);
 }
-/* R68: kept a list item, so "What each bit means" shows its open marker (laid out as flex it read as an empty heading);
+/* kept a list item, so "What each bit means" shows its open marker (laid out as flex it read as an empty heading);
    44 px tall from its line and padding */
 .cx summary {
   display: list-item;

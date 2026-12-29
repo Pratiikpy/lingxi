@@ -1,5 +1,5 @@
 /**
- * The season refought in a worker (A84): every entry against every other from both sides is seconds of work for a full
+ * The season refought in a worker: every entry against every other from both sides is seconds of work for a full
  * week of large minds, and on the page's main thread it froze the game for all of it. Given the week and its entries,
  * answers with the table's fingerprint.
  */

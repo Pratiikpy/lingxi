@@ -1,5 +1,5 @@
 /**
- * R42: the server's release refuses uncommitted changes, as the site's does. The guard is run for real on a scratch
+ * the server's release refuses uncommitted changes, as the site's does. The guard is run for real on a scratch
  * git repository: a clean tree passes, a changed tracked file is refused (and named), an untracked file is not the
  * release's business, and `--allow-dirty` lets a rehearsal through. The release command runs the guard first.
  */
@@ -17,7 +17,7 @@ afterAll(() => rmSync(repo, { recursive: true, force: true }));
 const git = (...a: string[]) => execFileSync("git", a, { cwd: repo, stdio: "ignore" });
 const run = (...a: string[]) => spawnSync(process.execPath, [guard, "--cwd", repo, ...a], { encoding: "utf8" });
 
-describe("the server's release is made from a commit (R42)", () => {
+describe("the server's release is made from a commit", () => {
   git("init", "-q");
   git("config", "user.email", "guard@example.invalid");
   git("config", "user.name", "guard");

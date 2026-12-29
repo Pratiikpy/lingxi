@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-/** the counts a caller's window is kept in: each a sixteenth of it, so it runs 15/16 to 16/16 of its length (P10) */
+/** the counts a caller's window is kept in: each a sixteenth of it, so it runs 15/16 to 16/16 of its length */
 const SLOTS = 16;
 /** a table is never fuller than this, so a search for a caller ends within a few rows */
 const LOAD = 0.8;
@@ -26,12 +26,12 @@ function sixtyFourOf(key: string): { prefix: string; at: number } | null {
 /**
  * A per-key sliding-window limiter: at most `max` requests per `windowMs`. It remembers at most `maxKeys` keys, so a
  * crowd of addresses each seen once cannot grow it without end, and no crowd can make it forget a key whose window
- * still runs (A113): a refused caller with nothing in its window is not remembered at all; when full, a key whose window
+ * still runs: a refused caller with nothing in its window is not remembered at all; when full, a key whose window
  * has passed makes room first; then a /64 key of the most crowded /48, whose requests its /48's share still counts
- * (A140); and when neither frees a place, a newcomer is refused until one does, rather than reset someone else's count.
- * One IPv6 /48 cannot fill it: its share (A83) lets it add at most `max x PREFIX_SHARE` keys in a window.
+ *; and when neither frees a place, a newcomer is refused until one does, rather than reset someone else's count.
+ * One IPv6 /48 cannot fill it: its share lets it add at most `max x PREFIX_SHARE` keys in a window.
  *
- * P10: each key is a row of a table in typed arrays, found by a keyed digest of its name, and its window is sixteen
+ * each key is a row of a table in typed arrays, found by a keyed digest of its name, and its window is sixteen
  * counts, one a sixteenth of the window: a request counts for 15/16 to 16/16 of the window, so over many windows a key
  * may make up to 16/15 of its limit, and in any 15/16 of a window no more than its limit. A list of request times took
  * 275 bytes a key with one request and 6,958 with 600; a row takes 33 to 49 bytes whatever the key does.
@@ -52,7 +52,7 @@ export class RateLimiter {
   private cursor = 0;
   /** a sixteenth in which that search found none: none can pass before the next one starts */
   private noneIn = Number.NEGATIVE_INFINITY;
-  /** each /48's /64 keys held as keys of their own, by their place in it, oldest first (A140) */
+  /** each /48's /64 keys held as keys of their own, by their place in it, oldest first */
   private readonly subs = new Map<number, number[]>();
   /** the /48s by how many /64 keys they hold, so the most crowded is found at once */
   private readonly crowd: Array<Set<number>> = Array.from({ length: KEYS_PER_PREFIX + 1 }, () => new Set<number>());
@@ -70,8 +70,8 @@ export class RateLimiter {
   }
 
   /**
-   * One request from `key`; an IPv6 caller is also held to its /48's share (A83). A /48 holds at most KEYS_PER_PREFIX of
-   * its /64s as keys of their own; its other /64s count on the /48's share alone (A140), so a network cannot fill the
+   * One request from `key`; an IPv6 caller is also held to its /48's share. A /48 holds at most KEYS_PER_PREFIX of
+   * its /64s as keys of their own; its other /64s count on the /48's share alone, so a network cannot fill the
    * limiter with keys.
    */
   take(key: string, now = Date.now()): boolean {
@@ -123,7 +123,7 @@ export class RateLimiter {
   }
 
   /**
-   * How long `key`, just refused, waits before `take` can let it in, in ms (HB1-4): until enough of its oldest counts,
+   * How long `key`, just refused, waits before `take` can let it in, in ms: until enough of its oldest counts,
    * and its /48's, leave the window. 0 when it would be let in now. A newcomer turned away only because the table is
    * full waits a sixteenth of the window, when rows can next be let go.
    */
@@ -267,8 +267,8 @@ export class RateLimiter {
 
   /**
    * Whether every key this request would add fits: the table grows while it may; then rows whose window has passed go
-   * first; then a /64 key of the /48 holding the most, whose requests its /48's share still counts (A140). Only when
-   * neither frees a place is a newcomer turned away, and never by forgetting a count that still holds (A113). A /48's
+   * first; then a /64 key of the /48 holding the most, whose requests its /48's share still counts. Only when
+   * neither frees a place is a newcomer turned away, and never by forgetting a count that still holds. A /48's
    * row, and an IPv4 caller's row, go only once their window has passed.
    */
   private room(adding: number, slot: number, spare: (i: number) => boolean): boolean {
@@ -338,7 +338,7 @@ export class RateLimiter {
 }
 
 /**
- * What one IPv6 /48 may do, in addresses' worth (A83). A caller is its /64 (clientIp.ts), and one /48 holds 65,536
+ * What one IPv6 /48 may do, in addresses' worth. A caller is its /64 (clientIp.ts), and one /48 holds 65,536
  * /64s, so a limit per address alone lets anyone with a /48 act as a crowd. Every per-address limit also holds for the
  * /48 at this many addresses' worth: a household or a phone network's /64s still each get their own limit, and one
  * network cannot pose as thousands. IPv4 callers stay per address: addresses are scarce, and a /24 is often many
@@ -347,7 +347,7 @@ export class RateLimiter {
 export const PREFIX_SHARE = 4;
 
 /**
- * A sender's share of a shelf that fills (A141): at most `cap`, and at most a sixteenth of what is free plus what the
+ * A sender's share of a shelf that fills: at most `cap`, and at most a sixteenth of what is free plus what the
  * sender already holds. The first sender on an empty shelf gets its full cap; each later one a sixteenth of what is left,
  * so filling the shelf takes many networks (about 146 to bring 256 MB down to 20 KB), not a handful.
  */
@@ -356,7 +356,7 @@ export function shareOf(cap: number, free: number, theirs: number, part = FREE_S
   return Math.min(cap, Math.floor((free + theirs) / part));
 }
 
-/** The /64s of one /48 a limiter keeps as keys of their own; its other /64s count on the /48's share alone (A140). */
+/** The /64s of one /48 a limiter keeps as keys of their own; its other /64s count on the /48's share alone. */
 export const KEYS_PER_PREFIX = 16;
 
 /** The /48 a /64 caller (as `callerOf` names it) belongs to; null for any other key. */
@@ -378,11 +378,11 @@ export function heldOver(owners: Iterable<string>, who: string, cap: number): bo
 }
 
 /**
- * A ceiling for everyone together, shared fairly (A83): at most `max` in any `windowMs`, and while several callers ask,
+ * A ceiling for everyone together, shared fairly: at most `max` in any `windowMs`, and while several callers ask,
  * one past its share (the ceiling over the callers active in the window) is refused even when there is room, so the
  * room that opens as old calls age goes to those under their share. A caller alone may use the whole ceiling; three
  * callers running hot cannot shut out a fourth for longer than it takes their calls to age past their share. An IPv6
- * caller shares as its /48 (A116): a network asking from thousands of /64s is one asker, never thousands.
+ * caller shares as its /48: a network asking from thousands of /64s is one asker, never thousands.
  */
 export class FairCeiling {
   /** every call in the window, oldest first, from `head` */

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * F7b: the room's Pixi app is started ahead of the hatch (F7), but at the player's first press or key on the egg screen,
+ * the room's Pixi app is started ahead of the hatch, but at the player's first press or key on the egg screen,
  * never as the screen first draws. Started on arrival, it held play.html's first seconds: CI's Lighthouse run 47494341573
  * scored the page 67 against its floor of 85 (largest paint 6.6 s, 400 ms blocked).
  */
@@ -51,7 +51,7 @@ async function egg(onHatch: (line: string, name: string) => void = () => {}) {
   };
 }
 
-describe("the room started ahead of the hatch (F7b)", () => {
+describe("the room started ahead of the hatch", () => {
   it("is not started while the egg screen first draws, only at the player's first press", async () => {
     const { host, done } = await egg();
     expect(warmRoom, "nothing started on arrival").not.toHaveBeenCalled();
@@ -63,9 +63,9 @@ describe("the room started ahead of the hatch (F7b)", () => {
     done();
   });
 
-  // HB5-9: the transitions suite timed the Hatch press at 72 to 144 ms (Event Timing) when it was the first press: the
+  // the transitions suite timed the Hatch press at 72 to 144 ms (Event Timing) when it was the first press: the
   // room's start ran inside the press's own task, before its answer could be painted
-  it("starts after the press has been answered, not in the press's own task (HB5-9)", async () => {
+  it("starts after the press has been answered, not in the press's own task", async () => {
     const { host, done } = await egg();
     await act(async () => {
       host.querySelector("button")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -77,10 +77,10 @@ describe("the room started ahead of the hatch (F7b)", () => {
     done();
   });
 
-  // CI-1: run as the screen was drawn, the room's code (Pixi, the scene and the world's sheet) was two long tasks of
+  // Run as the screen was drawn, the room's code (Pixi, the scene and the world's sheet) was two long tasks of
   // play.html's first second on a slow phone, and the page sat at Lighthouse's floor; it is fetched then (codeAhead.ts)
   // and run at the first press
-  it("does not run the room's code while the egg screen first draws, only after the first press (CI-1)", async () => {
+  it("does not run the room's code while the egg screen first draws, only after the first press", async () => {
     const { host, done } = await egg();
     expect(loadRoomScene, "the scene's code is not run on arrival").not.toHaveBeenCalled();
     await act(async () => {
@@ -103,10 +103,10 @@ describe("the room started ahead of the hatch (F7b)", () => {
     done();
   });
 
-  // CI-1b: with the room's code run only after the first press (CI-1), a first press that was Hatch itself left the room
+  // With the room's code run only after the first press, a first press that was Hatch itself left the room
   // to be warmed during the crack, and on the transitions suite's slowed phone it was not done in time: the room came up
   // without the pet for 437 ms. The hatched pet now waits on its last frame until the room can draw it at once.
-  it("keeps the hatched pet on its last frame until the room is ready, then hands it over (CI-1b)", async () => {
+  it("keeps the hatched pet on its last frame until the room is ready, then hands it over", async () => {
     let warmed: () => void = () => {};
     warmRoom.mockImplementation(() => new Promise<void>((r) => (warmed = r)));
     const hatched = vi.fn();
@@ -126,7 +126,7 @@ describe("the room started ahead of the hatch (F7b)", () => {
     done();
   });
 
-  it("hands the pet over after ROOM_WAIT_MAX_MS when the room is still not ready (CI-1b)", async () => {
+  it("hands the pet over after ROOM_WAIT_MAX_MS when the room is still not ready", async () => {
     warmRoom.mockImplementation(() => new Promise<void>(() => {}));
     const { ROOM_WAIT_MAX_MS } = await import("./Hatch");
     const hatched = vi.fn();

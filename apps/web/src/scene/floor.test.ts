@@ -14,11 +14,11 @@ import {
   viewOf,
 } from "./floor";
 
-// the room's box on the phone the e2e tests use (390 wide) and on a desktop; a phone crops the sides (A69)
+// the room's box on the phone the e2e tests use (390 wide) and on a desktop; a phone crops the sides
 const PHONE = viewOf(355, 560);
 const DESKTOP = viewOf(580, 560);
 
-describe("where a visiting pet stands (A69)", () => {
+describe("where a visiting pet stands", () => {
   it("a phone shows only the middle of the room, a desktop nearly all of it, a box of whole pixels all of it", () => {
     expect(PHONE.left).toBeGreaterThan(20);
     expect(PHONE.right).toBeLessThan(108);
@@ -81,7 +81,7 @@ describe("where the room draws itself in its box (roomOrigin)", () => {
     expect(o.y + PET_FEET * o.scale, "the feet end above the strip").toBeLessThanOrEqual(354 - STRIP_ROOM);
   });
 
-  // R21: on a short phone held upright and on a phone turned sideways the strip lies beside the room, not over it, so
+  // on a short phone held upright and on a phone turned sideways the strip lies beside the room, not over it, so
   // the room keeps only a little floor under the pet's feet, and the pet stands lower, clear of the room's top row
   it("keeps only a floor's margin under the pet when no strip lies over the room's foot", () => {
     // a 320 x 568 phone's room: 288 wide, 180 tall, the strip beside it

@@ -1,8 +1,8 @@
-/** D21: the simulator's check fails when a recorded value has drifted from what the simulator measures. */
+/** the simulator's check fails when a recorded value has drifted from what the simulator measures. */
 import { describe, expect, it } from "vitest";
 import { staleTargets } from "../src";
 
-describe("a stale recorded simulator value fails the check (D21)", () => {
+describe("a stale recorded simulator value fails the check", () => {
   it("names every target whose recorded value differs, met or open, leaving a regressed one to its own report", () => {
     const recorded = {
       a: { value: "grinder 127", status: "met" as const },

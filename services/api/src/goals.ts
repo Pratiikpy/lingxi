@@ -1,5 +1,5 @@
 /**
- * Community goals (plan 4.10): every contribution read from X Layer. One walk over the pet registry, the BEM
+ * Community goals: every contribution read from X Layer. One walk over the pet registry, the BEM
  * breeder and the BEM market, in the public nodes' 100-block windows, keeps a ledger of what each wallet did:
  *
  *   saves     PetRegistry Checkpoint   each pet-day once (a day saved again does not count), for the pet's owner then,

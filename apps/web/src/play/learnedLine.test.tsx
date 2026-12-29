@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * T16: a lesson's line under it in the Mind sheet ("Last at 09:12: show it again") is there before the lesson first
+ * a lesson's line under it in the Mind sheet ("Last at 09:12: show it again") is there before the lesson first
  * decides, holding the same place, so the pet's own beat deciding with the lesson while the sheet is open changes the
  * line's words and moves nothing. Without it the line arrived 3 s after "Teach this" and pushed Pet School 52 px down
- * (the transitions suite, T04, layout shift 0.17).
+ * (the transitions suite, layout shift 0.17).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,7 +63,7 @@ const decided = (): Frame => ({
   memory: [],
 });
 
-describe("a lesson's last-time line keeps its place (T16)", () => {
+describe("a lesson's last-time line keeps its place", () => {
   it("holds the line before the lesson first decides, in English and Chinese", async () => {
     for (const lang of ["en", "zh"] as const) {
       const { host, close } = await mindSheet(lang);

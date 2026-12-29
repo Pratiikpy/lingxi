@@ -1,5 +1,5 @@
 /**
- * P3: a first visit's game page runs the hatch screen on its own and loads the rest of the game behind it
+ * a first visit's game page runs the hatch screen on its own and loads the rest of the game behind it
  * (FirstVisit.tsx). The screen answers before the game's code is fetched; every choice made on it survives the hand-over
  * to the full game; hatching before the game is in still lands in the room; the save-file sheet still opens from it;
  * and a player with a saved pet goes straight to the full game.

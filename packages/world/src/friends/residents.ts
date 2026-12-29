@@ -1,5 +1,5 @@
 /**
- * The nine residents as friends (plan 4.3): what each loves, likes and turns down, what they say to a gift, and
+ * The nine residents as friends: what each loves, likes and turns down, what they say to a gift, and
  * the seven steps of each friendship. At level 3 each offers a choice: buy their special thing from their shelf
  * from then on, or learn to make it yourself. Either road leads on.
  */

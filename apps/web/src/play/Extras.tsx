@@ -1,5 +1,5 @@
 /**
- * Paid extras (plan 4.9): more room at home, more saved looks, and a colour for the pet's name, each 0.05 BEM and
+ * Paid extras: more room at home, more saved looks, and a colour for the pet's name, each 0.05 BEM and
  * burned whole by the Extras contract. Below them, the wallets linked to this home, so visitors see what they hold.
  * Nothing here changes how a pet thinks, plays or earns.
  */
@@ -126,7 +126,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
       setNote(await fn(w));
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "extras"))) {
         play("error");
         const m = errorText(e);
@@ -369,7 +369,7 @@ export function ExtrasPanel({ pet }: { pet: Pet }) {
 }
 
 /**
- * The pet's name colour (plan 4.9): kept with the pet on X Layer and shown wherever its name is; choosing one costs BEM,
+ * The pet's name colour: kept with the pet on X Layer and shown wherever its name is; choosing one costs BEM,
  * going back to plain is free. A pet not yet on X Layer is asked to be saved there first.
  */
 function NameColourRow({

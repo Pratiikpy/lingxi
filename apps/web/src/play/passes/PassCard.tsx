@@ -1,5 +1,5 @@
 /**
- * The season pass card (plan 47 A4): on the season sheet from the home screen's season line, and as the "季票" section
+ * The season pass card: on the season sheet from the home screen's season line, and as the "季票" section
  * of the shops. It shows this season's pass on the player's own pet (the whole outfit set and its title), the two home
  * pieces and the courtyard's picture, then the price; buys it for this wallet or for a friend's address at the price
  * shown, and says plainly why anything did not happen. The other seasons say when they are next on sale. Inside
@@ -66,7 +66,7 @@ interface CardNote {
 }
 
 /**
- * P47-15: a friend's whole address, in groups of four after the 0x, for reading before paying: at 390 px the field shows
+ * a friend's whole address, in groups of four after the 0x, for reading before paying: at 390 px the field shows
  * only its last characters. Null until the field holds a well-formed address.
  */
 export function fullAddress(v: string): string | null {
@@ -266,7 +266,7 @@ export function PassCard({ pet, where }: { pet: Pet | null; where: "sheet" | "sh
     } catch (e) {
       const problem = passProblem(e);
       if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
-        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no
+        // sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no
         // second Buy) while it is followed; once X Layer confirms it the card says whose pass it is
         const who = usePasses.getState().wallet;
         const receiver = (to ?? who ?? "").toLowerCase();

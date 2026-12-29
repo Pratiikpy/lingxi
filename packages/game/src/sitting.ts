@@ -1,5 +1,5 @@
 /**
- * Pet-sitting, the sitter's side (PRD C10, M2). The owner sends the pet to a
+ * Pet-sitting, the sitter's side. The owner sends the pet to a
  * friend with everything it is; the friend cares for it (and may save it on
  * chain, as PetRegistry lets the named sitter do) but cannot teach, rename, breed
  * or give it away. When the pet comes home, the owner's game accepts it only if

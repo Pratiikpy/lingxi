@@ -1,6 +1,6 @@
 /**
- * Every README image is taken from the live game by a script that records which build it showed (A100), so the status
- * check can tell when one shows what the game no longer has. The banner has its own source (`banner.html`, A86).
+ * Every README image is taken from the live game by a script that records which build it showed, so the status
+ * check can tell when one shows what the game no longer has. The banner has its own source (`banner.html`).
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";

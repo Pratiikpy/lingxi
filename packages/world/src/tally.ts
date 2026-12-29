@@ -1,5 +1,5 @@
 /**
- * The player's lifetime counters (plan 4.1), after the source's generic counters (note A §1.3): one number per
+ * The player's lifetime counters: one number per
  * `TYPE:index`, where index 0 is the total over every index. Nothing ever resets them; a quest that should count
  * only from now takes a snapshot when it is accepted (conditions.ts). The world's own actions bump them inside
  * their rules; the game bumps the pet's events (care, lessons, spars, saves) through the same function.

@@ -19,7 +19,7 @@ describe("quote marks in English are Latin ones", () => {
   });
 });
 
-describe("quote marks in Chinese are full-width ones (R97)", () => {
+describe("quote marks in Chinese are full-width ones", () => {
   // the review: on a Chinese page, Pet School's "“有玩具要和朋友分享”" drew its quotes 5.3 px wide, the line being set
   // in --round, whose first face (Baloo 2) is a Latin one with narrow quotes
   it("a CJK face is declared for the curly quotes alone, from the faces Chinese text is set in", () => {

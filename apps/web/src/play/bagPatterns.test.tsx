@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R75: a new player's bag showed every sewing and building pattern at once, dimmed, each with its needs in red as
+ * a new player's bag showed every sewing and building pattern at once, dimmed, each with its needs in red as
  * "Daffodil ×2 (0) + Old Bottle ×1 (0)" and a dashed Sew it could not use: a wall of things not yet possible. What can be
  * made now comes first, a plain line says what to do when nothing can, and every other pattern waits in a closed fold,
  * the nearest to done first, naming only what the bag already holds towards it.
@@ -44,7 +44,7 @@ const shown = (el: Element) => {
   return copy.textContent ?? "";
 };
 
-describe("the bag's sewing and building patterns (R75)", () => {
+describe("the bag's sewing and building patterns", () => {
   it("a new player sees a plain line and one closed fold, not a wall of '(0)'", async () => {
     const { make, unmount } = await bag("en");
     expect(shown(make)).not.toContain("(0)");

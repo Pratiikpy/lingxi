@@ -147,7 +147,7 @@ export function MapPanel({ onGone }: { onGone: () => void }) {
           const className = `tile${isHere ? " here" : ""}${canGo ? " near" : ""}${visited || canGo ? "" : " fog"}`;
           const place = { gridColumn: r.x - minX + 1, gridRow: r.y - minY + 1 };
           const name = [label, isHere ? t("map.here") : null, questSaid].filter(Boolean).join(" · ");
-          // R75: only a room the pet can walk to is a button; the rest are pictures with their names, so the keyboard
+          // only a room the pet can walk to is a button; the rest are pictures with their names, so the keyboard
           // reaches only what it can use and no control lies there that takes no tap
           return canGo ? (
             <button
@@ -183,7 +183,7 @@ type BagEntry = { item: NonNullable<(typeof ITEM)[number]>; n: number };
 
 /**
  * A row of the bag: the thing, how many, how often it has been used, and the button that uses it. It is a component of
- * its own, made once (R37): made inside BagPanel's render it was a new kind of component every render, so React rebuilt
+ * its own, made once: made inside BagPanel's render it was a new kind of component every render, so React rebuilt
  * every row whenever the world changed (the game's clock, a coin), and the button a keyboard player had tabbed to was
  * thrown away with the focus on it.
  */
@@ -226,7 +226,7 @@ function BagRow({
 /** The rooms that sell food: the Corner Shop and the Vending Machine (catalogue SHOPS), each with its cheapest food. */
 export const FOOD_SHOPS = [13, 4] as const;
 
-/** Where food is sold, for an empty food list (HB8-7): each place by name, with the price its cheapest food starts at. */
+/** Where food is sold, for an empty food list: each place by name, with the price its cheapest food starts at. */
 export function foodSoldText(lang: "en" | "zh"): string {
   const places = FOOD_SHOPS.map((r) => {
     const prices = (ROOMS[r]?.shop ?? [])
@@ -326,7 +326,7 @@ export function BagPanel({ onFed, onMap }: { onFed: () => void; onMap?: () => vo
         ) : (
           <>
             <CuteState who={{ cat: "groom" }} text={t("bag.empty")} />
-            {/* HB8-7: an empty food list says where food is sold, from what price, and opens the map to go there */}
+            {/* an empty food list says where food is sold, from what price, and opens the map to go there */}
             <p className="small bag-where">{foodSoldText(lang)}</p>
             {onMap && (
               <button type="button" className="btn small-btn bag-map" onClick={onMap}>
@@ -342,7 +342,7 @@ export function BagPanel({ onFed, onMap }: { onFed: () => void; onMap?: () => vo
           <ul className="bag-list">
             {drinks.map((e) =>
               e.item.index === FRESH_START_TEA ? (
-                // the Fresh Start Tea returns skill points: it opens the skills screen to confirm (plan 4.4)
+                // the Fresh Start Tea returns skill points: it opens the skills screen to confirm
                 <BagRow
                   key={e.item.index}
                   e={e}
@@ -565,7 +565,7 @@ export function QuestPanel() {
 
 export const HOME_ROOM = HOME;
 
-/** D2: on a market day, the Corner Shop's stall with the day's rare thing (sold once, while the day lasts). */
+/** on a market day, the Corner Shop's stall with the day's rare thing (sold once, while the day lasts). */
 function MarketStall() {
   const { lang } = useLang();
   const zh = lang === "zh";
@@ -575,7 +575,7 @@ function MarketStall() {
   if (h.kind !== "market" || world.room !== MARKET_ROOM) return null;
   const it = ITEM[h.item]!;
   const sold = happeningUsed(world, now());
-  // D24: the last one goes at half price in the evening
+  // the last one goes at half price in the evening
   const price = marketPrice(world, now());
   const evening = villageEvening(world, now());
   return (

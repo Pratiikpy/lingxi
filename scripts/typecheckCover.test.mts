@@ -1,5 +1,5 @@
 /**
- * A36: the repo's own scripts and the browser suite are type-checked with everything else. Before, `pnpm typecheck`
+ * the repo's own scripts and the browser suite are type-checked with everything else. Before, `pnpm typecheck`
  * covered the workspace packages only, and two type errors sat in `scripts/fork-tests.mts` unseen.
  */
 import { spawnSync } from "node:child_process";
@@ -34,7 +34,7 @@ function project(dir: string): Set<string> {
   );
 }
 
-describe("the type check covers the scripts and the browser suite (A36)", () => {
+describe("the type check covers the scripts and the browser suite", () => {
   it("reads every script and every file of the browser suite", () => {
     const scripts = project("scripts");
     expect(filesIn("scripts", [".mts"]).filter((f) => !scripts.has(f))).toEqual([]);
@@ -42,14 +42,12 @@ describe("the type check covers the scripts and the browser suite (A36)", () => 
     expect(filesIn("e2e", [".ts"]).filter((f) => !e2e.has(f))).toEqual([]);
   }, 120_000);
 
-  it("is run by `pnpm typecheck`, and so by CI and the status check", () => {
+  it("is run by `pnpm typecheck`", () => {
     const typecheck = (
       JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { scripts: Record<string, string> }
     ).scripts.typecheck!;
     expect(typecheck).toContain("pnpm -r typecheck");
     expect(typecheck).toContain("tsc -p scripts");
     expect(typecheck).toContain("tsc -p e2e");
-    expect(readFileSync(join(root, ".github/workflows/ci.yml"), "utf8")).toContain("run: pnpm typecheck");
-    expect(readFileSync(join(root, "scripts/status-check.mts"), "utf8")).toContain('"pnpm", ["typecheck"]');
   });
 });

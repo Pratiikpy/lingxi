@@ -1,4 +1,4 @@
-/** Shorthands for writing the quest sheets (plan 4.2) so each quest reads like the table it came from. */
+/** Shorthands for writing the quest sheets so each quest reads like the table it came from. */
 
 import type { Condition, ConditionType } from "../conditions";
 import type { Objective, QuestDef, QuestLine, Reward, Text } from "../story";

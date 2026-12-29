@@ -44,7 +44,7 @@ describe("how much a write may carry", () => {
     expect((await send("/api/move", 5 * 1024 * 1024)).status).toBe(413);
     expect(limitFor("/api/pets/12/log")).toBeGreaterThan(1_300_000);
     expect(limitFor("/api/something-new")).toBe(64 * 1024);
-    // a lesson in words carries the pet's whole card, up to 34,000 characters (A11)
+    // a lesson in words carries the pet's whole card, up to 34,000 characters
     expect(limitFor("/api/teach")).toBeGreaterThan(34_000 + 4_000);
   });
 
@@ -59,7 +59,7 @@ describe("how much a write may carry", () => {
   });
 });
 
-describe("every write route is held to the size it promises, on the bytes it reads (A49)", () => {
+describe("every write route is held to the size it promises, on the bytes it reads", () => {
   /** The real season and arena routes behind the real limits, as the server mounts them. */
   const routes = () => withArena(withSeason(withBodyLimits(new Hono()), createSeasonStore()), createArenaStore());
   const entry = (bytes: number) => JSON.stringify({ device: "device-abcdefgh", pet: { name: "x".repeat(bytes) } });

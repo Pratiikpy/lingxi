@@ -1,5 +1,5 @@
 /**
- * P6: the back stack against a history that behaves as a browser's does: pushState takes effect at once, back() only
+ * the back stack against a history that behaves as a browser's does: pushState takes effect at once, back() only
  * later, when the browser gets to it, with a popstate. Closing one sheet and opening the next in the same moment (the
  * builder's card handing over to the spar screen) left the history a step behind the stack, and the next close then
  * went back out of the game to a blank page (arena-starts spec, CI and local, 2026-11-24).
@@ -76,7 +76,7 @@ async function pressBack() {
   await settle();
 }
 
-describe("the back stack (P6)", () => {
+describe("the back stack", () => {
   it("one entry per open thing; Back closes the top one only", async () => {
     const closed: string[] = [];
     backStack.onBack(() => closed.push("sheet"));
@@ -146,7 +146,7 @@ describe("the back stack (P6)", () => {
     expect(env.h.left).toBe(false);
   });
 
-  it("names the hash its own back landed on until the next task after that hashchange (P6)", async () => {
+  it("names the hash its own back landed on until the next task after that hashchange", async () => {
     // the game's entry holds a link the player followed (its reader cleared nothing, as a gift's does)
     env.h.hashes = ["#gift=lxg1.x"];
     const end = backStack.onBack(() => {});

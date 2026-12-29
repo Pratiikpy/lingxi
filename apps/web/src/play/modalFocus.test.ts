@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * P5: a dialog takes the keyboard's focus when it opens, keeps Tab among its own controls (the one on top, when two are
- * open), and gives the focus back when it closes. R73: Escape closes the dialog on top by its own way out, as Back does.
+ * a dialog takes the keyboard's focus when it opens, keeps Tab among its own controls (the one on top, when two are
+ * open), and gives the focus back when it closes. Escape closes the dialog on top by its own way out, as Back does.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installModalFocus, topModal, trapTab } from "./modalFocus";
@@ -25,7 +25,7 @@ const press = (shiftKey = false) => {
   return e;
 };
 
-describe("the game's dialogs and the keyboard (P5)", () => {
+describe("the game's dialogs and the keyboard", () => {
   it("a dialog takes the focus when it opens and gives it back when it closes", async () => {
     document.body.innerHTML = `<button id="opener">open</button>`;
     const stop = installModalFocus();
@@ -85,7 +85,7 @@ describe("the game's dialogs and the keyboard (P5)", () => {
     stop();
   });
 
-  it("Escape closes the dialog on top by its way out, and the focus goes back to where it was (R73)", async () => {
+  it("Escape closes the dialog on top by its way out, and the focus goes back to where it was", async () => {
     document.body.innerHTML = `<button id="opener">open</button>`;
     const stop = installModalFocus();
     document.getElementById("opener")!.focus();
@@ -106,7 +106,7 @@ describe("the game's dialogs and the keyboard (P5)", () => {
     stop();
   });
 
-  it("Escape takes a dialog's close button too, closes only the one on top, and leaves a sheet under it (R73)", async () => {
+  it("Escape takes a dialog's close button too, closes only the one on top, and leaves a sheet under it", async () => {
     document.body.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" style="z-index: 21"><button id="s">x</button></div>
       <div id="top" role="dialog" aria-modal="true" style="z-index: 40"><button aria-label="Close" id="c">x</button></div>`;
     const stop = installModalFocus();
@@ -122,7 +122,7 @@ describe("the game's dialogs and the keyboard (P5)", () => {
     stop();
   });
 
-  it("a dialog that asks for an answer is not answered by Escape, and a sheet on top closes itself (R73)", async () => {
+  it("a dialog that asks for an answer is not answered by Escape, and a sheet on top closes itself", async () => {
     document.body.innerHTML = `<div id="ask" role="dialog" aria-modal="true"><button id="yes">Accept</button><button id="no">Decline</button></div>`;
     const stop = installModalFocus();
     let answered = 0;

@@ -1,5 +1,5 @@
 /**
- * HB4-6 (Half B batch 4, journey 26 on the fork): the Pet page's waiting line read "Taping out its new mind......": the
+ * Seen in journey 26 on the fork: the Pet page's waiting line read "Taping out its new mind......": the
  * words ended in "..." and the line's own animated dots (`thinking-dots`) added up to three more. Words drawn with the
  * animated dots end without dots of their own, in both languages, and the friend's sitting panel shows its waiting line
  * with the same moving dots as the owner's.
@@ -19,7 +19,7 @@ const DOTTED = [
   "teach.thinking",
 ] as const;
 
-describe("waiting words and the animated dots after them (HB4-6)", () => {
+describe("waiting words and the animated dots after them", () => {
   it("end without dots of their own, so the line never shows more than the three that move", () => {
     for (const [lang, table] of [
       ["en", en],

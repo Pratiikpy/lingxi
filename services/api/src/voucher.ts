@@ -1,5 +1,5 @@
 /**
- * Vouchers for on-chain keepsakes (plan 4.6). The server signs one only for something it can witness from the chain:
+ * Vouchers for on-chain keepsakes. The server signs one only for something it can witness from the chain:
  * a wallet that contributed to a community goal that is complete gets that goal's keepsake. The nonce is fixed by
  * the goal and the wallet, so the shop contract lets each wallet claim each keepsake once, however often it asks.
  */

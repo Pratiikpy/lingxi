@@ -1,5 +1,5 @@
 /**
- * R8 (plan 39, P5): the first minutes of the game with a real screen reader, in English and in Chinese. NVDA runs and
+ * the first minutes of the game with a real screen reader, in English and in Chinese. NVDA runs and
  * the keyboard plays as a blind player would: the hatch screen (an egg, an instinct, a name, hatch), the dialogs that
  * greet a new pet, then the room: the pet patted, fed from the bag Feed opens, cleaned, put to sleep and woken, two
  * sheets opened and closed. Keys go through NVDA, as they would from the player's own keyboard; the page is only read,
@@ -167,7 +167,7 @@ for (const look of [
         // what the pet knows, read as a blind player reads a card: Tab to it, then line by line (NVDA's down arrow).
         // The first rule is heard as its sentence, not as chips run together.
         shown.rule = ((await page.locator(".mindcard .rules li .sr-only").first().textContent()) ?? "").trim();
-        // R52: the card is described by its rules, so the Tab itself says them, in whichever mode NVDA is
+        // the card is described by its rules, so the Tab itself says them, in whichever mode NVDA is
         const atTab = (await nvda.spokenPhraseLog()).length;
         await tabTo(nvda, page, ".mindcard .pad");
         await page.waitForTimeout(2_000);

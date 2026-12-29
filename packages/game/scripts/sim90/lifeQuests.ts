@@ -1,5 +1,5 @@
 /**
- * How a simulated player follows its quests and errands (P7: out of the Life class in life.ts): which quest to take,
+ * How a simulated player follows its quests and errands (out of the Life class in life.ts): which quest to take,
  * what each objective asks of the day and how the player meets it, and the care a quest asks for.
  */
 /**
@@ -47,7 +47,7 @@ import type { Life } from "./life";
 export function followQuests(life: Life, t: number): void {
   life.flush();
   const tz = life.pet.tzOffsetMin;
-  // D9: as the web does, no daily behind a part not open yet (the map and bag on the pet's day 2, spars on day 3)
+  // as the web does, no daily behind a part not open yet (the map and bag on the pet's day 2, spars on day 3)
   const petDay = dayOf(life.pet, t);
   const closed = (
     [

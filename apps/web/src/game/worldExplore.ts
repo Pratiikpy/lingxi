@@ -1,6 +1,6 @@
 /**
  * The world store's actions for going about the world: moving between rooms, foraging, the shops and the market, the
- * village's gifts, crafting, using and giving items, and the boxes (P7: out of world.ts, which composes them).
+ * village's gifts, crafting, using and giving items, and the boxes (out of world.ts, which composes them).
  */
 import {
   buyMarket as buyMarketRule,
@@ -10,7 +10,7 @@ import {
 import { useBadges } from "./badges";
 import { work, fedTally, toVisible } from "@lingxi/game";
 
-/** How long a find stays on screen before a repeat tap may replace it with "already looked here" (CR3). */
+/** How long a find stays on screen before a repeat tap may replace it with "already looked here". */
 const FIND_READ_MS = 2500;
 let lastFindAt = -Infinity;
 
@@ -94,7 +94,7 @@ export function exploreActions(
       const kin = p ? affinitiesOf(p.line, ((p.instincts ?? 0) & 1) === 1) : [];
       const r = forageHere(get().world, now(), petEnergy(), mods, kin);
       if (!r.ok) {
-        // CR3: a quick second tap must not wipe what the first one found before it could be read
+        // a quick second tap must not wipe what the first one found before it could be read
         const shown = get().notice;
         if (r.reason === "already" && shown?.kind === "found" && now() - lastFindAt < FIND_READ_MS) return;
         play("error");
@@ -102,7 +102,7 @@ export function exploreActions(
       }
       lastFindAt = now();
       tirePet(mods.forageEnergy);
-      // D2: on the village's lucky day, the first look around in its room finds one more thing
+      // on the village's lucky day, the first look around in its room finds one more thing
       const lucky = luckyFindRule(r.world, now(), mods);
       const after = lucky.ok ? lucky.world : r.world;
       const found = lucky.ok
@@ -163,7 +163,7 @@ export function exploreActions(
         play("error");
         return set({ notice: { id: nextId(), kind: "fail", reason: r.reason } });
       }
-      // the work tires the pet and teaches it (plan 4.5)
+      // the work tires the pet and teaches it
       const p = g.pet;
       if (p) g.replace(work(p, r.energy, r.xp, now(), brainOf(p)));
       save(r.world);
@@ -172,7 +172,7 @@ export function exploreActions(
     },
     use: (item) => {
       const def = ITEM[item];
-      // CR1: food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
+      // food a full, awake pet would only be overfed with stays in the bag: a quick second tap on Feed used to eat
       // the whole bag, a little grumpier each time
       const fed = useGame.getState().pet;
       if (def?.kind === "food" && fed && !fed.asleep && toVisible(fed.meters.food) >= FULL_AT) {

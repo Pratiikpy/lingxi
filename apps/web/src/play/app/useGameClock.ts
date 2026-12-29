@@ -1,5 +1,5 @@
 /**
- * P7: the game's clock while it is open, out of PlayApp. One live beat every few seconds (the store keeps a minute a
+ * the game's clock while it is open, out of PlayApp. One live beat every few seconds (the store keeps a minute a
  * beat), caught up when the page comes back into view; the time of day and the hour that the room and its visitors
  * follow; what the room sounds like (rain outdoors on a rainy day, else birds by day and crickets at night); and the
  * care toast's few seconds on screen.

@@ -1,5 +1,5 @@
 /**
- * Decorations for the pet's home (S5): small pixel pieces drawn for Lingxi, bought
+ * Decorations for the pet's home: small pixel pieces drawn for Lingxi, bought
  * with coins and placed anywhere in the home room. Each piece is owned once and
  * placed once; moving it means picking it up and putting it down again.
  */
@@ -19,13 +19,13 @@ export interface Decor {
   /** a keepsake from a story quest: never sold, only given (price is 0) */
   gift?: true;
   /**
-   * an on-chain piece (plan 4.6): an item on X Layer, held in a wallet and tradable, never bought with coins.
+   * an on-chain piece: an item on X Layer, held in a wallet and tradable, never bought with coins.
    * "shop" pieces are sold for BEM (the price is burned); "keepsake" pieces are claimed by helping finish a
    * community goal (the goal named here).
    */
   chain?: { kind: "shop"; supply: number } | { kind: "keepsake"; goal: string };
   /**
-   * a Builder's commission (G6): made to order for `price` coins and the materials, once the pet has reached `stage`;
+   * a Builder's commission: made to order for `price` coins and the materials, once the pet has reached `stage`;
    * never sold off the shelf. Long-lived things to save for at every stage of a pet's life.
    */
   commission?: { stage: CommissionStage; ins: ReadonlyArray<{ item: number; amount: number }> };
@@ -154,7 +154,7 @@ export const DECOR: readonly Decor[] = [
     rows: [".ooooo.", "obbbbbo", "owwwwwo", "obbbbbo", "obbbbbo", ".ooooo."],
     colors: { o: OUT, b: "#2F7FD6", w: "#FFFFFF" },
   },
-  // ── keepsakes visitors leave (G4): on a visitor's 3rd or 10th visit; never sold, only given ──
+  // ── keepsakes visitors leave: on a visitor's 3rd or 10th visit; never sold, only given ──
   {
     id: "petalbowl",
     name: { en: "Petal bowl", zh: "花瓣碗" },
@@ -233,7 +233,7 @@ export const DECOR: readonly Decor[] = [
     ],
     colors: { r: "#E8604A", R: "#C9442F", y: "#FFD45E", Y: "#F2B84B", b: "#5B82B8" },
   },
-  // ── keepsakes from the story quests (plan 4.2): never sold, only given ──
+  // ── keepsakes from the story quests: never sold, only given ──
   {
     id: "postcard",
     name: { en: "Seaside postcard", zh: "海边明信片" },
@@ -345,7 +345,7 @@ export const DECOR: readonly Decor[] = [
     rows: ["oooooooooo", "ogggbbgggo", "oggrbbgggo", "ogggbgggro", "oyggbbgggo", "oooooooooo"],
     colors: { o: OUT, g: "#9ED29B", b: "#7FB7F0", r: "#E5486C", y: "#FFD45E" },
   },
-  // ── Builder's commissions (G6): made to order from planks, metal bars and stone blocks, one or two per stage ──
+  // ── Builder's commissions: made to order from planks, metal bars and stone blocks, one or two per stage ──
   {
     id: "bench",
     name: { en: "Garden bench", zh: "花园长椅" },
@@ -531,7 +531,7 @@ export const DECOR: readonly Decor[] = [
 /** The Builder's commissions, cheapest first. */
 export const COMMISSIONS: readonly Decor[] = DECOR.filter((d) => d.commission);
 
-/** The on-chain pieces (plan 4.6), drawn for Lingxi: four in the BEM shop, four keepsakes of the community goals. */
+/** The on-chain pieces, drawn for Lingxi: four in the BEM shop, four keepsakes of the community goals. */
 export const CHAIN_DECOR: readonly Decor[] = [
   {
     id: "star-lamp",
@@ -671,7 +671,7 @@ export const DECOR_BY_ID: Readonly<Record<string, Decor>> = Object.fromEntries(
 );
 
 /**
- * Home pieces held on X Layer beyond the shop's and the goals' (plan 47): the season passes' two pieces each (drawn in
+ * Home pieces held on X Layer beyond the shop's and the goals': the season passes' two pieces each (drawn in
  * @lingxi/art season.ts SEASON_DECOR, item copies on the BEM market) and a keepsake's frame for each day (drawn in
  * KEEPSAKE_FRAMES; shown while a wallet holds that day's keepsake, with its portrait). They are placed like any piece
  * while held and leave the home and the courtyard when no longer held.
@@ -696,7 +696,7 @@ export const isChainDecor = (id: string): boolean => !!DECOR_BY_ID[id]?.chain ||
 /** A keepsake's frame: a piece the game draws itself, with a portrait only this player's wallets can show. */
 export const isFrame = (id: string): boolean => /^frame-(30|100|365)$/.test(id);
 
-/** Pieces a home holds free. Room packs bought on X Layer (plan 4.9) add more; see `roomCapacity`. */
+/** Pieces a home holds free. Room packs bought on X Layer add more; see `roomCapacity`. */
 export const MAX_PLACED = 12;
 /** Room space and saved looks can each be bought this many times per wallet (the Extras contract's `MAX_PACKS`). */
 export const MAX_PACKS = 3;
@@ -713,14 +713,14 @@ export function roomCapacity(w: WorldState): number {
 /** The room is 128 pixels square; pieces stand on the lower part, never under the top bar. */
 export const PLACE_AREA = { x0: 6, x1: 122, y0: 34, y1: 124 } as const;
 
-/** The courtyard's own decoration spaces (plan 47 A4): eight, apart from the home's, never raised by room packs. */
+/** The courtyard's own decoration spaces: eight, apart from the home's, never raised by room packs. */
 export const YARD_SPACES = 8;
 
 /** The seasons a courtyard can be dressed in, in the passes' order. */
 export const YARD_SEASONS = ["blossom", "lantern", "harvest", "frost"] as const;
 
 /**
- * The courtyard (plan 47 A4): a second face of Home behind the house, opened by the first season pass a wallet holds.
+ * The courtyard: a second face of Home behind the house, opened by the first season pass a wallet holds.
  * To the pet's mind it is Home: the room stays Home, and only the picture and the pieces standing in it change.
  */
 export interface YardState {
@@ -784,7 +784,7 @@ export function removeFromYard(w: WorldState, id: string): WorldResult {
 export interface DecorState {
   owned: string[];
   placed: Array<{ id: string; x: number; y: number }>;
-  /** on-chain pieces the player's wallets hold, as last read from X Layer (plan 4.6) */
+  /** on-chain pieces the player's wallets hold, as last read from X Layer */
   chainHeld?: string[];
 }
 
@@ -833,7 +833,7 @@ export function buyDecor(w: WorldState, id: string): WorldResult {
   };
 }
 
-/** Commission a piece from the Builder (G6): its coins and materials, once the pet has reached the piece's stage. */
+/** Commission a piece from the Builder: its coins and materials, once the pet has reached the piece's stage. */
 export function commissionDecor(w: WorldState, id: string, stage: string): WorldResult {
   const d = DECOR_BY_ID[id];
   const c = d?.commission;

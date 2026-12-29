@@ -1,6 +1,6 @@
 /**
- * P7: what puts messages over the world without anything being tapped: a birth sent before the page closed and found
- * on X Layer since (A48), the server not keeping the home's decorations, and the world's own notices; and the timer that
+ * what puts messages over the world without anything being tapped: a birth sent before the page closed and found
+ * on X Layer since, the server not keeping the home's decorations, and the world's own notices; and the timer that
  * takes each message away once it has been read. Out of PlayApp so these read as their own.
  */
 import { useEffect, useEffectEvent } from "react";
@@ -30,7 +30,7 @@ export function useWorldNotices(): void {
     return () => clearTimeout(id);
   }, [msg]);
 
-  // a birth sent before the page closed and found on X Layer since: its little one comes home now (A48)
+  // a birth sent before the page closed and found on X Layer since: its little one comes home now
   const welcomeFound = useEffectEvent((found: Array<{ child: Pet }>) => {
     for (const { child } of found) if (useGame.getState().adopt(child)) play("success");
     if (found.length)
@@ -45,7 +45,7 @@ export function useWorldNotices(): void {
   });
   useEffect(() => {
     void useChain.getState().finishBirths().then(welcomeFound);
-    // a keep sent before the page closed comes home too (HB7-2)
+    // a keep sent before the page closed comes home too
     useChain.getState().finishHatches();
   }, []);
 

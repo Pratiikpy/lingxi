@@ -1,5 +1,5 @@
 /**
- * The worked REF example (H6): a new circuit that uses one of Lingxi's rule circuits by REF, the way another project
+ * The worked REF example: a new circuit that uses one of Lingxi's rule circuits by REF, the way another project
  * would. It takes 16 input pins (the trust rule reads the low 10), REFs Lingxi's trust circuit on X Layer, and gives its 8 answer bits
  * back; a builder copies it and puts their own gates between the REF and the outputs. REF'd gates burn no transistors:
  * only the 16 NOT gates here are new.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * F4 (journey 32 pictures, 2026-12-05): the wallet a player checked or bought with was held in memory only, so after a
+ * The wallet a player checked or bought with was held in memory only, so after a
  * reload the shop card offered "1 · 2 · Buy" again to a wallet that had bought its two eggs, and the Pet page asked to
  * check the wallet again. The checked wallet's public address is now kept as a save and read back on the next visit;
  * nothing else about the wallet is stored.
@@ -41,7 +41,7 @@ beforeEach(() => localStorage.clear());
 afterEach(() => vi.resetModules());
 
 describe("the wallet the founder screens checked", () => {
-  it("is still known after a reload, by its public address only (F4)", async () => {
+  it("is still known after a reload, by its public address only", async () => {
     const first = await import("./founders");
     expect(first.useFounders.getState().wallet).toBeNull();
     await first.checkWallet();

@@ -1,4 +1,4 @@
-/* Quests (plan 4.2): the book, its cards, the dialog, the toast, the pet's bubble, the map and talk marks, and the
+/* Quests: the book, its cards, the dialog, the toast, the pet's bubble, the map and talk marks, and the
    onboarding ring. Built from the game's own tokens so both themes follow. */
 
 /* ── the book ── */
@@ -117,7 +117,7 @@
 .qc-available {
   border-style: dashed;
 }
-/* HB8-3: handed in: a mint ground and a check, its reward no longer offered */
+/* handed in: a mint ground and a check, its reward no longer offered */
 .qc-done {
   background: color-mix(in srgb, var(--mint) 12%, var(--card));
   box-shadow: none;
@@ -254,7 +254,7 @@
 .qd-text {
   font-size: 15px;
   line-height: 1.5;
-  /* no word (or Chinese character) left alone on the last line, at any width (G8) */
+  /* no word (or Chinese character) left alone on the last line, at any width */
   text-wrap: pretty;
 }
 
@@ -297,7 +297,7 @@
   z-index: 6;
   display: grid;
   place-items: center;
-  /* P5: a 44 px target */
+  /* a 44 px target */
   width: 44px;
   height: 44px;
   border: 3px solid #2b2140;
@@ -358,7 +358,7 @@
 .talk-choice.quest.ready {
   background: #d9f5dc;
 }
-/* R35: drawn as a choice that cannot be taken now (R30's look), not faded under 3:1. The talk box is light in both
+/* drawn as a choice that cannot be taken now (R30's look), not faded under 3:1. The talk box is light in both
    themes, so its light values: the track, the soft ink */
 .talk-choice.quest:disabled {
   background: #f1e4d2;

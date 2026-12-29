@@ -1,5 +1,5 @@
 /**
- * A38: no card can carry a brain too big to run. An owned instinct whose parts REF each other many times expands to
+ * no card can carry a brain too big to run. An owned instinct whose parts REF each other many times expands to
  * millions of gates from a few kilobytes (k^4 work a beat for four levels of k REFs), and every road a card travels
  * (season standings, arena snapshots, duel results, room cards) ran it. An instinct may cost no more to run than the
  * largest one a card could carry with no REF at all.
@@ -61,7 +61,7 @@ function wide(g: number) {
   };
 }
 
-describe("a brain too big to run (A38)", () => {
+describe("a brain too big to run", () => {
   it("is as big as the largest instinct a card can carry with no REF, and the whole-mind budget holds every honest pet", () => {
     // a LATCH is the smallest element, 4 bytes: the card's instinct bytes hold at most this many gates flat
     expect(INSTINCT_MAX_GATES).toBe(CARD_OUTSIDE_MAX / 2 / 4);

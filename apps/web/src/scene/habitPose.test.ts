@@ -1,12 +1,12 @@
 /**
- * D6: a resting pet shows its strongest habit now and then, timed by the clock; never asleep, ill, cared for or with
+ * a resting pet shows its strongest habit now and then, timed by the clock; never asleep, ill, cared for or with
  * reduced motion (the caller passes `resting` false then), and the same at the same moment every time.
  */
 import { describe, expect, it } from "vitest";
 import { TRAITS } from "@lingxi/game";
 import { HABIT_EVERY_MS, HABIT_FOR_MS, habitPose } from "./habitPose";
 
-describe("small habits on the stage (D6)", () => {
+describe("small habits on the stage", () => {
   it("every habit has its own pose, shown for a moment in every seven seconds", () => {
     const poses = TRAITS.map((h) => JSON.stringify(habitPose(h, 100, true)));
     expect(new Set(poses).size).toBe(TRAITS.length);

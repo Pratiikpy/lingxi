@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Plan 47 B4 ("the egg form comes back"), measured again on a production build on 2026-12-05: a first visit's hatch
+ * Measured again on a production build on 2026-12-05: a first visit's hatch
  * cleared the egg screen's draft the moment it handed the pet to the full game, but the full game is drawn in a
  * transition, so the first visit's screen redrew its egg choices for about 0.1 s before the room took over. The draft is
  * now cleared by the room once it is on screen; until then the screen keeps the hatched pet on its last frame.
@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (CI-1b's wait
+// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (the wait
 // for the room is hatchWarm.test.tsx's)
 vi.mock("../scene/sceneLoader", () => ({
   loadRoomScene: async () => ({ warmRoom: async () => {} }),
@@ -30,7 +30,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("a first visit's hatch handing over to the full game (B4)", () => {
+describe("a first visit's hatch handing over to the full game", () => {
   it("keeps the hatched pet on screen, never the egg choices, until the room takes over", async () => {
     vi.useFakeTimers();
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

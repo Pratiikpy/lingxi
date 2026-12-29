@@ -1,10 +1,10 @@
 /**
- * R10: the service worker and a page on a slow network. The worker (apps/web/public/sw.js) is run here as it is
+ * the service worker and a page on a slow network. The worker (apps/web/public/sw.js) is run here as it is
  * shipped, in a stand-in worker with its own caches, network and clock. A page asked for on a network slower than the
  * worker's short wait used to fail outright when no copy was kept ("offline, and this page is not kept"), though the
  * request it had started was still on its way: a first visit on a slow connection got an error the server never sent.
  *
- * R61: what the worker keeps as it installs. The game's code a first visit loads arrives before the worker takes control,
+ * what the worker keeps as it installs. The game's code a first visit loads arrives before the worker takes control,
  * so only what the worker fetches itself is there offline: every file of its list, each where the worker looks for it,
  * fetched again on a later visit if the network failed it while installing.
  */
@@ -126,7 +126,7 @@ const down = () => () => Promise.reject(new TypeError("Failed to fetch"));
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
-describe("a page asked of the service worker (R10)", () => {
+describe("a page asked of the service worker", () => {
   it("slow network, nothing kept: the page is the network's answer when it comes, not an error", async () => {
     const w = worker(after(10_000, answer("network")));
     const { page } = w.ask(PAGE);
@@ -169,7 +169,7 @@ describe("a page asked of the service worker (R10)", () => {
   });
 });
 
-describe("what the worker keeps as it installs (R61)", () => {
+describe("what the worker keeps as it installs", () => {
   const KEEP = {
     version: "v1",
     files: ["play.html", "assets/play-1.js", "assets/Arena-1.js", "art/rooms/65_forest-hut/backgrounds/room65a.png"],

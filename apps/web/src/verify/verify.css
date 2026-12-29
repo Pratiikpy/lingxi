@@ -13,7 +13,7 @@
 }
 .verify h1 {
   margin: 0;
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: clamp(30px, 5vw, 46px);
   line-height: 1.05;
@@ -107,7 +107,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* a pet thinking with another line's starter brain, said under its brain (A136) */
+/* a pet thinking with another line's starter brain, said under its brain */
 .v-card dd .v-other-starter {
   display: block;
   margin-top: 6px;
@@ -140,7 +140,7 @@
   background: var(--tint);
 }
 .v-ok {
-  /* P5: 4.99:1 on the card (the earlier #2f8a55 was 4.22) */
+  /* 4.99:1 on the card (the earlier #2f8a55 was 4.22) */
   color: #2a7d4d;
   font-weight: 800;
   margin: 0;
@@ -209,7 +209,7 @@
   min-height: 32px;
 }
 
-/* P3: the pet card's place while it is read (no layout shift when it arrives) and its picture's place while that is */
+/* the pet card's place while it is read (no layout shift when it arrives) and its picture's place while that is */
 .v-card-wait {
   min-height: 100svh;
 }
@@ -221,7 +221,7 @@
   border-radius: 14px;
   opacity: 0.25;
 }
-/* HB3-7: the caption's lines, laid out but not seen, so the facts under the picture are already where they will be */
+/* the caption's lines, laid out but not seen, so the facts under the picture are already where they will be */
 .v-picture-hold {
   visibility: hidden;
 }
@@ -280,7 +280,7 @@
 }
 .v-file-input {
   position: absolute;
-  /* R9: over the button's border too, so the whole 46 px button takes the tap (inside the border it was 42) */
+  /* over the button's border too, so the whole 46 px button takes the tap (inside the border it was 42) */
   inset: -2px;
   opacity: 0;
   cursor: pointer;
@@ -339,12 +339,12 @@
 .v-timeline a {
   font-size: 12px;
   width: fit-content;
-  /* R9: a transaction's link, 44 px tall to a finger */
+  /* a transaction's link, 44 px tall to a finger */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-/* R9: a link in a table's cell (an address, a verdict) is the cell's control: 44 px tall and wide */
+/* a link in a table's cell (an address, a verdict) is the cell's control: 44 px tall and wide */
 .v-table td > a,
 .v-proof-table td > a {
   display: inline-flex;
@@ -357,7 +357,7 @@
 }
 .v-proof-table {
   margin-top: 24px;
-  /* P3: the three long tables below the first screen are laid out only as they near the view, so the page's first
+  /* the three long tables below the first screen are laid out only as they near the view, so the page's first
      layout is not the whole proof at once; the placeholder size is replaced by the real one once each has been shown */
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
@@ -399,7 +399,7 @@
   line-height: 1.7;
 }
 
-/* rule circuits (plan 4.11): what each rule decides, under its name, so the check column always shows */
+/* rule circuits: what each rule decides, under its name, so the check column always shows */
 .v-rule-about {
   display: block;
   margin-top: 2px;
@@ -436,7 +436,7 @@
   }
 }
 
-/* contracts (plan 4.13): the Sourcify link carries the verdict's own colour, as the rule checks do */
+/* contracts: the Sourcify link carries the verdict's own colour, as the rule checks do */
 #contracts td.v-ok a,
 #contracts td.v-bad a {
   color: inherit;
@@ -444,7 +444,7 @@
   text-underline-offset: 3px;
 }
 
-/* proven by replay, or only reported by the owner: the difference a judge needs to see at a glance */
+/* proven by replay, or only reported by the owner: the difference a reader needs to see at a glance */
 .v-tag {
   display: inline-block;
   padding: 1px 8px;
@@ -468,7 +468,7 @@
   margin-top: 4px;
   font-weight: 400;
 }
-/* R9, HB2-4: a transaction link on its own line (the founder row's egg and its use) is a 44 px touch target */
+/* a transaction link on its own line (the founder row's egg and its use) is a 44 px touch target */
 .v-txlink {
   display: inline-flex;
   align-items: center;
@@ -513,7 +513,7 @@
   text-align: left;
 }
 
-/* A68: on a phone the proof table's six columns do not fit, and the check, which matters most, was the one off-screen.
+/* on a phone the proof table's six columns do not fit, and the check, which matters most, was the one off-screen.
    Each circuit becomes a block: its name and check on the first line, then its labelled figures, then its hash. */
 @media (max-width: 600px) {
   .v-circuits thead {
@@ -589,7 +589,7 @@
   margin: 0 0 4px;
 }
 
-/* a founder's number on the proof page (plan 47 A3), in the dawn shell's rose */
+/* a founder's number on the proof page, in the dawn shell's rose */
 .v-founder {
   color: #a62e5a;
   font-family: var(--label);

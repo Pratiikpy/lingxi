@@ -1,6 +1,6 @@
 /**
  * Where pets stand on the room's floor. The room is a 128-pixel scene scaled to cover its box and cropped evenly, so a
- * phone shows only its middle (about pixels 28 to 100); a visiting pet is kept inside what shows (A69).
+ * phone shows only its middle (about pixels 28 to 100); a visiting pet is kept inside what shows.
  */
 
 /** The scene's size, in room pixels. */
@@ -35,7 +35,7 @@ export const PET_FEET = 104;
 /** CSS pixels at the room's foot the thinking strip lies over; the pet's feet stay above them. */
 export const STRIP_ROOM = 76;
 /** CSS pixels of floor kept under the pet's feet when no strip lies over the room's foot (a short phone held upright, a
- * phone turned sideways: the strip sits beside the room there). R21. */
+ * phone turned sideways: the strip sits beside the room there).  */
 export const FLOOR_ROOM = 12;
 
 /** How much of the room's foot a strip takes, from the room's `--strip-room` as the page sets it (play.css); anything
@@ -53,7 +53,7 @@ export const stripRoomOf = (el: Element): number =>
  * Where the scaled room's top-left corner sits in a box of `w` by `h`, in CSS pixels from the box's own corner: cropped
  * evenly, but never so the pet's feet sink under the thinking strip along the room's foot (a shorter room on a phone,
  * with more lines in the care panel below it, otherwise lost the pet's lower half). Where no strip lies over the foot
- * (`strip` is then FLOOR_ROOM, R21) the pet stands on the room's floor instead of a strip's height above it. The room
+ * (`strip` is then FLOOR_ROOM) the pet stands on the room's floor instead of a strip's height above it. The room
  * draws itself here, and the browser tests tap its pets from here, so the two can never drift apart.
  */
 export function roomOrigin(w: number, h: number, strip: number = STRIP_ROOM): { x: number; y: number; scale: number } {

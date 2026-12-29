@@ -1,5 +1,5 @@
 /**
- * Little Mars's count on Builders' Lane (PRD R2): how many circuits were taped
+ * Little Mars's count on Builders' Lane: how many circuits were taped
  * out on X Layer today. Every few minutes the server reads every processor in
  * TapeOut's factory and sums how many circuits each has made (its nextId, the id of its latest circuit). The
  * first reading of each UTC day is that day's baseline, so today's count is the
@@ -19,7 +19,7 @@ export interface TapeoutReading {
 /** Reads the whole factory: how many processors, and how many circuits they have made in all. */
 export type TapeoutReader = () => Promise<{ total: number; processors: number; complete?: boolean }>;
 
-/** How a total is counted: 2 since C1, each processor's nextId (its latest circuit id), where 1 took one off each. */
+/** How a total is counted: 2 now, each processor's nextId (its latest circuit id), where 1 took one off each. */
 const COUNTED = 2;
 
 interface Saved {
@@ -36,7 +36,7 @@ export function createTapeoutCounter(read: TapeoutReader, file?: string, now: ()
   if (file && hasStore(file)) {
     try {
       saved = readStore(file) as Saved;
-      // a baseline counted the old way is 325 short of today's way: subtracting it would invent circuits (C1)
+      // a baseline counted the old way is 325 short of today's way: subtracting it would invent circuits
       if (saved.v !== COUNTED) saved = null;
     } catch {
       saved = null;

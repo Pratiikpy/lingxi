@@ -1,5 +1,5 @@
 /**
- * Trust with the residents and the Builders' Lane pets in the game (plan 4.3). The rules live in @lingxi/world
+ * Trust with the residents and the Builders' Lane pets in the game. The rules live in @lingxi/world
  * (friendship.ts); this module runs them on the saved world, on the pet's own calendar day, and says what
  * happened. In the game they are "neighbours", so as not to be confused with other players' pets (friends).
  */
@@ -54,7 +54,7 @@ export interface Met {
 }
 
 /**
- * R71: whether a step waits for the player with a neighbour: one is open, and it is someone they have met (begun a
+ * whether a step waits for the player with a neighbour: one is open, and it is someone they have met (begun a
  * friendship with, met on the lane, or been to the room of). Every friendship's first step is open from the start,
  * so a star on each open one stood by all fourteen on day 1, most of them in rooms not yet open to the player.
  */

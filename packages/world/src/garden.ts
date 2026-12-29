@@ -1,5 +1,5 @@
 /**
- * The garden (PRD W2) and compost (C4). Cleaning up after a messy pet makes
+ * The garden and compost. Cleaning up after a messy pet makes
  * compost; seeds bought at the market are planted in the Mushroom Garden's four
  * plots and grow on the real clock; compost halves the wait and adds one to the
  * harvest. What grows feeds the pet's diet, and diet steers how it evolves.
@@ -10,9 +10,9 @@ import { bump, bumpAll, bumpFinds } from "./tally";
 import { stageReached } from "./decor";
 
 export const GARDEN_ROOM = 76;
-/** The plots every garden starts with; more are dug for coins as the pet grows (PLOT_SALE, G6). */
+/** The plots every garden starts with; more are dug for coins as the pet grows (PLOT_SALE). */
 export const PLOTS = 4;
-/** G6: each further plot, dug by the gardener for coins once the pet has reached its stage. */
+/** each further plot, dug by the gardener for coins once the pet has reached its stage. */
 export const PLOT_SALE: ReadonlyArray<{ stage: "child" | "teen" | "adult" | "elder"; price: number }> = [
   { stage: "child", price: 80 },
   { stage: "teen", price: 160 },
@@ -106,7 +106,7 @@ export function harvest(w: WorldState, plot: number, now: number): WorldResult<{
   return { ok: true, item: c.yields, n, world: bumpFinds(bump(picked, "HARVEST", c.id), [{ item: c.yields, n }]) };
 }
 
-/** Dig the next plot (G6): its coins, once the pet has reached its stage, in the garden. */
+/** Dig the next plot: its coins, once the pet has reached its stage, in the garden. */
 export function digPlot(w: WorldState, stage: string): WorldResult {
   if (w.room !== GARDEN_ROOM) return { ok: false, reason: "notHere" };
   const next = nextPlot(w);

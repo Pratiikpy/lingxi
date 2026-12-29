@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the rules every side shares (the server, the game, the proof page and
+ * Row V, the village pet: the rules every side shares (the server, the game, the proof page and
  * anyone's recount): the week and its phases in Beijing time, a proposal cleaned and checked, the count and its tie
  * rules, the 24-lesson window, and the tally file with its SHA-256.
  */

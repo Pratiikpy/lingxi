@@ -1,6 +1,6 @@
 /**
  * The chain store's actions for the pet's own mind on X Layer: taping it out with the player's wallet or through the
- * relayer, and its log (P7: out of chain.ts, which composes them).
+ * relayer, and its log (out of chain.ts, which composes them).
  */
 import { type Deployment, StillPending, quoteTapeout, setBrainOnChain, tapeOutYourself } from "@lingxi/chain";
 import { compileProgram, netlistBytes } from "@lingxi/brain";
@@ -64,7 +64,7 @@ export function mindActions(
         set({ record: activeRecord(), busy: "idle" });
         return true;
       } catch (e) {
-        // HB8-18: a tape-out step (an allowance, transistors, the tape-out) sent and not confirmed yet: said so and
+        // a tape-out step (an allowance, transistors, the tape-out) sent and not confirmed yet: said so and
         // followed, the panel busy. Once it lands the next press goes on from there, quoted afresh, so nothing already
         // bought is paid for twice
         const tx = sentTx(e);

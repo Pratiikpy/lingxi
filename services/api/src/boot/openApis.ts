@@ -1,11 +1,11 @@
 /**
- * The server's open doors (P7: out of server.ts's boot).
+ * The server's open doors (out of server.ts's boot).
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -43,7 +43,7 @@ export { type SeasonProver, withSeason, type Sponsoring, withSponsor } from "../
 export { withHistory, withPackets, withTree, withDiaries } from "../routes/chainReads";
 
 /**
- * The open doors: the agent API, the MCP server, TAP-13 signed answers (H7), the browser's door to X Layer,
+ * The open doors: the agent API, the MCP server, TAP-13 signed answers, the browser's door to X Layer,
  * adoption papers, moves, duel links, the daily challenge's block, the tape-out lane, and diaries.
  */
 export function mountOpenApis({
@@ -63,7 +63,7 @@ export function mountOpenApis({
   dataDir: string;
   app: Hono;
   seasons: ReturnType<typeof createSeasonStore>;
-  /** the village pet's store (row V), for the read-only village tools */
+  /** the village pet's store, for the read-only village tools */
   village?: VillageStore;
 }) {
   // the open agent API reads pets from the deployment the game runs on
@@ -77,7 +77,7 @@ export function mountOpenApis({
   // the MCP server (TAP-15): reading a pet, running a spar, proposing a lesson
   const toolDeps = { ...(chain ? { chain: { ...chain, pub: visitorPub } } : {}), ...(village ? { village } : {}) };
   withMcp(app, toolDeps);
-  // the same operations as TAP-13 methods, every answer signed by the key the published manifest names (H7)
+  // the same operations as TAP-13 methods, every answer signed by the key the published manifest names
   const tapKey = readEnvFile(process.env.LINGXI_TAP_KEY_FILE).TAP_SIGNER_PRIVATE_KEY;
   if (tapKey) {
     try {
@@ -114,7 +114,7 @@ export function mountOpenApis({
       ? { upstreams: official.filter((u) => u !== rpc), reserve: { url: rpc, perMinute: 60 } }
       : { upstreams: [rpc] },
   );
-  // adoption papers (plan 4.8): posted by the owner of a pet on offer, fetched by the buyer's game
+  // adoption papers: posted by the owner of a pet on offer, fetched by the buyer's game
   const centre = chain?.deployment.adoptionCentre;
   if (chain && centre) {
     const { deployment } = chain;
@@ -138,11 +138,11 @@ export function mountOpenApis({
       },
     });
   }
-  // a waiting move's save in a file of its own, in a temporary folder outside the data folder the backup copies (P10)
+  // a waiting move's save in a file of its own, in a temporary folder outside the data folder the backup copies
   withMove(app, createMoveStore(Date.now, join(tmpdir(), `lingxi-moves-${process.env.PORT ?? 8787}`)));
-  // short duel links: a duel code kept under the start of its own hash (A32)
+  // short duel links: a duel code kept under the start of its own hash
   withDuels(app, createDuelStore(process.env.LINGXI_DUELS_DIR ?? join(dataDir, "duels")));
-  // A34: the daily challenge's block, the first X Layer mainnet block of each UTC day, found once from mainnet's
+  // the daily challenge's block, the first X Layer mainnet block of each UTC day, found once from mainnet's
   // official nodes (whatever chain the game runs on: the challenge is seeded by mainnet) and served same-origin
   const dailyNodes = createPublicClient({
     chain: xLayer,
@@ -172,14 +172,14 @@ export function mountOpenApis({
     },
     { now: true },
   );
-  // R2: Little Mars counts today's tape-outs across every X Layer processor
+  // Little Mars counts today's tape-outs across every X Layer processor
   const lane = createTapeoutCounter(factoryReader(rpc), process.env.LINGXI_LANE_FILE);
   withLane(app, lane);
   jobs.every("lane count", 5 * 60_000, () => lane.tick(), { now: true });
   if (chain)
     withDiaries(app, createDiaryStore(process.env.LINGXI_DIARY_DIR), async (id) => {
-      // the pet's age on the chain's own clock: its hatch block's time against the latest block's (A39), read through
-      // the visitors' client, so a flood of posts never lands on the jobs' node whole (A114)
+      // the pet's age on the chain's own clock: its hatch block's time against the latest block's, read through
+      // the visitors' client, so a flood of posts never lands on the jobs' node whole
       const [p, head] = await Promise.all([readPet(visitorPub, chain.deployment, BigInt(id)), visitorPub.getBlock()]);
       return { logHash: p.logHash, born: p.born, at: Number(head.timestamp) };
     });

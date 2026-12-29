@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R33: a sheet's panel whose code loads on first use says what is happening. While its code is on the way the sheet
+ * a sheet's panel whose code loads on first use says what is happening. While its code is on the way the sheet
  * shows that it is getting the panel ready (not an empty gap that fills in later); if the code cannot be fetched, a
  * plain message in the player's language with a Try again that fetches it afresh, never the whole game's crash screen;
  * a panel that fails while drawing is not dressed up as a connection problem: that still reaches the game's guard.
@@ -53,7 +53,7 @@ beforeEach(() => {
   } as never);
 });
 
-describe("a sheet's panel loaded on first use (R33)", () => {
+describe("a sheet's panel loaded on first use", () => {
   it("says it is getting the panel ready while its code is on the way, then draws the panel", async () => {
     const { deferredPanel } = await fresh();
     let release: () => void = () => {};
@@ -117,7 +117,7 @@ describe("a sheet's panel loaded on first use (R33)", () => {
     act(() => m.root.unmount());
   });
 
-  // R35: the Pet sheet's panels (its diary, family, studio, shops ...) and the collection have the same loading state and
+  // the Pet sheet's panels (its diary, family, studio, shops ...) and the collection have the same loading state and
   // Try again, but most visits never open them, so their code is not fetched in the start-up warm-up as the tabs' is
   it("fetches a panel made with warm: false only when it is drawn, not in the start-up warm-up", async () => {
     const { deferredPanel } = await fresh();
@@ -141,9 +141,9 @@ describe("a sheet's panel loaded on first use (R33)", () => {
     act(() => m.root.unmount());
   });
 
-  // HB3-1: every sheet showed "One moment, getting it ready" for 200 to 350 ms on its first opening, even with its code
+  // every sheet showed "One moment, getting it ready" for 200 to 350 ms on its first opening, even with its code
   // fetched long before by the warm-up: React.lazy suspends the first time it is drawn whatever its promise holds
-  it("draws a panel whose code is already here in the frame it is asked for, with no waiting card (HB3-1)", async () => {
+  it("draws a panel whose code is already here in the frame it is asked for, with no waiting card", async () => {
     const { deferredPanel } = await fresh();
     const { warmDeferred } = await import("../game/warm");
     const load = vi.fn(
@@ -168,7 +168,7 @@ describe("a sheet's panel loaded on first use (R33)", () => {
     act(() => root.unmount());
   });
 
-  it("holds a sheet's full height while a main panel's code is still on the way (HB3-2)", async () => {
+  it("holds a sheet's full height while a main panel's code is still on the way", async () => {
     const { deferredPanel } = await fresh();
     const Panel = deferredPanel(() => new Promise<() => null>(() => {}), { warm: false, hold: true });
     const m = mount(createElement(Panel));

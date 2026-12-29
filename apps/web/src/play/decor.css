@@ -1,10 +1,10 @@
-/* R70: the bar is a card of the page in the care column's place (play/app/RoomPanels.tsx): under the room on a phone,
+/* the bar is a card of the page in the care column's place (play/app/RoomPanels.tsx): under the room on a phone,
    beside it on a wide screen or a phone held sideways. Drawn over the room's top it covered 63 to 76 per cent of the
    room on a phone and most of it sideways, so the player could not see where a piece would go */
 .decor-bar {
   display: grid;
   /* one column the bar's own width: a child wider than the bar (a long piece name, the count) wraps or ellipsises inside
-     it, never pushes past its edge (P3a) */
+     it, never pushes past its edge */
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 10px;
@@ -33,7 +33,7 @@
   max-height: 100%;
   overflow-y: auto;
 }
-/* R35: while decorating the room is the player's to place in: the thinking strip (or who is here) steps aside but keeps
+/* while decorating the room is the player's to place in: the thinking strip (or who is here) steps aside but keeps
    its place, so the room does not change height under the player's finger */
 .stage[data-decorating] > :is(.think, .social) {
   visibility: hidden;
@@ -43,7 +43,7 @@
   align-items: center;
   gap: 10px;
 }
-/* R35: in a narrow room (a phone turned sideways) the title, the coins and the count left Done no width, and Done ran
+/* in a narrow room (a phone turned sideways) the title, the coins and the count left Done no width, and Done ran
    past the bar's edge, cut by the room's frame: those words now share one box that wraps onto a second line, and Done
    keeps its place at the right */
 .decor-what {
@@ -117,11 +117,11 @@
   min-height: 14px;
   font-size: 10.5px;
   font-weight: 800;
-  /* the coral for text in each theme (P5: 5.4:1 on the light card; #c9542f was 4.3) */
+  /* the coral for text in each theme (5.4:1 on the light card; #c9542f was 4.3) */
   color: var(--coral-ink);
 }
 /* a shop tile stands on the tint, where the coral read 4.47:1 in the light theme: there the price is the coral deepened
-   towards the theme's ink (5.3:1 light; P47-17) */
+   towards the theme's ink (5.3:1 light) */
 .decor-piece.shop small {
   color: color-mix(in srgb, var(--coral-ink) 85%, var(--ink));
 }
@@ -130,7 +130,7 @@
   height: 36px;
   object-fit: contain;
 }
-/* G6: the Builder's commissions, wider tiles so the price and materials read in full */
+/* the Builder's commissions, wider tiles so the price and materials read in full */
 .decor-commissions {
   display: grid;
   gap: 4px;
@@ -143,7 +143,7 @@
   line-height: 1.2;
   text-align: center;
 }
-/* R35: a commission not open yet is drawn as one, not faded: the track and the soft ink, and a dashed edge */
+/* a commission not open yet is drawn as one, not faded: the track and the soft ink, and a dashed edge */
 .decor-piece.locked {
   background: var(--track);
   color: var(--ink-soft);
@@ -164,7 +164,7 @@
 .decor-head .decor-count {
   flex: none;
 }
-/* P3a: one shelf at a time (the pieces, or the Builder's commissions), so the bar leaves the room in view */
+/* one shelf at a time (the pieces, or the Builder's commissions), so the bar leaves the room in view */
 .decor-shelves {
   display: flex;
   gap: 6px;

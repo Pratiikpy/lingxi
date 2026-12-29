@@ -22,7 +22,7 @@
   font-size: 13px;
   transition: transform var(--t-micro) var(--ease);
 }
-/* P5: drawn smaller on a phone, it still answers on 44 by 44 px around its centre */
+/* drawn smaller on a phone, it still answers on 44 by 44 px around its centre */
 .round-btn::after {
   content: "";
   position: absolute;

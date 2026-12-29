@@ -1,5 +1,5 @@
 /**
- * A13 on an X Layer fork: one of the public test accounts carries an EIP-7702 delegation on mainnet, to a contract
+ * On an X Layer fork: one of the public test accounts carries an EIP-7702 delegation on mainnet, to a contract
  * with no ERC-721 receiver; keeping a pet for it is refused in the simulation, before any wallet prompt, and the game's
  * check recognises the refusal as viem reports it from the real registry.
  */

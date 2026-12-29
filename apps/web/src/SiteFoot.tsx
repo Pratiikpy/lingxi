@@ -1,5 +1,5 @@
 /**
- * P6: the links every page ends with: privacy, terms and how to reach the team, in the reader's language. Spaced and
+ * the links every page ends with: privacy, terms and how to reach the team, in the reader's language. Spaced and
  * sized as targets of their own (44 px tall), so a finger finds each.
  */
 import "./site-foot.css";

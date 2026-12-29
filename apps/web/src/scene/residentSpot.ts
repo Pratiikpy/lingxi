@@ -1,8 +1,8 @@
 /**
- * Where the pet and the room's resident stand this frame (P7: out of RoomScene's frame loop). With floor to spare the
+ * Where the pet and the room's resident stand this frame (out of RoomScene's frame loop). With floor to spare the
  * resident keeps its own spot, pulled inside what shows, and the pet stays home; with too little, the two stand side
  * by side, centred in what shows, the resident on the side it lives on, a little behind the pet when even that does
- * not fit (P7b).
+ * not fit.
  */
 import { HALF, PET_HOME, type FloorView } from "./floor";
 
@@ -31,7 +31,7 @@ export function placeResident(
   const want = Math.max(left + hr + 2, Math.min(right - hr - 2, resident.x));
   const gap = Math.abs(want - PET_HOME) - hp - hr;
   if (gap >= 4) return { petX: PET_HOME, spot: { id: resident.id, x: want } };
-  // not enough floor: stand the two side by side, centred in what shows, 6 px apart when that fits. P7b: when it does
+  // not enough floor: stand the two side by side, centred in what shows, 6 px apart when that fits. When it does
   // not (two adults need 78 pixels and a phone shows 71), the resident stands behind the pet (visitors are drawn
   // behind it), overlapping by just what the floor lacks and never by more than half the resident, so both show whole
   const room = right - left - 4;

@@ -1,7 +1,7 @@
 /**
  * Where the circuit view writes its labels (BrainView). Each label wants to sit at its pins, but sixteen input pins and
  * eight memory cells share one column: on a short room (a 360 by 740 phone gives the circuit 95 px) their labels lay on
- * each other, and the outputs' names on their values (P5, the play-test, 2026-11-30). Here the labels keep at least a
+ * each other, and the outputs' names on their values (the play-test, 2026-11-30). Here the labels keep at least a
  * line apart within the canvas, as near their pins as that allows, and the type is made smaller, never below a floor a
  * phone still reads, only when the canvas cannot hold them at their own size.
  */

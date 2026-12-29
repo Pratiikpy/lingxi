@@ -1,5 +1,5 @@
 /**
- * The TAP-11 manifest of Lingxi's agent API (plan H7): names the service container (circuit #1 on our processor, the
+ * The TAP-11 manifest of Lingxi's agent API: names the service container (circuit #1 on our processor, the
  * container our DeWEB copy lives in), the key that signs every answer, the holder's delegation of that key, the live
  * endpoint and every method.
  *
@@ -59,7 +59,7 @@ const CIRCUIT = 1n;
 const DELEGATION_DAYS = 183;
 const OPENER: Address = "0x536adD8F30f03b69f6fbF29d425A816A0dC50106";
 const SITES: Address = "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6";
-/** The DeWEB spend this goal allows in total, in wei, and what earlier publishes spent (BUILD-STATUS). */
+/** The DeWEB spend this goal allows in total, in wei, and what earlier publishes spent. */
 const DEWEB_ALLOWANCE = 50_000_000_000_000_000n;
 
 const deployment = JSON.parse(readFileSync(resolve(root, "packages/chain/deployments/xlayer.json"), "utf8")) as {
@@ -231,9 +231,7 @@ async function publish(): Promise<void> {
   const price = await pub.getGasPrice();
   const spent = BigInt(process.env.LINGXI_DEWEB_SPENT_WEI ?? "0");
   if (!process.env.LINGXI_DEWEB_SPENT_WEI)
-    throw new Error(
-      "set LINGXI_DEWEB_SPENT_WEI to what DeWEB has spent so far (BUILD-STATUS), so the allowance is kept",
-    );
+    throw new Error("set LINGXI_DEWEB_SPENT_WEI to what DeWEB has spent so far, so the allowance is kept");
   const cost = (gas * price * 12n) / 10n;
   console.log(
     `putting ${MANIFEST_KEY} (${data.length} bytes): about ${formatEther(cost)} OKB; DeWEB spent so far ${formatEther(spent)} of ${formatEther(DEWEB_ALLOWANCE)}`,

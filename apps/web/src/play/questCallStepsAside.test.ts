@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * CI-2 (CI on e41f337c, e2e/specs/tap-body.spec.ts at a phone size): with a visitor's card open, the pet's quest call
+ * Found by CI on e41f337c, e2e/specs/tap-body.spec.ts at a phone size: with a visitor's card open, the pet's quest call
  * ("Kiri wants to say something") lay over the card's close button and took its taps. Both stand at the same height in
  * the room (z-index 6) and the call is drawn after the cards, so wherever a short room brought the card's top row up to
  * the call's corner, the card could not be closed. The call steps aside while a card is open, as it does for the circuit.
@@ -36,7 +36,7 @@ const hidden = (el: Element) =>
     }
   });
 
-describe("an open visitor's card is never under the pet's quest call (CI-2)", () => {
+describe("an open visitor's card is never under the pet's quest call", () => {
   it("hides the call while a card is open", () => {
     expect(hidden(room(true)), "the call steps aside while the card is open").toBe(true);
   });

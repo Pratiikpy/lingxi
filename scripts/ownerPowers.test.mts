@@ -1,5 +1,5 @@
 /**
- * Every power the contracts give their owner is listed in the README (A89). The owner-gated functions are read from
+ * Every power the contracts give their owner is listed in the README. The owner-gated functions are read from
  * the contracts' sources (each `onlyOwner` function, and any that check `owner()` themselves), and each must be named
  * in the README's table of owner powers, in the row of its own contract; a new power that is not written down fails.
  */
@@ -42,7 +42,7 @@ function readmeRows(): Map<string, string> {
   return rows;
 }
 
-describe("every owner power is in the README (A89)", () => {
+describe("every owner power is in the README", () => {
   it("names each owner-gated function of each contract in that contract's row", () => {
     const powers = ownerFunctions();
     expect(powers.size, "the contracts were read").toBeGreaterThan(5);

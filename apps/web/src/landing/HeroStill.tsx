@@ -1,5 +1,5 @@
 /**
- * The hero as a still (P3), for a device whose WebGL is software only (heroArt.hardwareWebGl): the same room, scale and
+ * The hero as a still, for a device whose WebGL is software only (heroArt.hardwareWebGl): the same room, scale and
  * mirrored tiling as the living scene, with the pet resting where the scene first places it, drawn once on a plain
  * canvas, again on a resize or a change of the time of day. No PIXI, no animation and no per-frame work.
  */

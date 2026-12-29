@@ -1,7 +1,7 @@
 /**
  * BEM amounts as people read and type them (8 decimals). A module of its own, with no imports, so a page that only
  * shows BEM (the live numbers page) loads these two functions and not the fashion market's contract code beside them
- * (R43); outfits.ts re-exports both, so every other reader is unchanged.
+ *; outfits.ts re-exports both, so every other reader is unchanged.
  */
 
 /** Format BEM base units (8 decimals) without trailing zeros. */

@@ -71,7 +71,7 @@ const holding = (skills: Record<number, number>): Growth => {
 };
 const withSkills = (p: Pet, skills: Record<number, number>): Pet => ({ ...p, growth: holding(skills) });
 
-describe("the trees, copied from the source", () => {
+describe("the trees", () => {
   it("has four trees of six tiers by three: 72 skills", () => {
     expect(SKILLS).toHaveLength(72);
     for (const tree of TREES)
@@ -84,7 +84,7 @@ describe("the trees, copied from the source", () => {
     for (const s of SKILLS) expect(s.max).toBe(s.tier === 3 || s.tier === 6 ? 1 : 5);
   });
 
-  it("writes every exclusion both ways (the source's 262 excluded itself, letting a pet hold two capstones)", () => {
+  it("writes every exclusion both ways, so a pet never holds two capstones of a tier", () => {
     for (const s of SKILLS) {
       if (s.max !== 1) {
         expect(s.excludes).toEqual([]);
@@ -148,7 +148,7 @@ describe("the trees, copied from the source", () => {
 });
 
 describe("levels", () => {
-  it("spends XP for a level and a point, as the source does", () => {
+  it("spends XP for a level and a point", () => {
     const p = { ...newPet(), xp: levelCost(1) + 3 };
     const r = levelUpPet(p);
     if (!r.ok) throw new Error(r.reason);
@@ -169,9 +169,9 @@ describe("levels", () => {
   });
 
   // it plays every caring day of the climb to level 56 through the game's own care rules: about 4 s on a laptop, and
-  // several times that under coverage on CI, where the default 30 s ran out (P3a)
+  // several times that under coverage on CI, where the default 30 s ran out
   it(
-    "a caring day earns the same steady experience through the game's own care rules, a first level within two days (G3)",
+    "a caring day earns the same steady experience through the game's own care rules, a first level within two days",
     { timeout: slow(120_000) },
     async () => {
       // a caring player's day, through the game's own care rules
@@ -202,7 +202,7 @@ describe("levels", () => {
       const perDay: number[] = [];
       while (level < 56 && days < 365) {
         // a turn of the event loop each simulated day: run whole, the year of days held the worker past the runner's
-        // one-minute wait under coverage ("Timeout calling onTaskUpdate", P7)
+        // one-minute wait under coverage ("Timeout calling onTaskUpdate")
         await new Promise<void>((r) => setTimeout(r, 0));
         const before = p.xp;
         day(days);
@@ -233,7 +233,7 @@ describe("Care skills change the pet's life", () => {
   const hours = (p: Pet, h: number) => catchUp(p, T0 + h * 3_600_000, gentle);
 
   it("Full Belly, Good Spirits, Tidy Habits, Stamina and Evergreen slow each meter", () => {
-    // three hours alone: past that, a gentle pet's joy settles where boredom sends it exploring (G5), skill or not
+    // three hours alone: past that, a gentle pet's joy settles where boredom sends it exploring, skill or not
     const base = visibleMeters(hours(newPet(), 3));
     for (const [id, meter] of [
       [111, "food"],
@@ -286,7 +286,7 @@ describe("Care skills change the pet's life", () => {
   });
 
   it("Quick Learner adds experience exactly, carrying fractions (+4% of 100 single points is 104)", () => {
-    // a hundred single points, as rewarded care gives them (G3: a talk alone no longer teaches it anything)
+    // a hundred single points, as rewarded care gives them (a talk alone no longer teaches it anything)
     const a = newPet();
     const b = withSkills(newPet(), { 153: 1 });
     for (let i = 0; i < 100; i++) {
@@ -324,7 +324,7 @@ describe("Mind skills widen the budget the circuit lives in", () => {
     const gated = holding({ 231: 1, 261: 1, 243: 5, 253: 5, 211: 5, 221: 5 });
     expect(extraLessons(roomy)).toBe(5);
     expect(gateBudget(gated) - gateBudget(roomy)).toBe(100);
-    // G7: grow a brain with distinct, many-condition lessons until the next would pass an elder's taught budget
+    // grow a brain with distinct, many-condition lessons until the next would pass an elder's taught budget
     const lessonAt = (i: number) => ({
       when: {
         hunger: [i % 4, (i + 1) % 4],
@@ -413,7 +413,7 @@ describe("Mind skills widen the budget the circuit lives in", () => {
   });
 
   it("Brave Heart is alive on every line: a fright while you watch (G1's living room) now reaches it, and it changes the choice", () => {
-    // its rule answers a fright with the owner near; frights arrived only while away until the watched events of G1
+    // its rule answers a fright with the owner near; frights arrived only while away until the watched events
     for (const line of ["gentle", "bold", "curious"] as const)
       for (const trust of [0, 7]) {
         const scared = (g?: Growth) => {
@@ -572,7 +572,7 @@ describe("skills on chain and in replay", () => {
   });
 });
 
-describe("work at the bench (plan 4.5)", () => {
+describe("work at the bench", () => {
   it("spends the recipe's energy and earns its experience, with the XP skills applied", () => {
     const p = newPet();
     const done = work(p, 60, 7, T0, gentle);

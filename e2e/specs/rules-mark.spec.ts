@@ -1,15 +1,15 @@
 /**
- * The start-up mark "Rules verified on X Layer" never covers what the player reads (A3). It once floated over an open
+ * The start-up mark "Rules verified on X Layer" never covers what the player reads. It once floated over an open
  * sheet's title for its five seconds. A sheet opened before the check finishes holds the mark back for as long as it
  * stays open; closing it brings the mark, for its full time.
  */
 import { expect, hatch, sheet, test } from "../fixtures";
 
-test("the rules mark waits while a sheet is open, and shows once it closes (A3)", async ({ player }) => {
+test("the rules mark waits while a sheet is open, and shows once it closes", async ({ player }) => {
   const p = await player();
   const { page } = p;
   await hatch(p, "Pip");
-  // the check runs as the game starts: open the game afresh, as a browser that has not seen the mark (B5 shows it once
+  // the check runs as the game starts: open the game afresh, as a browser that has not seen the mark (the game shows it once
   // per set of rules), and a sheet before the check can finish
   await page.evaluate(() => localStorage.removeItem("lingxi.rulesSeen"));
   await page.reload();
@@ -26,7 +26,7 @@ test("the rules mark waits while a sheet is open, and shows once it closes (A3)"
   await expect(page.locator(".rules-mark")).toContainText(p.t("Rules verified on X Layer", "规则已在 X Layer 上核对"));
 });
 
-test("the rules mark pops up once, and the circuit view keeps the proof (B5)", async ({ player }) => {
+test("the rules mark pops up once, and the circuit view keeps the proof", async ({ player }) => {
   const p = await player();
   const { page } = p;
   await hatch(p, "Pip");

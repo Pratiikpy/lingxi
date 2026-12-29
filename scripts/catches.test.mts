@@ -1,5 +1,5 @@
 /**
- * P7, check 4: every catch that drops its error says why that is safe, on the line or within the three above it. A
+ * Every catch that drops its error says why that is safe, on the line or within the three above it. A
  * promise's `.catch(() => null)` (or undefined, false, nothing) and an empty `catch {}` are where a failure goes
  * unseen; the audit of 2026-11-25 found two that told a player something false about their own pet (a chain that
  * could not be read said as "not yours"), fixed them, and wrote the reason beside the rest. This keeps a new silent
@@ -28,7 +28,7 @@ function files(dir: string): string[] {
 const SILENT =
   /\.catch\(\s*\(\)\s*=>\s*(null|undefined|\{\s*\}|false|0|\[\]|""|void 0)\s*\)|catch\s*(\(\w*\))?\s*\{\s*\}/;
 
-describe("no catch drops an error without saying why (P7)", () => {
+describe("no catch drops an error without saying why", () => {
   const all = SOURCES.flatMap((d) => files(join(root, d)));
 
   it("reads the source", () => {

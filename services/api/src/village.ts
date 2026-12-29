@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the server's store of the village. It keeps each week's proposals and
+ * Row V, the village pet: the server's store of the village. It keeps each week's proposals and
  * votes as they arrived (with their signed requests, for the public tally file), the voter keys it has seen and when,
  * the village brain's lessons, and its history. The rules of the week, the count and the tally file are @lingxi/game's
  * (village.ts), shared with the game and anyone's recount.

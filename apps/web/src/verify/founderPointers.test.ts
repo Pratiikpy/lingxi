@@ -1,5 +1,5 @@
 /**
- * P47-9 for founders: the proof page's two founder transactions come from the server's index as pointers, and each is
+ * The proof page's two founder transactions come from the server's index as pointers, and each is
  * accepted only when its receipt, read from X Layer, holds FounderEggs' own event for this egg and this pet. No log scan
  * is made (X Layer's public RPCs refuse one over 100 blocks).
  */
@@ -52,7 +52,7 @@ function chain(receipts: Record<string, unknown[]>) {
 }
 const d = { founderEggs: EGGS, founderEggsBlock: 1 } as never;
 
-describe("a founder's transactions on the proof page (P47-9)", () => {
+describe("a founder's transactions on the proof page", () => {
   it("accepts the server's pointers when the receipts on X Layer hold this egg's events, and scans no logs", async () => {
     const { pc, getLogs } = chain({ [USED]: [founded(1n, 4n)], [BOUGHT_TX]: [bought(1n, 2n)] });
     const p = await readFounderProof(pc, d, 4n, async () => ({ usedTx: USED, eggTx: BOUGHT_TX }));

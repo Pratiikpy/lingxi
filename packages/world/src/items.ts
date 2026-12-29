@@ -19,11 +19,11 @@ export interface ItemDef {
   use?: { food?: number; joy?: number; energy?: number; clean?: number; xp?: number; diet?: Diet; wake?: boolean };
   /** shop price in coins; absent = not sold */
   price?: number;
-  /** at most this many may ever be used (the source's per-item limits) */
+  /** at most this many may ever be used */
   limit?: number;
-  /** a lasting effect for the next look around or spar (the source's NEXT and TEMP bonuses) */
+  /** a lasting effect for the next look around or spar */
   buff?: Buff;
-  /** what comes back after use (the source's ITEM return, an empty cup from a potion) */
+  /** what comes back after use (an empty cup from a potion) */
   returns?: number;
   /** a kind treat that can travel in a gift and be given to a friend's pet when they open it */
   friend?: true;

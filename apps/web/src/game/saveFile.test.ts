@@ -20,7 +20,7 @@ const roster = JSON.stringify({
   pets: [{ version: 1, name: "Kiri", line: "gentle", bornAt: 1, lessons: [] }],
 });
 
-describe("the save file (P1 S5)", () => {
+describe("the save file", () => {
   it("opens with the passphrase it was locked with, giving back every key exactly", async () => {
     const keys = {
       "lingxi.pets.v2": roster,

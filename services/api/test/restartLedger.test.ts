@@ -1,5 +1,5 @@
 /**
- * R17: every start of the server has a named cause. pm2's log showed 219 starts in eleven days, all of them commanded
+ * every start of the server has a named cause. pm2's log showed 219 starts in eleven days, all of them commanded
  * (none a crash), but nothing said who commanded which: 84 could be matched to no release and no watchdog action. The
  * ledger is one line for each release, each watchdog restart and each start; a start with no cause written in the
  * three minutes before it is unexplained, and the health report counts those.
@@ -13,7 +13,7 @@ import { explainStarts, noteRestart, readLedger, startsSummary } from "../src/re
 const file = () => join(mkdtempSync(join(tmpdir(), "lingxi-ledger-")), "restarts.log");
 const at = (minute: number, second = 0) => new Date(Date.UTC(2026, 10, 26, 10, minute, second)).toISOString();
 
-describe("the restart ledger (R17)", () => {
+describe("the restart ledger", () => {
   it("a start is explained by the release or the watchdog action written just before it, and by nothing else", () => {
     const starts = explainStarts([
       { at: at(0), who: "release", why: "69da88f" },

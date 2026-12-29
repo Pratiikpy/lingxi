@@ -1,4 +1,4 @@
-/** A71: Sourcify's verdict on the deployment's contracts, relayed so an outage reaches the page as words. */
+/** Sourcify's verdict on the deployment's contracts, relayed so an outage reaches the page as words. */
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createSourcifyRelay, withSourcify } from "../src/sourcify";
@@ -22,7 +22,7 @@ function sourcify(answers: Record<string, () => Promise<Response> | Response>) {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-describe("the Sourcify relay (A71)", () => {
+describe("the Sourcify relay", () => {
   it("words each kind of answer as the page does", async () => {
     const C = "0x2222222222222222222222222222222222222222";
     const D = "0x3333333333333333333333333333333333333333";

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * This device's key (H4, P3). The key is made from the browser's own random source, without viem's curve maths, and the
+ * This device's key. The key is made from the browser's own random source, without viem's curve maths, and the
  * account that signs with it is built from viem's key half when first needed. A key is a valid secp256k1 private key,
  * kept in storage, the same across calls and visits, never replaced while one is kept, and the account's address is the
  * one viem derives from it.
@@ -15,7 +15,7 @@ const AT = Date.UTC(2026, 10, 23, 9);
 
 afterEach(() => leave());
 
-describe("this device's key (P3)", () => {
+describe("this device's key", () => {
   it("is made once, from the random source, as a valid key, kept, and the account signs as viem derives it", async () => {
     const v = await visit({ at: AT });
     const { sessionAccount, exportSessionKey } = await import("./session");

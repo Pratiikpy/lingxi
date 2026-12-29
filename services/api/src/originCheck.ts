@@ -1,5 +1,5 @@
 /**
- * R13: a write is taken only from the game's own pages. Another site's page can make a visitor's browser post here
+ * a write is taken only from the game's own pages. Another site's page can make a visitor's browser post here
  * without asking first (text/plain with no-cors needs no preflight), and CORS only hides the answer: the write was
  * done, from the visitor's address, against the visitor's limits. A browser always names the page such a write comes
  * from in the Origin header, so a write whose Origin is neither one of ours nor the server's own is refused before

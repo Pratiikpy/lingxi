@@ -1,6 +1,6 @@
 /**
- * Where each pet's X Layer record lives on this device (P7: out of chain.ts): the records themselves, hatches sent
- * but not yet confirmed (A30), births waiting to be finished, and the breeding consents this device has given. Each
+ * Where each pet's X Layer record lives on this device (out of chain.ts): the records themselves, hatches sent
+ * but not yet confirmed, births waiting to be finished, and the breeding consents this device has given. Each
  * is kept in this browser's storage and survives a reload; an unreadable store reads as empty rather than crashing.
  */
 import { type Address, type Hex } from "viem";
@@ -32,12 +32,12 @@ export interface ChainRecord {
   /** a friend sits the pet on chain until then (seconds) */
   sitter?: { who: string; until: number };
   /**
-   * kept for free (H4): the pet is owned by this device's own key, which saves it with the gas the game sent it, until
+   * kept for free: the pet is owned by this device's own key, which saves it with the gas the game sent it, until
    * the player moves it to a wallet
    */
   device?: boolean;
   /**
-   * its founder number (plan 47 A3), as FounderEggs.numberOf said after its hatch or crown and on each load since
+   * its founder number, as FounderEggs.numberOf said after its hatch or crown and on each load since
    * (founders.ts); absent for a pet that is not a founder. The game draws its dawn colours from this and nothing else.
    */
   founder?: number;
@@ -56,7 +56,7 @@ export function autoStatus(r: ChainRecord | null, nowMs: number): "on" | "ending
  * hatched with (pets without instincts keep the key they always had).
  */
 /** The key a mind's circuit is remembered by: its lessons, its instinct switches, and an owned instinct circuit. */
-/** Which brain a record keeps a circuit for. Rule skills (plan 4.4) join the key only when held, so older keys still match. */
+/** Which brain a record keeps a circuit for. Rule skills join the key only when held, so older keys still match. */
 export const mindKey = (
   lessons: unknown[],
   instincts = 0,
@@ -117,7 +117,7 @@ export function store(pet: Pet, rec: ChainRecord | null): void {
   onStored();
 }
 /**
- * Hatches sent but not yet confirmed, by pet (A30): kept the moment a hatch is sent, so a keep that timed out never sends
+ * Hatches sent but not yet confirmed, by pet: kept the moment a hatch is sent, so a keep that timed out never sends
  * a second one; cleared once X Layer has said what became of it.
  */
 export const PENDING_KEY = "lingxi.chain.pending.v1";
@@ -127,7 +127,7 @@ export interface PendingHatch {
   tx: Hex;
   owner: string;
   at: number;
-  /** how many words the log held, and the memory, when the hatch's state was taken (A66); absent on older entries */
+  /** how many words the log held, and the memory, when the hatch's state was taken; absent on older entries */
   n?: number;
   memory?: number[];
 }
@@ -153,7 +153,7 @@ export function setPending(pet: Pet, p: PendingHatch | null): void {
 }
 
 /**
- * Births sent but not yet recorded, by parent (A48): kept the moment the wallet sends one, with the child it is for, so
+ * Births sent but not yet recorded, by parent: kept the moment the wallet sends one, with the child it is for, so
  * a birth slow to confirm is never sent again and a birth found after the page closed still brings its child home.
  */
 export const BIRTHS_KEY = "lingxi.chain.births.v1";
@@ -185,7 +185,7 @@ export function setBirth(parentKey: string, b: PendingBirth | null): void {
   }
 }
 /**
- * Consents this device gave, by pet (A63): listed on the pet sheet at once, before the server's index of the breeders'
+ * Consents this device gave, by pet: listed on the pet sheet at once, before the server's index of the breeders'
  * events reaches them. Each is confirmed with the breeder's own view before it is shown.
  */
 export const CONSENTS_KEY = "lingxi.chain.consents.v1";
@@ -219,7 +219,7 @@ export const sameConsent = (a: GivenConsent, b: GivenConsent) =>
 
 /** Any pet's chain record on this device, and setting it (pet-sitting moves records between devices). */
 export const recordOf = (pet: Pick<Pet, "bornAt">): ChainRecord | null => records[petKey(pet)] ?? null;
-// the store cuts only the logs of pets not kept here (A148)
+// the store cuts only the logs of pets not kept here
 whenKeptOnChain((p) => recordOf(p) !== null);
 /** Every wallet that owns a pet kept on this device (community goals count what these wallets did on chain). */
 export const deviceWallets = (): string[] =>

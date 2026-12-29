@@ -1,5 +1,5 @@
 /**
- * Pet friendships (PRD M7, after Tamagotchi Connection): pets that spend time
+ * Pet friendships: pets that spend time
  * together, wave, send hearts, spar and stay over build a friendship level with
  * each other. Raising a little one together needs best friends.
  *

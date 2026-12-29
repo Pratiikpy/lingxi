@@ -1,5 +1,5 @@
 /**
- * B2: in a spar the rewind names the other pet's last move by what the fight sends on the action pins (spar2.ts), so a
+ * in a spar the rewind names the other pet's last move by what the fight sends on the action pins (spar2.ts), so a
  * care rule that reads "lights off" reads "foe rested", in both languages.
  */
 import { describe, expect, it } from "vitest";
@@ -18,7 +18,7 @@ const WORD: Record<(typeof MOVES)[number], string> = {
   gift: "gift",
 };
 
-describe("the rewind's fight words (B2)", () => {
+describe("the rewind's fight words", () => {
   it("name each move by the value the current fight sends for it, in English and Chinese", () => {
     const rules = rulesOf(CURRENT_SPAR)!;
     for (const [i, move] of MOVES.entries()) {
@@ -29,7 +29,7 @@ describe("the rewind's fight words (B2)", () => {
   });
 });
 
-describe("a memory never shows as a bare number (B7)", () => {
+describe("a memory never shows as a bare number", () => {
   const p = STARTERS.gentle;
   const chips = (when: Record<string, number[]>, lang: "en" | "zh") =>
     chipsFor(p, { when, then: { want: 3, mood: 0 } }, lang).when;
@@ -47,7 +47,7 @@ describe("a memory never shows as a bare number (B7)", () => {
   });
 });
 
-describe("one set of move words (B7)", () => {
+describe("one set of move words", () => {
   it("names the moves in the fight's own order, and every screen's words are the spar's", () => {
     expect([...MOVE_ORDER]).toEqual([...MOVES]);
     MOVES.forEach((m, i) => {
@@ -60,7 +60,7 @@ describe("one set of move words (B7)", () => {
   });
 });
 
-describe("a rule shows the mood it sets beside what it does (P30)", () => {
+describe("a rule shows the mood it sets beside what it does", () => {
   it("names the mood in both languages, and none for a spar move", () => {
     const rule = { when: { event: [1] }, then: { want: 7, mood: 2 } };
     expect(chipsFor(STARTERS.gentle, rule, "en")).toMatchObject({ then: "share", mood: "happy" });

@@ -1,5 +1,5 @@
 /**
- * R73 and the final review: a dialog that covers the game is modal (`aria-modal="true"`), so the game's dialog focus
+ * A dialog that covers the game is modal (`aria-modal="true"`), so the game's dialog focus
  * (apps/web/src/play/modalFocus.ts) keeps Tab inside it, gives the focus back when it goes, and lets Escape take its
  * way out. Ten covering dialogs (family, gift, adoption, handheld, red packet) were not marked, so the keyboard left
  * them and Escape did nothing. Every `role="dialog"` in the game is checked here; the few that are panels beside a room
@@ -42,7 +42,7 @@ function openingTag(text: string, at: number): string {
   return text.slice(start);
 }
 
-describe("a dialog that covers the game is modal (R73)", () => {
+describe("a dialog that covers the game is modal", () => {
   const found: Array<{ file: string; tag: string }> = [];
   for (const f of files(src)) {
     const text = readFileSync(f, "utf8");
@@ -62,7 +62,7 @@ describe("a dialog that covers the game is modal (R73)", () => {
     expect(unmarked).toEqual([]);
   });
 
-  it("every dialog has a name a screen reader says when it opens (R93)", () => {
+  it("every dialog has a name a screen reader says when it opens", () => {
     // an aria-label, or aria-labelledby naming its heading or, for a one-sentence message, that sentence
     const unnamed = found
       .filter(({ tag }) => !/aria-label(ledby)?=/.test(tag))

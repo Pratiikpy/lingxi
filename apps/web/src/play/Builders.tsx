@@ -1,5 +1,5 @@
 /**
- * Builders' Lane (PRD R2): five resident pets, each a fan tribute to someone who
+ * Builders' Lane: five resident pets, each a fan tribute to someone who
  * builds TapeOut, standing in a room of its own. Tapping one opens its card.
  * Behemoth's card shows the founder's real 4-bit CPU running, lamp by lamp, and
  * lets anyone check the step on screen against BNB Chain.

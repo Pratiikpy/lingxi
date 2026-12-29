@@ -51,7 +51,7 @@ export const FIGHT_VALUE_NAMES: Record<string, Names> = {
   },
   time: { en: ["night", "opening", "middle", "late"], zh: ["夜里", "开局", "中盘", "尾声"] },
   // the other pet's last move, as the fight sends it from LX-SPAR/2 on (spar2.ts moveAsAction): a care rule that reads
-  // "lights off" reads "foe rested" in a spar (B2)
+  // "lights off" reads "foe rested" in a spar
   action: {
     en: [
       "foe tapped",
@@ -83,7 +83,7 @@ export type MoveName = (typeof MOVE_ORDER)[number];
 
 /**
  * Each move as a fight screen shows it, [English, Chinese], from MOVE_NAMES: one set of words for the spar, the arena,
- * the rewind and the landing page (B7: the arena once said 歇一歇, 闪开 and 猛扑 where the spar said 休息, 闪避, 扑击).
+ * the rewind and the landing page (the arena once said 歇一歇, 闪开 and 猛扑 where the spar said 休息, 闪避, 扑击).
  */
 export const MOVE_WORDS = Object.fromEntries(
   MOVE_ORDER.map((m, i) => {
@@ -103,7 +103,7 @@ const MEMORY_NAMES: Record<string, { en: string; zh: string }> = {
   awake: { en: "awake", zh: "醒了" },
 };
 
-/** Trust in words, by thirds of its scale (B7): a rule that reads trust 0–2 says "low trust". */
+/** Trust in words, by thirds of its scale: a rule that reads trust 0–2 says "low trust". */
 const TRUST_WORDS = {
   en: ["low trust", "some trust", "high trust"],
   zh: ["还不太信任你", "有点信任你", "很信任你"],
@@ -144,7 +144,7 @@ export interface RuleChips {
   then: string;
   /** the behaviour chosen, which picks its colour (see WANT_COLORS) */
   want: number;
-  /** the mood the rule sets, which is as much a part of it as the behaviour (P30); none for a spar move */
+  /** the mood the rule sets, which is as much a part of it as the behaviour; none for a spar move */
   mood?: string;
 }
 
@@ -171,7 +171,7 @@ function memoryChip(p: Program, name: string, values: number[], lang: Lang): str
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const max = 2 ** m.bits - 1;
-  // B7: a number never stands alone. A timer counts minutes (and stops at its top, so the top means "or more");
+  // a number never stands alone. A timer counts minutes (and stops at its top, so the top means "or more");
   // trust reads in words when the rule takes a third of its scale; any other count says what it is out of.
   if (m.kind === "timer") {
     const range = lo === hi ? `${lo}` : `${lo}–${hi}`;

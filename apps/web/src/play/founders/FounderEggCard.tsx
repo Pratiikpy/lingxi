@@ -1,5 +1,5 @@
 /**
- * The founder eggs' sale card (plan 47 A3): on the egg screen under the three eggs, and first in the item shop. It says
+ * The founder eggs' sale card: on the egg screen under the three eggs, and first in the item shop. It says
  * what an egg is in one line, how many are left of the 419, the price, when the sale closes and whether the first day
  * (for TapeOut holders) is on; it buys one or two at the price shown, finds the holder way itself on the first day, and
  * says plainly why anything did not happen. Inside Telegram it explains that buying needs a wallet and offers the
@@ -44,7 +44,7 @@ const useCardWork = create<{ busy: null | "buy" | "check"; step: string; quantit
 }));
 const useCardNotes = create<Partial<Record<"hatch" | "shop", CardNote | null>>>(() => ({}));
 
-// CI-1: one formatter per language, made once: toLocaleString with options builds a new one on every call, and the sale
+// One formatter per language, made once: toLocaleString with options builds a new one on every call, and the sale
 // line asks for two dates on every draw of the card
 const dateFormats: Partial<Record<Lang, Intl.DateTimeFormat>> = {};
 const when = (sec: number, lang: Lang) =>
@@ -76,7 +76,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
   const wallet = useFounders((s) => s.wallet);
   const held = useFounders((s) => (s.wallet ? (s.eggs[s.wallet] ?? null) : null));
   const boughtHere = useFounders((s) => (s.wallet ? (s.bought[s.wallet] ?? 0) : 0));
-  // F4: a wallet known here (kept from an earlier visit) whose purchases are still being read is offered nothing yet,
+  // a wallet known here (kept from an earlier visit) whose purchases are still being read is offered nothing yet,
   // so a wallet that has bought its eggs never sees them offered again for a moment after a reload
   const walletPending = useFounders((s) => !!s.wallet && !(s.wallet in s.bought) && !s.unread?.[s.wallet]);
   const quantity = useCardWork((s) => s.quantity);
@@ -155,7 +155,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
     } catch (e) {
       const problem = founderProblem(e);
       if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
-        // HB8-18: sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no second
+        // sent and not confirmed yet. Said so, with the transaction, and the purchase stays under way (no second
         // Buy) while it is followed; once X Layer confirms it the card says what was bought
         setNote({ ok: true, tx: e.tx, text: problemText("stillPending", lang) });
         setStep("");
@@ -197,7 +197,7 @@ export function FounderEggCard({ where, onUse }: { where: "hatch" | "shop"; onUs
             )
           : L("The sale has closed. Eggs never sold were never made.", "发售已经结束。没卖出的蛋从来没有造出来。");
   const soldOut = !!sale && sale.left === 0 && sale.phase !== "closed";
-  // a wallet known here that has bought its cap is not offered another egg (F3): it is told so instead
+  // a wallet known here that has bought its cap is not offered another egg: it is told so instead
   const full = !!sale && !!wallet && sale.left > 0 && room === 0;
   const canBuy = !!sale && (sale.phase === "holders" || sale.phase === "open") && sale.left > 0 && !full;
 

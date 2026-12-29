@@ -102,7 +102,7 @@ describe("POST /api/tapeout", () => {
   });
 });
 
-describe("sponsored tape-outs, by route (A40)", () => {
+describe("sponsored tape-outs, by route", () => {
   it("a burst of signed requests for one pet, all at once, passes only its daily cap", async () => {
     const spent: string[] = [];
     // a relayer that takes its time, so every request is in flight before any finishes
@@ -146,7 +146,7 @@ describe("sponsored tape-outs, by route (A40)", () => {
   });
 });
 
-describe("the child relay is charged per tape-out, and only for a real child or a real parent (A75)", () => {
+describe("the child relay is charged per tape-out, and only for a real child or a real parent", () => {
   // a child's card as the game makes it (petCard of a pet with a family)
   const card = (family: boolean) =>
     petCard({

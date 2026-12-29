@@ -1,7 +1,7 @@
 /**
- * The pet on your home screen (PRD Y1). An installed Lingxi shows a number on its
+ * The pet on your home screen. An installed Lingxi shows a number on its
  * app icon when the pet needs you (hungry, grubby, worn out, ill or lonely), the
- * way a Tamagotchi chirps from a pocket, and clears it when all is well. Browsers
+ * way a pocket pet chirps from a pocket, and clears it when all is well. Browsers
  * without the App Badging API simply show nothing.
  */
 

@@ -6,7 +6,7 @@ import { cleanWorld } from "./saveClean";
 import { openSave, sealSave } from "./saveFile";
 
 /**
- * P1 S3: real saves, one from each past build that changed the save's shape and others from real sessions on the live
+ * Real saves, one from each past build that changed the save's shape and others from real sessions on the live
  * site and the fork (fixtures/saves, each naming where it came from), loaded by this build with nothing lost. A save
  * part that is JSON is kept in the fixture as indented JSON, to read and compare; the text the game stored is its
  * compact form, rebuilt here.
@@ -38,7 +38,7 @@ const petsIn = (keys: Record<string, string>): SavedPet[] => {
   return keys["lingxi.pet.v1"] ? [JSON.parse(keys["lingxi.pet.v1"]) as SavedPet] : [];
 };
 
-describe("old saves load in this build with nothing lost (P1 S3)", () => {
+describe("old saves load in this build with nothing lost", () => {
   it("covers every build that changed the save's shape and every part of a save", () => {
     expect(FIXTURES.length).toBeGreaterThanOrEqual(20);
     const seen = new Set(FIXTURES.flatMap((f) => Object.keys(f.keys)));

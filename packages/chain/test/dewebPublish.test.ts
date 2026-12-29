@@ -1,8 +1,8 @@
-/** R85: a DeWEB publish sends the pages last, so a publish that stops part way leaves the old build working. */
+/** a DeWEB publish sends the pages last, so a publish that stops part way leaves the old build working. */
 import { describe, expect, it } from "vitest";
 import { uploadOrder } from "../scripts/lib/dewebPublish";
 
-describe("the order a DeWEB publish sends files in (R85)", () => {
+describe("the order a DeWEB publish sends files in", () => {
   // the build's manifest, in its own (path) order: two pages sort before the bundles they load
   const manifest = [
     ".well-known/tapeapi.json",
@@ -44,7 +44,7 @@ describe("the order a DeWEB publish sends files in (R85)", () => {
   });
 });
 
-describe("a removal whose answer was lost (R85)", () => {
+describe("a removal whose answer was lost", () => {
   const zero = `0x${"0".repeat(64)}` as const;
   it("a removed or never-written path reads as gone", async () => {
     const { isGone } = await import("../scripts/lib/dewebPublish");

@@ -1,4 +1,4 @@
-/** R109: the status check says what is wrong with the daily backup, a prune that keeps failing among it. */
+/** the status check says what is wrong with the daily backup, a prune that keeps failing among it. */
 import { describe, expect, it } from "vitest";
 import { backupProblem } from "./lib/backupVerdict.mts";
 

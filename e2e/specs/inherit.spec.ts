@@ -1,5 +1,5 @@
 /**
- * A27: before a player agrees to raise a little one, the proposal says what of their pet goes into it: every lesson,
+ * before a player agrees to raise a little one, the proposal says what of their pet goes into it: every lesson,
  * with its instincts and skills, since the child's mind is both parents' whole minds.
  */
 import { randomBytes } from "node:crypto";

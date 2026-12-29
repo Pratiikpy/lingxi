@@ -1,11 +1,11 @@
 /**
  * `pnpm perf:lighthouse [site]`: Lighthouse (13.6.0, mobile, simulated slow 4G and a 4x slower CPU) on every page of a
- * built site served locally, each held to a floor (P3). The floor is 85 rather than the 90 the live site is held to: a
+ * built site served locally, each held to a floor. The floor is 85 rather than the 90 the live site is held to: a
  * shared CI runner's scores move several points from run to run, and a floor that fails by chance teaches people to
- * ignore it; 85 still fails any real regression of the kind P3 removed (the game page was 61). Layout shift must stay
+ * ignore it; 85 still fails any real regression of the kind once removed (the game page was 61). Layout shift must stay
  * under 0.1 on every page. Chrome is Playwright's own, which CI installs for the browser suite.
  *
- * R19: a page is judged as Lighthouse advises for a number that varies, by the median of several runs. A page whose
+ * a page is judged as Lighthouse advises for a number that varies, by the median of several runs. A page whose
  * first run passes is done; one whose first run does not is run twice more and judged by the median of the three, and
  * every run is printed, so a page that was slow once is seen to have been and a page that is slow fails
  * (scripts/lib/lighthouseVerdict.mts). `--only page.html` runs one page; `--runs N` runs each page N times whatever

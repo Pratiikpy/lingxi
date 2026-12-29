@@ -1,5 +1,5 @@
 /**
- * A32: short duel links. A duel link carried its whole challenge inline, card and all, often thousands of characters,
+ * short duel links. A duel link carried its whole challenge inline, card and all, often thousands of characters,
  * more than a chat message holds. The server keeps a duel code under the first 16 characters of the code's SHA-256
  * (`duelLinkId`), and the link carries only that id. The same code always has the same id, so nothing piles up, and the
  * game checks that the code it fetches hashes back to the id, so the server cannot swap one challenge for another.
@@ -20,10 +20,10 @@ import { own } from "./own";
 /** How many codes are kept, and how many characters in all; past either, those nobody has opened for longest go first. */
 const MAX_KEPT = 50_000;
 const MAX_KEPT_CHARS = 200_000_000;
-/** The characters of new links one address may store in a day: about twenty of the largest results (A51). */
+/** The characters of new links one address may store in a day: about twenty of the largest results. */
 export const PER_ADDRESS_DAY_CHARS = 4_000_000;
 /**
- * The callers (addresses, and IPv6 /48s) the day's map keeps its own count for (P10); past them, a newcomer's characters
+ * The callers (addresses, and IPv6 /48s) the day's map keeps its own count for; past them, a newcomer's characters
  * count in one count shared by every newcomer, "(others)", held to one address's day. A crowd of addresses cannot grow
  * the map, and none gets an allowance of its own by coming once it is full.
  */
@@ -33,18 +33,18 @@ const OTHERS = "(others)";
 const TOUCH_MS = 60_000;
 const ID = /^[A-Za-z0-9_-]{16}$/;
 /**
- * The part of the shelf one maker may hold, in links and in characters (A83): past it the maker's own least opened
+ * The part of the shelf one maker may hold, in links and in characters: past it the maker's own least opened
  * link goes, so opening one's own links cannot hold the shelf against everyone else's; an IPv6 /48 holds four makers'
  * worth (limit.ts). Who made a link is in its file's name (keyed codes of the address and its /48, pseudonym.ts), so a
  * restart keeps it with no index to rewrite.
  */
 export const MAKER_SHARE = 1 / 200;
 /**
- * `<id>.txt` (made before A83: no maker), or `<id>.<maker>.<network or ->.txt`: the maker and network as 16-character
- * keyed codes, or (made before P6a) as 12-character plain hashes, which are renamed to codes on open
+ * `<id>.txt` (older files: no maker), or `<id>.<maker>.<network or ->.txt`: the maker and network as 16-character
+ * keyed codes, or (older ones) as 12-character plain hashes, which are renamed to codes on open
  */
 const FILE = /^([A-Za-z0-9_-]{16})(?:\.([0-9a-f]{12}|[0-9a-f]{16})\.([0-9a-f]{12}|[0-9a-f]{16}|-))?\.txt$/;
-/** the plain hash a maker had before P6a: anyone could work it out for a guessed address */
+/** the plain hash a maker had before the current version: anyone could work it out for a guessed address */
 const plainTag = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 /** a plain hash as the keyed code the same maker has now, so links made before keep counting against their maker */
 const keyedTag = (plain: string) => pseudonym("duel", plain);
@@ -71,7 +71,7 @@ export function createDuelStore(
   if (dir) {
     mkdirSync(dir, { recursive: true });
     for (const name of readdirSync(dir)) {
-      // a write a crash cut short left a temporary file: it is cleared, never read (A123)
+      // a write a crash cut short left a temporary file: it is cleared, never read
       if (name.endsWith(".tmp")) {
         rmSync(join(dir, name), { force: true });
         continue;
@@ -81,9 +81,9 @@ export function createDuelStore(
       const st = statSync(join(dir, name));
       const by = m[2] && PLAIN.test(m[2]) ? keyedTag(m[2]) : m[2] && own(m[2]);
       const net = m[3] && m[3] !== "-" ? (PLAIN.test(m[3]) ? keyedTag(m[3]) : own(m[3])) : undefined;
-      // the id, cut from the file's name, as a string of its own (P10)
+      // the id, cut from the file's name, as a string of its own
       kept.set(own(m[1]!), { at: st.mtimeMs, size: st.size, ...(by ? { by } : {}), ...(net ? { net } : {}) });
-      // a name from before P6a takes its keyed codes; a rename keeps the file's time, so the order survives
+      // a name from an earlier version takes its keyed codes; a rename keeps the file's time, so the order survives
       if (join(dir, name) !== fileOf(m[1]!)) renameSync(join(dir, name), fileOf(m[1]!));
       chars += st.size;
     }
@@ -113,7 +113,7 @@ export function createDuelStore(
     get: (id: string): string | null => {
       const k = kept.get(id);
       if (!k) return null;
-      // opened now: a link people still open is kept ahead of ones nobody opens (A51)
+      // opened now: a link people still open is kept ahead of ones nobody opens
       const t = now();
       const touch = t - k.at > TOUCH_MS;
       if (touch) kept.set(id, { ...k, at: t });
@@ -130,7 +130,7 @@ export function createDuelStore(
     /** keeps `code` under `id`, made by `maker` (a caller, as clientIp names it) */
     put: (cut: string, code: string, at: number, maker?: string) => {
       if (kept.has(cut)) return;
-      // the id, cut from its code's whole digest (duelLinkId), as a string of its own (P10)
+      // the id, cut from its code's whole digest (duelLinkId), as a string of its own
       const id = own(cut);
       const prefix = maker === undefined ? null : prefixOf(maker);
       const who: { by?: string; net?: string } =
@@ -138,12 +138,12 @@ export function createDuelStore(
       kept.set(id, { at, size: code.length, ...who });
       if (dir) {
         writeFlushed(join(dir, `${id}.tmp`), code);
-        // the file keeps the store's own time, as an opening does, so a restart restores the same order (A96)
+        // the file keeps the store's own time, as an opening does, so a restart restores the same order
         utimesSync(join(dir, `${id}.tmp`), at / 1000, at / 1000);
         renameSync(join(dir, `${id}.tmp`), fileOf(id));
       } else memory.set(id, code);
       chars += code.length;
-      // the maker's share first, then its network's (A83)
+      // the maker's share first, then its network's
       const count = Math.max(1, Math.floor(limits.count * MAKER_SHARE));
       const most = Math.max(1, Math.floor(limits.chars * MAKER_SHARE));
       if (who.by) share(id, (k) => k.by === who.by, count, most);
@@ -182,7 +182,7 @@ export function withDuels(
   perAddressDay = PER_ADDRESS_DAY_CHARS,
   maxSpenders = MAX_SPENDERS,
 ): Hono {
-  /** the characters each address has stored today (A51) */
+  /** the characters each address has stored today */
   let day = "";
   const spent = new Map<string, number>();
   // a refusal is an answer, not an error: the game keeps its long link, and a browser logs every 4xx as an error
@@ -204,8 +204,8 @@ export function withDuels(
         day = today;
         spent.clear();
       }
-      // an address stores its day's characters, and its IPv6 /48 four addresses' worth (A123); past MAX_SPENDERS
-      // callers, a newcomer counts in the one shared count, held to one address's day (P10)
+      // an address stores its day's characters, and its IPv6 /48 four addresses' worth; past MAX_SPENDERS
+      // callers, a newcomer counts in the one shared count, held to one address's day
       const keyOf = (k: string) => (spent.has(k) || spent.size < maxSpenders ? k : OTHERS);
       const me = keyOf(ip);
       const prefix = prefixOf(ip);

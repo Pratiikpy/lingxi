@@ -1,4 +1,4 @@
-/** HB1-5: the founders page's sale line says who may buy in each phase; on the holders' day it read "On sale until…". */
+/** the founders page's sale line says who may buy in each phase; on the holders' day it read "On sale until…". */
 import { describe, expect, it } from "vitest";
 import { type SaleView, saleLine } from "./wall";
 
@@ -12,7 +12,7 @@ const base: SaleView = {
   phase: "holders",
 };
 
-describe("the founders page's sale line (HB1-5)", () => {
+describe("the founders page's sale line", () => {
   it("on the holders' day says only holders may buy, until when, and that everyone may after", () => {
     const en = saleLine(base, "en")!;
     expect(en).toMatch(/^Holders' day: until .+ only TapeOut holders .+ then everyone, until /);

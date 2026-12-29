@@ -1,5 +1,5 @@
 /**
- * School and jobs (PRD M8): what a pet does with its days. Little ones play,
+ * School and jobs: what a pet does with its days. Little ones play,
  * children and teens go to Pet School, grown pets take shifts at a job: a short
  * mini-game paid in in-game coins, more for a pet whose mind suits the work.
  */
@@ -81,7 +81,7 @@ export function LifePanel({ pet, onSchool, blocked }: { pet: Pet; onSchool: () =
     return (
       <section className="life-card">
         <p className="label">{L("Growing up", "长大中")}</p>
-        {/* B7: Pet School is open from day 1 (it is the Mind tab's school); only jobs wait until the pet is grown */}
+        {/* Pet School is open from day 1 (it is the Mind tab's school); only jobs wait until the pet is grown */}
         <p className="small">
           {L(
             `${pet.name} is still little: play together now. Pet School is open already, and once grown it can take a job.`,

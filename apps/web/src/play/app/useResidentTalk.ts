@@ -1,5 +1,5 @@
 /**
- * P7: who the pet can talk to in the room, out of PlayApp. The room's resident, or a resident visiting the home (plan
+ * who the pet can talk to in the room, out of PlayApp. The room's resident, or a resident visiting the home (plan
  * 4.3); the mark over their head (a quest to hand in, one to offer, a visitor waiting or a friendship step open); the
  * face they show while they talk; and the conversation ending when the room changes.
  */
@@ -30,7 +30,7 @@ export interface ResidentTalk {
 export function useResidentTalk(worldRoom: number): ResidentTalk {
   const worldState = useWorld((s) => s.world);
   const [talking, setTalking] = useState(false);
-  // a resident who has come to visit stands in your home until you meet them (plan 4.3)
+  // a resident who has come to visit stands in your home until you meet them
   const visitorId = worldRoom === HOME ? visitorOf(worldState) : null;
   const visitor = visitorId ? (CHARACTERS.find((c) => c.id === visitorId) ?? null) : null;
   // meeting them sends them home, but not mid-sentence: whoever was visiting when the talk began stays until it ends

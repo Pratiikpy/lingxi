@@ -1,5 +1,5 @@
 /**
- * TapeFly-format brains (PRD A1b): the 12-in, 3-out NAND circuits of TapeFly's
+ * TapeFly-format brains: the 12-in, 3-out NAND circuits of TapeFly's
  * brawl, read under its public interface draft DUEL-12x3/1, so a Lingxi pet can
  * spar a brain written for TapeFly: the same program format, the same `p1.`
  * link code, and a compiler that produces the same gates, emitted as this
@@ -193,7 +193,7 @@ export const DUEL_CHIPS: readonly DuelChip[] = [
   { id: "bait", name: { en: "Bait", zh: "诱招" }, rule: { when: { foe: [0, 0], dist: [2, 3] }, then: 3 } },
 ];
 
-/** A chip's name as a player reads it (G8: the ids are TapeFly's, in English); an unknown id is shown as it came. */
+/** A chip's name as a player reads it (the ids are TapeFly's, in English); an unknown id is shown as it came. */
 export const chipName = (id: string, lang: "en" | "zh"): string =>
   DUEL_CHIPS.find((c) => c.id === id)?.name[lang] ?? id;
 

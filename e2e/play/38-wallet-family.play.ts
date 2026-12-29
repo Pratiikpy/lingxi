@@ -1,17 +1,17 @@
 /**
- * Journey 38, the wallet matrix's last rows with Rabby beside other players (Half B batch 5: the outfit market,
- * breeding and adoption parts of W14, W16, W21 and X05 in tapeout/48-HALF-B-COVERAGE-MAP.md). On the suite's fork, one
+ * Journey 38, the outfit market, breeding and adoption with Rabby
+ * beside other players. On the suite's fork, one
  * isolated browser per party:
  *   - Rabby, holding a throwaway key (test account 5, given OKB and BEM only on the fork), in its own Chrome profile;
  *   - a creator (test wallet 0, the game's built-in key) who publishes one piece priced in OKB and one in BEM;
  *   - a friend (test wallet 1) whose grown pet makes a family with Rabby's pet, consenting on chain;
  *   - a breeder pair (test wallets 0 and 2, each its own browser) whose little one is offered at the adoption centre.
- * Rabby's player buys both pieces (W14: the price on the card beside the transaction's value or the BEM Transfer log;
- * W21: the BEM allowance left), welcomes the little one born on chain (W16: too little BEM said before any signature;
- * X05: the first transaction turned down; W14: the fee shown beside the BEM taken; W21), and adopts the breeder pair's
- * little one the same way. Rabby estimates gas against mainnet on a fork (F10), so every transaction is given a limit
+ * Rabby's player buys both pieces (the price on the card beside the transaction's value or the BEM Transfer log;
+ * the BEM allowance left), welcomes the little one born on chain (too little BEM said before any signature;
+ * the first transaction turned down; the fee shown beside the BEM taken), and adopts the breeder pair's
+ * little one the same way. Rabby estimates gas against mainnet on a fork, so every transaction is given a limit
  * by hand in Rabby's own settings, as a player can. Every check is written down and the journey goes on.
- * Evidence: LINGXI_BATCH5_OUT (default qa/play/<today>/halfb-batch5/j38).
+ * Evidence: LINGXI_BATCH5_OUT (default qa/play/<today>/wallet-family/j38).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,7 +40,7 @@ import { test } from "./play";
 
 const OUT =
   process.env.LINGXI_BATCH5_OUT ??
-  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "halfb-batch5", "j38");
+  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "wallet-family", "j38");
 const ACCOUNT = testAccount(5);
 const ME = ACCOUNT.address;
 const KEY = toHex(ACCOUNT.getHdKey().privateKey!);
@@ -81,9 +81,9 @@ async function step(row: string, name: string, f: () => Promise<void>): Promise<
 }
 
 /**
- * A write to the fork's state (a code, an OKB balance, a token balance) asked again when the fork is slow to answer (HB6-3,
- * harness): on the busy PC one `anvil_setStorageAt` took over the client's 60 s in batch 5's run 2 (the adoption was
- * then tried with half a BEM and the run lost its last three steps), and `anvil_setCode` did in batch 6's run 1, before
+ * A write to the fork's state (a code, an OKB balance, a token balance) asked again when the fork is slow to answer (
+ * harness): on the busy PC one `anvil_setStorageAt` took over the client's 60 s once (the adoption was
+ * then tried with half a BEM and the run lost its last three steps), and `anvil_setCode` did another time, before
  * anything ran. Each of these writes is the same when made twice.
  */
 async function patiently<T>(what: string, ask: () => Promise<T>): Promise<T> {
@@ -265,7 +265,7 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
             l.args.from?.toLowerCase() === ME.toLowerCase(),
         )
         .reduce((a, l) => a + (l.args.value ?? 0n), 0n);
-    /** W21: the BEM allowance left to every spender an approval in `txs` named, and to `spender` too */
+    /** the BEM allowance left to every spender an approval in `txs` named, and to `spender` too */
     const allowancesLeft = async (txs: Awaited<ReturnType<typeof txsSince>>, label: string, spender?: string) => {
       const named = txs
         .flatMap((t) => t.logs)
@@ -595,7 +595,7 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
       const said = (await status.innerText()).replace(/\s+/g, " ");
       await shot(page, "w16-adopt-low-bem");
       check("W16", "adoption: too little BEM is said", /doesn't hold enough BEM/.test(said), said);
-      check("W16", "adoption: the answer is on the screen (HB6-6)", await statusInView());
+      check("W16", "adoption: the answer is on the screen", await statusInView());
       check("W16", "adoption: no wallet popup", await noPopup(10_000));
       check("W16", "adoption: nothing sent (nonce unchanged)", (await nonce()) === n0, `${n0} -> ${await nonce()}`);
       check(
@@ -628,7 +628,7 @@ test.describe("journey 38: the market, a family and an adoption with Rabby besid
         /wasn't signed, so nothing was bought/.test(said) && !/User rejected|User denied/.test(said),
         said,
       );
-      check("X05", "adoption: the answer is on the screen (HB6-6)", await statusInView());
+      check("X05", "adoption: the answer is on the screen", await statusInView());
       check("X05", "adoption: nothing sent (nonce unchanged)", (await nonce()) === n0, `${n0} -> ${await nonce()}`);
       check("X05", "adoption: no BEM taken", (await bemOfMe()) === b0, `${b0} -> ${await bemOfMe()}`);
     });

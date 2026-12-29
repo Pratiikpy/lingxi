@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * H5: the game opens gradually, but never in a player's way. Teaching is there from the first day, a quest that
+ * the game opens gradually, but never in a player's way. Teaching is there from the first day, a quest that
  * points at a part opens it whatever the day, and the rest opens on the days it always did.
  */
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 /** what the reveal reads of a pet: when it was born */
 const pet = { bornAt: T0 } as Pet;
 
-describe("what is open, and when (H5)", () => {
+describe("what is open, and when", () => {
   it("on day 1 teaching is open; the map, the bag and spars wait for their day", () => {
     expect(isOpen("mind", pet, false, T0)).toBe(true);
     expect(["map", "bag", "spar"].map((p) => isOpen(p, pet, false, T0))).toEqual([false, false, false]);

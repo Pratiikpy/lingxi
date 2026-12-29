@@ -147,7 +147,7 @@ console.log(
 );
 
 if (process.argv.includes("--plan")) {
-  // H13b: what a publish of this build would send and cost, read from X Layer and priced by its own gas estimates and
+  // what a publish of this build would send and cost, read from X Layer and priced by its own gas estimates and
   // gas price; nothing is signed or sent. A chunk after a file's first is priced as a first chunk of the same size (an
   // append cannot be estimated before its file exists; storing the bytes is most of either's gas)
   const gasPrice = await pub.getGasPrice();
@@ -218,7 +218,7 @@ let uploaded = 0;
 let skipped = 0;
 
 /**
- * R107: the pages are priced before the first is sent (each chunk still to go, by its own gas estimate, at today's gas
+ * the pages are priced before the first is sent (each chunk still to go, by its own gas estimate, at today's gas
  * price), and the publish stops there unless the wallet holds that and a quarter more: a page of two chunks cut short
  * between them would break that page, while a stop before the pages leaves the old build whole.
  */
@@ -254,7 +254,7 @@ async function pagesWithinReach(files: typeof manifest.files): Promise<void> {
     );
 }
 let pagesPriced = false;
-// the pages last, so a publish that stops part way leaves the old pages naming the old bundles (R85)
+// the pages last, so a publish that stops part way leaves the old pages naming the old bundles
 for (const f of uploadOrder(manifest.files)) {
   if (!pagesPriced && isPage(f.path)) {
     pagesPriced = true;
@@ -350,7 +350,7 @@ for (const p of stale) {
       chain,
     });
   } catch (e) {
-    // R85: a removal whose answer the node lost may have landed, and its retry then reverts on a file already gone
+    // a removal whose answer the node lost may have landed, and its retry then reverts on a file already gone
     const info = (await pub.readContract({
       address: SITES,
       abi: sitesAbi,

@@ -1,5 +1,5 @@
 /**
- * How well the pet knows the room it is in (plan 4.5; row B5). A labelled chip beside "Look around": the bar and its
+ * How well the pet knows the room it is in. A labelled chip beside "Look around": the bar and its
  * count in words, so a phone player reads it without hovering, and one tap says what it is for.
  */
 
@@ -13,7 +13,7 @@ import { zhText } from "../i18n/spaced";
 const WHY_MS = 6000;
 
 /**
- * P4 (the play-test, 2026-11-30): the explanation is a notice in the room's lane (NoticeLane), first of them, as the
+ * The explanation is a notice in the room's lane (NoticeLane), first of them, as the
  * thing the player asked for. Hung from the chip it lay under the pet's words and the rules mark, which the lane draws
  * over the room, and only a blank strip of it showed. Here it is said where every passing word is said, and goes as
  * they do: after its time, on Escape, on a second tap, when the circuit opens (PlayApp) or when the room goes.
@@ -59,7 +59,7 @@ export function Familiar({ known, size }: { known: number; size: number }) {
         >
           <i style={{ width: `${Math.round((100 * n) / size)}%` }} />
         </span>
-        {/* R21: beside the room's name on a narrow room the count speaks for itself; the word shows where there is room */}
+        {/* beside the room's name on a narrow room the count speaks for itself; the word shows where there is room */}
         <span>
           <span className="familiar-word">{zh ? "熟悉 " : "Known "}</span>
           {n}/{size}

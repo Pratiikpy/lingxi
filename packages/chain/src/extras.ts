@@ -1,5 +1,5 @@
 /**
- * The paid extras (plan 4.9): room space and saved-look packs per wallet, and a name colour per pet, each at a fixed
+ * The paid extras: room space and saved-look packs per wallet, and a name colour per pet, each at a fixed
  * BEM price that the Extras contract burns whole in the same transaction.
  */
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-18 (the fork, 2 of 7 setups of plan 47's suites): two founder eggs were bought, and the card said "That didn't go
+ * (the fork, 2 of 7 setups of the fork suites): two founder eggs were bought, and the card said "That didn't go
  * through. Nothing changed; try again in a moment." The purchase was mined, but the wait for it gave up, and every error
  * after a purchase was sent read as a failure. A purchase sent and not confirmed yet is now said so, with no second Buy
  * while it is followed, and the eggs it bought are named once X Layer confirms it.
@@ -52,7 +52,7 @@ vi.mock("../../game/founders", async () => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("a founder egg purchase sent and not confirmed yet (HB8-18)", () => {
+describe("a founder egg purchase sent and not confirmed yet", () => {
   it("is said to be on its way, offers no second Buy, and names the eggs once X Layer confirms it", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({

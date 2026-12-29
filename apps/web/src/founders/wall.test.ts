@@ -1,4 +1,4 @@
-/** Plan 47 A3: the founders' wall shows only what has the server's shape, sorted by number, each number once. */
+/** The founders' wall shows only what has the server's shape, sorted by number, each number once. */
 import { describe, expect, it } from "vitest";
 import { foundersFrom } from "./wall";
 

@@ -1,5 +1,5 @@
 /**
- * The open API for AI agents (PRD F30, F31, M10), at /api/v1:
+ * The open API for AI agents, at /api/v1:
  *   read any pet on X Layer, its brain netlist and its proofs;
  *   read the interface manifests (PET-16x8/1, DUEL-12x3/1);
  *   spar any brain against the game's partners, companions or TapeFly's rivals;
@@ -122,7 +122,7 @@ export function runSpar(q: { program?: string; p1?: string; chips?: string; vs?:
   return { status: 200, body: { ok: true, vs: q.vs, ...summary(fight(CURRENT_SPAR, me, them, seed)) } };
 }
 
-/** A pet on X Layer as the API shows it (GET /api/v1/pets/:id and the MCP tool read_pet); bounded and fast (HB1-2). */
+/** A pet on X Layer as the API shows it (GET /api/v1/pets/:id and the MCP tool read_pet); bounded and fast. */
 export async function petView(chain: { pub: PublicClient; deployment: Deployment }, id: string): Promise<Answer> {
   const r = await petReaderFor(chain).read(id);
   if (!r.ok && r.reason === "unknown")
@@ -258,7 +258,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
     if (busy) return busy;
     const id = c.req.param("id");
     if (!isPetNumber(id, 9)) return badPet(c);
-    // HB1-2 for the netlist too: bounded by the pet read's deadline, a slow node told apart from a pet that does not
+    // for the netlist too: bounded by the pet read's deadline, a slow node told apart from a pet that does not
     // exist, and a circuit's bytes kept once read (a tape-out never changes)
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -379,7 +379,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
     const t = mine(c);
     const sp = t ? deps.agents.seasonPet(t) : null;
     if (!t || !sp) return c.json({ ok: false, reason: "unknown" }, 401);
-    // an agent's entry counts against its address like a player's, and agents share a quarter of the week (A41)
+    // an agent's entry counts against its address like a player's, and agents share a quarter of the week
     const r = deps.seasons.enter(sp.pet, `agent-${t.slice(0, 40)}`, { agent: sp.agent, from: who(c) });
     if (!r.ok && r.reason === "agentsFull")
       return c.json({
@@ -395,7 +395,7 @@ export function withAgentApi(app: Hono, deps: AgentApiDeps): Hono {
       .weeks()
       .map((w) => deps.seasons.view(w))
       .filter((v): v is NonNullable<typeof v> => !!v && v.entries.length > 0);
-    // a week whose standings are still being fought shows the last ones known, marked pending (A38)
+    // a week whose standings are still being fought shows the last ones known, marked pending
     const rows = scoreboard(views.map((v) => ({ week: v.week, standings: v.standings })));
     return c.json({ ok: true, weeks: rows.map((r, i) => (views[i]!.pending ? { ...r, pending: true } : r)) });
   });

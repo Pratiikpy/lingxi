@@ -39,7 +39,7 @@ let key: Hex | null = null;
 
 /**
  * This device's key, made the first time it is needed and kept in this browser. It needs no curve maths: the account
- * that signs with it (sessionAccount) is built from it when a signature or an address is first needed (P3).
+ * that signs with it (sessionAccount) is built from it when a signature or an address is first needed.
  */
 function deviceKey(): Hex {
   if (key) return key;
@@ -70,7 +70,7 @@ export function sessionAccount(): Promise<PrivateKeyAccount> {
 }
 
 /**
- * This device's key, written out for the player to keep (H4): a pet kept for free is owned by this key, so whoever holds
+ * This device's key, written out for the player to keep: a pet kept for free is owned by this key, so whoever holds
  * these 64 characters holds the pet. Shown only when the player asks, with that said beside it.
  */
 export function exportSessionKey(): Hex {

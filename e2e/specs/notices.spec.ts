@@ -1,7 +1,7 @@
 /**
- * A15: the room's notices never pile up. With the rules mark, a quest's "done" toast and the pet's own line all raised
- * at once, none covers the room's top row (Home, Look around, Decorate) or the pet's "!". H5 then made the lane show one
- * notice at a time, the weightiest first (notice-lane.css), so with several raised exactly one is on screen (B5 brought
+ * the room's notices never pile up. With the rules mark, a quest's "done" toast and the pet's own line all raised
+ * at once, none covers the room's top row (Home, Look around, Decorate) or the pet's "!". A later change made the lane show one
+ * notice at a time, the weightiest first (notice-lane.css), so with several raised exactly one is on screen (the game brought
  * this spec up to that rule; it still asked for three side by side).
  */
 import { type Page } from "@playwright/test";
@@ -27,7 +27,7 @@ const boxesNow = (page: Page): Promise<Record<"notices" | "buttons" | "marks", B
     };
   });
 
-/** How many notices are raised in the lane, shown or waiting behind the one on screen. The offline note (R24) is always
+/** How many notices are raised in the lane, shown or waiting behind the one on screen. The offline note is always
  * in the lane, hidden while online, and takes no turn, so it is not one of them. */
 const raisedNow = (page: Page): Promise<number> =>
   page.evaluate(() => document.querySelectorAll(".notice-lane > :not(.offline-note)").length);
@@ -71,7 +71,7 @@ for (const look of [
     const { page } = p;
     await hatch(p, "Pip");
     await takeFirstQuest(p);
-    // the rules are checked as the game opens: open it afresh, as a browser that has not seen the mark yet (B5 shows it
+    // the rules are checked as the game opens: open it afresh, as a browser that has not seen the mark yet (the game shows it
     // once per set of rules), then finish the quest while the mark still shows
     await page.evaluate(() => localStorage.removeItem("lingxi.rulesSeen"));
     await page.reload();
@@ -91,7 +91,7 @@ const headNow = (page: Page): Promise<Box | null> =>
     return r && r.width > 0 ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
   });
 
-/** The open sheet's box and the boxes of every control in it (P7d: a notice over a sheet covers none of them). */
+/** The open sheet's box and the boxes of every control in it (a notice over a sheet covers none of them). */
 const sheetNow = (page: Page): Promise<{ sheet: Box; controls: Box[] } | null> =>
   page.evaluate(() => {
     const sheets = Array.from(document.querySelectorAll<HTMLElement>(".sheet"));
@@ -118,7 +118,7 @@ for (const look of [
   { lang: "zh", scheme: "dark", size: "desktop", save: "把今天存上链" },
   { lang: "en", scheme: "light", size: "phone", save: "Save today on chain" },
 ] as const) {
-  test(`notices raised while a sheet is open never cover its header or its controls (${look.lang}, ${look.scheme}, ${look.size}) (A67, P7d)`, async ({
+  test(`notices raised while a sheet is open never cover its header or its controls (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
     run,
   }) => {
@@ -140,7 +140,7 @@ for (const look of [
     expect(notices.length, "one notice is on screen at a time (H5)").toBe(1);
     for (const n of notices)
       expect(overlap(n, head!), "a notice covers the open sheet's title or close button").toBe(false);
-    // P7d: and none covers any control of the sheet; there is room above it, so the notice sits there
+    // and none covers any control of the sheet; there is room above it, so the notice sits there
     const open = await sheetNow(page);
     expect(open, "the sheet is still open").not.toBeNull();
     for (const n of notices) {

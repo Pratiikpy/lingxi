@@ -1,5 +1,5 @@
 /**
- * P7b: on a phone an adult pet and an adult resident both show whole. Side by side two adults need 78 room pixels and
+ * on a phone an adult pet and an adult resident both show whole. Side by side two adults need 78 room pixels and
  * 2 clear at each edge; a narrow phone whose room is taller than 384 px shows fewer (320 px wide: about 72), so the
  * resident stood past the edge of what shows. Now it stands a little behind the
  * pet instead, both inside the view. Checked as a player would: the resident's outer side, where it now stands inside
@@ -37,7 +37,7 @@ for (const look of [
   { lang: "en", scheme: "light", room: 66, x: 102, name: "Behemoth" },
   { lang: "zh", scheme: "dark", room: 29, x: 26, name: "小火星" },
 ] as const) {
-  test(`an adult pet and an adult resident both show whole on a phone (${look.lang}, ${look.scheme}, phone) (P7b)`, async ({
+  test(`an adult pet and an adult resident both show whole on a phone (${look.lang}, ${look.scheme}, phone)`, async ({
     player,
   }) => {
     test.setTimeout(240_000);

@@ -1,12 +1,12 @@
 /**
- * The balance targets of the game-design plan (38-PLAN-GAME-DESIGN.md section 2, row G0), as data a machine can
+ * The balance targets of the game design, as data a machine can
  * check. Each target names what it is about in plain words, the predicate over the 90-day simulator's numbers
- * (packages/game/scripts/sim90.ts) that says whether it holds, and the plan row that owns making it true.
+ * (packages/game/scripts/sim90.ts) that says whether it holds, and the work that owns making it true.
  *
  * Whether a target is met is never written by hand: `sim90.ts --write` runs every predicate on a fresh simulation and
  * records the value it measured and the verdict in balanceMeasured.generated.ts. `sim90.ts --check` and
  * test/balance.test.ts run the simulation again and fail if a target recorded as met no longer holds, so no later
- * change can quietly undo a balance a row has reached. Open targets are printed, never failed: G0 measures, the
+ * change can quietly undo a balance a row has reached. Open targets are printed, never failed: this file measures, the
  * later rows tune.
  *
  * Thresholds the plan left open ("bounded", "something worth saving for") are fixed here, each stated with its
@@ -23,7 +23,7 @@ export const PLAYER_TYPES = ["once", "three", "weekend", "tapper", "grinder"] as
 export type PlayerType = (typeof PLAYER_TYPES)[number];
 
 /** One player's pet and world at the end of one local day. */
-/** D13: the gate budget over every set of school lessons, per line (see the simulator's budgetChoice). */
+/** the gate budget over every set of school lessons, per line (see the simulator's budgetChoice). */
 export type BudgetChoice = Record<
   string,
   {
@@ -86,7 +86,7 @@ export interface PlayerNumbers {
   allAffordableDay: number | null;
   /** days 1 to 90 on which nothing at all was new */
   daysWithNothingNew: number;
-  /** G4: the fewest things left to do at the end of any day (open story quests and dailies, commissions and garden plots the pet is old enough for) */
+  /** the fewest things left to do at the end of any day (open story quests and dailies, commissions and garden plots the pet is old enough for) */
   fewestThingsLeft?: number;
   lessonFiresPerWatchedMinute: number;
   /** each school lesson taught: minutes watched since and minutes it decided */
@@ -113,7 +113,7 @@ export interface FieldNumbers {
   leastAnswered: { id: string; by: string; winRate: number };
   /** brains of one rule that beat the fight-reading brain head to head */
   beatReader: string[];
-  /** D20: against the opponents players actually meet (the sparring partners and taught pets), the reader's win rate and the best brain of one rule */
+  /** against the opponents players actually meet (the sparring partners and taught pets), the reader's win rate and the best brain of one rule */
   realOpponents: { reader: number; bestSingle: { id: string; winRate: number } };
   /** the best brain in the field other than the fight-reading one */
   bestOther: { id: string; winRate: number };
@@ -145,23 +145,23 @@ export interface SimNumbers {
   seed: number;
   days: number;
   players: Record<PlayerType, PlayerNumbers>;
-  /** B8: the tapper down each tapping path (pats and words, three-star play, baths, meals) */
+  /** the tapper down each tapping path (pats and words, three-star play, baths, meals) */
   tapPaths?: Record<string, { level99Day: number | null; day30Level: number | null }>;
   field: FieldNumbers;
   lessons: LessonSeen[];
   /** coins to buy every permanent thing sold for coins: decorations, the Builder's commissions, outfit pieces, tools and the garden's extra plots */
   costOfEverything: number;
-  /** G6: recipes and trust branches strictly worse than their alternative (worthFindings in @lingxi/world) */
+  /** recipes and trust branches strictly worse than their alternative (worthFindings in @lingxi/world) */
   worth?: string[];
   /**
-   * G5: a pet of each line hatched and left alone, as the game's own catch-up lives it: its lowest need at 72 hours, and
+   * a pet of each line hatched and left alone, as the game's own catch-up lives it: its lowest need at 72 hours, and
    * the hours until it first falls ill (null if not within ten days)
    */
   alone?: Array<{ line: string; lowestAt72h: number; firstSickHours: number | null }>;
-  /** D1: a pet only ever patted (every 93.6 hours, never fed or cleaned): its stage on day 62, whether it fell ill, its mistakes */
+  /** a pet only ever patted (every 93.6 hours, never fed or cleaned): its stage on day 62, whether it fell ill, its mistakes */
   patOnly?: { stageDay62: string; ill: boolean; mistakes: number };
-  /** D3: for each line, whether a teen with one point of Wide Mind (a Mind-first player) is still refused a fourth school lesson */
-  /** D13: per line, the school-lesson sets that fill a teen's and an adult's slots that fit (cheapest order), and the elder's eight */
+  /** for each line, whether a teen with one point of Wide Mind (a Mind-first player) is still refused a fourth school lesson */
+  /** per line, the school-lesson sets that fill a teen's and an adult's slots that fit (cheapest order), and the elder's eight */
   budgetChoice?: BudgetChoice;
 }
 
@@ -195,7 +195,7 @@ const seen = (l: LessonSeen) =>
     : l.firstFire !== null &&
       l.firstFire <= SEEN_WITHIN &&
       l.fires >= (l.trigger === "care" ? (l.cares ?? SEEN_IN_TEN) : SEEN_IN_TEN);
-/** Every tapping path measured, or the pats-and-words tapper alone in a record from before B8. */
+/** Every tapping path measured, or the pats-and-words tapper alone in an older record. */
 const tapPathsOf = (n: SimNumbers): Array<[string, { level99Day: number | null; day30Level: number | null }]> =>
   n.tapPaths
     ? Object.entries(n.tapPaths)
@@ -206,7 +206,7 @@ export const BALANCE_TARGETS: readonly BalanceTarget[] = [
   {
     id: "lessons-seen",
     what: "A taught lesson changes what the pet does while you watch",
-    // B4 restated this from "every lesson decides within a minute and 3 times in ten, at every hour": a lesson that waits
+    // Restated this from "every lesson decides within a minute and 3 times in ten, at every hour": a lesson that waits
     // on the time of day or a need cannot fire at once at every hour (an afternoon nap taught at 8 in the morning)
     // without staging the clock or the meters, which no proof would replay; those are measured in their moment instead.
     target: `every school lesson, on every egg line and at every visit hour sampled: one that answers an event (staged by the game right after teaching), the owner, or a care (the player asked to give it) decides within ${SEEN_WITHIN} minute of being taught and at least ${SEEN_IN_TEN} times in ten minutes (a care lesson each time the care is given); one that waits on the time of day or a need decides when that moment comes`,
@@ -233,11 +233,11 @@ export const BALANCE_TARGETS: readonly BalanceTarget[] = [
   {
     id: "spar-best-single",
     what: "No brain of one lesson or one move dominates the spar field",
-    // G2 restated this from "the best brain of one rule wins at most 60% against the field": 48 of the field's 65
+    // Restated this from "the best brain of one rule wins at most 60% against the field": 48 of the field's 65
     // brains are untaught or care-taught pets that never attack, so any brain that attacks at all beats them, and no
-    // setting of the fight's numbers brought the best below 75% (600 settings searched, BUILD-STATUS section 259).
+    // setting of the fight's numbers brought the best below 75% (600 settings searched).
     // Beating beginners is not dominating; having no answer is.
-    // D20 (Prateek left the choice to the product, 2026-11-23): the plan's 60% is restated as below. Against the
+    // The first target, 60%, is restated as below. Against the
     // opponents players actually meet a tap-only brain stayed near 61% at any tap damage, so 60% would have meant a
     // useless tap; what matters is that no lazy brain beats reading the fight there, and that every one has an answer.
     target:
@@ -279,7 +279,7 @@ export const BALANCE_TARGETS: readonly BalanceTarget[] = [
   {
     id: "level-not-by-tapping",
     what: "Level 99 is paced by days of real care, not by tapping",
-    // B8: a tapper down every tapping path (pats and words, three-star play, baths, meals), so the fastest decides
+    // a tapper down every tapping path (pats and words, three-star play, baths, meals), so the fastest decides
     target:
       "a tapper, down whichever tapping path is fastest (pats and words, three-star play, baths or meals), never reaches level 99 in 90 days, and on day 30 stands no more than a quarter above the three-visit player",
     owner: "G3",
@@ -398,7 +398,7 @@ export const BALANCE_TARGETS: readonly BalanceTarget[] = [
     id: "new-every-day",
     what: "Something new or changing every day through day 90",
     target:
-      "for every player type, every day from 1 to 90 that the player opens the game brings at least one new or changing thing it actually meets (plan 38 section 2; D16: the village happening counts only once used), and something left that can be done that day (open story quests and dailies, today's village happening, a commission or plot the pet is old enough for and the player can pay for)",
+      "for every player type, every day from 1 to 90 that the player opens the game brings at least one new or changing thing it actually meets (the village happening counts only once used), and something left that can be done that day (open story quests and dailies, today's village happening, a commission or plot the pet is old enough for and the player can pay for)",
     owner: "G4",
     value: (n) =>
       types(n)
@@ -455,7 +455,7 @@ export const balanceTargets = (): Array<BalanceTarget & { measured: string; stat
   });
 
 /**
- * D21: the targets whose recorded value no longer matches what the simulator measures (a status that regressed is
+ * the targets whose recorded value no longer matches what the simulator measures (a status that regressed is
  * reported on its own); any of these makes the simulator's check fail, so the record cannot drift from the game.
  */
 export function staleTargets(

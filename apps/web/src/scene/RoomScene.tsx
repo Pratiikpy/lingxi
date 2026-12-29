@@ -36,7 +36,7 @@ import { weatherFor } from "./weather";
 
 export interface SceneProps {
   line: StarterLine;
-  /** this pet's founder number from its chain record (plan 47 A3): drawn in its line's dawn colours */
+  /** this pet's founder number from its chain record: drawn in its line's dawn colours */
   founder?: number;
   stage: PetStage;
   /** the adult form care and diet chose */
@@ -50,12 +50,12 @@ export interface SceneProps {
   sick: boolean;
   want: number;
   mood: number;
-  /** G1: the event of the beat just shown (0 none, 1 a friend, 2 a toy, 3 a noise) and performance.now() it began */
+  /** the event of the beat just shown (0 none, 1 a friend, 2 a toy, 3 a noise) and performance.now() it began */
   event?: number;
   eventAt?: number;
-  /** G1: the rule deciding now is one the player taught: a light bulb over the pet */
+  /** the rule deciding now is one the player taught: a light bulb over the pet */
   taught?: boolean;
-  /** D6: the pet's strongest habit, shown now and then while it rests */
+  /** the pet's strongest habit, shown now and then while it rests */
   habit?: string | null;
   phase: DayPhase;
   /** performance.now() of the last care and what it was (and the food's picture, when fed) */
@@ -68,7 +68,7 @@ export interface SceneProps {
   outdoors: boolean;
   /** a sheet covers the room: moments wait until it can be seen */
   covered: boolean;
-  /** decorations standing in this room (the home), or none; a friend's keepsake frame names its keepsake (plan 47 A5) */
+  /** decorations standing in this room (the home), or none; a friend's keepsake frame names its keepsake */
   decor: Array<{ id: string; x: number; y: number; keepsake?: string }>;
   /** decorating: a tap on the room places the chosen piece, a tap on a piece picks it up */
   decorating: boolean;
@@ -85,9 +85,9 @@ export interface SceneProps {
     line: string;
     stage: string;
     mood: number;
-    /** the pet's name colour (plan 4.9), when the server checked a linked wallet owns it */
+    /** the pet's name colour, when the server checked a linked wallet owns it */
     colour?: number;
-    /** the pet's founder number, only as the server vouched for it (plan 47 A3) */
+    /** the pet's founder number, only as the server vouched for it */
     founder?: number;
     emote?: { kind: string; at: number };
     say?: { text: string; at: number };
@@ -119,13 +119,13 @@ const APP_OPTIONS = (resizeTo?: HTMLElement) => ({
 let warm: Promise<Application | null> | null = null;
 
 /**
- * F7: started on the egg screen while the egg cracks, so the room that follows draws its first frame at once: Pixi is
+ * started on the egg screen while the egg cracks, so the room that follows draws its first frame at once: Pixi is
  * up, its shaders are compiled by one frame drawn off screen, and the home's pictures are decoded and on the GPU. Only a
  * still picture is drawn ahead (an animated one is left to the room). The room takes it (takeWarmRoom); any failure here
  * leaves the room to start its own, as it always did.
  */
 export function warmRoom(pictures: readonly string[]): Promise<void> {
-  // CI-1b: the egg screen waits on this (for a while) before handing the pet to the room
+  // The egg screen waits on this (for a while) before handing the pet to the room
   if (warm) return warm.then(() => undefined);
   warm = (async () => {
     const app = new Application();
@@ -155,7 +155,7 @@ function takeWarmRoom(): Promise<Application | null> | null {
 
 export function RoomScene(props: SceneProps) {
   const host = useRef<HTMLDivElement>(null);
-  // F7: until the scene's first frame is drawn (Pixi starting, the room's picture decoded), the room's own picture stays
+  // until the scene's first frame is drawn (Pixi starting, the room's picture decoded), the room's own picture stays
   // over it, as it stood while the scene's code arrived; the box was flat green for up to a second after a hatch
   const [drawn, setDrawn] = useState(false);
   const wait = useRef<HTMLDivElement>(null);
@@ -165,7 +165,7 @@ export function RoomScene(props: SceneProps) {
     latest.current = props;
   });
 
-  // F7: a layout effect, so when the room was warmed ahead (warmRoom) its first frame, the pet in it, is drawn before the
+  // a layout effect, so when the room was warmed ahead (warmRoom) its first frame, the pet in it, is drawn before the
   // browser paints the room at all: the egg's last frame gives way straight to the room with the pet in it
   useLayoutEffect(() => {
     const el = host.current;
@@ -343,7 +343,7 @@ export function RoomScene(props: SceneProps) {
         particles.update();
       };
       app.ticker.add(tick);
-      // F7: the first frame is drawn now rather than on the ticker's next turn, and the room's picture over the scene goes
+      // the first frame is drawn now rather than on the ticker's next turn, and the room's picture over the scene goes
       // in the same task, so the browser paints the two together: the picture, then the room with the pet, nothing between
       tick();
       app.render();

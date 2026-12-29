@@ -1,5 +1,5 @@
 /**
- * The fashion market (PRD S3, M4): every published piece, shown on your own pet;
+ * The fashion market: every published piece, shown on your own pet;
  * buy a copy from its creator, wear it, resell copies, buy from other players,
  * and collect what your pieces have earned. New pieces are priced in BEM and the
  * market burns its whole fee in the same transaction; pieces sold before BEM
@@ -140,7 +140,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
       setNote(msg);
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
         play("error");
         const m = errorText(e);
@@ -194,7 +194,7 @@ export function FashionMarketPanel({ pet }: { pet: Pet }) {
 
   const buyResale = (l: OutfitListing) =>
     run(`resale:${l.market}:${l.id}`, async (w) => {
-      // the chain would sell an OKB-market listing a sale retired: asked again just before buying (A23)
+      // the chain would sell an OKB-market listing a sale retired: asked again just before buying
       if (l.market === 1) {
         const retired = await retiredOkbListings();
         if (!retired || retired.has(l.id.toString())) throw new Error("listingRetired");

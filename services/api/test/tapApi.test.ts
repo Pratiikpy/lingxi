@@ -144,7 +144,7 @@ describe("TAP-13 answers from the agent API", () => {
     expect(bad.json().error.code).toBe("BAD_REQUEST");
   });
 
-  it("a spar with no brain is refused before the route, naming the three ways to give one (C6)", async () => {
+  it("a spar with no brain is refused before the route, naming the three ways to give one", async () => {
     const { tap } = setup();
     const a = await tap("spar", { vs: "pip", seed: 7 });
     expect(a.json().error.code).toBe("BAD_REQUEST");
@@ -155,7 +155,7 @@ describe("TAP-13 answers from the agent API", () => {
     expect(two.json().error.code).toBe("BAD_REQUEST");
   });
 
-  it("the descriptors say what a caller must give and what a missing pet answers (C6)", () => {
+  it("the descriptors say what a caller must give and what a missing pet answers", () => {
     const spar = TAP_METHODS.find((m) => m.name === "spar")!;
     expect(spar.description).toMatch(/exactly one brain: program .*, p1 or chips/);
     const pet = TAP_METHODS.find((m) => m.name === "pet")!;

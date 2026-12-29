@@ -8,7 +8,7 @@
  * against the known push hosts), so a plan can't make this server call any
  * other address.
  *
- * P10: each subscription is kept in a file of its own, and memory holds only what scheduling needs of it (when its next
+ * each subscription is kept in a file of its own, and memory holds only what scheduling needs of it (when its next
  * reminder is due, when one was last sent, its planner's codes): 20,000 subscriptions held whole took 39 MB, and every
  * plan rewrote all of them at once. A subscription's endpoint and keys are read from its file when a reminder is sent.
  */
@@ -32,7 +32,7 @@ const PUSH_HOSTS = [
   /^android\.googleapis\.com$/,
 ];
 const MAX_SUBS = 20_000;
-/** Subscriptions one address may hold (its devices); an IPv6 /48 holds four addresses' worth (A83). */
+/** Subscriptions one address may hold (its devices); an IPv6 /48 holds four addresses' worth. */
 export const MAX_DEVICES_PER_ADDRESS = 8;
 const HORIZON_MS = 48 * 3_600_000;
 const MIN_GAP_MS = 3 * 3_600_000;
@@ -50,7 +50,7 @@ interface Entry {
   reminders: Array<{ kind: ReminderKind; at: number }>;
   lastSent: number;
   /**
-   * the code of the address that planned it (A83; never the address, P6a); entries kept before this have none and count
+   * the code of the address that planned it (never the address); entries kept before this have none and count
    * against no one
    */
   by?: string;
@@ -59,7 +59,7 @@ interface Entry {
 }
 
 /**
- * TG3: a reminder for a player inside Telegram goes to them by the bot. Its target is written `telegram:<user id>`, and
+ * a reminder for a player inside Telegram goes to them by the bot. Its target is written `telegram:<user id>`, and
  * only the route that checks Telegram's signature on the player's launch data can make one (withTelegram); a plan sent
  * to /api/push/plan with such an endpoint is refused like any other address that is not a push service.
  */
@@ -111,7 +111,7 @@ export interface Pusher {
   publicKey: string;
   plan: (p: Plan, now: number, from?: string) => { ok: true } | { ok: false; reason: string };
   stop: (endpoint: string) => boolean;
-  /** TG3: a plan for a Telegram user the caller has already checked (withTelegram); the same rules as a web plan */
+  /** a plan for a Telegram user the caller has already checked (withTelegram); the same rules as a web plan */
   planTelegram: (
     userId: number,
     p: Omit<Plan, "subscription">,
@@ -126,7 +126,7 @@ export interface Pusher {
 type Send = (sub: Plan["subscription"], payload: string) => Promise<{ gone: boolean }>;
 
 /**
- * What scheduling needs of a subscription (P10), all memory holds of it when there is a store: when its next reminder
+ * What scheduling needs of a subscription, all memory holds of it when there is a store: when its next reminder
  * is due, when one was last sent, and the codes of its planner. The rest is in its own file.
  */
 interface Slot {
@@ -143,7 +143,7 @@ const plannerOf = (s: Slot): Coded[] =>
 const idOf = (endpoint: string) => createHash("sha256").update(endpoint).digest().subarray(0, 16).toString("hex");
 
 /**
- * Each subscription whole (P10): its endpoint and keys, language, pet's name, time zone and reminders. With a folder, a
+ * Each subscription whole: its endpoint and keys, language, pet's name, time zone and reminders. With a folder, a
  * file of its own there, written when it is planned and read when one of its reminders is due, so no plan rewrites
  * every subscription; without one (tests), held in memory.
  */
@@ -195,13 +195,13 @@ export function createPusher(opts: {
   subject: string;
   store?: string;
   send?: Send;
-  /** TG3: sends a reminder to a Telegram user by the bot; `gone` when they blocked it. Without it, none is kept */
+  /** sends a reminder to a Telegram user by the bot; `gone` when they blocked it. Without it, none is kept */
   telegram?: (userId: number, text: string, lang: Plan["lang"]) => Promise<{ gone: boolean }>;
 }): Pusher {
   const slots = new Map<string, Slot>();
   const entries = entryShelf(opts.store ? `${opts.store}.d` : null);
   /**
-   * When each subscription let go for having nothing left to send was last sent to (A83), kept for the gap between
+   * When each subscription let go for having nothing left to send was last sent to, kept for the gap between
    * reminders, so planning again soon after does not bring the next one early; oldest first, gone once past the gap
    */
   const lastSentOf = new Map<string, number>();
@@ -226,7 +226,7 @@ export function createPusher(opts: {
     schedule(id, e);
   };
   if (opts.store && hasStore(opts.store)) {
-    // a store kept as one file before P10 is moved into a file each; a file written since is newer and kept
+    // a store kept as one file before the current version is moved into a file each; a file written since is newer and kept
     let kept: Entry[] | null = null;
     try {
       kept = readStore(opts.store) as Entry[];
@@ -238,7 +238,7 @@ export function createPusher(opts: {
       const left: Entry[] = [];
       for (const e of kept) {
         if (!isTarget(e.sub.endpoint) || entries.has(idOf(e.sub.endpoint))) continue;
-        // a plan kept before addresses were coded held its planner's address: it is coded now (P6a)
+        // a plan kept before addresses were coded held its planner's address: it is coded now
         const c = e.by === undefined || CODE.test(e.by) ? null : recoded(e.by);
         const coded = c ? { ...e, by: c.by, ...(c.net !== undefined ? { net: c.net } : {}) } : e;
         try {
@@ -308,7 +308,7 @@ export function createPusher(opts: {
       .map((r) => ({ kind: r.kind, at: outOfQuietHours(Math.max(r.at, now), p.tz) }))
       .sort((a, b) => a.at - b.at);
     const lastSent = prev?.lastSent ?? lastSentOf.get(id) ?? 0;
-    // a plan with nothing to send holds no place (A83)
+    // a plan with nothing to send holds no place
     if (reminders.length === 0) {
       if (prev) drop(id);
       rememberSent(id, lastSent, now);
@@ -382,7 +382,7 @@ export function createPusher(opts: {
             process.stderr.write(`reminder ${id} not updated: ${(err as Error).message}\n`);
           }
         } else {
-          // what has nothing left to send lets its place go, its last reminder's time kept for the gap (A83)
+          // what has nothing left to send lets its place go, its last reminder's time kept for the gap
           drop(id);
           rememberSent(id, lastSent, now);
         }

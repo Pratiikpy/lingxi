@@ -1,5 +1,5 @@
 /**
- * Holder cosmetics (PRD X2): what a connected wallet holds on X Layer, read from
+ * Holder cosmetics: what a connected wallet holds on X Layer, read from
  * the tokens' own contracts, and the purely cosmetic things it unlocks. A TapeOut
  * Rig gives the home a rig-bay skin; BEM and FAB each give a holder mark; a
  * TapeCode Test1 NFT gives a gilded egg shell. Nothing here changes how a pet
@@ -21,7 +21,7 @@ export const HOLDINGS = {
   bem: "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952",
   /** FAB, FabX's Proof-of-Design mining token, 8 decimals (fabx.tech's pod mining `token()`) */
   fab: "0x72F349B1Eee7833B26f8C81a8410775A4e231ed2",
-  /** TapeCode-Test1 (TCT1), ERC-721, 10,000 tokens; the address OKX's NFT market lists for the collection, read back on chain */
+  /** TapeCode-Test1, ERC-721, 10,000 tokens; the address OKX's NFT market lists for the collection, read back on chain */
   test1: "0x0e91460d6823c711643e650a9a4c0cc21de41614",
 } as const;
 
@@ -33,9 +33,9 @@ export interface Holdings {
   bem: boolean;
   fab: boolean;
   test1: boolean;
-  /** held at least one minimum of BEM or FAB at the gift's snapshot block (C3); absent when it could not be read */
+  /** held at least one minimum of BEM or FAB at the gift's snapshot block; absent when it could not be read */
   snapshot?: boolean;
-  /** this wallet has already claimed its holder pin (C3); absent when it could not be read */
+  /** this wallet has already claimed its holder pin; absent when it could not be read */
   pinClaimed?: boolean;
   at: number;
 }
@@ -59,14 +59,14 @@ export async function readHoldings(wallet: Address): Promise<Holdings> {
 }
 
 /**
- * The holder pin's standing for this wallet (C3), read as the claim panel reads it: whether the wallet is in the BEM and
+ * The holder pin's standing for this wallet, read as the claim panel reads it: whether the wallet is in the BEM and
  * FAB snapshot that ships with the site (checked against the gift contract's root), and whether it has claimed already.
  * Either is left out when it cannot be read, so the screen never promises or refuses on a guess.
  */
 export async function readPinStatus(wallet: Address): Promise<{ snapshot?: boolean; pinClaimed?: boolean }> {
   if (!deployment?.holderGift) return {};
   try {
-    // P3: the gift's code (with the Merkle-tree library) is fetched only when a wallet's pin is read, not with the game
+    // the gift's code (with the Merkle-tree library) is fetched only when a wallet's pin is read, not with the game
     const { giftClaimed, giftTerms, loadSnapshot, snapshotWay } = await import("@lingxi/chain/holderGift");
     const t = await giftTerms(publicClient, deployment);
     if (!t) return {};

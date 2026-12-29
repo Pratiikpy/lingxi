@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * F14 (journey 32 pictures, 2026-12-05): the Pet sheet's item shop and extras were blank boxes between their dashed
+ * Seen in journey 32's pictures, 2026-12-05: the Pet sheet's item shop and extras were blank boxes between their dashed
  * rules when scrolled to. A panel in a long sheet is drawn once it comes within 600 px of the screen, but the watch was
  * set on the sheet, whose scrolling body clips what it holds: the margin never reached past the body's edge, so a panel
  * started loading only once it was already on screen. The watch is now on the box that scrolls.
@@ -23,7 +23,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("a panel deep in a sheet (F14)", () => {
+describe("a panel deep in a sheet", () => {
   it("is watched from the sheet's scrolling body, so it loads before it scrolls into view", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = WatchingObserver;

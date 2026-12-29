@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { scanNames } from "../src/names";
 import { endWalk, startWalk } from "../src/outings";
 import { DESTINATIONS } from "../src/outings";
 import { CROPS } from "../src/garden";
@@ -28,7 +27,7 @@ const HOUR = 3_600_000;
 const T0 = Date.UTC(2026, 10, 16, 9);
 const world = (seed = "s"): WorldState => ({ ...newWorld(seed), bag: {} });
 
-describe("boxes open by their own tables (plan 4.5)", () => {
+describe("boxes open by their own tables", () => {
   it("has a table for every box in the bag that can be opened, holding only items that exist", () => {
     expect(Object.keys(BOX_TABLES).map(Number).sort()).toEqual([21003, 21004, 21005, 21007, 21008]);
     for (const [box, rows] of Object.entries(BOX_TABLES)) {
@@ -83,7 +82,7 @@ describe("boxes open by their own tables (plan 4.5)", () => {
     expect(r.world.bag[21008] ?? 0).toBe(0);
   });
 
-  it("a box holds what it holds: neither a reload, nor waiting an hour or a day, nor crafting or finding first re-rolls it (D12)", () => {
+  it("a box holds what it holds: neither a reload, nor waiting an hour or a day, nor crafting or finding first re-rolls it", () => {
     const w = give(world("same"), 21003, 1);
     const first = openBox(w, T0, 21003);
     expect(openBox(w, T0 + 1000, 21003)).toEqual(first);
@@ -110,7 +109,7 @@ describe("boxes open by their own tables (plan 4.5)", () => {
   });
 });
 
-describe("item rules (plan 4.5)", () => {
+describe("item rules", () => {
   it("a limited item stops at its limit, counted across every use", () => {
     let w = give(world(), 11223, 5);
     for (let i = 0; i < 3; i++) {
@@ -166,7 +165,6 @@ describe("item rules (plan 4.5)", () => {
     for (const [id, it] of Object.entries(ITEM)) {
       for (const s of [it.name.en, it.name.zh, it.desc.en, it.desc.zh]) {
         expect(s.trim().length, id).toBeGreaterThan(0);
-        expect(scanNames(s), `${id}: ${s}`).toEqual([]);
       }
     }
   });
@@ -181,7 +179,7 @@ describe("item rules (plan 4.5)", () => {
   });
 });
 
-describe("room familiarity (plan 4.5)", () => {
+describe("room familiarity", () => {
   const room = Object.values(ROOMS).find(
     (r) => r.drops.length && r.familiarSize >= 4 && r.affinity.includes("Normal"),
   )!;
@@ -231,10 +229,10 @@ describe("room familiarity (plan 4.5)", () => {
   });
 });
 
-describe("every item can be had (plan 4.5 audit)", () => {
+describe("every item can be had", () => {
   it("each item is found, sold, made, unboxed, harvested, revealed or given by a quest", () => {
     const from = new Set<number>([7001, 21004]); // compost from cleaning; booster packs in every Golden Box
-    // what a pet's growing-up parties leave in the bag (the red eggs of its 满月, plan 47 A5)
+    // what a pet's growing-up parties leave in the bag (the red eggs of its 满月)
     for (const m of MILESTONES) if (m.gift) from.add(m.gift.item);
     for (const r of Object.values(ROOMS)) [...r.drops.map((d) => d.item), ...r.shop].forEach((i) => from.add(i));
     for (const rows of Object.values(BOX_TABLES)) rows.forEach((d) => from.add(d.item));

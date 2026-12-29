@@ -54,7 +54,7 @@ export interface PetFrame {
   form?: Form;
   /** what it wears (cosmetic) */
   outfit?: Outfit;
-  /** a founder (plan 47 A3): drawn in its line's dawn colours; this device's pet from its chain record, another's as the server vouched */
+  /** a founder: drawn in its line's dawn colours; this device's pet from its chain record, another's as the server vouched */
   founder?: number;
   /** drawn in other colours than its line's own (a resident or visitor) */
   palette?: { key: string; colors: Palette };
@@ -63,7 +63,7 @@ export interface PetFrame {
 export function petTexture(line: StarterLine, f: PetFrame): Texture {
   const o = f.outfit ?? {};
   const key = `pet:${line}:${f.stage}:${f.expression}:${f.breath}:${f.squash}:${f.lit ? 1 : 0}:${f.form ?? ""}:${o.head ?? ""}:${o.face ?? ""}:${o.held ?? ""}:${f.palette?.key ?? ""}:${f.founder ? 1 : 0}`;
-  // P3: a frame already drawn is not drawn again (the scene asks for one every frame; drawing the polygons first and
+  // a frame already drawn is not drawn again (the scene asks for one every frame; drawing the polygons first and
   // looking in the cache after cost about 190 ms in every few seconds of a 4x-slowed phone)
   const hit = cache.get(key);
   if (hit) return hit;
@@ -145,7 +145,7 @@ export const BITS = {
       { g: "#8E86A6", l: "#B7B0CC", o: INK },
     ),
   firefly: () => pixelTexture("firefly", [".y.", "yYy", ".y."], { y: "#E8F59A", Y: "#FFFFFF" }),
-  // G1: a lesson deciding shows as a light bulb over the pet; a friend that wanders up; a noise's "!"
+  // a lesson deciding shows as a light bulb over the pet; a friend that wanders up; a noise's "!"
   bulb: () =>
     pixelTexture("bulb", [".ooo.", "oyYyo", "oyyyo", ".oyo.", ".ogo.", "..o.."], {
       o: INK,

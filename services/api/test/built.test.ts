@@ -1,5 +1,5 @@
 /**
- * P3b: the live server runs from its built bundle (scripts/build-server.mts), so the bundle is held to the source: each
+ * the live server runs from its built bundle (scripts/build-server.mts), so the bundle is held to the source: each
  * built worker, started by the file name the server starts it by, gives the same answers as the source does, and the
  * built server starts and answers with every path it reads from its own file resolved.
  */
@@ -39,7 +39,7 @@ function quietEnv(port: number): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PORT: String(port),
-    // R106: what the server keeps in the system's temp folder (its waiting moves, lingxi-moves-<port>) goes in this
+    // what the server keeps in the system's temp folder (its waiting moves, lingxi-moves-<port>) goes in this
     // scratch folder too, removed with it; the built server runs no tsx, so no compile cache is moved with it
     TEMP: dir,
     TMP: dir,
@@ -113,7 +113,7 @@ function ask<T>(boot: string, init: { workerData?: unknown; post?: unknown }): P
   });
 }
 
-describe("the built server answers as the source does (P3b)", () => {
+describe("the built server answers as the source does", () => {
   beforeAll(async () => {
     await buildServer(OUT);
   }, 120_000);

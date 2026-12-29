@@ -40,7 +40,7 @@ const PLACE = {
   zh: ["", "进入前十", "进入前三", "拿第一"],
 } as const;
 
-/** A badge's next goal: a stage or a season place in words, any other count as the game says it (R65: one, singular). */
+/** A badge's next goal: a stage or a season place in words, any other count as the game says it (one, singular). */
 function howText(b: Badge, n: number, lang: "en" | "zh"): string {
   const shown =
     b.metric === "stage"
@@ -89,7 +89,7 @@ export function BadgeShelf() {
             </li>
           );
         })}
-        {/* X2: holder marks for BEM and FAB, shown once a wallet holding them was checked */}
+        {/* holder marks for BEM and FAB, shown once a wallet holding them was checked */}
         {(["bem", "fab"] as const)
           .filter((k) => held?.[k])
           .map((k) => (
@@ -111,9 +111,9 @@ export function BadgeToast() {
   const l = lang as "en" | "zh";
   const fresh = useBadges((s) => s.fresh);
   const dismiss = useBadges((s) => s.dismiss);
-  // a badge earned by teaching a lesson waits while Try it asks about that lesson, then has its full time (B5)
+  // a badge earned by teaching a lesson waits while Try it asks about that lesson, then has its full time
   const offering = useTrial((s) => s.offering);
-  // R40: and while a dialog lies over the room, whose dim it was the lightest thing under: it is shown, and said, once
+  // and while a dialog lies over the room, whose dim it was the lightest thing under: it is shown, and said, once
   // the dialog has closed, with its full time from then
   const dialogOpen = useDialogOpen();
   const top = offering || dialogOpen ? undefined : fresh[0];
@@ -122,7 +122,7 @@ export function BadgeToast() {
     const t = setTimeout(() => dismiss(top.id), 3600);
     return () => clearTimeout(t);
   }, [top, dismiss]);
-  // P5: the news is read out from a live region always on the page; the toast is a plain button with its full name
+  // the news is read out from a live region always on the page; the toast is a plain button with its full name
   // (a button given the status role lost its role and its name to screen readers)
   const news = top ? `${l === "zh" ? "新徽章" : "New badge"}: ${top.badge.name[l]} · ${TIER[l][top.tier]}` : "";
   return (

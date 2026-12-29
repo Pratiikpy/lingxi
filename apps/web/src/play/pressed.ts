@@ -1,5 +1,5 @@
 /**
- * HB3-6: a press answered in the frame after it. Pet School's "Teach this", the built rule's Preview, a level of Pet
+ * a press answered in the frame after it. Pet School's "Teach this", the built rule's Preview, a level of Pet
  * School, the Mind and Spar tabs and a sheet's close button did their whole work (teaching the pet, saving it, drawing a
  * lesson card or a sheet) inside the click, so nothing on screen changed until it was done: 140 to 330 ms on the
  * frame test's phone, 170 to 440 ms measured alone on a local build at a mid phone's speed (CPU x4). Now the button

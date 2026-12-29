@@ -1,5 +1,5 @@
 /**
- * R40: the design studio's colours by name, in the player's language. A screen reader heard each swatch as a hex code
+ * the design studio's colours by name, in the player's language. A screen reader heard each swatch as a hex code
  * ("#e8604a"); it now hears "Coral" or "珊瑚红". The swatches are a fixed palette, so each carries its own name; a
  * colour of the player's own (the well) is named by the nearest of these and a set of plain colour words, measured in
  * OKLab, where a step of distance looks like the same step of difference whatever the hue.

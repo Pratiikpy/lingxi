@@ -1,7 +1,7 @@
 /**
  * Serves a built site with the server's own site handling (withSite: page headers, earlier releases' files) and nothing
  * else, for rehearsing a release locally: `tsx scripts/serve-site.mts <site> [port]`. A folder holding `releases/` is
- * served as the live site serves its releases (A10); any other folder is served as it is.
+ * served as the live site serves its releases; any other folder is served as it is.
  */
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";

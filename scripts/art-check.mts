@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/art-check.mts`: reads PetLook's six installed palettes from X Layer and says whether each draws as
- * meant (A17), and whether the art is frozen. Read-only: it sends no transaction. Run it before `freezeArt`, which
- * makes the installed art permanent and is Prateek's to send.
+ * meant, and whether the art is frozen. Read-only: it sends no transaction. Run it before `freezeArt`, which
+ * makes the installed art permanent and is the owner's to send.
  *
  *   --deployment <file>   the deployment to read (default packages/chain/deployments/xlayer.json)
  */

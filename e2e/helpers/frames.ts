@@ -45,13 +45,13 @@ export interface MomentOptions {
   /** the moment spans a reload or a page opened again: the probe is put on every page of it, on one clock */
   acrossReloads?: boolean;
   /**
-   * plan 47 B1's slowed run: Fast 3G and a processor four times slower, for the moment only (the rest of a journey runs
+   * the slowed run: Fast 3G and a processor four times slower, for the moment only (the rest of a journey runs
    * at its own speed). Defaults to LINGXI_FRAMES_SLOW=1.
    */
   slow?: boolean;
 }
 
-/** Chrome DevTools' Fast 3G, as plan 47 B1 and the batch-3 recordings use it. */
+/** Chrome DevTools' Fast 3G, as the recordings use it. */
 const FAST_3G = {
   offline: false,
   latency: 562.5,
@@ -104,7 +104,7 @@ const PROBE = `(() => {
   const OVER = ".fam-modal, [role=dialog], .founder-task, .toast, .notice, .lane-note, .room-notice";
   // what a frame shows in the other language, read the way a person reads a frame: only text drawn inside the window
   // and not hidden; never text the page itself marks as the other language (the language switch carries lang="zh-CN"
-  // in English), and never the Chinese day names the game keeps in Chinese in both languages by design (P47-6, F13:
+  // in English), and never the Chinese day names the game keeps in Chinese in both languages by design (
   // the keepsake row's 满月, 百日, 周岁 and 抓周, the 长命锁, and the name 灵犀)
   const KEPT_ZH = /满月|百日|周岁|抓周|长命锁|灵犀/g;
   // the pet's own name is the player's, in whichever script they wrote it: never counted as the other language
@@ -131,7 +131,7 @@ const PROBE = `(() => {
     return parts;
   };
   // whether a node draws anything of its own (a background, a border, a shadow, its own text, a picture): a box that
-  // draws nothing, such as the notice lane holding only screen-reader regions, cannot be seen to jump (HB5-6)
+  // draws nothing, such as the notice lane holding only screen-reader regions, cannot be seen to jump
   const paints = (n) => {
     if (!n || n.nodeType !== 1) return n && n.nodeType === 3 ? !!n.textContent.trim() : true;
     if (/^(IMG|CANVAS|SVG|VIDEO|svg)$/.test(n.tagName)) return true;
@@ -143,10 +143,10 @@ const PROBE = `(() => {
     if (st.boxShadow && st.boxShadow !== "none") return true;
     return [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
   };
-  // whether a moved box lies under a sheet or a dialog drawn over it (HB5-6): the home column moving behind the Mind
+  // whether a moved box lies under a sheet or a dialog drawn over it: the home column moving behind the Mind
   // sheet on a phone is not seen; its centre, where it is now (or was, if it has gone), is looked up
   // The browser hands layout shifts to the observer a frame or more after they happen, by when the sheet the box moved
-  // under may be sliding away or gone (T16: the home column moved under the teach sheet as "Teach this" was pressed,
+  // under may be sliding away or gone (the home column moved under the teach sheet as "Teach this" was pressed,
   // and was read once the sheet had closed). So where every sheet and dialog stood is noted on each frame, and a shift
   // is judged against the sheets of the frame it happened in, not the page as the observer finds it.
   const MODAL = ".sheet, .fam-modal, [role=dialog]";
@@ -193,7 +193,7 @@ const PROBE = `(() => {
       ),
     ).observe({ type: "layout-shift", buffered: false });
   } catch (e) {}
-  // T17 by the browser's own measure (Event Timing): from a press to the next frame painted after it was handled
+  // By the browser's own measure (Event Timing): from a press to the next frame painted after it was handled
   try {
     S.events = [];
     new PerformanceObserver((l) =>
@@ -227,7 +227,7 @@ const PROBE = `(() => {
     f.name = name && shown(name) ? name.textContent.trim() : null;
     f.busy = [...document.querySelectorAll(BUSY)].filter(shown).map((el) => desc(el) + " " + (el.textContent || "").trim().slice(0, 40));
     f.over = [...document.querySelectorAll(OVER)].filter(shown).map((el) => ({ id: idOf(el), d: desc(el), r: rect(el.getBoundingClientRect()) }));
-    // the room's box (F7, T16): its scene drawn ("ready"), the room's own picture standing over it until then ("wait"),
+    // the room's box: its scene drawn ("ready"), the room's own picture standing over it until then ("wait"),
     // or nothing at all, the flat box colour ("blank")
     const scene = document.querySelector(".room-scene");
     if (scene && shown(scene))
@@ -260,12 +260,12 @@ interface ProbeFrame {
   /** where the other-language characters were drawn, named for the flag */
   cjkWhere?: string[];
   latin?: string[];
-  /** the room's box: drawn, its picture waiting over it, or blank (F7) */
+  /** the room's box: drawn, its picture waiting over it, or blank */
   room?: "ready" | "wait" | "blank";
 }
 interface Probe {
   frames: ProbeFrame[];
-  /** inert: every box it moved draws nothing, or lies under a sheet or dialog (HB5-6) */
+  /** inert: every box it moved draws nothing, or lies under a sheet or dialog */
   shifts: Array<{ t: number; v: number; input: boolean; src: unknown[]; inert?: boolean }>;
   presses: Array<{
     t: number;
@@ -379,7 +379,7 @@ export function flagsOf(p: Probe, o: MomentOptions): Flag[] {
           !o.d.includes("fam-modal") &&
           // a pop-up the pressed element sits inside is where the press happened, not something drawn over it
           !(o.id !== undefined && press.within?.includes(o.id)) &&
-          // a press inside a pop-up: a pop-up already up before it lies beneath that pop-up, not over the press (HB4-1:
+          // a press inside a pop-up: a pop-up already up before it lies beneath that pop-up, not over the press (
           // the Pet sheet under the founder confirm was counted as covering the confirm's own button)
           !(press.within?.length && o.id !== undefined && (firstSeen.get(o.id) ?? Infinity) < press.t) &&
           !answers(o, press.t) &&

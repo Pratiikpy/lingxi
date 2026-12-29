@@ -1,11 +1,11 @@
 /**
- * Growing-up keepsakes in the browser (plan 47 A5, BUILD-STATUS 404): each kept pet's three days as Keepsakes on X Layer
+ * Growing-up keepsakes in the browser: each kept pet's three days as Keepsakes on X Layer
  * counts them (from the pet's `born` on chain), making one with the wallet that owns the pet (the founders' purchase
  * pattern: read again, refuse before signing, then confirm), a keepsake's page and portrait exactly as the chain draws
  * them, and what the player's wallets hold: each day's frame for the home (with its portrait) and, for a 百日
  * keepsake, the 长命锁 to wear. A keepsake cannot be moved, so whoever holds one made it.
  *
- * Loaded only where the deployment has the keepsakes and a keepsake screen opens or the chain pieces are read (P3).
+ * Loaded only where the deployment has the keepsakes and a keepsake screen opens or the chain pieces are read.
  */
 import { create } from "zustand";
 import { type Address, hexToString } from "viem";
@@ -71,7 +71,7 @@ export async function readDays(pet: Pet): Promise<KeepsakeDayState[] | null> {
 
 /**
  * The pet's name as X Layer holds it (PetLook), which a keepsake's page carries for good: "" when none was claimed (the
- * page then says "Lingxi #<id>"), null when X Layer cannot answer or the deployment has no names (P47-3).
+ * page then says "Lingxi #<id>"), null when X Layer cannot answer or the deployment has no names.
  */
 export async function chainNameOf(petId: string): Promise<string | null> {
   if (!deployment?.look) return null;
@@ -142,11 +142,11 @@ export async function makeOne(
   return out;
 }
 
-/** How long a keepsake X Layer has not confirmed yet is followed after the row has said so (HB8-18). */
+/** How long a keepsake X Layer has not confirmed yet is followed after the row has said so. */
 const FOLLOW_MS = 10 * 60_000;
 
 /**
- * A keepsake sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: its token, or null
+ * A keepsake sent and not confirmed yet (StillPending), followed until X Layer confirms it: its token, or null
  * when it was turned down or still not confirmed. The pet's days are read again either way.
  */
 export async function followKeepsake(pet: Pet, tx: string): Promise<bigint | null> {

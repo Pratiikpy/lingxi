@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** A111: every page says its language, title and description in the reader's language, from one list. */
+/** every page says its language, title and description in the reader's language, from one list. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

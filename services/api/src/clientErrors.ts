@@ -1,5 +1,5 @@
 /**
- * P8: the game's own uncaught errors, reported by players' browsers so their bugs are seen without anyone writing in.
+ * the game's own uncaught errors, reported by players' browsers so their bugs are seen without anyone writing in.
  * A report is a message, a place and a build. What could name a player (an address, a key or hash, an email, a long
  * number) is scrubbed from the message before it is kept; the client's address is used only to limit it and is never
  * stored. The same error again is counted, not stored twice; a bounded number of distinct errors is kept, the oldest
@@ -16,7 +16,7 @@ const IPV6 =
   /(?<![0-9a-fA-F:])(?:(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,6}:(?:[0-9a-fA-F]{1,4}:){0,5}[0-9a-fA-F]{1,4})(?![0-9a-fA-F:])/g;
 
 /**
- * Removes from a message what could name a player: addresses, keys and hashes, emails, long numbers, and (R13) network
+ * Removes from a message what could name a player: addresses, keys and hashes, emails, long numbers, and network
  * addresses, which a failed request's message can carry and which name a player's network as a wallet names a player.
  */
 export function scrub(text: string): string {
@@ -34,7 +34,7 @@ const SEPARATORS = String.fromCharCode(0x2028, 0x2029);
 const BREAKS = new RegExp(`[\\x00-\\x1f\\x7f-\\x9f${SEPARATORS}]+`, "g");
 
 /**
- * One line of text (R13): every run of line breaks and control characters becomes one space. A report is written to
+ * One line of text: every run of line breaks and control characters becomes one space. A report is written to
  * the server's log as a line, and each of its fields came from a browser: with a line break in one, a report could
  * write lines of its own into the log, under any date and name it chose.
  */

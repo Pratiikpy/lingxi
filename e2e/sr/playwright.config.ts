@@ -1,5 +1,5 @@
 /**
- * R8: the screen-reader run, `pnpm e2e:sr`. NVDA (Guidepup's packaged build, installed with
+ * the screen-reader run, `pnpm e2e:sr`. NVDA (Guidepup's packaged build, installed with
  * `npx @guidepup/setup install`) reads the live game while the keyboard plays it, and every phrase it speaks is kept.
  * It runs on Windows only, in a headed browser that must hold the screen's focus, so it is run on demand and not in
  * CI. LINGXI_SR_URL points it at another copy of the game (the live site by default).

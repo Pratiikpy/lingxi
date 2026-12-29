@@ -1,5 +1,5 @@
 /**
- * Founder dawn colours (plan 47 A3, BUILD-STATUS 402). A pet hatched from or crowned with a founder egg wears its
+ * Founder dawn colours. A pet hatched from or crowned with a founder egg wears its
  * line's dawn palette for life; the founder egg itself wears the dawn shell. Same 17 roles as every palette, so the
  * same drawings recolour; it changes the drawing and nothing else.
  */
@@ -107,7 +107,7 @@ export function wcagContrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** CIELAB (D65) of an sRGB colour. */
+/** CIELAB of an sRGB colour. */
 export function toLab(hex: string): [number, number, number] {
   const [r, g, b] = channels(hex).map(linear) as [number, number, number];
   const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;

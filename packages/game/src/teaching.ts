@@ -1,7 +1,7 @@
 /**
- * Teaching a pet, and an elder mentoring its child (G4). Every lesson is checked against the pet's whole mind,
+ * Teaching a pet, and an elder mentoring its child. Every lesson is checked against the pet's whole mind,
  * both halves for a child, before it is taken. Its own module because the mind check lives with the family's halves
- * and the family composes programs from the lessons: lessons > family > lessons was a cycle (P7).
+ * and the family composes programs from the lessons: lessons > family > lessons was a cycle.
  */
 import type { Rule } from "@lingxi/brain";
 import { checkMindLesson } from "./family";
@@ -48,7 +48,7 @@ export const childOf = (elder: Pick<Pet, "bornAt">, child: Pick<Pet, "family">):
   !!child.family?.parents.some((p) => p.key === String(elder.bornAt));
 
 /**
- * Elders mentor (G4): an elder passes one of its own lessons to one of its children, as older Norns teach younger
+ * Elders mentor: an elder passes one of its own lessons to one of its children, as older Norns teach younger
  * ones. The child learns it as any lesson, within its own slots and taught budget. Only one generation deep: a pet born
  * of two parents cannot have children of its own (Breeder.NotFirstGeneration on chain), so there are no grandchildren
  * to pass it further.

@@ -55,7 +55,7 @@ export async function allowPartnerOnChain(
   return tx;
 }
 
-/** Whether a consent given on `breeder` still stands (A63): one used, withdrawn, or ended by a sale does not. */
+/** Whether a consent given on `breeder` still stands: one used, withdrawn, or ended by a sale does not. */
 export async function consentStands(
   pub: PublicClient,
   breeder: Address,
@@ -70,7 +70,7 @@ export async function consentStands(
   })) as boolean;
 }
 
-/** Withdraws a consent not yet used (A63): `allowPartner(pet, partner, false)` on the breeder it was given on. */
+/** Withdraws a consent not yet used: `allowPartner(pet, partner, false)` on the breeder it was given on. */
 export async function withdrawConsentOnChain(
   pub: PublicClient,
   wallet: WalletClient,
@@ -157,7 +157,7 @@ export async function breedOnChain(
   childProcessor: Address,
   childBrainId: bigint,
   line: number,
-  /** told the moment the wallet sent the birth, so a birth slow to confirm is never sent twice (A48) */
+  /** told the moment the wallet sent the birth, so a birth slow to confirm is never sent twice */
   onSent?: (tx: Hex) => void,
 ): Promise<{ childId: bigint; tx: Hex }> {
   if (!d.breeder) throw new Error("no breeder in this deployment");
@@ -224,7 +224,7 @@ export async function breedOnChain(
     tx = await wallet.writeContract(request);
   }
   onSent?.(tx);
-  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+  // one not confirmed within the wait is StillPending, followed by the caller, never sent again
   const r = await paidReceipt(pub, tx, "breed", { waitMs: RECEIPT_TIMEOUT_MS });
   if (r.status !== "success") throw new RevertedOnChain("breed", r.transactionHash);
   const childId = bornIn(r);
@@ -238,7 +238,7 @@ function bornIn(r: TransactionReceipt): bigint | null {
 }
 
 /**
- * What became of a birth sent earlier (A48): its child once mined, "failed" if X Layer turned it down, "pending" while
+ * What became of a birth sent earlier: its child once mined, "failed" if X Layer turned it down, "pending" while
  * the node knows the transaction but has not mined it, "unknown" when the node knows nothing of it.
  */
 export async function birthOutcome(

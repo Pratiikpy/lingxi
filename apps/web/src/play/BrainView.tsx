@@ -246,7 +246,7 @@ function download(name: string, data: Uint8Array | string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-/** The start-up rules check, kept in the circuit's caption so the proof stays one tap away after its mark (B5). */
+/** The start-up rules check, kept in the circuit's caption so the proof stays one tap away after its mark. */
 function RulesLine() {
   const lang = useLang((s) => s.lang);
   const { state, checks } = useRulesCheck();

@@ -8,7 +8,7 @@
   padding: var(--s3);
   border: 2px solid var(--line);
   border-radius: var(--r-md);
-  /* R31: the theme's arena ground (tokens.css): a light wash, or a dark one in the dark theme */
+  /* the theme's arena ground (tokens.css): a light wash, or a dark one in the dark theme */
   background: var(--ground-arena);
   box-shadow:
     var(--lift-lo),
@@ -45,7 +45,7 @@
   align-items: center;
   gap: var(--s2) var(--s3);
 }
-/* B7: the way back reads as a link on any page, not a grey browser button */
+/* the way back reads as a link on any page, not a grey browser button */
 .ar-top .link {
   margin-right: auto;
   min-height: 44px;
@@ -101,7 +101,7 @@
 }
 .ar-slot,
 .ar-offer {
-  /* CR7: a quick double tap on a place or an offer does not select its text */
+  /* a quick double tap on a place or an offer does not select its text */
   -webkit-user-select: none;
   user-select: none;
   display: grid;
@@ -119,7 +119,7 @@
 .ar-offer b {
   font-family: var(--round);
   line-height: 1.1;
-  /* CR7: a long pet name stays inside its place, cut with an ellipsis */
+  /* a long pet name stays inside its place, cut with an ellipsis */
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,5 +1,5 @@
 /**
- * H13: a letter between two players' pets over TapeRelay, through the real path, on TapeRelay's live nodes. Each player
+ * a letter between two players' pets over TapeRelay, through the real path, on TapeRelay's live nodes. Each player
  * opens Pet letters once (their relay identity is made in the browser and published), Lulu visits Kiri's home, Kiri's
  * player sends Lulu a heart (the friendship records each other's letters address and approves it on the relay), then
  * each pet writes and the other reads the letter, marked as checked on arrival. Two isolated browsers: an English phone
@@ -28,12 +28,12 @@ const identity = (page: Page) =>
     { timeout: 60_000 },
   );
 
-// R59: this test crosses TapeRelay's live nodes (an alpha network outside this repo); once in 40 CI runs a letter the
+// this test crosses TapeRelay's live nodes (an alpha network outside this repo); once in 40 CI runs a letter the
 // relay had accepted took longer than its 90 s to arrive. One retry absorbs such a hiccup; the run reports it as flaky,
 // so it is seen, and every check below is unchanged
 test.describe.configure({ retries: 1 });
 
-test("a letter goes from one pet to a friend's pet over TapeRelay, and one comes back (H13)", async ({ player }) => {
+test("a letter goes from one pet to a friend's pet over TapeRelay, and one comes back", async ({ player }) => {
   test.setTimeout(600_000);
   const a = await player({ lang: "en", scheme: "light", size: "phone" });
   const b = await player({ lang: "zh", scheme: "dark", size: "desktop", wallet: 1 });
@@ -111,7 +111,7 @@ test("a letter goes from one pet to a friend's pet over TapeRelay, and one comes
   await a.page.screenshot({ path: test.info().outputPath("letters-thread-en-light-phone.png"), fullPage: true });
 });
 
-test("when TapeRelay cannot be reached the letters say so, keep what is here, and recover on Try again (H13)", async ({
+test("when TapeRelay cannot be reached the letters say so, keep what is here, and recover on Try again", async ({
   player,
 }) => {
   test.setTimeout(300_000);

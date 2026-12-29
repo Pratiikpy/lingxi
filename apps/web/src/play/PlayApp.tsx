@@ -13,7 +13,7 @@ import { DecorBar } from "./DecorBar";
 import { HostAway } from "./HostAway";
 import { NoticeLane } from "./NoticeLane";
 import { WalletChoiceHost } from "./WalletChoiceHost";
-// Collection is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Collection is loaded on first use; its styles still load with the game, in their place
 import "./badges.css";
 import { useTrial, type Trial } from "../game/tryIt";
 import type { Rule } from "@lingxi/brain";
@@ -46,45 +46,45 @@ import { PASSES_BUILT, useYardUi } from "../game/passesHere";
 import { useMilestones, useParty } from "../game/milestones";
 import { Sheet } from "./Sheets";
 
-/** The village board (row V), loaded when it is first opened. */
+/** The village board, loaded when it is first opened. */
 const VillageBoard = lazy(() => import("./Village").then((m) => ({ default: m.VillageBoard })));
-// plan 47 A4, A5: the season's sheet and a growing-up party, their code fetched only when one opens
+// the season's sheet and a growing-up party, their code fetched only when one opens
 const SeasonSheet = PASSES_BUILT
   ? lazy(() => import("./passes/SeasonSheet").then((m) => ({ default: m.SeasonSheet })))
   : null;
 const MilestoneParty = lazy(() => import("./keepsakes/MilestoneParty").then((m) => ({ default: m.MilestoneParty })));
-// WorldPanels is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// WorldPanels is loaded on first use; its styles still load with the game, in their place
 import "./cute.css";
 import "./world.css";
-// Quests is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Quests is loaded on first use; its styles still load with the game, in their place
 import "./goals.css";
 import "./quests.css";
 import { RulesMark } from "./RulesMark";
 import { useWorld } from "../game/world";
 import { playerId, useLive, visitingFrom } from "../game/live";
 import { type Action, CHARACTER_IN_ROOM, HOME } from "@lingxi/world";
-// Talk is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Talk is loaded on first use; its styles still load with the game, in their place
 import "./talk.css";
 import "./neighbours.css";
-// Games is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Games is loaded on first use; its styles still load with the game, in their place
 import "./games.css";
-// Duel is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Duel is loaded on first use; its styles still load with the game, in their place
 import "./arena.css";
 import "./rewind.css";
 import "./arenarun.css";
 import "./season.css";
 import { WelcomeBack } from "./Welcome";
-// Sitting is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Sitting is loaded on first use; its styles still load with the game, in their place
 import "./handheld.css";
 import "./adoption.css";
 import { type Gated, isOpen, openedByQuests, useReveal } from "../game/reveal";
-// Gift is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Gift is loaded on first use; its styles still load with the game, in their place
 import "./gift.css";
-// RedPacket is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// RedPacket is loaded on first use; its styles still load with the game, in their place
 import "./redpacket.css";
-// Family is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Family is loaded on first use; its styles still load with the game, in their place
 import "./family.css";
-// Teach is loaded on first use (P3); its styles still load with the game, in their place (P3a)
+// Teach is loaded on first use; its styles still load with the game, in their place
 import "./teach.css";
 import { BEHEMOTH, startDuel, startFight, useArena } from "../game/arenaFight";
 import { LevelUpMoment, SkillsPanel, useSkillsUi } from "./Skills";
@@ -103,9 +103,9 @@ import { useLamp } from "../game/lamp";
 import { zhText } from "../i18n/spaced";
 import { keepScrollbarRoom } from "./scrollbarRoom";
 
-// P3: the room scene and its engine (PIXI) load beside the game, not before it: the screens paint first
+// the room scene and its engine (PIXI) load beside the game, not before it: the screens paint first
 
-/** P3: panels behind `Lazy` whose code loads only when their place comes near (each module holds only that panel). */
+/** panels behind `Lazy` whose code loads only when their place comes near (each module holds only that panel). */
 const HintRing = deferred(() => import("./Quests").then((x) => x.HintRing));
 const PetQuestBubble = deferred(() => import("./Quests").then((x) => x.PetQuestBubble));
 const QuestDialog = deferred(() => import("./Quests").then((x) => x.QuestDialog));
@@ -150,9 +150,9 @@ export function PlayApp() {
   const [tab, setTab] = useState<Tab>("home");
   // the work the game keeps running while it is open: letters, the clock, chain reads, voice, reminders, auto-save
   useGameServices();
-  // H5: a lesson tried out right after it was taught: the room shows it for a few seconds
+  // a lesson tried out right after it was taught: the room shows it for a few seconds
   const trial = useTrial((s) => s.trial);
-  // G1: what the room shows: a lesson being tried brings its own moment; otherwise the living room's last event
+  // what the room shows: a lesson being tried brings its own moment; otherwise the living room's last event
   const roomEvent = useGame((s) => s.roomEvent);
   const roomEventProps = trial
     ? { event: trial.senses.event, eventAt: trial.shownAt }
@@ -168,11 +168,11 @@ export function PlayApp() {
     [],
   );
   const [circuit, setCircuit] = useState(false);
-  // R35: the sheets that open on their own rather than as a tab (the skills from the level chip, the save file): the
+  // the sheets that open on their own rather than as a tab (the skills from the level chip, the save file): the
   // pet's passing words wait while they are open too, as they do for a tab's (in landscape they lay on the sheet)
   const skillsOpen = useSkillsUi((s) => s.open);
   const saveFileOpen = useSaveFileUi((s) => s.open);
-  // R36: and while a dialog lies over the room (a quest's lines, a gift): the pet speaks in the dialog, not over it
+  // and while a dialog lies over the room (a quest's lines, a gift): the pet speaks in the dialog, not over it
   const dialogOpen = useDialogOpen();
   const worldRoom = useWorld((s) => s.world.room);
   // what raises a message over the world on its own (play/app/useWorldNotices.ts)
@@ -215,19 +215,19 @@ export function PlayApp() {
     if (worldRoom !== HOME && visitingFrom()) history.replaceState(null, "", location.pathname);
   }, [worldRoom]);
 
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("play");
-  // B4: a first visit's hatch hands its pet over here with the egg screen still on its last crack frame; the draft is
+  // a first visit's hatch hands its pet over here with the egg screen still on its last crack frame; the draft is
   // cleared once this room is on screen, never before, so the egg choices never come back while the room is being drawn
   const hasPet = !!pet;
   useEffect(() => {
     if (hasPet && useHatchDraft.getState().cracking >= 0) useHatchDraft.getState().reset();
   }, [hasPet]);
-  // row M: the miner's lamp's glow is read again once a day, for the wallet its reading was made for
+  // the miner's lamp's glow is read again once a day, for the wallet its reading was made for
   useEffect(() => {
     void useLamp.getState().refresh();
   }, []);
-  // HB4-4, CI-3: the page keeps its scrollbar's room while it scrolls, so a sheet locking it moves nothing sideways
+  // the page keeps its scrollbar's room while it scrolls, so a sheet locking it moves nothing sideways
   useEffect(() => keepScrollbarRoom(), []);
 
   const close = useCallback(() => setTab("home"), []);
@@ -255,7 +255,7 @@ export function PlayApp() {
     [petLine, stage, petForm],
   );
   const founder = useOwnFounder(pet);
-  // plan 47 A5: a growing-up party plays once the player is home with nothing else open
+  // a growing-up party plays once the player is home with nothing else open
   useMilestones(pet ?? null, tab === "home" && worldRoom === HOME && !talking && decorating === null && !dialogOpen);
   const party = useParty((s) => !!s.party);
   const seasonSheet = useYardUi((s) => s.seasonSheet);
@@ -285,13 +285,13 @@ export function PlayApp() {
   useAppChrome(pet, tab, setTab);
   if (!pet) return <HatchScreen />;
 
-  // a quest taken that points at a part opens it, so no quest sends the player to a lock (H5)
+  // a quest taken that points at a part opens it, so no quest sends the player to a lock
   const questOpened = openedByQuests(questStatuses);
   const lockedTabs = (["map", "bag", "spar"] as const).filter(
     (x) => !isOpen(x, pet, revealAll, undefined, questOpened),
   );
   const forestFlags = worldFull.flags ?? [];
-  // R2: a builder's pet lives in this room
+  // a builder's pet lives in this room
   const resident = !visiting ? builderIn(worldRoom) : null;
   /** `force` opens a tab even before its day, for flows the player chose (accepting a friend's challenge) */
   const pick = (next: Tab, force = false) => {
@@ -316,7 +316,7 @@ export function PlayApp() {
         onMail={() => pick("mail")}
         unread={unread}
       />
-      {/* P5: the room's main landmark (the top bar is its header, the tab bar its navigation) */}
+      {/* the room's main landmark (the top bar is its header, the tab bar its navigation) */}
       <main className="main">
         <section
           className="stage"
@@ -347,7 +347,7 @@ export function PlayApp() {
             npcMark={npcMark}
             startTalk={startTalk}
           />
-          {/* P5: the pet for the keyboard and for a screen reader (the canvas above is reachable by neither) */}
+          {/* the pet for the keyboard and for a screen reader (the canvas above is reachable by neither) */}
           <PetButton pet={pet} stage={stage} onPat={onPetTap} />
           <RoomPill
             lang={lang === "zh" ? "zh" : "en"}
@@ -395,7 +395,7 @@ export function PlayApp() {
             forestFlags={forestFlags}
             kinVisitors={kinVisitors}
           />
-          {/* the pet's "!" steps aside while the Decorate bar holds the top of the room (A14) */}
+          {/* the pet's "!" steps aside while the Decorate bar holds the top of the room */}
           {!talking && decorating === null && <PetQuestBubble />}
           {talking ? null : Object.keys(others).length > 0 ? (
             <SocialBar
@@ -518,7 +518,7 @@ function FaceSprite({
 
 export const STARTER_COUNT = Object.keys(STARTERS).length;
 
-/** The mailbox: letters from Lingxi, and pet letters between friends over TapeRelay (H13). */
+/** The mailbox: letters from Lingxi, and pet letters between friends over TapeRelay. */
 
 /** What can arrive over the room: a proposal, a gift, a red packet, a duel, a newborn, a welcome back, a sitting. */
 function RoomDialogs({ pet, onDuel }: { pet: Pet; onDuel: () => void }) {
@@ -544,9 +544,9 @@ function RoomDialogs({ pet, onDuel }: { pet: Pet; onDuel: () => void }) {
 }
 
 /**
- * The room's notices, stacked in one lane under its top row (A15). `quiet`: the pet is talking, or a sheet or a dialog
+ * The room's notices, stacked in one lane under its top row. `quiet`: the pet is talking, or a sheet or a dialog
  * is open, so its passing words wait; `trial`: a lesson is being tried, and the pet's words about it are the one thing
- * shown (H5).
+ * shown.
  */
 function PetNotices({
   pet,
@@ -568,13 +568,13 @@ function PetNotices({
   return (
     <>
       <NoticeLane>
-        {/* R24: while the connection is down, first and for as long as it lasts; the notices below still take turns */}
+        {/* while the connection is down, first and for as long as it lasts; the notices below still take turns */}
         <OfflineNote />
-        {/* P12: in a friend's home with the friend away, said once the live room has had time to bring them */}
+        {/* in a friend's home with the friend away, said once the live room has had time to bring them */}
         <HostAway />
-        {/* what the player just asked about, before any passing notice (P4) */}
+        {/* what the player just asked about, before any passing notice */}
         {!circuit && <FamiliarWhy />}
-        {/* a lesson being tried out: the pet's words about it are the one thing shown (H5) */}
+        {/* a lesson being tried out: the pet's words about it are the one thing shown */}
         {trial && !quiet && (
           <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} founder={founder} />} />
         )}
@@ -583,13 +583,13 @@ function PetNotices({
         <BadgeToast />
         <ToastView toast={toast} name={pet.name} />
         <RulesMark />
-        {/* the pet's own words, last: a quest, a badge, a care note or the rules mark is shown first (H5) */}
+        {/* the pet's own words, last: a quest, a badge, a care note or the rules mark is shown first */}
         {/* the pet speaks in the room: with a sheet open over it, its passing words wait */}
         {!trial && !quiet && !circuit && (
           <VoiceBubble face={face && <FaceSprite canvas={face} line={pet.line} founder={founder} />} />
         )}
       </NoticeLane>
-      {/* R8: the care note and the pet's words, said aloud for a screen reader, whenever they are on screen */}
+      {/* the care note and the pet's words, said aloud for a screen reader, whenever they are on screen */}
       <Announcer name={pet.name} voice={!quiet && (trial || !circuit)} />
     </>
   );
@@ -609,7 +609,7 @@ function SkillsSheet({ pet, lang }: { pet: Pet; lang: "en" | "zh" }) {
   );
 }
 
-/** A builder's pet met in its room (R2), with a spar against the Behemoth it guards. */
+/** A builder's pet met in its room, with a spar against the Behemoth it guards. */
 function BuilderSheet({
   builder,
   pet,
@@ -645,7 +645,7 @@ function HatchScreen() {
   const hatch = useGame((s) => s.hatch);
   return (
     <>
-      {/* R24: no room yet, so no lane: the note heads the page, in its flow, over nothing */}
+      {/* no room yet, so no lane: the note heads the page, in its flow, over nothing */}
       <OfflineNote />
       <Hatch
         onHatch={(line, name, instincts) => {

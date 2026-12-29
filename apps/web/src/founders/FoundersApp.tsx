@@ -1,5 +1,5 @@
 /**
- * The founders' wall (plan 47 A3): every pet made a founder with a founder egg, lowest number first, each in its line's
+ * The founders' wall: every pet made a founder with a founder egg, lowest number first, each in its line's
  * dawn colours with its number, its name and the day it became a founder, and links to its proof and to the egg's
  * transaction on X Layer. Read from the server's index of FounderEggs' events (GET /api/founders), which anyone can
  * re-read from the chain; each pet's own proof page reads its number from the contract itself. The same wall opens from

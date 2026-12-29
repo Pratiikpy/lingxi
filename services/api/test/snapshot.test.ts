@@ -1,5 +1,5 @@
 /**
- * P3: a fresh server's numbers start from the snapshot shipped in the repo, and only where it fits: the store must be
+ * a fresh server's numbers start from the snapshot shipped in the repo, and only where it fits: the store must be
  * missing, and the server must walk exactly the contracts, from exactly the blocks, the snapshot was taken from.
  */
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -27,7 +27,7 @@ function snapshotDir(): string {
   return dir;
 }
 
-describe("a fresh server's numbers start from the snapshot (P3)", () => {
+describe("a fresh server's numbers start from the snapshot", () => {
   it("fits only the same contracts walked from the same blocks", () => {
     const reg = {
       registry: meta.registry.address.toUpperCase().replace("0X", "0x"),

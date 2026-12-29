@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { errorText, firstLine } from "./errorText";
 
-describe("what an error says, whatever was thrown (A21)", () => {
+describe("what an error says, whatever was thrown", () => {
   it("reads an Error, a bare string, and an object carrying a message", () => {
     expect(errorText(new Error("User rejected the request."))).toBe("User rejected the request.");
     expect(errorText("User denied account access")).toBe("User denied account access");

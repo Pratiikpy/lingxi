@@ -1,5 +1,5 @@
 /**
- * Arena runs (PRD A2, Super Auto Pets' format): win 10 trophies before losing
+ * Arena runs: win 10 trophies before losing
  * 5 hearts. Between battles you get coins to buy companions from a shop of
  * three, roll the shop for 1 coin, freeze an offer you want to keep, or sell a
  * companion back. Your pet always leads the line; up to four companions stand
@@ -153,7 +153,7 @@ export function ghostTeam(seed: number, round: number): string[] {
 /** level edge of every ghost unit in a round (added to its own balance-table level, capped at 3) */
 export const ghostLevel = (round: number): number => Math.min(3, Math.floor(round / 3));
 /**
- * A ghost veteran's health: a tenth more for each level of its edge (row B3c). Team battles fight by the spar's rules
+ * A ghost veteran's health: a tenth more for each level of its edge. Team battles fight by the spar's rules
  * from LX-TEAM/2, where a level is worth half a power, so the edge that made later rounds hard is carried by health too;
  * measured on simulated runs (a player who buys whatever fits each round), runs won went from 34-41% under LX-TEAM/1 to
  * 75% with no health edge and 31-37% with this one, average trophies 7.7-8.0 against 7.6-8.2.

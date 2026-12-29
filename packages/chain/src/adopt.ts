@@ -1,5 +1,5 @@
 /**
- * Reading an outside brain from X Layer (PRD Z7, X1): any circuit taped out on a
+ * Reading an outside brain from X Layer: any circuit taped out on a
  * registered TapeOut processor, by processor and circuit number. Circuits that
  * REF other circuits are followed (to a limit), and every processor on the way
  * must be one TapeOut's factory registered, so nothing here runs an unknown

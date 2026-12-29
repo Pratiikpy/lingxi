@@ -1,5 +1,5 @@
 /**
- * H6: the published circuit catalogue is what this repository's circuits are. Every rule and starter brain is listed with
+ * the published circuit catalogue is what this repository's circuits are. Every rule and starter brain is listed with
  * its id from the deployment record and its netlist's hash, and every test vector is the answer the game's own reference
  * gives (the generator also checks each one on X Layer before writing; this keeps a stale catalogue from passing).
  */
@@ -52,8 +52,8 @@ const d = JSON.parse(readFileSync(join(root, "packages/chain/deployments/xlayer.
   circuits: Record<string, { id: string }>;
 };
 
-describe("the circuit catalogue (H6)", () => {
-  it("says how to call a circuit and what each pin means in Chinese too, beside the English (C5)", () => {
+describe("the circuit catalogue", () => {
+  it("says how to call a circuit and what each pin means in Chinese too, beside the English", () => {
     const encoding = cat.encoding as Record<string, string>;
     const encodingZh = cat.encodingZh as Record<string, string>;
     expect(Object.keys(encodingZh).sort()).toEqual(Object.keys(encoding).sort());
@@ -69,7 +69,7 @@ describe("the circuit catalogue (H6)", () => {
     }
   });
 
-  it("names every rule, its fields and each brain's memory in Chinese too, so the page in Chinese reads in Chinese (R75)", () => {
+  it("names every rule, its fields and each brain's memory in Chinese too, so the page in Chinese reads in Chinese", () => {
     const cjk = /[一-鿿]/;
     for (const r of cat.rules) {
       expect(r.nameZh, r.name).toMatch(cjk);
@@ -114,7 +114,7 @@ describe("the circuit catalogue (H6)", () => {
       // every answer the rule gives lives in its declared answer bits
       const used = out.bits.reduce((m, b) => m | (1 << b), 0);
       for (let w = 0; w < 2 ** rule.inBits; w++) expect(rule.reference(w) & ~used, `${rule.name} ${w}`).toBe(0);
-      // the rule's own fields, each with its name in Chinese beside (R75)
+      // the rule's own fields, each with its name in Chinese beside
       const listed = cat.rules.find((r) => r.name === rule.name)?.fields;
       const strip = (l: Array<{ nameZh: string }> = []) => l.map(({ nameZh: _zh, ...f }) => f);
       expect({ inputs: strip(listed?.inputs), outputs: strip(listed?.outputs) }).toEqual(

@@ -1,12 +1,12 @@
 /**
- * HB4-8 (X05): a red packet turned down in the wallet is said in the game's own words, in both languages, never as the
+ * a red packet turned down in the wallet is said in the game's own words, in both languages, never as the
  * wallet's English; any other failure keeps its first line.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { packetFailure } from "./packetFailure";
 
-describe("a red packet turned down in the wallet (HB4-8)", () => {
+describe("a red packet turned down in the wallet", () => {
   it("is said in the player's language, with nothing sent", () => {
     for (const m of ["User rejected the request.", "MetaMask Tx Signature: User denied transaction signature."]) {
       const en = packetFailure(m, "en");

@@ -1,5 +1,5 @@
 /**
- * The holder perks, named on the hatch screen (H9): what TapeOut holders get, and a check of this wallet that reads its
+ * The holder perks, named on the hatch screen: what TapeOut holders get, and a check of this wallet that reads its
  * balances only (nothing is signed, nothing is paid). A Test1 holder's eggs above turn gilded the moment the check
  * answers; the pin itself is claimed from the Pet tab once the pet has hatched.
  */
@@ -22,7 +22,7 @@ export function HolderPerkNote() {
     setBusy(true);
     setNote("");
     try {
-      // only the address is asked for: no network switch, nothing to sign (C3)
+      // only the address is asked for: no network switch, nothing to sign
       const who = await walletAddress();
       const [h, pin] = await Promise.all([readHoldings(who), readPinStatus(who)]);
       set({ ...h, ...pin });

@@ -1,5 +1,5 @@
 /**
- * What the pet has learned (P7: out of Teach.tsx), and the last time each lesson decided.
+ * What the pet has learned (out of Teach.tsx), and the last time each lesson decided.
  */
 /**
  * Teaching: lessons learned (reorder or forget), Pet School, plain words (web
@@ -48,7 +48,7 @@ export function Learned({ pet }: { pet: Pet }) {
     doArrange(index, move);
   };
   const p = mindParts(pet)[0].program;
-  // each lesson's score for today, from the day replayed (G1)
+  // each lesson's score for today, from the day replayed
   const fires = useMemo(() => firesToday(pet, mindForPet(pet), now()), [pet]);
   if (!pet.lessons.length) return <CuteState who={{ pet, expression: "shy" }} text={t("teach.none")} />;
   return (
@@ -89,7 +89,7 @@ export function Learned({ pet }: { pet: Pet }) {
                       : t("teach.firedNone")}
                 </span>
               </div>
-              {/* T16: the line under a lesson is always there, so the lesson's first decision, made by the pet's own beat
+              {/* the line under a lesson is always there, so the lesson's first decision, made by the pet's own beat
                   while the sheet is open, changes the line's words rather than pushing Pet School down by its height */}
               {fire?.last ? (
                 <LastTime pet={pet} frame={fire.last} />
@@ -129,7 +129,7 @@ export function Learned({ pet }: { pet: Pet }) {
 }
 
 /**
- * The last moment today a lesson decided, shown again (G1 item 4, row B4): when it was, everything the pet sensed
+ * The last moment today a lesson decided, shown again : when it was, everything the pet sensed
  * that beat, and what it chose, from the day's log replayed.
  */
 export function LastTime({ pet, frame }: { pet: Pet; frame: Frame }) {

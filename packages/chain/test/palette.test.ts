@@ -1,12 +1,12 @@
 /**
- * A17: no palette can make PetLook write broken CSS. PetLook writes a see-through colour as `fill-opacity:.PP` with
+ * no palette can make PetLook write broken CSS. PetLook writes a see-through colour as `fill-opacity:.PP` with
  * PP = round(alpha / 255 * 100), so alpha 254 rounds to 100 and writes `fill-opacity:.:0`; the installer refuses it,
  * and any colour that is not plain hex, before anything is sent.
  */
 import { describe, expect, it } from "vitest";
 import { buildLayers, installCalls, lookPalettes, paletteBytes } from "../src/look";
 
-describe("palettes as PetLook stores them (A17)", () => {
+describe("palettes as PetLook stores them", () => {
   it("refuses alpha 254, naming the role and the colour", () => {
     expect(() => paletteBytes({ O: "#0a0b0cfe" })).toThrow(/role O.*#0a0b0cfe.*254/);
   });

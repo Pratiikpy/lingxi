@@ -1,10 +1,10 @@
 name: Lighthouse on the live site
 
-# P3: the live site's pages measured from a clean Linux machine, the way a judge or a visitor's tool would see them:
+# The live site's pages measured from a clean Linux machine, the way a judge or a visitor's tool would see them:
 # Lighthouse 13.6 (mobile, simulated slow 4G and a 4x slower CPU), five runs a page; the median is the result, as
 # Lighthouse's own guidance on variability advises (a shared runner's CPU makes single runs swing by several times), and
 # the worst run is reported beside it. Run by hand after a release; it reads the public site only.
-# R14: privacy, terms and the 404 page are measured too, and a second pass loads each page under real throttling
+# Privacy, terms and the 404 page are measured too, and a second pass loads each page under real throttling
 # (DevTools: the network and the CPU slowed while the page loads, not simulated after), three runs a page.
 on:
   workflow_dispatch:

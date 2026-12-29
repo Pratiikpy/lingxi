@@ -1,5 +1,5 @@
 /**
- * A1 against a real node with the real limit: the claims index reads 3,000 blocks of X Layer mainnet from the red packet
+ * Against a real node with the real limit: the claims index reads 3,000 blocks of X Layer mainnet from the red packet
  * contract's deploy block through the official node, with no refusal. It needs the network, so it runs when asked:
  * LINGXI_MAINNET_READS=1 pnpm vitest run test/packets.mainnet.test.ts
  */

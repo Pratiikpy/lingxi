@@ -1,5 +1,5 @@
 /**
- * Journey 27, the village pet (plan 41 row V, BUILD-STATUS 399). On the desktop look, a whole week played on the fork
+ * Journey 27, the village pet. On the desktop look, a whole week played on the fork
  * by three players, each in a game of their own, the server's village clock moved from Monday to the close:
  *
  *   Monday     each player reaches the clearing, comes by (counted), feeds and pets Sprout once (a second time is
@@ -269,7 +269,7 @@ test("journey 27: a whole village week on the fork, from proposals to the close 
     { timeout: 120_000 },
   );
   await snap(a, J, "proof", true);
-  // a reader who scrolls on reaches every section below drawn, the contracts' source last (H12)
+  // a reader who scrolls on reaches every section below drawn, the contracts' source last
   await a.page.locator("#contracts").scrollIntoViewIfNeeded();
   await expect(a.page.locator("#contracts")).toContainText("Contracts and their source");
   await expect(a.page.locator("#contracts tbody tr").first()).toBeVisible();

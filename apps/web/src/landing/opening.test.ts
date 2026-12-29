@@ -1,6 +1,6 @@
 /**
- * A86: the opening sentence says what holds, wherever it is said. Every pet's mind is a circuit of NAND gates and
- * latches; only once its owner keeps it on X Layer is that circuit taped out there (A43). The old sentence (every
+ * the opening sentence says what holds, wherever it is said. Every pet's mind is a circuit of NAND gates and
+ * latches; only once its owner keeps it on X Layer is that circuit taped out there. The old sentence (every
  * pet's brain is a circuit on X Layer) is read for in every public text that carries the opening: the pages' meta
  * descriptions, the web manifest, the landing's first lines, the agent API's own description and the README banner's
  * source.
@@ -34,7 +34,7 @@ const OLD = [
   /大脑为真实电路的宠物，电路就在 X Layer 上/,
 ];
 
-describe("the opening sentence (A86)", () => {
+describe("the opening sentence", () => {
   for (const path of PUBLIC)
     it(`${path} does not say every pet's mind is a circuit on X Layer`, () => {
       const text = read(path);

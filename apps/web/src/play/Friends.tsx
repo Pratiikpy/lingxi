@@ -1,4 +1,4 @@
-/** The active pet's friends (PRD M7): closest first, with the level and how far to the next. */
+/** The active pet's friends: closest first, with the level and how far to the next. */
 
 import { useMemo } from "react";
 import { boundingBox, drawPet } from "@lingxi/art";
@@ -12,7 +12,7 @@ import { zhText } from "../i18n/spaced";
 const LINES = ["gentle", "bold", "curious"] as const;
 const lineOf = (l: string) => ((LINES as readonly string[]).includes(l) ? (l as (typeof LINES)[number]) : "gentle");
 
-/** A friend's pet as this device remembers it from a meeting: a memory, not the chain's word, so in its everyday colours (plan 47 A3). */
+/** A friend's pet as this device remembers it from a meeting: a memory, not the chain's word, so in its everyday colours. */
 function FriendFace({ line }: { line: string }) {
   const { canvas, crop } = useMemo(() => {
     const c = drawPet(lineOf(line), "child", { expression: "happy" });

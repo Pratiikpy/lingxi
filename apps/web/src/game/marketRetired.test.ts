@@ -1,5 +1,5 @@
 /**
- * A23: the game never shows or buys an OKB-market (V1) listing that a sale retired. The server's watch says which; the
+ * the game never shows or buys an OKB-market listing that a sale retired. The server's watch says which; the
  * game shows a V1 listing only when it can say, and otherwise only the player's own, so they can still cancel it.
  */
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ const listing = (market: 1 | 2, id: number, seller = SELLER): OutfitListing =>
   }) as OutfitListing;
 const answer = (body: unknown, ok = true) => (async () => ({ ok, json: async () => body })) as unknown as typeof fetch;
 
-describe("OKB-market listings a sale retired (A23)", () => {
+describe("OKB-market listings a sale retired", () => {
   it("are hidden; the others, and every BEM-market listing, are shown", () => {
     const all = [listing(1, 1), listing(1, 2), listing(2, 1)];
     expect(shownListings(all, new Set(["1"]), ME).map((l) => `${l.market}:${l.id}`)).toEqual(["1:2", "2:1"]);

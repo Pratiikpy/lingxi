@@ -1,5 +1,5 @@
 /**
- * The seasons a deployed SeasonPass still lacks, and what each season's edition holds (plan 47 A4): the logic
+ * The seasons a deployed SeasonPass still lacks, and what each season's edition holds: the logic
  * add-season-editions.ts runs before it writes anything to the chain or the record.
  */
 import { readFileSync } from "node:fs";

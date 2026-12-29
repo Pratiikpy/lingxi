@@ -1,5 +1,5 @@
 /**
- * Adoption papers (plan 4.8): the full record of a little one offered at the adoption centre, kept here so the
+ * Adoption papers: the full record of a little one offered at the adoption centre, kept here so the
  * buyer's game can fetch it. Only the pet's owner on X Layer can post them (a wallet signature over the papers'
  * hash), and only while that owner has the pet on offer, so nobody else can replace them. The buyer's game checks
  * the papers against the chain before paying; this server is a mailbox, never the judge.
@@ -34,15 +34,15 @@ interface Stored {
 
 const ID = /^[1-9]\d{0,18}$/;
 
-/** Papers kept, in all; past it the papers posted longest ago go (A83). About 330 of the largest. */
+/** Papers kept, in all; past it the papers posted longest ago go. About 330 of the largest. */
 export const MAX_PAPERS_CHARS = 200_000_000;
 const MAX_PAPERS = 50_000;
 const PET = /^([1-9]\d{0,18})\.json$/;
 
 /**
  * One file per pet in a folder beside `file` (its name without `.json`), so a post writes only its own papers rather
- * than every pet's (A83); a start reads only the files' sizes and times. Papers kept in the older single file are moved
- * into the folder once. Each file is written beside its place under a name of its own and renamed over it (A64, A98),
+ * than every pet's; a start reads only the files' sizes and times. Papers kept in the older single file are moved
+ * into the folder once. Each file is written beside its place under a name of its own and renamed over it,
  * and keeps its post's time as the file's time, so a full shelf lets go the papers posted longest ago, across restarts.
  */
 export function createPapersStore(
@@ -103,7 +103,7 @@ export function createPapersStore(
     }
   }
   return {
-    /** read off the request thread: a pet's papers run to 600 KB (A119) */
+    /** read off the request thread: a pet's papers run to 600 KB */
     get: async (petId: string): Promise<Stored | null> => {
       if (!kept.has(petId)) return null;
       if (!dir) return memory.get(petId) ?? null;
@@ -136,7 +136,7 @@ export function withPapers(
 ): Hono {
   app.get("/api/papers/:petId", async (c) => {
     c.header("access-control-allow-origin", "*");
-    // papers are public and change only when their owner signs again: a short shared cache spares repeat reads (A119)
+    // papers are public and change only when their owner signs again: a short shared cache spares repeat reads
     c.header("cache-control", "public, max-age=15");
     const id = c.req.param("petId");
     if (!ID.test(id)) return badPet(c);
@@ -149,7 +149,7 @@ export function withPapers(
 
   app.post("/api/papers/:petId", async (c) => {
     c.header("access-control-allow-origin", "*");
-    // each post costs two reads of X Layer: an address is held to 30 an hour before any is made (A52)
+    // each post costs two reads of X Layer: an address is held to 30 an hour before any is made
     if (!limiter.take(clientIp(c))) return c.json({ ok: false, reason: "busy" });
     const id = c.req.param("petId");
     if (!ID.test(id)) return badPet(c);
@@ -171,7 +171,7 @@ export function withPapers(
         signature: body.signature as Hex,
       });
     } catch {
-      // a signature that does not check is 401 badSignature, as on the relay and village routes (HB1-8)
+      // a signature that does not check is 401 badSignature, as on the relay and village routes
       return c.json({ ok: false, reason: "badSignature" }, 401);
     }
     let owner: Address;

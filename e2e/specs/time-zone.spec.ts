@@ -1,5 +1,5 @@
 /**
- * A pet lives by the time zone of the device it is on, as it is now (P1). Its zone was once fixed at hatch, so a pet
+ * A pet lives by the time zone of the device it is on, as it is now. Its zone was once fixed at hatch, so a pet
  * hatched in India kept India's mornings after its owner opened the game in New York. The same save, opened on a
  * device in another zone, must move the pet to that zone.
  */

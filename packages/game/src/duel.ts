@@ -1,5 +1,5 @@
 /**
- * Challenges by link (PRD F23). A challenge carries the challenger's pet as it
+ * Challenges by link. A challenge carries the challenger's pet as it
  * is: its card (lessons, instincts, family, memory), its body (line and stage),
  * its name and a short story, plus the seed the spar will use. The friend's own
  * pet answers with its own brain. The answer can travel back as a result link
@@ -20,19 +20,19 @@ import { CURRENT_SPAR, SPAR_V2, SPAR_V3, SPAR_V4, SPAR_V5, fight } from "./spar2
 const CHALLENGE = "lxc1.";
 const RESULT = "lxr1.";
 /**
- * The longest challenge code read: one carrying the largest card the game makes (A26). The card travels as a JSON string,
+ * The longest challenge code read: one carrying the largest card the game makes. The card travels as a JSON string,
  * where an escaped character takes two, and the code is base64, four characters for three; the rest of a challenge (its
  * name, story and id) stays under 2,000.
  */
 export const MAX_DUEL_CODE = Math.ceil(((2 * CARD_MAX + 2_000) * 4) / 3) + 16;
-/** The longest result code read: it carries two pets' cards, the challenger's and the reply's (A32). */
+/** The longest result code read: it carries two pets' cards, the challenger's and the reply's. */
 export const MAX_DUEL_RESULT_CODE = Math.ceil(((4 * CARD_MAX + 4_000) * 4) / 3) + 16;
 
 /** Whether a string is a challenge or a result code (what a short link stands for). */
 export const isDuelCode = (s: string): boolean => s.startsWith(CHALLENGE) || s.startsWith(RESULT);
 
 /**
- * A short link's id for a duel code (A32): the first 16 characters of the code's SHA-256 in base64url. The same code
+ * A short link's id for a duel code: the first 16 characters of the code's SHA-256 in base64url. The same code
  * always has the same id, and whoever fetches a code by its id can check it hashes back, so whoever keeps the codes
  * cannot swap one challenge for another.
  */
@@ -71,7 +71,7 @@ export interface Challenge {
 export interface DuelResult {
   challenge: Challenge;
   reply: DuelPet;
-  /** the fight version it was answered in; a result link from before G2 names none and was fought in LX-SPAR/1 */
+  /** the fight version it was answered in; a result link from an earlier version names none and was fought in LX-SPAR/1 */
   version?: SparVersion;
 }
 

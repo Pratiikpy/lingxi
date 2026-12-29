@@ -1,5 +1,5 @@
 /**
- * Taking a pet along on the handheld, and bringing it home (plan 4.14).
+ * Taking a pet along on the handheld, and bringing it home.
  *
  * Out: the pet's brain is the circuit on X Layer when the brain it runs now is taped out (read from the processor,
  * every REF target with it); otherwise the very circuit the game runs, a child's or an instinct's composed by REF
@@ -266,7 +266,7 @@ export type HomeResult =
 const ARRIVAL_MARGIN_MS = 50;
 
 /**
- * A6: the handheld's log may end in the minute the game's clock has not quite reached (each page asked the server
+ * the handheld's log may end in the minute the game's clock has not quite reached (each page asked the server
  * for the time on its own, moments apart). Waits for the game's clock to reach it, saying how long; a log further
  * ahead is not waited for and the replay refuses it. A clock that has not yet heard from the server asks again
  * before such a log is judged.

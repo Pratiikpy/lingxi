@@ -1,5 +1,5 @@
 /**
- * Plan 47 A3: one function chooses a pet's colours. A founder number draws its line's dawn palette, anything else the
+ * One function chooses a pet's colours. A founder number draws its line's dawn palette, anything else the
  * line's everyday one; and no screen reaches a line's colours any other way, so a pet can never be drawn without its
  * founder number being asked about.
  */
@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { CORAL, FOUNDER_OF, SKY, SUNNY } from "@lingxi/art";
 import { asLine, paletteOf } from "./palette";
 
-describe("paletteOf (plan 47 A3)", () => {
+describe("paletteOf", () => {
   it("draws a line's everyday colours for a pet with no founder number", () => {
     expect(paletteOf("gentle")).toBe(CORAL);
     expect(paletteOf("bold", 0)).toBe(SUNNY);

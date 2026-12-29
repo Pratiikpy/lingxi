@@ -1,6 +1,6 @@
 /**
  * The fight on the spar screen and what starts one: kept apart from the screen (play/Arena.tsx) so whatever starts a
- * fight at start-up (a duel link, a friend's card, Behemoth's card) does not load the whole spar screen with the game (P3).
+ * fight at start-up (a duel link, a friend's card, Behemoth's card) does not load the whole spar screen with the game.
  */
 import { create } from "zustand";
 import { STARTERS } from "@lingxi/brain";
@@ -56,7 +56,7 @@ export type FightState = {
   daily?: boolean;
   /** the adopted brain the pet fought with, if not its own */
   instinct?: string;
-  /** item bonuses spent on this spar (plan 4.5): coins paid even if it is lost */
+  /** item bonuses spent on this spar: coins paid even if it is lost */
   boostCoins?: number;
   boosted?: boolean;
 };
@@ -101,7 +101,7 @@ export function startFight(
   // the daily challenge is the same fight for everyone, so it is always fought with the pet's own mind
   const adopted = useAdopted.getState().byPet[String(pet.bornAt)];
   const me = !daily && adopted?.on ? fighterOf(adopted, pet.name, levelOf(stage)) : own;
-  // the daily challenge switches version on a set day; a partner fights with its brain for that version (B3b)
+  // the daily challenge switches version on a set day; a partner fights with its brain for that version
   const version = daily ? dailySparVersion(daily.day) : CURRENT_SPAR;
   const them = opponent ?? fighterOfPartner(partner, version);
   // practice spars roll a private seed; the daily challenge uses the day's block, with no cheering, so it is the same for everyone
@@ -110,7 +110,7 @@ export function startFight(
   // bonuses readied from the bag (a Wild Jewel, a tonic) are spent on the next practice spar; never on the shared daily
   const boost = daily ? { power: 0, hp: 0, lossCoins: 0 } : useWorld.getState().spendSparBuffs();
   const boosted = boost.power > 0 || boost.hp > 0;
-  // D14: from LX-SPAR/4 a bag bonus is applied at face value ("+15 health" is 15 health); earlier versions folded it into
+  // from LX-SPAR/4 a bag bonus is applied at face value ("+15 health" is 15 health); earlier versions folded it into
   // the skills, where it all but vanished
   const fighter: Fighter = !boosted
     ? me

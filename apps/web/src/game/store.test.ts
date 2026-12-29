@@ -146,7 +146,7 @@ describe("the game store: care", () => {
 
     useGame.getState().act({ kind: "play" });
     s = useGame.getState();
-    // a play is a game, a shift or a walk; there is no ball, so the toast names none (G8)
+    // a play is a game, a shift or a walk; there is no ball, so the toast names none
     expect(toastText(s, "en")).toBe("Kiri liked playing with you.");
     expect(toastText(s, "zh")).toBe("Kiri 喜欢和你一起玩。");
     expect(s.lastCare).toEqual({ kind: "play", at: expect.any(Number) });
@@ -616,7 +616,7 @@ const owned: OutsideInstinct = {
   parts: [{ processor: CPU, id: "9", nIn: 16, nOut: 8, hex: hex(netlistBytes(compileProgram(instinctProgram))) }],
 };
 
-describe("a living room while you watch (G1)", () => {
+describe("a living room while you watch", () => {
   it("each watched minute carries the event the pet's schedule brings, and the room is told when one comes", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
@@ -637,7 +637,7 @@ describe("a living room while you watch (G1)", () => {
   });
 });
 
-describe("the header's care marks (B6)", () => {
+describe("the header's care marks", () => {
   it("survive a reload the same day, and start fresh the next day", async () => {
     const first = await open();
     first.useGame.getState().hatch("gentle", "Kiri");
@@ -658,7 +658,7 @@ describe("the header's care marks (B6)", () => {
   });
 });
 
-describe("a new pet's first thought (B5)", () => {
+describe("a new pet's first thought", () => {
   it("a pet just hatched has a real decision to show, not a blank record, and nothing logged", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
@@ -669,7 +669,7 @@ describe("a new pet's first thought (B5)", () => {
   });
 });
 
-describe("the light-bulb moment (B4)", () => {
+describe("the light-bulb moment", () => {
   it("a lesson that answers a friend has a friend arrive in the next beats, logged, and the pet does what it was taught", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
@@ -720,7 +720,7 @@ describe("the game store: teaching and growing", () => {
     expect(savedRoster(storage)?.pets[0]?.lessons).toEqual([lesson]);
   });
 
-  it("a full pet can swap: it forgets its newest lesson and learns the new one, kept on the device (H5)", async () => {
+  it("a full pet can swap: it forgets its newest lesson and learns the new one, kept on the device", async () => {
     const { useGame, storage } = await open();
     useGame.getState().hatch("gentle", "Kiri");
     useGame.getState().learn(lesson);
@@ -741,7 +741,7 @@ describe("the game store: teaching and growing", () => {
     expect(useGame.getState().pet).toEqual(before);
   });
 
-  it("a baby holds two lessons (D7); a refused lesson says why and leaves the pet as it was", async () => {
+  it("a baby holds two lessons; a refused lesson says why and leaves the pet as it was", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
     useGame.getState().learn(lesson);
@@ -778,7 +778,7 @@ describe("the game store: teaching and growing", () => {
     expect(useGame.getState().pet?.lessons).toEqual([lesson]);
   });
 
-  it("an owned circuit too big to travel with the pet's card is not taught (A26)", async () => {
+  it("an owned circuit too big to travel with the pet's card is not taught", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
     const before = useGame.getState().pet!;
@@ -790,7 +790,7 @@ describe("the game store: teaching and growing", () => {
     expect(useGame.getState().pet).toEqual(before);
   });
 
-  it("an owned circuit that runs more gates each beat than an instinct may is not taught, and says how many (A38)", async () => {
+  it("an owned circuit that runs more gates each beat than an instinct may is not taught, and says how many", async () => {
     const { useGame } = await open();
     useGame.getState().hatch("gentle", "Kiri");
     const before = useGame.getState().pet!;
@@ -906,7 +906,7 @@ describe("the game store: care given on the handheld", () => {
   });
 });
 
-describe("the client counts by the shared tally rules (G11)", () => {
+describe("the client counts by the shared tally rules", () => {
   /** every count the world store is asked to add, as the shared rules write them */
   const capture = (useWorld: Awaited<ReturnType<typeof open>>["useWorld"]) => {
     const calls: TallyEntry[] = [];

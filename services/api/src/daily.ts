@@ -1,5 +1,5 @@
 /**
- * A34: the daily challenge's block. Every player's challenge for a UTC day is seeded by the first X Layer block at or
+ * the daily challenge's block. Every player's challenge for a UTC day is seeded by the first X Layer block at or
  * after that day's midnight. The browser used to search for it itself, straight from the public nodes, and a node's
  * rate-limit reply (which drops its CORS headers) showed as blocked requests in the player's console; every player
  * repeated the same search. The server now finds each day's block once from X Layer mainnet, keeps it (a block never

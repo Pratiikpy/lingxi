@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB7-5 (W10): Rabby switched to another account with the Pet page open, and the season pass card still said "Your
+ * Rabby switched to another account with the Pet page open, and the season pass card still said "Your
  * wallet holds this pass" for an account that holds none. The cards follow the wallet's `accountsChanged`.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,7 @@ vi.mock("./passes", async () => {
 
 afterEach(() => vi.clearAllMocks());
 
-describe("the cards follow the wallet's account (HB7-5)", () => {
+describe("the cards follow the wallet's account", () => {
   it("show the account the player switched to, and read what it holds", async () => {
     const listeners: Array<(a: unknown) => void> = [];
     (globalThis as { __wallet?: unknown }).__wallet = { on: (_: string, f: (a: unknown) => void) => listeners.push(f) };

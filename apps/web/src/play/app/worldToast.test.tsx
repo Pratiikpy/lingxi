@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB3-5 (frame test, Half B batch 3): a harvest in the Bag sheet said its message in the room, under the open sheet and
+ * (frame test): a harvest in the Bag sheet said its message in the room, under the open sheet and
  * its dim layer, so on a phone it was never seen and the plot just turned empty. Said while a sheet is open, the
  * world's message is drawn above the sheet; with no sheet open it stays in the room, above the thinking strip.
  */
@@ -31,7 +31,7 @@ async function shown() {
   return { room, root };
 }
 
-describe("the world's message while a sheet is open (HB3-5)", () => {
+describe("the world's message while a sheet is open", () => {
   it("is drawn above the open sheet, not in the room beneath it", async () => {
     useOpenSheets.setState({ count: 1 });
     const { room, root } = await shown();

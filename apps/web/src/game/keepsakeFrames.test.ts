@@ -1,5 +1,5 @@
 /**
- * Plan 47 A5: a keepsake's frame in a shared home. The game shares each frame with the keepsake it shows (a frame with
+ * A keepsake's frame in a shared home. The game shares each frame with the keepsake it shows (a frame with
  * none chosen stays at home); a friend's home arrives with each frame's keepsake as the server vouched for it, read
  * strictly; and the friend's portraits are drawn from the chain by token id (Keepsakes.portraitOf), never from what
  * the server or the friend sent.
@@ -67,7 +67,7 @@ beforeEach(() => {
   chain.reads = [];
 });
 
-describe("sharing a home's frames (plan 47 A5)", () => {
+describe("sharing a home's frames", () => {
   it("each frame goes with the keepsake it shows; a frame with none chosen stays at home; other pieces as they are", () => {
     const placed = [
       { id: "fern", x: 10, y: 90 },
@@ -95,7 +95,7 @@ describe("sharing a home's frames (plan 47 A5)", () => {
   });
 });
 
-describe("the keepsake each of the player's frames shows (plan 47 A5)", () => {
+describe("the keepsake each of the player's frames shows", () => {
   const ME = "0x00000000000000000000000000000000000000a1";
   const OTHER = "0x00000000000000000000000000000000000000b2";
 
@@ -117,7 +117,7 @@ describe("the keepsake each of the player's frames shows (plan 47 A5)", () => {
   });
 });
 
-describe("a friend's home as it arrives (plan 47 A5)", () => {
+describe("a friend's home as it arrives", () => {
   it("keeps well-formed pieces, and a keepsake only as a token id", () => {
     expect(
       sharedPieces([
@@ -150,7 +150,7 @@ describe("a friend's home as it arrives (plan 47 A5)", () => {
   });
 });
 
-describe("drawing a friend's portraits from the chain (plan 47 A5)", () => {
+describe("drawing a friend's portraits from the chain", () => {
   it("reads each keepsake's portrait from Keepsakes.portraitOf, by token id, once", async () => {
     chain.portraits["11"] = "<svg>eleven</svg>";
     showVisitedPortraits(["11", "11", "junk"]);

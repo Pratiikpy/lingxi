@@ -1,5 +1,5 @@
 /**
- * Pet-sitting packs (PRD C10, M2): the owner leaves the pet here for a friend to
+ * Pet-sitting packs: the owner leaves the pet here for a friend to
  * collect, and the friend leaves it here to come home. A pack is reached only by
  * its random code; sending the pet home also needs the return key from the
  * owner's link, of which only a hash is kept. The server never judges the pet:
@@ -10,7 +10,7 @@
  * atomically off the event loop, all packs together stay within a byte budget, and one address may have only a
  * few waiting at once. A store from before this layout (one JSON file) is moved into it on first start.
  *
- * P10: the shelf holds at most MAX_PACKS packs, and the places one network may take shrink as it fills, as a move's do.
+ * the shelf holds at most MAX_PACKS packs, and the places one network may take shrink as it fills, as a move's do.
  * Each pack's facts (its key's hash, its dates, its owner's codes, its sizes) are a small file of their own beside it,
  * written when it is left or sent home, so no leave rewrites an index of every pack; and what the caps read is kept
  * as counts, so no leave walks the shelf.
@@ -32,11 +32,11 @@ const SIT_CODE = /^[a-f0-9]{24}$/;
 const KEY = /^[a-f0-9]{32}$/;
 /** all packs and their homecomings together */
 export const MAX_SITTING_BYTES = 256 * 1024 * 1024;
-/** packs one address may have waiting at once; an IPv6 /48 may have four addresses' worth (A118) */
+/** packs one address may have waiting at once; an IPv6 /48 may have four addresses' worth */
 export const MAX_PACKS_PER_OWNER = 8;
-/** the shelf's bytes one address, or one IPv6 /48 however many /64s it uses, may hold (A118) */
+/** the shelf's bytes one address, or one IPv6 /48 however many /64s it uses, may hold */
 export const MAX_SITTING_BYTES_PER_NETWORK = MAX_SITTING_BYTES / 16;
-/** packs the shelf holds at once, from everyone (P10): the bytes alone would let tiny packs number in the millions */
+/** packs the shelf holds at once, from everyone: the bytes alone would let tiny packs number in the millions */
 export const MAX_PACKS = 20_000;
 /** how often packs a week past their end are let go */
 const SWEEP_EVERY_MS = 60_000;
@@ -45,7 +45,7 @@ interface Entry {
   keyHash: string;
   until: number;
   created: number;
-  /** the code of the address that left it (never the address, P6a) */
+  /** the code of the address that left it (never the address) */
   owner: string;
   /** the code of that address's IPv6 /48, when it has one */
   net?: string;
@@ -77,9 +77,9 @@ interface Blobs {
 
 function folderBlobs(dir: string): Blobs {
   mkdirSync(dir, { recursive: true });
-  // a write a crash cut short leaves only its temporary file, which nothing reads: cleared on open (A98)
+  // a write a crash cut short leaves only its temporary file, which nothing reads: cleared on open
   for (const f of readdirSync(dir)) if (f.endsWith(".tmp")) rmSync(join(dir, f), { force: true });
-  // writes of one name go one after another: two renames onto one file at once fail on Windows (EPERM) (A98)
+  // writes of one name go one after another: two renames onto one file at once fail on Windows (EPERM)
   const writing = new Map<string, Promise<void>>();
   return {
     write(name, text) {
@@ -88,7 +88,7 @@ function folderBlobs(dir: string): Blobs {
         // each write its own temporary file, removed if the write fails
         const tmp = `${p}.${randomBytes(6).toString("hex")}.tmp`;
         try {
-          // flushed to disk before it takes its place, so a crash leaves the old file or the new, never half (A139)
+          // flushed to disk before it takes its place, so a crash leaves the old file or the new, never half
           const fh = await open(tmp, "w");
           try {
             await fh.writeFile(text);
@@ -149,7 +149,7 @@ export function createSittingStore(
   const maxPacks = limits.maxPacks ?? MAX_PACKS;
   const index = new Map<string, Entry>();
   let bytes = 0;
-  /** what the caps read, kept as packs come and go so a leave never walks the shelf (P10) */
+  /** what the caps read, kept as packs come and go so a leave never walks the shelf */
   const owned = new Map<string, number>();
   const places = new Map<string, number>();
   const netBytes = new Map<string, number>();
@@ -179,16 +179,16 @@ export function createSittingStore(
     index.delete(code);
     count(had, -1);
   };
-  /** a pack's facts in a small file of its own beside it (P10); with no folder (tests), the index alone holds them */
+  /** a pack's facts in a small file of its own beside it; with no folder (tests), the index alone holds them */
   const keepFacts = (code: string, e: Entry) =>
     folder ? blobs.write(`${code}.meta`, JSON.stringify(e)) : Promise.resolve();
-  /** an owner kept as an address, before addresses were coded, is coded now (P6a) */
+  /** an owner kept as an address, before addresses were coded, is coded now */
   const coded = (e: Entry): Entry => {
     if (CODE.test(e.owner)) return e;
     const c = recoded(e.owner);
     return { ...e, owner: c.by, ...(c.net !== undefined ? { net: c.net } : {}) };
   };
-  // A37: a store moved in from an older layout is ready once every file it needs is written; every call waits for that,
+  // a store moved in from an older layout is ready once every file it needs is written; every call waits for that,
   // so a pack asked for in the first moments after a start is never missed
   const moves: Promise<void>[] = [];
   let ready: Promise<void> = Promise.resolve();
@@ -208,8 +208,8 @@ export function createSittingStore(
         process.stderr.write(`sitting pack ${code} not read: ${(err as Error).message}\n`);
       }
     }
-    // the layout before P10: one index of every pack, rewritten on every leave; each pack gets its own facts from it,
-    // then the index goes. One that cannot be read is kept aside, never written over (A139)
+    // the earlier layout: one index of every pack, rewritten on every leave; each pack gets its own facts from it,
+    // then the index goes. One that cannot be read is kept aside, never written over
     const indexFile = join(folder, "index.json");
     if (hasStore(indexFile)) {
       const got = loadJson(indexFile);
@@ -284,7 +284,7 @@ export function createSittingStore(
     unput(code);
     await Promise.all([blobs.remove(`${code}.pack`), blobs.remove(`${code}.back`), blobs.remove(`${code}.meta`)]);
   };
-  // packs a week past their end are let go at most once a minute, so a leave does not walk the shelf each time (P10)
+  // packs a week past their end are let go at most once a minute, so a leave does not walk the shelf each time
   let swept = Number.NEGATIVE_INFINITY;
   const sweep = async () => {
     const t = now();
@@ -310,8 +310,8 @@ export function createSittingStore(
       }
       const t = now();
       // every pack this address still has on the shelf counts, past its end date too: each is kept a week after it
-      // ends, and a short end date must not slip past the cap (A50)
-      // an IPv6 /48 holds four addresses' worth of packs, and no sender more than its share of the bytes (A118)
+      // ends, and a short end date must not slip past the cap
+      // an IPv6 /48 holds four addresses' worth of packs, and no sender more than its share of the bytes
       const owner = codeOf(address);
       const network = networkOf(owner);
       const theirPlaces = places.get(network) ?? 0;
@@ -329,7 +329,7 @@ export function createSittingStore(
         return { ok: false, reason: "tooMany" };
       const theirs = netBytes.get(network) ?? 0;
       if (bytes + pack.length > limits.maxBytes) return { ok: false, reason: "full" };
-      // and that share shrinks as the shelf fills, so a few networks cannot fill it (A141)
+      // and that share shrinks as the shelf fills, so a few networks cannot fill it
       if (
         theirs + pack.length >
         shareOf(
@@ -341,7 +341,7 @@ export function createSittingStore(
       )
         return { ok: false, reason: "tooMany" };
       // the place and the bytes are taken before the write, so requests in flight together cannot all pass the caps
-      // above (A76); a write that fails gives them back
+      // above; a write that fails gives them back
       const code = randomBytes(12).toString("hex");
       const entry: Entry = {
         keyHash,
@@ -390,7 +390,7 @@ export function createSittingStore(
         return false;
       }
       if (bytes - (e.backSize ?? 0) + pet.length > limits.maxBytes) return false;
-      // a homecoming counts against the pack owner's network share, as its pack did (A146)
+      // a homecoming counts against the pack owner's network share, as its pack did
       const theirs = netBytes.get(networkOf(ownerOf(e))) ?? 0;
       const grows = pet.length - (e.backSize ?? 0);
       if (
@@ -405,7 +405,7 @@ export function createSittingStore(
       )
         return false;
       // taken before the write, as for a pack left, and the entry's size with it, so a second sending home at once
-      // counts from this one (A76)
+      // counts from this one
       const next: Entry = { ...e, backSize: pet.length, backAt: now() };
       put(code, next);
       try {

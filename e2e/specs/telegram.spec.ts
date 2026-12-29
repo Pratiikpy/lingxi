@@ -1,5 +1,5 @@
 /**
- * P9 / R1: the game as a Telegram Mini App. A real Telegram client needs an account and the bot (Prateek's); what the
+ * the game as a Telegram Mini App. A real Telegram client needs an account and the bot's owner; what the
  * game itself does with Telegram is checked here. Telegram's own script is kept from loading and a stand-in WebApp
  * object, with a launch's initData, records every call. The game must: fill the screen, say it is ready and turn off
  * swipe-to-close; take Telegram's theme and language; show Telegram's back button while a sheet is open, its press
@@ -9,7 +9,7 @@ import { expect, hatch, sheet, test } from "../fixtures";
 
 type Calls = Array<[string, ...unknown[]]>;
 
-test("inside Telegram the game takes its theme and language, its back button and its haptics (zh, dark, phone) (P9, R1)", async ({
+test("inside Telegram the game takes its theme and language, its back button and its haptics (zh, dark, phone)", async ({
   player,
 }) => {
   test.setTimeout(180_000);

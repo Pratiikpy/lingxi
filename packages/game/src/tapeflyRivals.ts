@@ -1,5 +1,5 @@
 /**
- * Sparring TapeFly-format brains (PRD A1b). A Lingxi pet can face any brain
+ * Sparring TapeFly-format brains. A Lingxi pet can face any brain
  * written for TapeFly's brawl: one of TapeFly's own ladder rivals, a chip list,
  * or a `p1.` program code pasted from a TapeFly link. The brain is compiled to
  * NAND exactly as TapeFly compiles it and runs as that circuit, reading the

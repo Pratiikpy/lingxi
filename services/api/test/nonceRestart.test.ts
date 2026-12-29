@@ -1,5 +1,5 @@
 /**
- * O06 (plan 47 B4.6): the nonce book lives in memory, so after a restart it is empty and a signature used just before
+ * the nonce book lives in memory, so after a restart it is empty and a signature used just before
  * the restart could be used again inside its five-minute window. The book now begins at the server's start, and a
  * request signed before it is refused as expired: across a restart no signature is ever used twice.
  */
@@ -12,7 +12,7 @@ const owner = privateKeyToAccount(generatePrivateKey());
 const NOW = Date.UTC(2026, 11, 5, 12);
 const body = "0x" + "ab".repeat(64);
 
-describe("a signature across a restart (O06)", () => {
+describe("a signature across a restart", () => {
   it("is used once, and cannot be used again after the server restarts", async () => {
     const isKeeper = async () => true;
     const req = await signRelay(owner, "brain", "7", body, NOW);

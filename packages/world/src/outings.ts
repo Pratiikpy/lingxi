@@ -1,5 +1,5 @@
 /**
- * Going out (PRD W4, W5). A walk lasts 20 minutes on a phone: real steps,
+ * Going out. A walk lasts 20 minutes on a phone: real steps,
  * counted from the device's motion sensor where it has one (minutes where it
  * does not), turn up things from the paths the pet knows. A trip sends the pet
  * away for a few hours to a far place; it comes back with things found nowhere
@@ -131,7 +131,7 @@ export function endWalk(
   const capped = walksToday(w, now) >= WALKS_WITH_FINDS + mods.walksWithFinds;
   const counts = minutes >= WALK_COUNTS_AFTER_MINUTES || walk.finds.length > 0;
   const { walk: _done, ...rest } = settled.world;
-  // a walk with finds makes the place it set out from a little more familiar (plan 4.5); the secret shows on the next look there
+  // a walk with finds makes the place it set out from a little more familiar; the secret shows on the next look there
   const size = ROOMS[w.room]?.drops.length ? (ROOMS[w.room]?.familiarSize ?? 0) : 0;
   const familiar =
     size && walk.finds.length

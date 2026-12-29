@@ -1,10 +1,10 @@
 /**
- * Trust and friendship (plan 4.3). Every resident and every Builders' Lane pet is a friend whose trust rises with
+ * Trust and friendship. Every resident and every Builders' Lane pet is a friend whose trust rises with
  * their quests and with gifts, never falls, and opens something at each of six levels.
  *
- * The steps copy the source's relationship graph (note A §4): a step may need any one of some earlier steps (its
+ * The steps form a graph: a step may need any one of some earlier steps (its
  * whitelist) and none of others (its blacklist), so a pair of steps that blacklist each other is a branch, and a
- * later step that whitelists both is reached by either road. Unlike the source, where nothing read the graph, every
+ * later step that whitelists both is reached by either road. Every
  * step here opens something real: a topic, a shelf, a recipe, a visit, a keepsake.
  */
 

@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { type Look, type Opened, type PlayerOptions, test as base } from "../fixtures";
 import type { Run } from "../harness/run";
-import type { Plan47 } from "../helpers/plan47";
+import type { SaleFork } from "../helpers/saleFork";
 
 export const LOOKS: readonly Look[] = (["phone", "desktop"] as const).flatMap((size) =>
   (["light", "dark"] as const).flatMap((scheme) => (["en", "zh"] as const).map((lang) => ({ size, scheme, lang }))),
@@ -27,7 +27,7 @@ export async function snap(p: Opened, journey: string, step: string, full = fals
   counters.set(`${journey}:${lookName(p.look)}`, n);
   const path = join(dir, `${lookName(p.look)}-${String(n).padStart(2, "0")}-${step}.png`);
   // a whole-page picture is taken with the window where it is, so a section laid out only as it nears the view
-  // (content-visibility: auto) would be pictured blank though a reader scrolling to it sees it (H12): for the picture
+  // (content-visibility: auto) would be pictured blank though a reader scrolling to it sees it: for the picture
   // alone every section is laid out, and the page is put back as it was
   const lay = full ? await p.page.addStyleTag({ content: "*{content-visibility:visible !important}" }) : null;
   await p.page.screenshot({ path, fullPage: full });
@@ -65,9 +65,9 @@ export interface Journey {
   player: (o?: PlayerOptions) => Promise<Opened>;
 }
 
-/** What a journey's test is handed: a Journey, and plan 47's fork (fixtures.ts), started only for a journey that asks. */
+/** What a journey's test is handed: a Journey, and the sale's fork (fixtures.ts), started only for a journey that asks. */
 export interface JourneyArgs extends Journey {
-  plan47: Plan47;
+  saleFork: SaleFork;
 }
 
 /** One test per look, named by it, for a journey played the same way in each. */

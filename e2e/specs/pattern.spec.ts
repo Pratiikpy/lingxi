@@ -1,5 +1,5 @@
 /**
- * "Follow the Pattern" shows every light clearly on any device (A9). Every 180 ms timer in the page is held back
+ * "Follow the Pattern" shows every light clearly on any device. Every 180 ms timer in the page is held back
  * 300 ms, as on a slow phone, so the light of the player's last press would outlast the start of the next showing.
  * Each round's lights are timed as they come and go: each stays on its full half step, starts only after a dark pause,
  * and the player's last press never runs into the first light.

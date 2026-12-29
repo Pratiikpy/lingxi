@@ -1,5 +1,5 @@
 /**
- * The handheld on the Pet sheet (plan 4.14): pack snacks and take the pet along, its card while it is out, and the
+ * The handheld on the Pet sheet: pack snacks and take the pet along, its card while it is out, and the
  * return, which the game accepts only after replaying the whole trip itself.
  */
 
@@ -356,7 +356,7 @@ export function HandheldReturn() {
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const [result, setResult] = useState<HomeResult | null>(null);
-  // a pet whose log ends a moment ahead of the game's clock is on its way (A6)
+  // a pet whose log ends a moment ahead of the game's clock is on its way
   const [arriving, setArriving] = useState(false);
   useEffect(() => {
     const show = (r: HomeResult) => {

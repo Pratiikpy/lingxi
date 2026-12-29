@@ -1,6 +1,6 @@
 /**
  * The Pet tab's parts in every look: the visual pass for the screens whose paid and on-chain flows are played once in
- * full on the fork by their own specs (journeys 8b, 10b, 11, 20, 21, 23; see FINDINGS.md for the spec behind each):
+ * full on the fork by their own specs (journeys 8b, 10b, 11, 20, 21, 23; the files in e2e/specs):
  * Style (wardrobe, studio, fashion market), Shops (item shop, extras), Friends (friends, invite, pet-sitting, gifts,
  * red packets, adoption), Neighbours (neighbours, album), Badges, On X Layer (home, holders, note), Your game (save
  * file, Telegram, reminders, handheld). Each part is reached by its jump link, as a player would, kept whole, and

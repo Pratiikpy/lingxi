@@ -1,5 +1,5 @@
 /**
- * A34: where today's challenge block comes from. With the live server, from it, same origin, and checked on mainnet
+ * where today's challenge block comes from. With the live server, from it, same origin, and checked on mainnet
  * with two reads through the server's door; without a server (the on-chain copy), from the public nodes as before.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ const chainBlock = async (n: number) => ({
 });
 const searched: DailyBlock = { day: DAY, block: 999_999, hash: `0x${"cd".repeat(32)}` };
 
-describe("today's challenge block (A34)", () => {
+describe("today's challenge block", () => {
   it("comes from the server, checked through its door, and no public node is searched", async () => {
     const search = vi.fn(async () => searched);
     const check = vi.fn(chainBlock);

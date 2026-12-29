@@ -22,9 +22,9 @@ import { deferredPanel } from "./Lazy";
 import { useOnline } from "./useOnline";
 import { zhText } from "../i18n/spaced";
 
-// founder eggs (plan 47 A3): their code arrives only for a deployment that has them
+// founder eggs: their code arrives only for a deployment that has them
 const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
-// HB3-1: where there are founder eggs the X Layer card shows these on every Pet sheet, so their code is fetched in the
+// where there are founder eggs the X Layer card shows these on every Pet sheet, so their code is fetched in the
 // warm-up (the card waited 1.5 s for them, then its Keep button jumped 48 px)
 const FounderKeep = deferredPanel(() => import("./founders/FounderUse").then((x) => x.FounderKeep), {
   warm: foundersHere(),
@@ -80,7 +80,7 @@ const ERR: Record<string, Key> = {
 
 /**
  * The words for a failed write: its own when it has them; a turn-down in the wallet as nothing signed, as every paid
- * screen says it (HB7-3); else that it did not go through.
+ * screen says it; else that it did not go through.
  */
 export const panelError = (error: string): Key =>
   ERR[error] ?? (REJECTED.test(error) ? "chain.rejected" : "chain.failed");
@@ -109,10 +109,10 @@ export function ChainPanel({ pet }: { pet: Pet }) {
     checkFree,
     keepFree,
   } = useChain();
-  // keeping for free opens once the player has really played: the first lesson taught (H4); read at each render, which
+  // keeping for free opens once the player has really played: the first lesson taught; read at each render, which
   // the world store triggers when a quest is handed in
   useWorld((s) => s.world);
-  // B9: the first-lesson quest by what it asks for (it was read as q09, the shop quest)
+  // the first-lesson quest by what it asks for (it was read as q09, the shop quest)
   const firstLessonDone = allStatuses()[FIRST_LESSON_QUEST] === "done";
   useEffect(() => {
     if (freeOn === null) void checkFree();
@@ -150,10 +150,10 @@ export function ChainPanel({ pet }: { pet: Pet }) {
   const mindBehind =
     record &&
     (record.brainKey ?? mindKey([])) !== mindKey(pet.lessons, pet.instincts, pet.outside, ruleSkillIds(pet.growth));
-  // kept, but the move onto its own instinct circuit did not finish (A20): it has not learned anything, so say what is left
+  // kept, but the move onto its own instinct circuit did not finish: it has not learned anything, so say what is left
   const instinctsBehind =
     mindBehind && !!pet.instincts && pet.lessons.length === 0 && (record.brainKey ?? mindKey([])) === mindKey([]);
-  // a founder egg's refusal is said by the founder part of this panel, in its own words (plan 47 A3)
+  // a founder egg's refusal is said by the founder part of this panel, in its own words
   const err = error && !error.startsWith("founder.") ? t(panelError(error)) : null;
   // a friend's pet: the sitter may save its day (PetRegistry lets the named sitter), and nothing else here
   if (pet.sitting || pet.away)
@@ -401,7 +401,7 @@ export function ChainPanel({ pet }: { pet: Pet }) {
 
 const DIARY_BASE = API_BASE;
 
-/** Z1: put the diary on the pet's public page. The server keeps it only if it matches the log hash saved on chain. */
+/** put the diary on the pet's public page. The server keeps it only if it matches the log hash saved on chain. */
 function PublishDiary({ pet, petId, log }: { pet: Pet; petId: string; log: string | null }) {
   const lang = useLang((s) => s.lang) as "en" | "zh";
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);

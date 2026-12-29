@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * N8: on a pet's first day the Bag tab is still locked, yet Feed opens the bag to pick a food. The sheet says what it
+ * on a pet's first day the Bag tab is still locked, yet Feed opens the bag to pick a food. The sheet says what it
  * is doing ("Feed Kiri") rather than calling itself the Bag the tab bar says is not open yet; once the bag opens, it is
  * the Bag again.
  */
@@ -12,7 +12,7 @@ import { leave, visit } from "../game/testGame";
 vi.mock("./Sprite", () => ({ Sprite: () => null }));
 afterEach(() => leave());
 
-describe("the sheet Feed opens is named for feeding while the bag is locked (N8)", () => {
+describe("the sheet Feed opens is named for feeding while the bag is locked", () => {
   it("says Feed Kiri while the bag is locked, and Bag once it is open", async () => {
     await visit({ at: Date.UTC(2026, 10, 21, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

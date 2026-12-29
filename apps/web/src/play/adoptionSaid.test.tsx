@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB6-6 (journey 38 on the fork, Rabby, desktop): pressing Adopt with too little BEM, or turning the purchase down in the
+ * (journey 38 on the fork, Rabby, desktop): pressing Adopt with too little BEM, or turning the purchase down in the
  * wallet, wrote the game's answer under the centre's grid, below the card and out of sight in the sheet: the press
  * seemed to do nothing. Each answer is now brought into view.
  */
@@ -49,7 +49,7 @@ vi.mock("../game/adoption", () => ({
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("the adoption centre's answer is seen where it was asked (HB6-6)", () => {
+describe("the adoption centre's answer is seen where it was asked", () => {
   it("brings the answer to an Adopt press into view", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { useLang } = await import("../i18n");

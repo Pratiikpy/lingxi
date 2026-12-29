@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R58: a first visit's handover to the full game keeps the keyboard's place. The hatch screen is drawn on its own first
+ * a first visit's handover to the full game keeps the keyboard's place. The hatch screen is drawn on its own first
  * and drawn again by the full game once it has loaded (FirstVisit.tsx); the swap replaced every control, so the focus
  * fell to the page and a key pressed then did nothing (CI's keyboard spec, 7888ba4: Space on an instinct switch lost).
  * The place is now kept across the swap, and no swap is made while a key is held down.
@@ -46,8 +46,8 @@ async function setUp() {
   return { Hatch, keepFocus, mount };
 }
 
-describe("the keyboard's place across the handover (R58)", () => {
-  it("the focus is back on the same switch in the same task the new screen is drawn in, before any key can land (R77)", async () => {
+describe("the keyboard's place across the handover", () => {
+  it("the focus is back on the same switch in the same task the new screen is drawn in, before any key can land", async () => {
     const { Hatch, keepFocus, mount } = await setUp();
     const first = await mount();
     first.host.querySelectorAll<HTMLButtonElement>(".instinct")[0]!.focus();
@@ -114,7 +114,7 @@ describe("the keyboard's place across the handover (R58)", () => {
   });
 });
 
-describe("the handover waits while a key is held (R58)", () => {
+describe("the handover waits while a key is held", () => {
   it("hands over only once the key is up, and keeps the place it hands over from", async () => {
     await setUp();
     const { FirstVisit } = await import("./FirstVisit");
@@ -143,7 +143,7 @@ describe("the handover waits while a key is held (R58)", () => {
   });
 });
 
-describe("a press the handover splits still lands, once (R99)", () => {
+describe("a press the handover splits still lands, once", () => {
   // CI's keyboard spec again (52bd4a7): Space on an instinct switch did nothing. A button acts on Space when the key comes
   // up, on the element that got it down; the swap can land between the two, whenever React commits it, so the down went
   // to the old screen's switch and the up to the new one's, and neither acted. The same for a finger or a mouse.
@@ -231,7 +231,7 @@ describe("a press the handover splits still lands, once (R99)", () => {
 });
 
 describe("a touch is the browser's to finish, and the watching ends with the handover (R103)", () => {
-  // the review of R85 to R102: on a phone the browser clicks the control under the finger when a tap ends, wherever it
+  // on a phone the browser clicks the control under the finger when a tap ends, wherever it
   // began, so the watcher's own click made a split tap act twice (3 of 3 slowed first visits flipped a switch back)
   const touch = (type: "pointerdown" | "pointerup", el: Element) =>
     el.dispatchEvent(new PointerEvent(type, { button: 0, pointerType: "touch", bubbles: true }));

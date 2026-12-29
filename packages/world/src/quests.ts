@@ -22,7 +22,7 @@ export interface Quest {
   reward: { coins: number; items?: Array<{ item: number; n: number }> };
   after?: string;
   /**
-   * The story quest that asks for the very same deed (B6). Such a milestone pays nothing of its own: it is done when
+   * The story quest that asks for the very same deed. Such a milestone pays nothing of its own: it is done when
    * that story quest is handed in, so one act is paid for once.
    */
   story?: string;
@@ -178,7 +178,7 @@ export type QuestState = "locked" | "active" | "ready" | "claimed";
 export function questState(q: Quest, v: QuestView, claimed: readonly string[]): QuestState {
   if (milestoneDone(q.id, v.world, claimed)) return "claimed";
   if (q.after && !milestoneDone(q.after, v.world, claimed)) return "locked";
-  // a milestone the story pays for is never claimed here (B6)
+  // a milestone the story pays for is never claimed here
   if (q.story) return "active";
   return q.progress(v) >= q.need ? "ready" : "active";
 }
@@ -190,6 +190,6 @@ function milestoneDone(id: string, w: WorldState, claimed: readonly string[]): b
   return !!story && w.quests?.done[story] !== undefined;
 }
 
-/** Whether a milestone already paid for this story quest's deed (a save from before B6 that claimed it first). */
+/** Whether a milestone already paid for this story quest's deed (a save from an earlier version that claimed it first). */
 export const paidByMilestone = (storyId: string, w: WorldState): boolean =>
   QUESTS.some((q) => q.story === storyId && w.claimed.includes(q.id));

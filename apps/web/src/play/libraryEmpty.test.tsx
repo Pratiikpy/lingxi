@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R75: the lesson library with nothing on its shelf. It showed the resident cat asleep in a dashed pink box, the same
+ * the lesson library with nothing on its shelf. It showed the resident cat asleep in a dashed pink box, the same
  * box as the notice under it that teaching in words is resting, and told the player to teach in their own words, which
  * is often exactly what is resting. It is now a designed empty shelf: a title, what the shelf is for and how a lesson
  * gets onto it (built here or said in words, shared when taught), and a way to start, which opens the rule builder.
@@ -41,7 +41,7 @@ async function teach(lang: "en" | "zh") {
   return { host, available: libraryAvailable(), unmount: () => act(() => root.unmount()) };
 }
 
-describe("the lesson library's empty shelf (R75)", () => {
+describe("the lesson library's empty shelf", () => {
   it("is a designed empty state with a title, how a lesson gets there, and a way to start", async () => {
     const { host, available, unmount } = await teach("en");
     expect(available, "this test page has a server to ask").toBe(true);

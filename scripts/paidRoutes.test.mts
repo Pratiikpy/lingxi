@@ -1,10 +1,10 @@
-/** R75: the screen inventory blocks the paid routes itself (the review had to run a copy that did). */
+/** the screen inventory blocks the paid routes itself (the review had to run a copy that did). */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isPaid } from "./paidRoutes.mts";
 
-describe("the paid routes (R75)", () => {
+describe("the paid routes", () => {
   it("names every route that spends, and none that only reads", () => {
     for (const u of [
       "https://lingxi.knole.me/api/voice",

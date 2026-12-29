@@ -1,5 +1,5 @@
 /**
- * What every part of the world store shares (P7: out of world.ts): the world saved on this device, the room a
+ * What every part of the world store shares (out of world.ts): the world saved on this device, the room a
  * happening is in, the ids of the notices, and the pet's energy and Explore skills that the world's numbers follow.
  */
 import { happeningAt } from "@lingxi/world";
@@ -20,7 +20,7 @@ export function load(): WorldState {
       const w = JSON.parse(raw) as WorldState;
       if (w.version === 1) {
         const clean = cleanWorld(w);
-        // a save from before tools (plan 4.5) that already took the pebbles gets the screwdriver that quest now gives, once
+        // a save from before tools that already took the pebbles gets the screwdriver that quest now gives, once
         const screwdriver =
           clean.claimed.includes("q07") && !(clean.flags ?? []).includes("tools-given") && !(clean.bag[23102] ?? 0)
             ? withFlag(giveItem(clean, 23102, 1), "tools-given")
@@ -53,7 +53,7 @@ export function save(w: WorldState): void {
   }
 }
 
-/** D24: the room today's lucky happening is in (or -1 on another kind of day). */
+/** the room today's lucky happening is in (or -1 on another kind of day). */
 export const happeningRoom = (w: import("@lingxi/world").WorldState): number => {
   const h = happeningAt(w, now());
   return h.kind === "lucky" ? h.room : -1;
@@ -66,7 +66,7 @@ export const petEnergy = () => {
   const p = useGame.getState().pet;
   return p ? Math.floor(p.meters.energy / 60) : 0;
 };
-/** The world's numbers for the pet on screen: its Explore skills change them (plan 4.4). */
+/** The world's numbers for the pet on screen: its Explore skills change them. */
 export const petMods = () => exploreMods(useGame.getState().pet?.growth);
 
 export function tirePet(energy: number): void {

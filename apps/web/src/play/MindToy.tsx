@@ -1,5 +1,5 @@
 /**
- * Row T (BUILD-STATUS 398): the circuit toy in the game's Mind tab, for this pet's own brain. Open at the top for a
+ * Row T: the circuit toy in the game's Mind tab, for this pet's own brain. Open at the top for a
  * pet's first three days, so the first thing a new player meets there is a brain they can try; folded after that, above
  * the finer Sandbox.
  */

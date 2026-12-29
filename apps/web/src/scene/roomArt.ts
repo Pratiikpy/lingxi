@@ -1,5 +1,5 @@
 /**
- * The room's art that is loaded or drawn once (P7: out of RoomScene): the quest mark over a resident's head, and the
+ * The room's art that is loaded or drawn once (out of RoomScene): the quest mark over a resident's head, and the
  * background textures, still or animated, cached by address.
  */
 import { Assets, type Graphics, Sprite, type Texture } from "pixi.js";
@@ -37,7 +37,7 @@ const MARKS: Record<"!" | "✓" | "★", { rows: string[]; fill: string }> = {
     ],
     fill: "#7FD48A",
   },
-  // a friendship step is waiting (plan 4.3)
+  // a friendship step is waiting
   "★": {
     rows: [
       ".OOOOOOO.",

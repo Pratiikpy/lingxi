@@ -1,4 +1,4 @@
-// A stand-in for Sourcify's server in the browser suite (A71). It gives Sourcify's own answers, recorded from Sourcify
+// A stand-in for Sourcify's server in the browser suite. It gives Sourcify's own answers, recorded from Sourcify
 // for the mainnet deployment's addresses (record-sourcify.mts, sourcify-recorded.json), and 404 for anything else, as
 // Sourcify does for contracts deployed only on the fork. The suite's server asks it, so no spec depends on Sourcify
 // being up; how the server words each kind of Sourcify answer is held by its unit tests.

@@ -2,7 +2,7 @@
  * Journey 18, home, in every look. Decorate: the bar opens beside the room, a piece is bought and placed on the floor,
  * the coins go down by its price, Done closes the bar, and the piece is still there after a reload. Then the room's
  * familiarity chip: "Look around" raises what the pet knows of the room, the chip counts it, and tapping the chip says
- * what it means (the P4 fix, in the notice lane, not covered).
+ * what it means (the fix in the notice lane, not covered).
  */
 import { type Page } from "@playwright/test";
 import { dismiss, expect, hatch } from "../fixtures";

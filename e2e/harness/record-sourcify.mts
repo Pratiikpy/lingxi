@@ -1,5 +1,5 @@
 /**
- * Records Sourcify's real answers for the mainnet deployment's addresses (A71), for the browser suite's stand-in:
+ * Records Sourcify's real answers for the mainnet deployment's addresses, for the browser suite's stand-in:
  * `npx tsx e2e/harness/record-sourcify.mts` asks Sourcify about every address in deployments/xlayer.json and writes
  * the answers it gave (status and body) to sourcify-recorded.json. Run it again when a contract is added or verified.
  */

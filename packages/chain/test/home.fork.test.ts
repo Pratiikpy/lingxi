@@ -107,7 +107,7 @@ async function homeFor(
 }
 
 /** The hub's implementation slot (ERC-1967). Since before block 76,250,000 it points at code TapeKit has not approved
- * (A12); the letter tests set it back to the approved implementation on the fork, to keep that path proven. */
+ *; the letter tests set it back to the approved implementation on the fork, to keep that path proven. */
 const IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const approveHubOnFork = (pub: ReturnType<typeof createPublicClient>) =>
   pub.request({
@@ -117,7 +117,7 @@ const approveHubOnFork = (pub: ReturnType<typeof createPublicClient>) =>
 
 describe.skipIf(!RPC)("pet homes and letters, on an X Layer fork", () => {
   it(
-    "refuses today's hub, which runs code TapeKit has not approved, and keeps letters closed for it (A12)",
+    "refuses today's hub, which runs code TapeKit has not approved, and keeps letters closed for it",
     { timeout: 60_000 },
     async () => {
       if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(RPC!)) throw new Error("fork tests run only against a local node");

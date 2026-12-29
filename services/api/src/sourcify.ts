@@ -1,5 +1,5 @@
 /**
- * Sourcify's verdict on the deployment's contracts, relayed (A71). The proof page and the Extras sheet say whether each
+ * Sourcify's verdict on the deployment's contracts, relayed. The proof page and the Extras sheet say whether each
  * contract's source is verified, and that has to be Sourcify's answer, never fixed text. Asked from the browser, an
  * answer from Sourcify without its CORS header (an outage did this) is logged by the browser as a console error before
  * any page code sees it, and no page code can stop that. Asked here, the page talks only to its own server: an outage

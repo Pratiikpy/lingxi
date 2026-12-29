@@ -1,5 +1,5 @@
 /**
- * G5: kind to a once-a-day player. One visit a day keeps a pet well; during a first long absence no need falls below its
+ * kind to a once-a-day player. One visit a day keeps a pet well; during a first long absence no need falls below its
  * floor (240, just inside the lowest band the brain reads, so a waiting pet still acts on its need); a pet falls ill only
  * after real neglect (days, not hours); an absence longer than the catch-up's three days of thought still counts in full;
  * and time spent with a need at zero does not count toward growing up. No death.
@@ -22,7 +22,7 @@ const needs = (p: ReturnType<typeof createPet>) => ({
 });
 const fresh = () => createPet({ name: "Pip", line: "gentle", now: T0, tzOffsetMin: 480, brain });
 
-describe("kind to a once-a-day player (G5)", () => {
+describe("kind to a once-a-day player", () => {
   it("keeps every need at its floor or above through a first absence of a long weekend", () => {
     const p = catchUp(fresh(), T0 + 90 * H, brain);
     for (const [k, v] of Object.entries(needs(p))) expect(v, k).toBeGreaterThanOrEqual(240);
@@ -47,7 +47,7 @@ describe("kind to a once-a-day player (G5)", () => {
     expect(needs(p).food).toBeLessThan(250);
   });
 
-  it("a care starts the four days again for the need it answers (D1: a meal, a bath, a pat)", () => {
+  it("a care starts the four days again for the need it answers (a meal, a bath, a pat)", () => {
     let p = catchUp(fresh(), T0 + 80 * H, brain);
     p = care(p, { kind: "feed", food: "mochi" }, T0 + 80 * H, brain).pet;
     p = care(p, { kind: "clean" }, T0 + 80 * H, brain).pet;
@@ -80,7 +80,7 @@ describe("kind to a once-a-day player (G5)", () => {
   });
 });
 
-describe("neglect never pays (D1)", () => {
+describe("neglect never pays", () => {
   it("a pet only ever patted or spoken to, never fed or cleaned, falls ill, makes mistakes and grows up slower", () => {
     for (const kind of ["pet", "talk"] as const) {
       let p = fresh();
@@ -109,14 +109,14 @@ describe("neglect never pays (D1)", () => {
     expect(since[2]).toBeGreaterThan(9 * 24 * 60 - 60);
   });
 
-  it("a save from before D1 keeps its one count for every need", async () => {
+  it("a save from an earlier version keeps its one count for every need", async () => {
     const { sinceCaredOf } = await import("../src/pet");
     expect(sinceCaredOf({ uncaredBeats: 70 })).toEqual([70, 70, 70, 70]);
     expect(sinceCaredOf({})).toEqual([0, 0, 0, 0]);
   });
 });
 
-describe("what a returning player is told about the needs (G5)", () => {
+describe("what a returning player is told about the needs", () => {
   it("names the needs that waited at the floor, the illness of real neglect, and the long sleep", async () => {
     const { awayNeeds } = await import("../src/away");
     expect(awayNeeds(fresh())).toEqual({ kind: "fine", low: [], empty: [] });
@@ -130,7 +130,7 @@ describe("what a returning player is told about the needs (G5)", () => {
     expect(awayNeeds(ill).kind).toBe("sick");
   });
 
-  it("once the floor's four days run out, a need that falls on is told as fallen, with those at zero named (HB8-1)", async () => {
+  it("once the floor's four days run out, a need that falls on is told as fallen, with those at zero named", async () => {
     const { awayNeeds } = await import("../src/away");
     // 6.5 days alone: the floor gave way after four, food and joy have reached zero, and the pet is not ill yet
     const away = catchUp(fresh(), T0 + 156 * H, brain);

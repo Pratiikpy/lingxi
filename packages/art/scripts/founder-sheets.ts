@@ -1,5 +1,5 @@
 /**
- * Founder eggs (BUILD-STATUS 402, plan 47 A3): the dawn-colour comparison sheets and their numbers.
+ * Founder eggs: the dawn-colour comparison sheets and their numbers.
  *
  * Three directions are kept here so they can be re-rendered side by side at any time:
  *   A  pearl body with a gold accent and trace

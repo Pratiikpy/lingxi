@@ -1,5 +1,5 @@
 /**
- * P3: only a plain first visit gets the standalone hatch screen; anything with a pet saved, a link that brings something,
+ * only a plain first visit gets the standalone hatch screen; anything with a pet saved, a link that brings something,
  * Telegram's launch, or a save that cannot be read starts the full game at once.
  */
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { isFirstVisit } from "./gameParts";
 const store = (keys: Record<string, string>) => ({ getItem: (k: string) => keys[k] ?? null });
 const plain = { search: "", hash: "" };
 
-describe("which visits get the standalone hatch screen (P3)", () => {
+describe("which visits get the standalone hatch screen", () => {
   it("a device with nothing saved, a plain address, outside Telegram", () => {
     expect(isFirstVisit(store({}), plain, false)).toBe(true);
     expect(

@@ -1,5 +1,5 @@
 /**
- * P6a: no store writes a player's network address to disk. Each keeps a keyed code of the address and of its IPv6 /48
+ * no store writes a player's network address to disk. Each keeps a keyed code of the address and of its IPv6 /48
  * (src/pseudonym.ts), its shares count exactly as they did on addresses, and a store kept before is coded on its first
  * open, the .bak it keeps and the files it set aside included, with the shares it counted still counting.
  */
@@ -65,7 +65,7 @@ function addressesIn(path: string): string[] {
 const sixtyFours = (n: number, net = "2001:db8:7") =>
   Array.from({ length: n }, (_, i) => `${net}:${i.toString(16)}::/64`);
 
-describe("the address code (P6a)", () => {
+describe("the address code", () => {
   it("gives one address one code under one key, and another under another key", () => {
     const a = Buffer.alloc(32, 1);
     const b = Buffer.alloc(32, 2);
@@ -142,7 +142,7 @@ describe("the address code (P6a)", () => {
   });
 });
 
-describe("agent pets keep a code of the adopting address (P6a)", () => {
+describe("agent pets keep a code of the adopting address", () => {
   const adopt = (s: ReturnType<typeof createAgentStore>, i: number, from: string) =>
     s.adopt(`agent-${i}`, `Pet${i}`, "gentle", 0, from);
 
@@ -166,7 +166,7 @@ describe("agent pets keep a code of the adopting address (P6a)", () => {
     const file = join(dir, "agents.json");
     const s = createAgentStore(file);
     for (let i = 0; i < MAX_PER_ADDRESS; i++) adopt(s, i, "203.0.113.5");
-    // the file as a store before P6a wrote it: the adopter's address as it is
+    // the file as a store before the current version wrote it: the adopter's address as it is
     const old = JSON.parse(readFileSync(file, "utf8")) as Record<string, { from?: string; net?: string }>;
     for (const k of Object.values(old)) {
       k.from = "203.0.113.5";
@@ -190,7 +190,7 @@ describe("agent pets keep a code of the adopting address (P6a)", () => {
   });
 });
 
-describe("arena lines keep a code of the sending address (P6a)", () => {
+describe("arena lines keep a code of the sending address", () => {
   const pet = {
     name: "Mochi",
     line: "gentle",
@@ -240,7 +240,7 @@ describe("arena lines keep a code of the sending address (P6a)", () => {
   });
 });
 
-describe("season entries keep a code of the entering address (P6a)", () => {
+describe("season entries keep a code of the entering address", () => {
   const T = Date.UTC(2026, 10, 18, 12);
   const pet = (name: string) => ({
     name,
@@ -297,7 +297,7 @@ describe("season entries keep a code of the entering address (P6a)", () => {
   });
 });
 
-describe("sitting packs keep a code of the owner's address (P6a)", () => {
+describe("sitting packs keep a code of the owner's address", () => {
   const KEY = "c".repeat(32);
   const pack = JSON.stringify({ v: 1, pet: { bornAt: 1 } });
   const t = 1_800_000_000_000;
@@ -331,7 +331,7 @@ describe("sitting packs keep a code of the owner's address (P6a)", () => {
     const dir = join(tmp("sitting-old"), "sitting");
     const s = createSittingStore(dir, () => t, limits);
     for (let i = 0; i < 3; i++) await s.leave(pack, keyHashOf(KEY), t + 86_400_000, "203.0.113.5");
-    // the packs' facts as an index from before P6a and P10 kept them: one file, the owners' addresses in it
+    // the packs' facts as an index from an earlier version kept them: one file, the owners' addresses in it
     const metas = readdirSync(dir).filter((n) => n.endsWith(".meta"));
     const old = Object.fromEntries(
       metas.map((n) => [
@@ -352,7 +352,7 @@ describe("sitting packs keep a code of the owner's address (P6a)", () => {
   });
 });
 
-describe("the lesson library keys its players' ids (P6a)", () => {
+describe("the lesson library keys its players' ids", () => {
   const rule = PET_SCHOOL[0]!.rule;
   const key = lessonKey(rule);
   const plainId = (who: string) =>
@@ -370,7 +370,7 @@ describe("the lesson library keys its players' ids (P6a)", () => {
   it("keys the ids of lessons kept before, and the players they counted still count once", () => {
     const file = join(tmp("library"), "library.json");
     const many = Array.from({ length: 300 }, (_, i) => `198.51.${i >> 8}.${i & 255}`);
-    // a lesson kept before P6a: plain ids, its users past the exact list (a filter)
+    // a lesson kept before the current version: plain ids, its users past the exact list (a filter)
     let users = emptySeen();
     for (const w of many) users = addSeen(users, plainId(w));
     const old = [
@@ -409,7 +409,7 @@ describe("the lesson library keys its players' ids (P6a)", () => {
   });
 });
 
-describe("the model budget keeps each caller's spend by code (P6a)", () => {
+describe("the model budget keeps each caller's spend by code", () => {
   const NOW = Date.UTC(2026, 10, 20, 9);
 
   it("writes no address, and holds an address and a /48 to their shares, across a restart", () => {
@@ -453,7 +453,7 @@ describe("the model budget keeps each caller's spend by code (P6a)", () => {
   });
 });
 
-describe("sponsored pets keep a code of the asking network (P6a)", () => {
+describe("sponsored pets keep a code of the asking network", () => {
   const NOW = 1_800_000_000_000;
   const asked = async () => {
     const { request, signature } = await signSponsorRequest(privateKeyToAccount(generatePrivateKey()), {
@@ -508,7 +508,7 @@ describe("sponsored pets keep a code of the asking network (P6a)", () => {
   });
 });
 
-describe("reminder plans keep a code of the planning address (P6a)", () => {
+describe("reminder plans keep a code of the planning address", () => {
   const NOON = Date.UTC(2026, 10, 16, 12);
   const sub = (endpoint: string) => ({
     endpoint,
@@ -543,7 +543,7 @@ describe("reminder plans keep a code of the planning address (P6a)", () => {
     for (const [i, a] of sixtyFours(40).entries()) if (p.plan(plan(1_000 + i), NOON, a).ok) network++;
     expect(network).toBe(MAX_DEVICES_PER_ADDRESS * 4);
     expect(addressesIn(dir)).toEqual([]);
-    // the plans as a store from before P6a kept them: one file, its planners' addresses in it as they were
+    // the plans as a store from an earlier version kept them: one file, its planners' addresses in it as they were
     const kept = `${store}.d`;
     const plans = readdirSync(kept).map(
       (n) => JSON.parse(readFileSync(join(kept, n), "utf8")) as { by?: string; net?: string },
@@ -564,7 +564,7 @@ describe("reminder plans keep a code of the planning address (P6a)", () => {
   });
 });
 
-describe("duel links name their maker by keyed codes (P6a)", () => {
+describe("duel links name their maker by keyed codes", () => {
   const plainTag = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 12);
   const id = (n: number) => `link${String(n).padStart(12, "0")}`;
 
@@ -574,7 +574,7 @@ describe("duel links name their maker by keyed codes (P6a)", () => {
     s.put(id(1), "lxc1.one", 1_000, "2001:db8:7:1::/64");
     const [made] = readdirSync(dir);
     const [, by, net] = /^\w{16}\.([0-9a-f]{16})\.([0-9a-f]{16})\.txt$/.exec(made!)!;
-    // a link named as before P6a: the maker and network as 12-character plain hashes
+    // a link named as before the current version: the maker and network as 12-character plain hashes
     writeFileSync(
       join(dir, `${id(2)}.${plainTag("2001:db8:7:1::/64")}.${plainTag("2001:db8:7::/48")}.txt`),
       "lxc1.two",

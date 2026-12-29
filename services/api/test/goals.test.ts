@@ -190,7 +190,7 @@ describe("community goal ledger", () => {
     expect(walletCap(goal("g3", "children", 3))).toBe(1);
   });
 
-  it("a wallet's saves count for at most as many pets as a player keeps, each day (A64)", () => {
+  it("a wallet's saves count for at most as many pets as a player keeps, each day", () => {
     const g = goal("g1", "saves", 1_000);
     const DAY = 86_400;
     // twelve pets saved on day one and three on day two, all by one wallet
@@ -234,7 +234,7 @@ describe("community goal ledger", () => {
     await l.catchUp();
     const [hatched, saves] = reportGoals(l.entries(), [goal("g2", "hatched", 40), goal("g1", "saves", 150)], 1e9);
     expect(hatched!.total).toBe(0);
-    // forty pets each saved on the same day: one wallet's saves count for as many pets as a player keeps (A64)
+    // forty pets each saved on the same day: one wallet's saves count for as many pets as a player keeps
     expect(saves!.total).toBe(SAVES_PER_WALLET_DAY);
     expect(SAVES_PER_WALLET_DAY).toBeLessThan(walletCap(goal("g1", "saves", 150)));
     expect(SETTLED_DAYS).toBe(3);

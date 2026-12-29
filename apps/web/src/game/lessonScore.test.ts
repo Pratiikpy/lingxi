@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G1: each lesson keeps score. How many of today's beats each lesson decided, counted by replaying the day's log with
+ * each lesson keeps score. How many of today's beats each lesson decided, counted by replaying the day's log with
  * the minds the pet ran (Rewind), so beats while away count as well as beats watched.
  */
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ const MIN = 60_000;
 const toyShare: Rule = { when: { event: [2] }, then: { want: 7, mood: 3 } };
 const mindFor = (pet: Pet) => (lessons: Rule[]) => ({ program: composeProgram(pet.line, lessons) });
 
-describe("a lesson's score for today (G1)", () => {
+describe("a lesson's score for today", () => {
   it("counts the beats today that the lesson decided, and none for a lesson that never met its moment", () => {
     let p = createPet({
       name: "Pip",
@@ -30,7 +30,7 @@ describe("a lesson's score for today (G1)", () => {
     for (let m = 2; m < 12; m++) p = liveBeat(p, T0 + m * MIN, brain, m % 3 === 0 ? EVENT.toy : EVENT.none);
     const scores = firesToday(p, mindFor(p), T0 + 12 * MIN);
     expect(scores.map((x) => x.count)).toEqual([3]);
-    // the last of them is kept whole, so it can be shown again (B4): the toy of minute 9, and what it chose
+    // the last of them is kept whole, so it can be shown again: the toy of minute 9, and what it chose
     expect(scores[0]!.last?.at).toBe(T0 + 9 * MIN);
     expect(scores[0]!.last?.senses.event).toBe(EVENT.toy);
     expect(scores[0]!.last?.want).toBe(7);

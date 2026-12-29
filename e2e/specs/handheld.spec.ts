@@ -1,5 +1,5 @@
 /**
- * A pet taken out on the handheld and brought home (plan 4.14), as a player does it. The handheld is the firmware's
+ * A pet taken out on the handheld and brought home, as a player does it. The handheld is the firmware's
  * own app in WebAssembly, in its own tab; the game lets a pet back in only after replaying the whole trip itself.
  *
  * A pet kept on X Layer is packed with snacks, cared for with the handheld's keys, lives three hours with the handheld
@@ -7,8 +7,8 @@
  * pet never kept travels on the game's own circuit. A Cardputer over USB (Web Serial answered by the firmware's own
  * link, compiled to WebAssembly) takes a pet, gives it back, lets go of one called back, and is never emptied of
  * another game's pet. A device clock hours off, and a handheld a moment ahead of the game, still bring the pet home
- * (A6). The handheld's tab stays the handheld and follows the game, is told when the game refused the pet, works
- * without Web Locks, and becomes the game when no game tab is open (A7). The empty handheld fits every screen.
+ *. The handheld's tab stays the handheld and follows the game, is told when the game refused the pet, works
+ * without Web Locks, and becomes the game when no game tab is open. The empty handheld fits every screen.
  * Every step is read in the save; failed requests count as errors.
  */
 import { readFileSync } from "node:fs";
@@ -89,7 +89,7 @@ async function outWithOneSnack(p: Opened): Promise<Page> {
   const hh = await opensHandheld(ctx, () => page.locator(".handheld-panel .btn.primary").click());
   await bringHome(hh, p.look.lang === "zh").waitFor({ timeout: 30_000 });
   await hh.waitForTimeout(BOOT_MS);
-  // P6: a pet on its way is never shown as no pet aboard while the handheld starts
+  // a pet on its way is never shown as no pet aboard while the handheld starts
   const lines = await hh.evaluate(() => (window as unknown as { __lines?: string[] }).__lines ?? []);
   expect(
     lines.some((l) => /No pet aboard|还没有宠物/.test(l)),
@@ -105,7 +105,7 @@ async function outWithOneSnack(p: Opened): Promise<Page> {
 /* ── out and home ─────────────────────────────────────────────────────── */
 
 // the game's time server answers with the browser's own clock, which this test moves on three hours: real time moves
-// the server's clock too, and a server whose time stood still would make any trip look early (A6)
+// the server's clock too, and a server whose time stood still would make any trip look early
 const SERVER_FOLLOWS_THE_CLOCK = `{ const f = window.fetch.bind(window);
   window.fetch = (i, o) => String(i instanceof Request ? i.url : i).endsWith('/api/time')
     ? Promise.resolve(new Response(JSON.stringify({ now: Date.now() }), { headers: { 'content-type': 'application/json' } }))
@@ -186,7 +186,7 @@ test("a pet kept on X Layer goes out on the handheld, lives three hours there an
   // on the handheld: its self-test, the pet aboard, cared for with the keys
   await hh.locator(".hh-ok").waitFor({ timeout: 30_000 });
   await expect(hh.locator(".hh-ok"), "the handheld's self-test passed").toContainText("Self-test passed");
-  // against the netlists it read from X Layer just now, not only the hashes built into it (A59, held since A87)
+  // against the netlists it read from X Layer just now, not only the hashes built into it
   await expect(hh.locator(".hh-ok"), "its starters were compared with X Layer, read just now").toContainText(
     "(read just now)",
     { timeout: 30_000 },
@@ -457,7 +457,7 @@ for (const size of ["phone", "desktop"] as const)
         ).toBe(false);
       });
 
-/* ── A6: the device's clock ───────────────────────────────────────────── */
+/* ── the device's clock ───────────────────────────────────────────── */
 
 // the handheld page's server answers 25 s ahead of the real one: two pages that asked the server moments apart,
 // exaggerated
@@ -521,7 +521,7 @@ for (const c of [
       expect(second).toBeLessThan(55);
     }
     await bringHome(hh, zh).click();
-    // the handheld's tab stays the handheld while the game's open tab brings the pet home (A7)
+    // the handheld's tab stays the handheld while the game's open tab brings the pet home
     await hh.locator(".hh-sent, .hh-ok, .hh-bad").last().waitFor({ timeout: 15_000 });
     const { page } = p;
     if (c.ahead) {
@@ -541,7 +541,7 @@ for (const c of [
   });
 }
 
-/* ── A7: the handheld's tab ───────────────────────────────────────────── */
+/* ── the handheld's tab ───────────────────────────────────────────── */
 
 // every line the handheld's panel shows, kept as it appears (the game can take the pet home within a second)
 const SEEN = `if (location.pathname.endsWith('handheld.html')) {
@@ -647,7 +647,7 @@ test("G1-refused: the handheld's tab says the game kept the pet out, and the pet
   expect(await elsewhere(page).count(), "no tab says the game is open elsewhere").toBe(0);
 });
 
-test("G2: with no game tab open, the handheld's tab becomes the game and brings the pet home (zh, light, phone)", async ({
+test("with no game tab open, the handheld's tab becomes the game and brings the pet home (zh, light, phone)", async ({
   player,
 }) => {
   test.setTimeout(240_000);

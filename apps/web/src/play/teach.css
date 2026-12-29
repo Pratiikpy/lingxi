@@ -148,7 +148,7 @@
     box-shadow var(--t-micro) var(--ease);
   white-space: nowrap;
 }
-/* R26: a link drawn as a button (open the full site, verify a pet, save a card) is drawn as the button it looks like: its
+/* a link drawn as a button (open the full site, verify a pet, save a card) is drawn as the button it looks like: its
    word in the button's ink, not the browser's link blue, centred, and not underlined */
 a.btn {
   display: inline-flex;
@@ -168,7 +168,7 @@ a.btn {
   border-color: #2b2140;
   box-shadow: 0 3px 0 #2b2140;
 }
-/* R30: a button that cannot be used now is drawn as one, not faded. Its word stays readable (the soft ink on the track,
+/* a button that cannot be used now is drawn as one, not faded. Its word stays readable (the soft ink on the track,
    6:1 and more in each theme, where half opacity left it under 2:1), and it says "not now" by its shape as well as its
    colour: flat on the page with no lift under it, a dashed edge, and a not-allowed pointer. Written on button.btn so it
    holds over a card's own button colours */
@@ -195,7 +195,7 @@ button.btn:disabled {
   gap: var(--s2);
   flex-wrap: wrap;
 }
-/* H5: a lesson just taught, offered to try out in the room */
+/* a lesson just taught, offered to try out in the room */
 .try-it {
   display: grid;
   gap: var(--s2);
@@ -226,7 +226,7 @@ button.btn:disabled {
   font-weight: 700;
   font-size: 13.5px;
 }
-/* R68: a list item, so it shows the same open marker as the sandbox's (laid out as flex it had none and read as an
+/* a list item, so it shows the same open marker as the sandbox's (laid out as flex it had none and read as an
    empty heading); its 44 px are its own line and padding */
 .build summary {
   cursor: pointer;
@@ -241,13 +241,13 @@ button.btn:disabled {
   flex-direction: column;
   gap: var(--s2);
   padding-top: var(--s2);
-  /* P31: the builder may be narrower than its select's longest option, so it never pushes a sheet past the screen */
+  /* the builder may be narrower than its select's longest option, so it never pushes a sheet past the screen */
   min-width: 0;
 }
 .vals {
   display: flex;
   flex-wrap: wrap;
-  /* R35: rows 10 px apart, so each 34 px value's 44 px touch area (play.css) stays clear of the row below */
+  /* rows 10 px apart, so each 34 px value's 44 px touch area (play.css) stays clear of the row below */
   gap: 10px 6px;
 }
 .val {
@@ -423,7 +423,7 @@ button.btn:disabled {
 .level-head:disabled {
   cursor: default;
 }
-/* B3: the lesson to teach now is the one solid card with a lift, so a new pet's first step stands out from the rest */
+/* the lesson to teach now is the one solid card with a lift, so a new pet's first step stands out from the rest */
 .level:not(.done):not(.level-shut) .level-head:not(:disabled) {
   border-style: solid;
   background: var(--card);
@@ -459,7 +459,7 @@ button.btn:disabled {
   border-style: solid;
   background: var(--card);
 }
-/* R30: a lesson not open yet stays readable (half opacity left its words near 3:1): it is told apart from the open one
+/* a lesson not open yet stays readable (half opacity left its words near 3:1): it is told apart from the open one
    by its lock, drawn in the soft ink as its words are, by its fainter edge, and by a pointer that says it cannot be
    tapped */
 .level.level-shut .level-head {
@@ -519,7 +519,7 @@ button.btn:disabled {
 .goals .missed {
   color: #b33a2a;
 }
-/* R35: the tip and the trap warning read the theme (R31's way): the same warm wash in the light theme, and in the dark one
+/* the tip and the trap warning read the theme (R31's way): the same warm wash in the light theme, and in the dark one
    the sunny hue mixed into the dark card under the theme's ink, where they were light boxes on a dark sheet */
 .coach-tip {
   color: var(--ink);
@@ -557,7 +557,7 @@ button.btn:disabled {
   gap: var(--s2);
   margin-bottom: var(--s2);
 }
-/* R75: the fold-out's line is 44 px of its own (drawn 21, its touch area was cut to 33 by the sheet's scrolling edge) */
+/* the fold-out's line is 44 px of its own (drawn 21, its touch area was cut to 33 by the sheet's scrolling edge) */
 .sandbox {
   border: 2px dashed var(--line);
   border-radius: var(--r-md);
@@ -610,14 +610,14 @@ button.btn:disabled {
 .sb-answer .label {
   margin: 0;
 }
-/* G1: a lesson's score for today, beside it */
+/* a lesson's score for today, beside it */
 .learned .fires {
   display: block;
   margin-top: 4px;
   color: var(--ink-soft);
 }
 
-/* a full mind: the player picks the lesson it forgets (B2) */
+/* a full mind: the player picks the lesson it forgets */
 .swap-pick {
   display: grid;
   gap: 6px;
@@ -646,7 +646,7 @@ button.btn:disabled {
   margin: 0 4px 0 0;
 }
 
-/* B4: the last moment a lesson decided, and a moment lesson's preview, on their own line under the lesson */
+/* the last moment a lesson decided, and a moment lesson's preview, on their own line under the lesson */
 /* the lesson's words shrink and wrap within their own column, so its controls stay beside it on a phone */
 .learned li > .rule-preview {
   flex: 1 1 0;
@@ -657,7 +657,7 @@ button.btn:disabled {
   order: 1;
   flex-basis: 100%;
 }
-/* T16: the line is one tap's height whatever it holds (the last time, or the words saying it will come), so a lesson's
+/* the line is one tap's height whatever it holds (the last time, or the words saying it will come), so a lesson's
    first decision while the sheet is open does not move what is under it */
 .learned .last-time {
   display: flex;
@@ -691,10 +691,10 @@ button.btn:disabled {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
-/* G7: the taught budget, the whole circuit beside it, and the lessons that make room */
+/* the taught budget, the whole circuit beside it, and the lessons that make room */
 .gates small {
   font-weight: 600;
-  /* P5: muted by the soft ink rather than by fading, which took the text under 4.5:1 */
+  /* muted by the soft ink rather than by fading, which took the text under 4.5:1 */
   color: var(--ink-soft);
 }
 .gates.full > i > i {
@@ -709,7 +709,7 @@ button.btn:disabled {
   font-weight: 800;
   color: #2f8a4c;
 }
-/* G4: an elder passes a lesson to its child */
+/* an elder passes a lesson to its child */
 .mentor {
   display: grid;
   gap: var(--s2);
@@ -730,7 +730,7 @@ button.btn:disabled {
 .mentor-lessons li > .btn {
   margin-left: auto;
 }
-/* R75: the library's empty shelf, a state of its own: the book stack, what the shelf is for, and a way to start */
+/* the library's empty shelf, a state of its own: the book stack, what the shelf is for, and a way to start */
 .lib-empty {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);

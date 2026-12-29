@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * D5: "Collection" opens the collection itself: the album, the badges and every home piece, with counts that add up to
+ * "Collection" opens the collection itself: the album, the badges and every home piece, with counts that add up to
  * the first screen's number. (The pixel drawings need a canvas, which this test page has not got; they are stood in.)
  */
 import { act, createElement } from "react";
@@ -18,7 +18,7 @@ vi.mock("./DecorBar", async (orig) => ({ ...(await orig<typeof import("./DecorBa
 
 afterEach(() => leave());
 
-describe("the collection sheet (D5)", () => {
+describe("the collection sheet", () => {
   it("shows the album, the badges and every home piece, and its sum matches the first screen", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

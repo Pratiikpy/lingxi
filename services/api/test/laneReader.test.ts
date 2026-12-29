@@ -1,5 +1,5 @@
 /**
- * C1: the Builders' Lane total sums every processor's circuits. A processor's `nextId` is the id of its latest
+ * the Builders' Lane total sums every processor's circuits. A processor's `nextId` is the id of its latest
  * circuit (ids start at 1; read back on mainnet), so it is that processor's count, and a processor whose count
  * cannot be read this time keeps the count it last had rather than dropping to zero.
  */
@@ -10,7 +10,7 @@ import { circuitsTotal } from "../src/laneReader";
 const ok = (n: number) => ({ status: "success" as const, result: BigInt(n) });
 const failed = { status: "failure" as const, error: new Error("timeout") };
 
-describe("the Builders' Lane total (C1)", () => {
+describe("the Builders' Lane total", () => {
   it("counts each processor's latest circuit id as its circuits", () => {
     const known = new Map<string, number>();
     expect(circuitsTotal(["0xa", "0xb", "0xc"], [ok(23), ok(3), ok(0)], known)).toEqual({ total: 26, complete: true });

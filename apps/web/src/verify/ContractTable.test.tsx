@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * F6 (journey 32, 2026-12-05): the proof page's table of contracts and their source listed every Lingxi contract but
+ * The proof page's table of contracts and their source listed every Lingxi contract but
  * the founder eggs' two, so a founder's proof showed its number with no way to check the code that keeps it. They are
  * listed once the deployment record names them, and only then. The season pass and the keepsakes, deployed after it, were
  * missing the same way and are listed on the same terms.
@@ -38,7 +38,7 @@ async function names(): Promise<string> {
 }
 
 describe("the proof page's contracts and their source", () => {
-  it("lists FounderEggs and FounderLook when the record names them (F6)", async () => {
+  it("lists FounderEggs and FounderLook when the record names them", async () => {
     const text = await names();
     expect(text).toContain("FounderEggs");
     expect(text).toContain("FounderLook");

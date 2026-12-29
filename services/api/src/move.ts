@@ -1,11 +1,11 @@
 /**
- * Moving pets between Telegram and a browser (PRD S11). Telegram's in-app view has
+ * Moving pets between Telegram and a browser. Telegram's in-app view has
  * no wallet, and each place keeps its own storage, so a player moves their pets:
  * one side hands its save to the server and gets a one-time code, the other side
  * opens with that code and takes it. A code works once and only for a few minutes,
  * and nothing is kept after it is claimed or expires.
  *
- * P10: a waiting save is kept in a file of its own, its place alone in memory: saves held in memory took 64 MB at the
+ * a waiting save is kept in a file of its own, its place alone in memory: saves held in memory took 64 MB at the
  * shelf's cap. The folder is a temporary one outside the server's data folder, so no save is ever in its daily backup;
  * it is emptied when the server starts (a move never outlived the server before either), and a save's file is removed
  * the moment it is claimed or expires.
@@ -29,7 +29,7 @@ export const MAX_HELD_CHARS = 64_000_000;
 /** Moves one address may have waiting at once. */
 export const MAX_WAITING_PER_OWNER = 3;
 /**
- * Characters one address may have waiting (A83): one largest save and room for a small one, so filling the shelf
+ * Characters one address may have waiting: one largest save and room for a small one, so filling the shelf
  * takes 16 addresses rather than 7, and an IPv6 /48 holds four addresses' worth (limit.ts).
  */
 export const MAX_OWNER_CHARS = 4_000_000;
@@ -87,7 +87,7 @@ export function createMoveStore(now: () => number = Date.now, dir?: string) {
         if (prefix !== null && prefixOf(v.owner) === prefix) network += v.size;
         if ((prefixOf(v.owner) ?? v.owner) === (prefix ?? owner)) places++;
       }
-      // a sender's share shrinks as the shelf fills, in characters and in places, so a few networks cannot fill it (A141)
+      // a sender's share shrinks as the shelf fills, in characters and in places, so a few networks cannot fill it
       const free = MAX_HELD_CHARS - heldChars;
       if (mine + size > shareOf(MAX_OWNER_CHARS, free, mine)) return { ok: false, reason: "busy" };
       if (prefix !== null && network + size > shareOf(MAX_OWNER_CHARS * PREFIX_SHARE, free, network))

@@ -1,5 +1,5 @@
 /**
- * "Used by others" (H6): circuits on other TapeOut processors whose netlists REF a Lingxi circuit, counted from chain.
+ * "Used by others": circuits on other TapeOut processors whose netlists REF a Lingxi circuit, counted from chain.
  * Every processor TapeOut's factory has made is walked; each new circuit's netlist is read (in small batches) and its
  * REF records checked for Lingxi's processor. Progress is kept per processor, so each pass reads only the circuits made
  * since the last one. Lingxi's own processor is skipped: a bred child REFs its parents there, which is not someone else.
@@ -102,7 +102,7 @@ export function createRefScanner(o: {
       }
       data.cpus = cpus;
       // every other processor's latest circuit id, in batches: `nextId` names its newest circuit (ids start at 1, so a
-      // processor with three circuits answers 3; read back on mainnet, C1), and a processor that does not answer is
+      // processor with three circuits answers 3; read back on mainnet), and a processor that does not answer is
       // left unfinished rather than taken for empty
       const others = cpus.filter((c) => c !== ours) as Address[];
       const latestIds = new Map<string, number>();

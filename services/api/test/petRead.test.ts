@@ -1,5 +1,5 @@
 /**
- * HB1-2: reading a pet for agents (GET /api/v1/pets/:id, MCP read_pet) is fast and bounded. Its reads go out at once;
+ * reading a pet for agents (GET /api/v1/pets/:id, MCP read_pet) is fast and bounded. Its reads go out at once;
  * what the chain settled for good (a founder number, a keepsake made) is kept; everything that can change is read
  * every time; a slow node is said in seconds, never taken for a pet that does not exist.
  */
@@ -57,7 +57,7 @@ function fakeChain(o: { delay?: number; hang?: boolean; down?: boolean } = {}) {
   return { chain: { pub: pub as never, deployment: deployment as never }, calls, state };
 }
 
-describe("reading a pet for agents is fast and bounded (HB1-2)", () => {
+describe("reading a pet for agents is fast and bounded", () => {
   it("sends every read at once: the answer takes the slowest read, not their sum", async () => {
     const { chain } = fakeChain({ delay: 200 });
     const t = performance.now();
@@ -141,7 +141,7 @@ describe("reading a pet for agents is fast and bounded (HB1-2)", () => {
     expect(r.result.structuredContent).toMatchObject({ reason: "chainSlow", retryAfter: 5 });
   });
 
-  it("the brain door is bounded too: a node down is 503 with Retry-After, never 404 no pet (HB1-2)", async () => {
+  it("the brain door is bounded too: a node down is 503 with Retry-After, never 404 no pet", async () => {
     const { chain } = fakeChain({ down: true });
     const app = withAgentApi(new Hono(), {
       agents: createAgentStore(undefined, () => Date.UTC(2026, 11, 5)),

@@ -16,7 +16,7 @@ import {
   strictParse,
 } from "../src/tap";
 
-// the vectors TAP-11 and TAP-13 publish (CC0), copied from TapeOutProtocol/TAPs at 527477e
+// the vectors TAP-11 and TAP-13 publish, copied from TapeOutProtocol/TAPs at 527477e
 const dir = join(dirname(fileURLToPath(import.meta.url)), "vectors", "tap");
 const load = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 

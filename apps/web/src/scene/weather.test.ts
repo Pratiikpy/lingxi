@@ -1,9 +1,9 @@
-/** D19: the room's weather follows the world's season the home screen names, not the calendar. */
+/** the room's weather follows the world's season the home screen names, not the calendar. */
 import { describe, expect, it } from "vitest";
 import { worldSeasonAt } from "@lingxi/game";
 import { weatherFor } from "./weather";
 
-describe("the room's weather (D19)", () => {
+describe("the room's weather", () => {
   it("is drawn from the world's season: petals only in Blossom Weeks, snow only in Frost Weeks, leaves only at Harvest", () => {
     const seen: Record<string, Set<string>> = {};
     for (let d = 0; d < 224; d++) {

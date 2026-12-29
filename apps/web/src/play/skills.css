@@ -1,4 +1,4 @@
-/* Levels and the four skill trees (plan 4.4). Each tree has its own colour; the rest follows the theme tokens. */
+/* Levels and the four skill trees. Each tree has its own colour; the rest follows the theme tokens. */
 
 .skills {
   display: grid;
@@ -127,7 +127,7 @@
 .sk-row.caps {
   background: color-mix(in srgb, var(--tree) 22%, var(--tint));
 }
-/* R35: a tier not open yet is drawn as one rather than faded (half opacity left its words at 2.3 to 3.6:1): no ground of
+/* a tier not open yet is drawn as one rather than faded (half opacity left its words at 2.3 to 3.6:1): no ground of
    its own and a fainter dashed edge, its words in the soft ink (6:1 and more in each theme), as R30's locked lessons */
 .sk-row.closed {
   padding: 4px;
@@ -208,7 +208,7 @@
 .sk-some .sk-ring b {
   color: var(--ink);
 }
-/* R35: a skill ruled out by a choice made is drawn so, not faded: no ground, a dashed edge, the soft ink */
+/* a skill ruled out by a choice made is drawn so, not faded: no ground, a dashed edge, the soft ink */
 .sk-excluded {
   border: 2px dashed color-mix(in srgb, var(--ink-soft) 45%, transparent);
   background: none;
@@ -306,7 +306,7 @@
 .lv-chip::before {
   content: "";
   position: absolute;
-  /* P5: 44 px tall around a chip drawn 22 by 20, reaching out and down, away from the face it sits on. R35: no higher
+  /* 44 px tall around a chip drawn 22 by 20, reaching out and down, away from the face it sits on. No higher
      than the chip itself, which on a 360 px phone put its top edge across the face's middle and cut the face's own
      44 px touch area to 36. Its width is bounded by the screen's edge on one side and the face on the other */
   inset: 0 -2px -24px -20px;

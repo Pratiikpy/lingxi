@@ -1,6 +1,6 @@
 /**
  * World residents: small creatures that live in the rooms on their own and are
- * not part of play (28-UX-MOTION-FEEL.md §7g). First, the cat.
+ * not part of play. First, the cat.
  *
  * The cat faces right on a 24×20 canvas, paws on row 19. Poses: sitting (three
  * tail positions), walking (two steps), loafing asleep, and grooming.

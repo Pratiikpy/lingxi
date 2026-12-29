@@ -89,7 +89,7 @@ interface Store {
 /** A tape-out costs the processor's fee, transistor mints and gas: about 0.002 OKB, set aside here at 0.004. */
 const PER_TAPEOUT_WEI = 4_000_000_000_000_000n;
 
-/** `sent`: how many tape-outs this request sent, each charged against the sponsor's caps (A75); never shown to players. */
+/** `sent`: how many tape-outs this request sent, each charged against the sponsor's caps; never shown to players. */
 export type RelayResult = (
   | { ok: true; processor: Address; brainId: string; reused: boolean; tx?: string }
   | {
@@ -100,8 +100,8 @@ export type RelayResult = (
     }
 ) & { sent?: number };
 
-/** A pet kept for a device key (H4): `spent` says whether a refused one still cost gas. */
-/** `spentWei`: what the sends cost the relayer, read from their receipts (B9); the set-aside where a fee could not be read. */
+/** A pet kept for a device key: `spent` says whether a refused one still cost gas. */
+/** `spentWei`: what the sends cost the relayer, read from their receipts; the set-aside where a fee could not be read. */
 export type SponsorResult =
   | { ok: true; petId: string; hatchTx: string; grantTx: string | null; spentWei: bigint }
   | { ok: false; reason: "relayLow" | "error"; detail: string; spent: boolean; spentWei?: bigint };
@@ -148,7 +148,7 @@ export class BrainRelayer {
     this.address = account.address;
     this.pub = createPublicClient({ chain, transport: http(cfg.rpc) });
     this.wallet = createWalletClient({ chain, transport: http(cfg.rpc), account });
-    // the store, or its .bak when a crash cut the file short (A139); with neither readable the relayer stops rather
+    // the store, or its .bak when a crash cut the file short; with neither readable the relayer stops rather
     // than start with a fresh budget, and the server goes on without it (server.ts)
     const got = loadJson(cfg.storeFile);
     if (got.state === "damaged")
@@ -188,7 +188,7 @@ export class BrainRelayer {
   private feeIn: { is: "okb" | "bem"; at: number } | null = null;
 
   /**
-   * A40: the BEM the relayer holds, the transistors' protocol fee, and whether the processor takes that fee in BEM
+   * the BEM the relayer holds, the transistors' protocol fee, and whether the processor takes that fee in BEM
    * (on mainnet it does: paying it in OKB reverts, 2026-11-20), so a tape-out the relayer cannot pay is refused before
    * anything is sent, and `/api/health` can say how many more it can pay for.
    */
@@ -259,16 +259,16 @@ export class BrainRelayer {
     return calls;
   }
 
-  /** tape-outs sent by the job now running in the serial queue (A75) */
+  /** tape-outs sent by the job now running in the serial queue */
   private sentNow = 0;
 
   /**
    * Serialises tape-outs so nonces never collide and the budget is exact. A relay's result says how many tape-outs it
    * sent, counted here: one job runs at a time, so the count is exactly that job's.
    */
-  /** instinct checks, one at a time and apart from the tape-out queue (A115) */
+  /** instinct checks, one at a time and apart from the tape-out queue */
   private checks: Promise<unknown> = Promise.resolve();
-  /** netlists read from the chain; a taped-out netlist never changes (A115) */
+  /** netlists read from the chain; a taped-out netlist never changes */
   private readonly netlists = createNetlistCache();
 
   private serial<T>(job: () => Promise<T>): Promise<T> {
@@ -283,7 +283,7 @@ export class BrainRelayer {
   }
 
   /**
-   * A pet's brain from its line, lessons, instinct switches and skills (plan 4.4): the capstone rules it holds.
+   * A pet's brain from its line, lessons, instinct switches and skills: the capstone rules it holds.
    * Only rule skills are accepted as rules, and the circuit may be no larger than any skilled pet's budget.
    */
   relay(line: StarterLine, lessons: Rule[], instincts = 0, skills: number[] = []): Promise<RelayResult> {
@@ -318,7 +318,7 @@ export class BrainRelayer {
           return { ok: false, reason: "invalid", detail: "too many lessons" } as const;
         let halves: [Program, Program];
         try {
-          // the child's own capstone rules join both halves (plan 4.4)
+          // the child's own capstone rules join both halves
           halves = halvesOf(input.family, input.lessons, skillRules(input.growth));
         } catch (e) {
           return { ok: false, reason: "invalid", detail: (e as Error).message } as const;
@@ -354,14 +354,14 @@ export class BrainRelayer {
   }
 
   /**
-   * An owned circuit taught as an everyday instinct (PRD X1): LX-INSTINCT/1 REFs
+   * An owned circuit taught as an everyday instinct: LX-INSTINCT/1 REFs
    * the pet's own brain circuit (on Lingxi's processor) and the owned circuit (on
    * any processor TapeOut's factory registered), plus the glue. Both must be pet
    * brains (16 in, 8 out) and their memory together must fit the registry's 64 bits.
    */
   async relayInstinct(input: { own: string; processor: Address; id: string }): Promise<RelayResult> {
     // every read happens before the tape-out queue, in a line of its own, so a circuit that takes many reads holds up
-    // only other instinct checks, never a paid tape-out (A115)
+    // only other instinct checks, never a paid tape-out
     const refused = await this.checkInstinct(input);
     if (refused) return { ...refused, sent: 0 };
     return this.serial(async () => {
@@ -411,7 +411,7 @@ export class BrainRelayer {
         return { ok: false, reason: "invalid", detail: "no such circuit" } as const;
       }
       if (state > 64) return { ok: false, reason: "tooBig", detail: `${state} memory bits` } as const;
-      // the owned circuit must run within an instinct's budget, counted as it runs (A38): REFs may make it small to
+      // the owned circuit must run within an instinct's budget, counted as it runs: REFs may make it small to
       // carry, never big to run, and every friend who meets the pet runs it
       try {
         await loadCircuitFromChain(this.pub, input.processor, BigInt(input.id), INSTINCT_MAX_GATES, {
@@ -431,7 +431,7 @@ export class BrainRelayer {
   }
 
   /**
-   * A season keepsake for the week's best-placed proven pet (PRD F26): its brain taped out as a circuit of
+   * A season keepsake for the week's best-placed proven pet: its brain taped out as a circuit of
    * its own (never a shared, earlier copy) and the circuit sent to the winner.
    * A child's brain REFs its two halves (taped out once and shared) through a
    * glue circuit of its own.
@@ -456,7 +456,7 @@ export class BrainRelayer {
   ): Promise<KeepsakeResult> {
     if (!/^0x[0-9a-fA-F]{40}$/.test(to) || /^0x0{40}$/.test(to))
       return { ok: false, reason: "invalid", detail: "no wallet" } as const;
-    // the same limit as every other tape-out: lesson skills let a grown pet hold more than eight (plan 4.4)
+    // the same limit as every other tape-out: lesson skills let a grown pet hold more than eight
     if (spec.lessons.length > MAX_LESSONS) return { ok: false, reason: "invalid", detail: "too many lessons" } as const;
     let r: RelayResult;
     try {
@@ -580,7 +580,7 @@ export class BrainRelayer {
 
   /** `fresh` tapes out a new circuit even when the same netlist exists, for a keepsake that is the winner's alone. */
   /**
-   * Keeps a pet on X Layer for a player with no wallet (H4): hatches it to their device key, then sends that key the
+   * Keeps a pet on X Layer for a player with no wallet: hatches it to their device key, then sends that key the
    * gas for its own saves. In the tape-out queue, so its nonces never collide with a tape-out's, and never into the
    * OKB held for season keepsakes. Who may ask is decided before this (sponsor.ts).
    */
@@ -711,7 +711,7 @@ export class BrainRelayer {
         return { ok: false, reason: "relayLow", detail: "the relayer's OKB is held for season keepsakes" };
     }
     // the transistors' fee, per kind minted: a tape-out the relayer's BEM cannot pay is refused before anything is sent,
-    // rather than failing at the mint after its approval cost gas (A40)
+    // rather than failing at the mint after its approval cost gas
     const calls = await this.mintCalls(nands, latches).catch(() => 0);
     if (calls > 0) {
       // an early refusal only: fees that cannot be read leave the mint itself to refuse a tape-out BEM cannot pay

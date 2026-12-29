@@ -1,6 +1,6 @@
 /**
  * What the game says when a friend's pet card cannot be used. A card the room could not keep (it keeps a bounded budget
- * of them, P10) is unavailable for now, and said so: never taken for a damaged card, or for a pet that cannot spar.
+ * of them) is unavailable for now, and said so: never taken for a damaged card, or for a pet that cannot spar.
  */
 
 /** When a friend's card has come and the pet cannot spar against it. */

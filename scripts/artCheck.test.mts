@@ -4,7 +4,7 @@ import { checkPalette } from "./lib/artCheck.mts";
 const colour = (alpha: string) => `0a0b0c${alpha}`;
 const palette = (alphas: string[]) => `0x${alphas.map(colour).join("")}`;
 
-describe("the installed palettes, before the art is frozen (A17)", () => {
+describe("the installed palettes, before the art is frozen", () => {
   it("passes a palette whose every alpha PetLook writes well", () => {
     const c = checkPalette(0, palette([...Array(15).fill("ff"), "80"]));
     expect(c).toEqual({ id: 0, ok: true, problems: [], seeThrough: [{ role: 16, alpha: 128 }] });

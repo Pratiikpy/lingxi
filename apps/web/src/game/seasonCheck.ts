@@ -1,5 +1,5 @@
 /**
- * Recomputing the season in the player's browser (A84), in a worker so the page keeps answering while every bout is
+ * Recomputing the season in the player's browser, in a worker so the page keeps answering while every bout is
  * refought. Where a browser cannot run the worker (none, or it fails to load), the table is still refought, here, rather
  * than the check not being offered: the answer is the same, only slower to give.
  */

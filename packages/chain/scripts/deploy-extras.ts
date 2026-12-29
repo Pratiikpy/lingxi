@@ -1,5 +1,5 @@
 /**
- * Deploys the paid extras (plan 4.9) against the deployment's registry and BEM, and records it.
+ * Deploys the paid extras against the deployment's registry and BEM, and records it.
  * Reads before it writes: an existing contract on record is checked and kept. Every value is read back.
  *
  *   tsx scripts/deploy-extras.ts --deployment <json> [--rpc <url>] [--key-file <path>] [--mainnet-yes]
@@ -16,7 +16,7 @@ import { outfitMarketV2Abi } from "../src/outfitMarketV2Abi";
 import type { Deployment } from "../src/registry";
 import { xLayer } from "../src/tapeout";
 
-/** 0.05 BEM for each extra (BEM has 8 decimals), as plan 4.9 section 5 sets. */
+/** 0.05 BEM for each extra (BEM has 8 decimals). */
 export const EXTRA_PRICE = 5_000_000n;
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1,5 +1,5 @@
 /**
- * The room's light (P7: out of RoomScene): a warm pool around the pet at dusk and night that breathes a little, soft
+ * The room's light (out of RoomScene): a warm pool around the pet at dusk and night that breathes a little, soft
  * corners always (deeper at night), and lights out while the pet sleeps: a deep veil over the room and the pet, under
  * the Zzz and the fireflies.
  */
@@ -21,7 +21,7 @@ export interface Lighting {
 
 /** `under`: the floor layer, which the light pool sits beneath; `below`: the effects layer, which the veil sits beneath. */
 export function createLighting(world: Container, { under, below }: { under: Container; below: Container }): Lighting {
-  // B7: lights out while the pet sleeps: a deep veil over the room and the pet, under the Zzz and the fireflies
+  // lights out while the pet sleeps: a deep veil over the room and the pet, under the Zzz and the fireflies
   const lightsOut = new Sprite(Texture.WHITE);
   lightsOut.eventMode = "none";
   lightsOut.tint = 0x120d26;

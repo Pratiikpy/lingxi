@@ -1,4 +1,4 @@
-/** A136: a pet whose brain is another line's starter is said so on its proof page. */
+/** a pet whose brain is another line's starter is said so on its proof page. */
 import { describe, expect, it } from "vitest";
 import { otherStarter } from "./starterNote";
 

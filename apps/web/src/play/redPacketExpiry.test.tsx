@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * A42: a packet's end is X Layer's. A device whose clock runs two days ahead of the chain still sees a one-day packet
+ * a packet's end is X Layer's. A device whose clock runs two days ahead of the chain still sees a one-day packet
  * that has not ended as open: its link is offered and no take-back. Judged by the device's clock it would look ended,
  * offering a take-back the chain would refuse and hiding the link its friends still need.
  */
@@ -48,7 +48,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("a packet's end is X Layer's (A42)", () => {
+describe("a packet's end is X Layer's", () => {
   it("under a device clock two days ahead, a packet that has not ended on chain offers its link and no take-back", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { usePackets } = await import("../game/packets");

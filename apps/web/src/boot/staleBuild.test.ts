@@ -1,7 +1,7 @@
-/** A4: a page left open across a release whose part fails to load reloads once into the release live now. */
+/** a page left open across a release whose part fails to load reloads once into the release live now. */
 import { describe, expect, it, vi } from "vitest";
 
-describe("a page left open across a deploy whose part fails to load (A4)", () => {
+describe("a page left open across a deploy whose part fails to load", () => {
   it("reloads once into the build that is live now, and never again for the same build", async () => {
     const page = new EventTarget();
     const session = new Map<string, string>();

@@ -213,7 +213,7 @@ describe("the world store: walking and looking around", () => {
     expect(said(found)[0]).toMatch(/^Found .+\.$/);
     expect(said(found)[1]).toMatch(/^找到了 .+。$/);
     expect(useGame.getState().pet!.meters.energy).toBeLessThanOrEqual(energy - 10 * SUB);
-    // CR3: a second tap straight after keeps the find on screen
+    // a second tap straight after keeps the find on screen
     w().forage();
     expect(w().notice, "the find is not wiped by a quick second tap").toBe(found);
     // a little later, the same hour: nothing more here yet, and it says so
@@ -309,7 +309,7 @@ describe("the world store: the bag, coins and the bench", () => {
     expect(tallyOf(w().world, `FED_GROUP:${localDay(Date.now(), pet.tzOffsetMin)}-grain`)).toBe(1);
   });
 
-  it("food a full pet would only be overfed with stays in the bag, however fast the taps (CR1)", async () => {
+  it("food a full pet would only be overfed with stays in the bag, however fast the taps", async () => {
     const { w, useGame, arrange } = await open();
     arrange((x) => ({ ...x, bag: { ...x.bag, [GOLDEN_APPLE]: 3 } }));
     const pet = useGame.getState().pet!;
@@ -640,7 +640,7 @@ describe("the world store: quests", () => {
     expect(w().world.coins).toBe(coins + 20);
   });
 
-  // B6: the pats and the first meal are paid for by the story quests that ask for them, not a second time here
+  // the pats and the first meal are paid for by the story quests that ask for them, not a second time here
   it("a milestone that repeats a story quest is never handed in here", async () => {
     const { w, useGame } = await open();
     for (let i = 0; i < 3; i++) useGame.getState().act({ kind: "pet" });
@@ -676,7 +676,7 @@ describe("the world store: quests", () => {
     expect(quests.takeQuest("q01")).toBe(false);
   });
 
-  it("opening a finished quest's card hands it in on the same tap and opens on its closing lines (N3)", async () => {
+  it("opening a finished quest's card hands it in on the same tap and opens on its closing lines", async () => {
     const { w, useGame, quests } = await open();
     const { useQuestUi } = await import("./questUi");
     expect(quests.takeQuest("q01")).toBe(true);
@@ -740,7 +740,7 @@ describe("the world store: what the game counts on its own", () => {
     expect(tallyOf(t, `HEALTHY_DAY:${localDay(Date.now(), pet.tzOffsetMin)}`)).toBe(6);
   });
 
-  it("what the pet chose by itself while the player was away counts once, in the room it was left in (G8)", async () => {
+  it("what the pet chose by itself while the player was away counts once, in the room it was left in", async () => {
     const { w, useGame, arrange } = await open({ at: new Date(2026, 10, 18, 9, 0).getTime() });
     arrange((x) => ({ ...x, room: 56 }));
     const before = { ...(w().world.tally ?? {}) };
@@ -806,7 +806,7 @@ describe("the world store: what the game counts on its own", () => {
   });
 });
 
-describe("today's dailies on a new pet's first day (D9)", () => {
+describe("today's dailies on a new pet's first day", () => {
   it("offer nothing behind the map or the bag; a player who opened everything gets the full three", async () => {
     const { DAILIES } = await import("@lingxi/world");
     const needs = (id: string) => DAILIES.find((q) => q.id === id)?.needs ?? [];

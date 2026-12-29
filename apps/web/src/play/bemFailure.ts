@@ -1,5 +1,5 @@
 /**
- * HB7-6 (X05): what a BEM screen (the item shop, Extras, adoption, the fashion market) says when a purchase did not go
+ * what a BEM screen (the item shop, Extras, adoption, the fashion market) says when a purchase did not go
  * through for a reason it has no words of its own for. A purchase turned down in the wallet is said as the paid screens
  * say it, in the player's language, never as the wallet's English ("That didn't go through: User rejected the
  * request."); and since these purchases may have had their exact BEM allowed a step before, it says that allowance

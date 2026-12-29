@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R8: what the game says aloud. NVDA read nothing after a feed, a bath or a pat: the care note and the pet's words
+ * what the game says aloud. NVDA read nothing after a feed, a bath or a pat: the care note and the pet's words
  * arrive as new elements already holding their text, and a screen reader reads a live region only when its text
  * changes while it is on the page. One region is always there, and each note and each line is put into it.
  */
@@ -11,7 +11,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("what the game says aloud (R8)", () => {
+describe("what the game says aloud", () => {
   it("one region, on the page before anything is said, takes each care note and each of the pet's lines", async () => {
     await visit({ at: Date.UTC(2026, 10, 26, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -50,7 +50,7 @@ describe("what the game says aloud (R8)", () => {
     expect(region.textContent).toBe("Kiko says: Hello, little one");
     await act(async () => useGame.setState({ toast: { id: 9003, note: "cleaned" } }));
     expect(region.textContent).toBe("All clean. Kiko sneezed once.");
-    // CR7: switched to Chinese, the English note is no longer there to be read
+    // switched to Chinese, the English note is no longer there to be read
     const { useLang } = await import("../i18n");
     await act(async () => useLang.setState({ lang: "zh" }));
     await show(false);

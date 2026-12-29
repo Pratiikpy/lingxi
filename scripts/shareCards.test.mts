@@ -1,5 +1,5 @@
 /**
- * P6: every page carries its share card: the card tags in its head, written by `pnpm share:cards`, pointing at a card
+ * every page carries its share card: the card tags in its head, written by `pnpm share:cards`, pointing at a card
  * that exists, 1200 by 630, with the page's own title and description.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { CARDS, SITE, cardTags } from "./lib/shareCards.mts";
 const web = join(import.meta.dirname, "..", "apps", "web");
 const pageFile = (page: string) => join(web, page);
 
-describe("every page's share card (P6)", () => {
+describe("every page's share card", () => {
   it("covers every page the site serves", () => {
     const pages = [
       "index.html",

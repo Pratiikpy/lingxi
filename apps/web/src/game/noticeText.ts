@@ -1,6 +1,6 @@
 /**
  * A world notice (a find, a purchase, a refusal) in the player's words: kept apart from the world panels
- * (play/WorldPanels.tsx) so the game's notice lane does not load the map and bag screens with the game (P3).
+ * (play/WorldPanels.tsx) so the game's notice lane does not load the map and bag screens with the game.
  */
 import { DECOR_BY_ID, ITEM } from "@lingxi/world";
 import { wearableOf } from "@lingxi/art";
@@ -16,7 +16,7 @@ export function itemList(items: Array<{ item: number; n: number }> | undefined, 
 
 export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "en" | "zh"): string | null {
   if (nt.kind === "moved") {
-    // Wanderer and Rich Finds (G6): the first entry today into this room picked something up
+    // Wanderer and Rich Finds: the first entry today into this room picked something up
     const picked = nt.items?.length
       ? lang === "zh"
         ? zhText`进门时捡到了${itemList(nt.items, lang)}。`
@@ -33,7 +33,7 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
     return lang === "zh"
       ? zhText`找到了 ${itemList(nt.items, lang)}。今天是这里的幸运日，多找到了一样！`
       : `Found ${itemList(nt.items, lang)}. It's this room's lucky day: one more find!`;
-  // D24: in the evening the lucky room's luck drifts home
+  // in the evening the lucky room's luck drifts home
   if (nt.kind === "found" && nt.text === "luckyHome")
     return lang === "zh"
       ? zhText`找到了 ${itemList(nt.items, lang)}。今天的好运飘回了家，多找到了一样！`
@@ -81,9 +81,9 @@ export function noticeText(nt: WorldNotice, t: ReturnType<typeof useT>, lang: "e
     none: ["You don't have one of those.", "你没有这个。"],
     stage: ["Your pet needs to grow up a little more for that.", "宠物还要再长大一些才行。"],
     allDug: ["Every plot is already dug.", "所有地块都已经开出来了。"],
-    // CR1: a full pet's bag keeps its food (a fast second tap emptied it)
+    // a full pet's bag keeps its food (a fast second tap emptied it)
     petFull: ["Your pet is full. The food stays in the bag for later.", "宠物已经饱了，食物先留在背包里。"],
-    // plan 47 A4: the courtyard's own eight spaces, and a courtyard only with a season pass
+    // the courtyard's own eight spaces, and a courtyard only with a season pass
     yardFull: [
       "The courtyard's eight spaces are full. Pick something up first.",
       "小院的 8 个位置放满了，先收起一件吧。",

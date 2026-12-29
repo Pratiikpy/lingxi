@@ -141,7 +141,7 @@ describe.skipIf(!RPC)("season keepsakes, on an X Layer fork", () => {
         ).toLowerCase(),
       ).toBe(winner.toLowerCase());
 
-      // a grown champion whose lesson skills let it hold more than eight lessons (plan 4.4) still gets its keepsake
+      // a grown champion whose lesson skills let it hold more than eight lessons still gets its keepsake
       const many = [
         ...PET_SCHOOL.map((l) => l.rule),
         { label: "eat when hungry", when: { hunger: [3] }, then: { want: 1, mood: 1 } },

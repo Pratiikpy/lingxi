@@ -54,7 +54,7 @@ export function cleanDecor(d: unknown, extras?: WorldState["extras"]): WorldStat
 }
 
 /**
- * The courtyard from storage (plan 47 A4): seasons it may wear, a dress among them, and at most its eight pieces, each
+ * The courtyard from storage: seasons it may wear, a dress among them, and at most its eight pieces, each
  * a piece the home may hold (owned, or held on chain as last read), inside the room and placed once.
  */
 export function cleanCourtyard(c: unknown, decor: WorldState["decor"]): WorldState["courtyard"] {

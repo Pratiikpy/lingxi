@@ -1,5 +1,5 @@
 /**
- * A71: the page asks its own server about each contract's source, never Sourcify directly, so a Sourcify outage is
+ * the page asks its own server about each contract's source, never Sourcify directly, so a Sourcify outage is
  * words on the page and not console errors. The suite's server asks a stand-in that gives Sourcify's recorded answers.
  */
 import { expect, sheet, hatch, test } from "../fixtures";
@@ -23,7 +23,7 @@ for (const look of [
     extrasDown: "连不上 Sourcify",
   },
 ] as const) {
-  test(`source checks come through the page's own server, and an outage is said in words (${look.lang}, ${look.scheme}, ${look.size}) (A71)`, async ({
+  test(`source checks come through the page's own server, and an outage is said in words (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(240_000);

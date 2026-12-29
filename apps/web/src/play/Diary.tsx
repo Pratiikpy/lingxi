@@ -1,5 +1,5 @@
 /**
- * The pet's diary (PRD S1): today's page, written from a replay of its real
+ * The pet's diary: today's page, written from a replay of its real
  * logged thoughts, and a card image to share on X, WeChat or Telegram.
  */
 

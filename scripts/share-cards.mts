@@ -1,5 +1,5 @@
 /**
- * `pnpm share:cards`: the card each page shows when its link is posted in a chat (P6), 1200 by 630, made from the
+ * `pnpm share:cards`: the card each page shows when its link is posted in a chat, 1200 by 630, made from the
  * game's own art: the clearing, the pet drawn by the game's own sprite code, and the page's title in English and Chinese
  * in the game's fonts. Writes apps/web/public/cards/<page>.png, and the card tags into each page's head
  * (scripts/shareCards.test.mts checks every page carries them). Run after a page's title or the art changes.

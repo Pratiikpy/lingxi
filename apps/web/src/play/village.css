@@ -1,6 +1,6 @@
 /* Row V, the village pet's board on the green: the week, the proposals, Sprout's lessons and the weeks before. */
 
-/* P31: one column, as wide as the sheet and never wider: a grid column sized by its content took the builder's
+/* one column, as wide as the sheet and never wider: a grid column sized by its content took the builder's
    select at the width of its longest option, and pushed the whole board past a phone's edge */
 .village {
   display: grid;
@@ -30,7 +30,7 @@
   font: 700 1rem/1.35 var(--round);
   color: var(--ink);
 }
-/* B3: what the week is for, in one line under its clock */
+/* what the week is for, in one line under its clock */
 .village-how {
   margin: 0;
   font-size: 0.9rem;
@@ -64,7 +64,7 @@
   gap: var(--s2);
   justify-items: start;
 }
-/* P31: the builder spans the column (the buttons beside it keep their own width), so its select never sets the width */
+/* the builder spans the column (the buttons beside it keep their own width), so its select never sets the width */
 .village-propose > .builder {
   justify-self: stretch;
 }
@@ -99,7 +99,7 @@
 .village-list p {
   margin: 0;
 }
-/* B3: a proposal's count and its vote button share one row, so the list reads as the proposals, not as buttons */
+/* a proposal's count and its vote button share one row, so the list reads as the proposals, not as buttons */
 .village-foot {
   display: flex;
   flex-wrap: wrap;

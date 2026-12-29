@@ -24,7 +24,7 @@ import { hasStore, readStore, saveJson } from "./durable";
 import { KEEPSAKE_FRAME_PIECES, KEEPSAKE_ID, SEASON_HOME_PIECES, frameDay, passSeason } from "./passes";
 
 /**
- * A home's pieces. A keepsake's frame (plan 47, A5) may carry the keepsake it shows, by token id: visitors are shown
+ * A home's pieces. A keepsake's frame may carry the keepsake it shows, by token id: visitors are shown
  * the frame only while the chain vouches that a linked wallet holds that keepsake and that it is of the frame's day
  * (homes.ts, live.ts).
  */
@@ -40,7 +40,7 @@ const hash = (secret: string): string => createHash("sha256").update(`lingxi-dec
 
 /**
  * Every piece a home may hold, and its place in the packed form below: the game's pieces (the free ones and those on X
- * Layer, DECOR_BY_ID), then the season passes' home pieces (plan 47, A4), then the keepsakes' frames (A5). New pieces
+ * Layer, DECOR_BY_ID), then the season passes' home pieces, then the keepsakes' frames. New pieces
  * only ever go at the end, so a home packed before keeps its pieces.
  */
 const PIECES = [
@@ -50,7 +50,7 @@ const PIECES = [
 const PIECE = new Map(PIECES.map((id, i) => [id, i]));
 
 /**
- * The courtyard's own decoration spaces (plan 47, A4): eight, apart from the home's 12 to 24, never raised by room
+ * The courtyard's own decoration spaces: eight, apart from the home's 12 to 24, never raised by room
  * packs. Its pieces follow the home's rules: known pieces, each once, inside the same room bounds.
  */
 export const COURTYARD_SPACES = 8;
@@ -80,7 +80,7 @@ export function cleanPlaced(v: unknown, most: number = ROOM_MAX): Placed | null 
 }
 
 /**
- * A home's pieces as one string, in memory (P10): three character codes a piece, its place among the pieces (PIECES)
+ * A home's pieces as one string, in memory: three character codes a piece, its place among the pieces (PIECES)
  * and its x and y. An array of objects took 1,863 bytes for a full room, 93 MB at the cap of 50,000 homes; the string
  * takes 72 characters. The file keeps each home's pieces as the array it always was.
  */
@@ -124,7 +124,7 @@ function unpack(stored: string): Placed {
 export interface DecorStore {
   get: (owner: string) => Placed | null;
   /**
-   * Saves an owner's decorations, and with `courtyard` the season the home's courtyard is dressed in (plan 47, A4; null
+   * Saves an owner's decorations, and with `courtyard` the season the home's courtyard is dressed in (null
    * takes the choice away, absent keeps it), and with `courtyardPlaced` the courtyard's own pieces (at most
    * COURTYARD_SPACES; absent keeps the layout before); false when the key does not match or the input is bad. Whether
    * visitors see the courtyard is for the chain to say (homes.ts, live.ts).

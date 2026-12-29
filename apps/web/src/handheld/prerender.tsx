@@ -1,5 +1,5 @@
 /**
- * R39: the handheld page rendered to HTML at build time, so a slow phone paints its header, the device with its keys and
+ * the handheld page rendered to HTML at build time, so a slow phone paints its header, the device with its keys and
  * what the device is doing before any of the page's script has arrived (vite.config.ts `prerenderPages` renders it once
  * per language, each in its own copy of these modules, whose language store starts in that language, and once for each
  * answer to whether a pet is coming aboard). The page then renders the same screen over it and starts the firmware.

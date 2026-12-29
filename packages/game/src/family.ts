@@ -68,7 +68,7 @@ export function halvesOf(
 
 /**
  * How many gates a newborn has to learn with: the smaller of its two halves' room under their budgets. Its halves start
- * as its parents' whole minds, so a child of a well-taught parent has none (0 or less) until it grows (A27).
+ * as its parents' whole minds, so a child of a well-taught parent has none (0 or less) until it grows.
  */
 export function childRoom(family: Family): number {
   const halves = halvesOf(family, []);
@@ -144,7 +144,7 @@ export function instinctGates(o: Pick<OutsideInstinct, "parts">): number | null 
   }
 }
 
-/** An instinct circuit, rebuilt from its kept bytes; null when the bytes do not make a 16-in, 8-out circuit, or one too big to run (A38). */
+/** An instinct circuit, rebuilt from its kept bytes; null when the bytes do not make a 16-in, 8-out circuit, or one too big to run. */
 export function instinctBrain(o: OutsideInstinct): { fast: FastBrain; nState: number; gates: number } | null {
   try {
     const c = circuitFromParts(o.parts);
@@ -167,7 +167,7 @@ export interface MindSpec {
   instincts?: number;
   /** an owned circuit taught as an everyday instinct */
   outside?: OutsideInstinct;
-  /** levels and skills (plan 4.4): capstone rules, gate budget, memory, lesson slots */
+  /** levels and skills: capstone rules, gate budget, memory, lesson slots */
   growth?: Growth;
   /** lesson slots a quest gave the player's pets (quest 65), on top of the stage and the skills */
   slots?: number;
@@ -226,7 +226,7 @@ export function lessonCapacity(stage: Exclude<Stage, "egg">, growth?: Growth, sl
 }
 
 /**
- * G7: gates these lessons add to the pet's circuit (its starter, instincts and skill rules with no lesson taught); for a
+ * gates these lessons add to the pet's circuit (its starter, instincts and skill rules with no lesson taught); for a
  * child, the larger of its two halves' additions.
  */
 export function taughtGates(spec: MindSpec, lessons: readonly Rule[] = spec.lessons): number {
@@ -259,7 +259,7 @@ export function checkMindLesson(spec: MindSpec, stage: Exclude<Stage, "egg">, ca
   const over = sizes.findIndex((g, i) => g > budgets[i]!);
   const gates = Math.max(...sizes);
   if (over >= 0) return { ok: false, reason: "tooBig", detail: `${sizes[over]} gates; the limit is ${budgets[over]}` };
-  // G7: what the taught lessons add, against the stage's taught budget
+  // what the taught lessons add, against the stage's taught budget
   const taught = taughtGates(spec, lessons);
   const allowed = taughtBudget(stage, spec.growth);
   if (taught > allowed)
@@ -306,7 +306,7 @@ export function canBreed(
 /**
  * A child's family record from its two parents (A first: A shapes its days and moods, B its nights and habits). Each
  * parent passes on its whole mind as it is now: every lesson, its instincts and its capstone skills, since the child's
- * circuit on chain is made of the parents' own circuits (A27; it once kept only the first 8 lessons, so the game's copy
+ * circuit on chain is made of the parents' own circuits (it once kept only the first 8 lessons, so the game's copy
  * of a child of a well-taught parent differed from the chain's).
  */
 export function familyOf(a: ParentInfo & { generation?: number }, b: ParentInfo & { generation?: number }): Family {
@@ -341,7 +341,7 @@ export interface PetCard {
   memory?: number[];
   /** an owned circuit it was taught as an everyday instinct */
   outside?: OutsideInstinct;
-  /** its level and skills (plan 4.4); a card's growth must be one the rules could have produced */
+  /** its level and skills; a card's growth must be one the rules could have produced */
   growth?: Growth;
 }
 
@@ -384,7 +384,7 @@ export function petCard(p: {
 }
 
 /**
- * The card budget (A26), the one every road a card travels is sized to: the pet itself (lessons, skills, family,
+ * The card budget, the one every road a card travels is sized to: the pet itself (lessons, skills, family,
  * memory: the fullest a player can raise measures 4,082 characters) and an owned instinct's circuits.
  */
 export const CARD_BASE_MAX = 10_000;
@@ -394,7 +394,7 @@ export const CARD_OUTSIDE_MAX = 24_000;
 export const CARD_MAX = CARD_BASE_MAX + CARD_OUTSIDE_MAX;
 
 /**
- * A38: the most gates an instinct may run each beat, counted as it runs them (every REF counts its target again):
+ * the most gates an instinct may run each beat, counted as it runs them (every REF counts its target again):
  * as many as the largest instinct a card can carry with no REF at all (a LATCH, the smallest element, is 4 bytes).
  * REFs may make an instinct smaller to carry, never bigger to run.
  */
@@ -415,7 +415,7 @@ export const MAX_RUN_GATES =
   glueGates(composeChild(SOMEWHERE, SOMEWHERE)) +
   glueGates(composeInstinct(SOMEWHERE, SOMEWHERE));
 
-/** Whether an instinct's circuits fit a card: a pet never learns one its card could not carry to friends (A26). */
+/** Whether an instinct's circuits fit a card: a pet never learns one its card could not carry to friends. */
 export const instinctFits = (parts: ReadonlyArray<{ hex: string }>): boolean =>
   parts.reduce((n, p) => n + p.hex.length, 0) <= CARD_OUTSIDE_MAX;
 
@@ -472,10 +472,10 @@ export function childMemory(nState: number, a: readonly number[], b: readonly nu
 }
 
 /** Reads a card from someone else. Everything is checked; anything odd means no card. */
-/** The longest label a lesson keeps in a card passed between players (A77). */
+/** The longest label a lesson keeps in a card passed between players. */
 const CARD_LABEL_MAX = 48;
 
-/** One lesson rebuilt from its known parts (A77): `when` (a field to small integers), `then` (want, mood, nudge), a label cut short. */
+/** One lesson rebuilt from its known parts: `when` (a field to small integers), `then` (want, mood, nudge), a label cut short. */
 function cleanRule(r: unknown): Rule | null {
   const x = r as { when?: unknown; then?: unknown; label?: unknown } | null;
   if (
@@ -515,7 +515,7 @@ function cleanRule(r: unknown): Rule | null {
 }
 
 /**
- * A card as players pass it on (A77): parsed, every lesson (the parents' too) rebuilt from its known parts, and
+ * A card as players pass it on: parsed, every lesson (the parents' too) rebuilt from its known parts, and
  * written again, so nothing a sender adds travels with it. Null for anything that is not a card.
  */
 export function canonicalCard(raw: string): string | null {

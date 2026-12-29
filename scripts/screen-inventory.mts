@@ -4,7 +4,7 @@
  * Chinese, one contact sheet per screen (all sixteen looks side by side) so a person reviews each screen in one look,
  * against 28-UX-MOTION-FEEL section 1. `--looks` keeps only the named looks, for working on one screen quickly.
  *
- * R35 took it past each screen's first view: every sheet paged through to its end (`sheet-<tab>-p2` onwards, the last
+ * It goes past each screen's first view: every sheet paged through to its end (`sheet-<tab>-p2` onwards, the last
  * page being the sheet at its very bottom; a look whose sheet fits on one screen has no pages), the Pet sheet with its
  * "more" opened and the Mind sheet with its sandbox opened, paged the same way from there, the room's popups
  * (mail, the "!" quest, Decorate, skills, the quest book, the collection), each mini-game's first screen, and the room
@@ -13,11 +13,11 @@
  *
  * By default it runs the built site (apps/web/dist) from a plain file server whose API answers nothing, which shows
  * the states a player sees with the server unreachable; `--live` runs the live site, with its server. Loading states
- * are held open by answering the API late, and the Mind sheet's (whose one wait is its lessons' code, R33) by sending
+ * are held open by answering the API late, and the Mind sheet's (whose one wait is its lessons' code) by sending
  * that code late; offline is the browser set offline after the game has loaded once.
  * Writes ../audit-<date>/inventory/<screen>.png and raw/<screen>/<look>.png, and lists any page error per look.
  *
- * R75: every context it opens routes the server's paid calls (voice, teach, tapeout, sponsor: paidRoutes.mts) to
+ * every context it opens routes the server's paid calls (voice, teach, tapeout, sponsor: paidRoutes.mts) to
  * nothing, so no run ever pays for anything, on the live site or off it; each one blocked is listed in blocked.txt.
  * `--dist <folder>` serves another build than apps/web/dist, and `--out <folder>` writes somewhere other than the
  * day's audit folder, so a check of one's own build overwrites neither the shared build nor a review's evidence.
@@ -165,7 +165,7 @@ function fileServer(): Promise<{ url: string; slow: { on: boolean }; close: () =
   const slow = { on: false };
   const srv = createServer((q, r) => {
     const path = decodeURIComponent((q.url ?? "/").split("?")[0]!);
-    // R33: the Mind sheet asks the server nothing; what it waits on is its lessons' code, held back the same way
+    // the Mind sheet asks the server nothing; what it waits on is its lessons' code, held back the same way
     const heldCode = slow.on && /^\/assets\/Teach-[^/]+\.js$/.test(path);
     if (heldCode) return void setTimeout(() => serveFile(path, r), 60_000);
     if (path.startsWith("/api/")) {
@@ -208,7 +208,7 @@ async function contextFor(browser: Browser, l: Look, noWorker = false, timezoneI
   await ctx.addInitScript(
     `localStorage.setItem('lingxi.reveal.v1','1'); localStorage.setItem('lingxi.lang','${l.lang}');`,
   );
-  // R75: never a paid call, whichever server the build talks to
+  // never a paid call, whichever server the build talks to
   await ctx.route(
     (url) => isPaid(url.href),
     (r) => {

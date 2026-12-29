@@ -1,5 +1,5 @@
 /**
- * The proof page's words, in English and Chinese, and the small helpers that word what it found (P7: out of
+ * The proof page's words, in English and Chinese, and the small helpers that word what it found (out of
  * VerifyApp, so the page and its panels share one copy).
  */
 

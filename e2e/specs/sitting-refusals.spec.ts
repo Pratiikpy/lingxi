@@ -1,5 +1,5 @@
 /**
- * A50: when the server will not take a pet to a friend, the game says why. The cap itself (every pack an address still
+ * when the server will not take a pet to a friend, the game says why. The cap itself (every pack an address still
  * has on the shelf counts) is proven by `services/api/test/sitting.test.ts`; reaching it from a browser takes eight
  * sends, so here the send is answered with each of the server's refusals as the server words them.
  */

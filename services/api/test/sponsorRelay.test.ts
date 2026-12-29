@@ -1,5 +1,5 @@
 /**
- * H4: the relayer keeps a pet on X Layer for a device key. Offline: the chain client and wallet answer as X Layer
+ * the relayer keeps a pet on X Layer for a device key. Offline: the chain client and wallet answer as X Layer
  * would; `sent` records each transaction in order.
  */
 import { mkdtempSync } from "node:fs";
@@ -74,7 +74,7 @@ function offline(
   return { relayer, sent };
 }
 
-describe("the relayer keeps a pet for a device key (H4)", () => {
+describe("the relayer keeps a pet for a device key", () => {
   it("hatches the pet to the device key, then sends that key its gas", async () => {
     const { relayer, sent } = offline();
     const r = await relayer.sponsorHatch(d, DEVICE, "gentle", GENTLE);
@@ -85,7 +85,7 @@ describe("the relayer keeps a pet for a device key (H4)", () => {
     ]);
   });
 
-  it("says what the sends cost, read from their receipts, and the most a pet may cost where a receipt does not say (B9)", async () => {
+  it("says what the sends cost, read from their receipts, and the most a pet may cost where a receipt does not say", async () => {
     const { relayer } = offline();
     const r = await relayer.sponsorHatch(d, DEVICE, "gentle", GENTLE);
     // the hatch's gas (200 000 x 0.05 gwei), the grant, and the grant's gas (21 000 x 0.05 gwei)

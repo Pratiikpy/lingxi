@@ -1,5 +1,5 @@
 /**
- * Row M, the miner's lamp (BUILD-STATUS 400): every FAB claim from FabX's Proof-of-Design mining on X Layer, summed by
+ * Row M, the miner's lamp: every FAB claim from FabX's Proof-of-Design mining on X Layer, summed by
  * the wallet it went to. The PoD contract emits `Claimed(key, to, amount)` on each claim; summed over every wallet the
  * total is the contract's own `totalMined` (checked on 2026-12-02), so a wallet's sum is its lifetime FAB mined.
  *

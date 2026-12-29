@@ -1,10 +1,10 @@
 /**
- * Spar win rates across a field of brains (plan G2), each fight the game's own `spar` (LX-SPAR/1) between fighters
+ * Spar win rates across a field of brains, each fight the game's own `spar` (LX-SPAR/1) between fighters
  * built the way the game builds them (`fighterFrom` for a written program, `fighterOfPartner` for a partner).
  *
  * The field: every brain of one lesson (each fight lesson the coach suggests and each Pet School lesson, on each
  * egg line), the three starter brains, a brain that only ever makes one move for every move at every mood, a brain
- * written to read the fight, and the four sparring partners; and, as the plan's field also names (G2b), the school set
+ * written to read the fight, and the four sparring partners; and, as the plan's field also names, the school set
  * (each line taught the Pet School lessons in order, as many as a brain's budget holds) and sample taught pets (each
  * line taught by the coach, lesson after lesson to an adult's six, to fight each hand-written partner). Each pair fights on a fixed set of seeds from both sides;
  * a brain's win rate is its wins over all its fights (a draw is not a win). All pet brains fight at level 1, a teen's.
@@ -41,12 +41,12 @@ const only = (want: number, mood: number): Program =>
 
 /**
  * A brain that reads the fight: it guards after the other pounced, pounces at an opening or a tired foe, rests
- * when spent and snacks when hurt. Written for G0 from the fight's pins (spar.ts). One rule was changed after
- * measuring (D8): it snacked only when nearly beaten and lost the field to Pip, a plain pouncer, so it now snacks once
+ * when spent and snacks when hurt. Written from the fight's pins (spar.ts). One rule was changed after
+ * measuring: it snacked only when nearly beaten and lost the field to Pip, a plain pouncer, so it now snacks once
  * hurt (hunger 2), before chasing an opening; Pip's resting pace and excited late pounces were tried first and did not
- * help. A second (D20): with LX-SPAR/5's lighter tap it answers a dodger with an excited tap, not a calm one (a pounce or
+ * help. A second: with LX-SPAR/5's lighter tap it answers a dodger with an excited tap, not a calm one (a pounce or
  * a charm there were tried and did worse). Those are the two changes made to win; the rest is as written.
- * G2: from LX-SPAR/2 a guard shows on the action pins (spar2.ts), so the reader answers as the fight's triangle says: a
+ * from LX-SPAR/2 a guard shows on the action pins (spar2.ts), so the reader answers as the fight's triangle says: a
  * charm for a guard, a light tap for a dodger, and a pounce for a charm (in LX-SPAR/1 it guarded).
  */
 export const READER: Program = validateProgram({
@@ -54,13 +54,13 @@ export const READER: Program = validateProgram({
   memory: [],
   rules: [
     { label: "spent: rest", when: { energy: [0] }, then: { want: 3, mood: 1 } },
-    // D8: it reads its own wounds as well as the foe's moves: a snack once it is hurt (hunger 2, not only 3), before
+    // it reads its own wounds as well as the foe's moves: a snack once it is hurt (hunger 2, not only 3), before
     // chasing an opening; waiting until it was nearly beaten lost it fights a plain pouncer with Pip's pacing won
     { label: "hurt: snack", when: { hunger: [2, 3] }, then: { want: 1, mood: 1 } },
     { label: "an opening: pounce", when: { event: [2] }, then: { want: 2, mood: 2 } },
     { label: "it pounced: guard", when: { action: [2] }, then: { want: 5, mood: 1 } },
     { label: "it guarded: charm", when: { action: [3] }, then: { want: 6, mood: 1 } },
-    // D20: a dodger is answered with an excited tap (it was calm); with LX-SPAR/5's lighter tap a calm one no longer told
+    // a dodger is answered with an excited tap (it was calm); with LX-SPAR/5's lighter tap a calm one no longer told
     { label: "it dodged: tap", when: { action: [6] }, then: { want: 0, mood: 3 } },
     { label: "it is worn down: pounce", when: { clean: [0, 1] }, then: { want: 2, mood: 2 } },
     { label: "charmed: pounce", when: { action: [5] }, then: { want: 2, mood: 1 } },
@@ -68,7 +68,7 @@ export const READER: Program = validateProgram({
   otherwise: { want: 2, mood: 1 },
 } as unknown);
 
-/** The reader as it was written before row D8 (a snack only when nearly beaten), kept for the fights recorded with it. */
+/** The reader as it was written before the change (a snack only when nearly beaten), kept for the fights recorded with it. */
 export const READER_BEFORE_D8: Program = validateProgram({
   ...READER,
   rules: [
@@ -137,7 +137,7 @@ export function field(): Entry[] {
     { id: "guard-only", kind: "guard", fighter: fighterFrom("guard", only(5, 1), LEVEL) },
     { id: "dodge-only", kind: "dodge", fighter: fighterFrom("dodge", only(4, 1), LEVEL) },
     { id: "pounce-only", kind: "pounce", fighter: fighterFrom("pounce", only(2, 1), LEVEL) },
-    // row B1: every other one-move brain, every move at every mood (mood is part of what a brain answers)
+    // every other one-move brain, every move at every mood (mood is part of what a brain answers)
     ...MOVES.flatMap((move, want) =>
       MOODS.flatMap((mood, m): Entry[] =>
         m === 1 && (want === 2 || want === 4 || want === 5)
@@ -211,7 +211,7 @@ function* sparFieldSteps(seed: number, nSeeds = 8): Generator<void, FieldNumbers
   });
   const leastAnswered = answers.reduce((m, a) => (a.winRate < m.winRate ? a : m));
   const beatReader = all.filter((e, i) => isSingle(e.kind) && beat[i]![r]! > beat[r]![i]!).map((e) => e.id);
-  // D20: against every opponent a player can actually spar: the sparring partners, the designed partners, and taught
+  // against every opponent a player can actually spar: the sparring partners, the designed partners, and taught
   // pets (school sets, coached)
   const realFighters = [
     ...all.filter((e) => e.kind === "partner" || e.kind === "taught").map((e) => e.fighter),

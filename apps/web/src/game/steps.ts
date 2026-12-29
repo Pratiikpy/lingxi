@@ -1,5 +1,5 @@
 /**
- * Counting steps on a phone (PRD W4) from the device's motion sensor: the
+ * Counting steps on a phone from the device's motion sensor: the
  * acceleration's magnitude is smoothed and each rise through a threshold, at
  * least a third of a second after the last, is a step. iOS asks the player's
  * permission first. A device whose sensor sends nothing within a moment is

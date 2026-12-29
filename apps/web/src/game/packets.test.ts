@@ -109,7 +109,7 @@ async function open(
     String(url).endsWith("/api/time") ? new Response(JSON.stringify({ now: Date.now() })) : offline(url, init),
   );
   const v = o.storage ? await reload(o.storage, { at, net }) : await visit({ at, net });
-  // a game that has been up a while has viem's client half loaded (its warm-up, P3); the receipt waits below run on fake
+  // a game that has been up a while has viem's client half loaded (its warm-up); the receipt waits below run on fake
   // time, which a module still loading in real time would outlast
   await (await import("./chainClient")).viem();
   const wallet = fakeWallet(xl, { account: SENDER });
@@ -136,7 +136,7 @@ const keyIn = (link: string) => {
 
 afterEach(() => leave());
 
-describe("a red packet's link key is kept before its money is sent (A42)", () => {
+describe("a red packet's link key is kept before its money is sent", () => {
   it("a packet whose receipt does not come in time keeps its key, says so, and its link appears once X Layer tells of it", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
@@ -218,7 +218,7 @@ describe("a red packet's link key is kept before its money is sent (A42)", () =>
     expect(keyIn(again.s().sent[0]!.link).key).toBe(pk.slice(2));
   });
 
-  it("a key is kept past a day while its packet cannot be read, and its link appears once it can (A82)", async () => {
+  it("a key is kept past a day while its packet cannot be read, and its link appears once it can", async () => {
     const p = await open();
     const pk = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d" as const;
     const keyAddress = privateKeyToAccount(pk).address;
@@ -257,7 +257,7 @@ describe("a red packet's link key is kept before its money is sent (A42)", () =>
     expect(later.s().sent.map((x) => x.id)).toEqual(["7"]);
   });
 
-  it("a key whose packet the chain says was never made is let go after a day, and kept while X Layer is down (A82)", async () => {
+  it("a key whose packet the chain says was never made is let go after a day, and kept while X Layer is down", async () => {
     const p = await open();
     const pk = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d" as const;
     const keyAddress = privateKeyToAccount(pk).address;
@@ -298,7 +298,7 @@ describe("a red packet's link key is kept before its money is sent (A42)", () =>
     expect(later.s().sent).toHaveLength(0);
   });
 
-  it("a key whose transaction is still waiting for a block is kept past a day, and let go once the chain refuses it (R55)", async () => {
+  it("a key whose transaction is still waiting for a block is kept past a day, and let go once the chain refuses it", async () => {
     const p = await open();
     p.x.rules.revertCreate = true;
     // the simulation passes, the mined transaction is refused; its receipt is held, so it reads as waiting for a block
@@ -320,7 +320,7 @@ describe("a red packet's link key is kept before its money is sent (A42)", () =>
     expect(later.s().error).toBe("packetFailed");
   });
 
-  it("a key whose transaction X Layer does not know is let go once its nonce is taken, and kept while it is not (R55)", async () => {
+  it("a key whose transaction X Layer does not know is let go once its nonce is taken, and kept while it is not", async () => {
     const p = await open();
     // one packet sent and made, so the sender's next nonce is past 0
     await settle(p.s().send(order), 1_000, 400);

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB5-7: Pet School's lesson library waited on the server every time it opened ("Opening the library...", over 100 ms
+ * Pet School's lesson library waited on the server every time it opened ("Opening the library...", over 100 ms
  * at normal speed in the transitions suite and most of a second on a slowed phone), and the teach sheet moved when the
  * shelf arrived. The game reads the shelf in its warm-up; the library opens on what was read, at once.
  */
@@ -15,7 +15,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("the lesson library's shelf (HB5-7)", () => {
+describe("the lesson library's shelf", () => {
   it("opens on the shelf the warm-up read, with no waiting card", async () => {
     await visit({ at: Date.UTC(2026, 10, 28, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

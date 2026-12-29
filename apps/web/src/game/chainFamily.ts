@@ -1,6 +1,6 @@
 /**
  * The chain store's actions for families on X Layer: the partner a pet may breed with, the consents given and withdrawn,
- * breeding, and births finished after a reload (P7: out of chain.ts, which composes them).
+ * breeding, and births finished after a reload (out of chain.ts, which composes them).
  */
 import { erc20Abi, isAddress, type Address, type Hex } from "viem";
 import {
@@ -175,11 +175,11 @@ export function familyActions(
       if (!deployment?.breeder || !r || !mine) return { ok: false, reason: "offChain" };
       set({ busy: "connecting", error: null });
       try {
-        // a birth sent before and not yet recorded is asked about first, never sent again (A48)
+        // a birth sent before and not yet recorded is asked about first, never sent again
         const sentBefore = births[petKey(parent)] ?? null;
         if (sentBefore) {
           set({ busy: "hatching" });
-          // a check X Layer could not answer is never taken for a birth that was not sent (A82)
+          // a check X Layer could not answer is never taken for a birth that was not sent
           const out = await birthOutcome(publicClient, sentBefore.tx).catch(() => "unchecked" as const);
           if (out === "unchecked") {
             set({ busy: "idle", error: "birthUnchecked" });
@@ -251,12 +251,12 @@ export function familyActions(
         set({ busy: "idle", record: activeRecord() });
         return { ok: true, memory, firstDay };
       } catch (e) {
-        // sent and not yet confirmed: kept, and asked about when Welcome is pressed again (A48)
+        // sent and not yet confirmed: kept, and asked about when Welcome is pressed again
         if (e instanceof StillPending && e.what === "breed") {
           set({ busy: "idle", error: "birthPending" });
           return { ok: false, reason: "birthPending" };
         }
-        // HB8-18: the fee's allowance sent and not confirmed yet: said so and followed, the screen busy; the birth itself
+        // the fee's allowance sent and not confirmed yet: said so and followed, the screen busy; the birth itself
         // was not sent, so once the allowance lands Try again finishes it with no second allowance
         if (e instanceof StillPending) {
           set({ busy: "hatching", error: "allowancePending" });
@@ -267,7 +267,7 @@ export function familyActions(
         }
         const msg = firstLine(e);
         set({ busy: "idle", error: msg });
-        // the Breeder's own reason, read from the decoded error, not the message's first line (A19)
+        // the Breeder's own reason, read from the decoded error, not the message's first line
         const refused = revertName(e, breederV2Abi);
         const known = refused ? BREED_REFUSALS[refused] : undefined;
         return {
@@ -278,7 +278,7 @@ export function familyActions(
               ? known
               : /PartnerNotOnChain/.test(msg)
                 ? "partnerNotOnChain"
-                : // HB5-2: the wallet's own "no" is said in the game's words, not the wallet's English
+                : // the wallet's own "no" is said in the game's words, not the wallet's English
                   REJECTED.test(msg)
                   ? "rejected"
                   : /not enough BEM/.test(msg)

@@ -33,7 +33,7 @@ const recordsFor = (rules: readonly RuleCircuit[]) =>
 const storedFor = (rules: readonly RuleCircuit[]) =>
   Object.fromEntries(rules.map((r, i) => [String(100 + i), ruleHex(r)]));
 
-describe("every rule circuit (plan 4.11)", () => {
+describe("every rule circuit", () => {
   it("lists the drop, trust and skill rules, a circuit for each of the nine residents and each of the five builder pets", () => {
     expect(RULES.map((r) => r.name)).toEqual([
       "drop",
@@ -132,7 +132,7 @@ describe("the game reads its rules from the circuits", () => {
   });
 });
 
-describe("the start-up check (plan 4.11)", () => {
+describe("the start-up check", () => {
   it("passes when every rule matches its circuit on chain", async () => {
     const checks = await checkRules(chainHolding(storedFor(RULES)), PROCESSOR, recordsFor(RULES));
     expect(checks.every((c) => c.status === "match")).toBe(true);

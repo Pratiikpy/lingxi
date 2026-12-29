@@ -53,7 +53,7 @@ function registryChain() {
   };
 }
 
-describe("activity and who kept each pet (H10)", () => {
+describe("activity and who kept each pet", () => {
   it("counts the last 7 days from the chain's own times", async () => {
     const c = registryChain();
     const ix = createIndexer({ rpc: "", registry: REG, fromBlock: 900, client: c.client, paceMs: 0 });
@@ -97,7 +97,7 @@ describe("activity and who kept each pet (H10)", () => {
   });
 });
 
-describe("the team's own pets, told apart (C2)", () => {
+describe("the team's own pets, told apart", () => {
   it("counts the pets, saves and hatching wallets that belong to the team's wallets, all time and this week", async () => {
     const c = registryChain();
     const ix = createIndexer({ rpc: "", registry: REG, fromBlock: 900, client: c.client, paceMs: 0 });
@@ -114,7 +114,7 @@ describe("the team's own pets, told apart (C2)", () => {
   });
 });
 
-describe("circuits Lingxi has taped out (H10)", () => {
+describe("circuits Lingxi has taped out", () => {
   it("dates each circuit by its mint and counts those of the last 7 days; transfers are not new circuits", async () => {
     const mints = [
       { block: 1000, from: ZERO, id: 1n },
@@ -137,7 +137,7 @@ describe("circuits Lingxi has taped out (H10)", () => {
     expect(cc.totals(NOW - 7 * DAY)).toEqual({ minted: 3, since: 2, indexedTo: 3000 });
   });
 
-  it("counts the week's circuits from the processor's own count, without waiting for the walk (C7)", async () => {
+  it("counts the week's circuits from the processor's own count, without waiting for the walk", async () => {
     // one block a second; circuits 1 to 5 before block 400, 6 to 9 after it; nextId is the latest id at each block
     const T0 = NOW - 1_000;
     const client = {
@@ -158,7 +158,7 @@ describe("circuits Lingxi has taped out (H10)", () => {
     expect(await cc.week(T0 + 50)).toBe(9);
   });
 
-  it("counts only the week's circuits when its walk starts after the week began (P3a)", async () => {
+  it("counts only the week's circuits when its walk starts after the week began", async () => {
     // the processor was deployed at block 100; the walk starts at block 800 (an operator's LINGXI_PROCESSOR_FROM, or a
     // fork's own block); the week opens at block 400. Circuits 1 to 5 came before it: they are not the week's
     const T0 = NOW - 1_000;

@@ -1,7 +1,7 @@
 /**
- * The diary a pet's owner published, checked against X Layer before a word of it is shown (Z1; P7: out of VerifyApp).
+ * The diary a pet's owner published, checked against X Layer before a word of it is shown.
  * The published log is replayed against the pet and circuit on the page at that moment, waiting for the indexer when
- * the pet was kept a moment ago (A39); a diary that could not be read is said so, with a retry (A109).
+ * the pet was kept a moment ago; a diary that could not be read is said so, with a retry.
  */
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Circuit } from "@lingxi/brain";
@@ -16,11 +16,11 @@ type DiaryState = "checking" | "waiting" | "unindexed" | "ok" | "bad" | "birth" 
 
 /**
  * Resolves true once Lingxi's indexer has read the pet's hatching (a diary is anchored to it), asking again every
- * HISTORY_RETRY_MS, HISTORY_RETRIES more times; false when it still has not, or the page moved on (A39).
+ * HISTORY_RETRY_MS, HISTORY_RETRIES more times; false when it still has not, or the page moved on.
  */
 async function hatchIndexed(id: string, alive: () => boolean, waiting: () => void): Promise<boolean> {
   for (let left = HISTORY_RETRIES; ; left--) {
-    // an indexer that does not answer is asked again below, as one that has not read the hatching yet (A39)
+    // an indexer that does not answer is asked again below, as one that has not read the hatching yet
     const h = await fetchPetHistory(id).catch(() => null);
     if (h?.hatched) return true;
     if (left <= 0 || !alive()) return false;
@@ -32,7 +32,7 @@ async function hatchIndexed(id: string, alive: () => boolean, waiting: () => voi
 export interface DiaryCheck {
   state: DiaryState;
   diary?: DiaryLine[];
-  /** how many beats the published log holds, to set against the time X Layer shows it covered (A94) */
+  /** how many beats the published log holds, to set against the time X Layer shows it covered */
   beats?: number;
 }
 
@@ -46,8 +46,8 @@ export function useDiaryCheck(
   const petId = pet?.id;
   const logHash = pet?.logHash;
   // the diary's check, with the pet, log and circuit it was made for: it shows only while those are still on the page
-  // `beats`: how many beats the published log holds, to set against the time X Layer shows it covered (A94)
-  // asking again for a diary that could not be read (A109)
+  // `beats`: how many beats the published log holds, to set against the time X Layer shows it covered
+  // asking again for a diary that could not be read
   const [diaryTry, setDiaryTry] = useState(0);
   const [diaryCheck, setDiaryCheck] = useState<{
     petId: unknown;
@@ -77,13 +77,13 @@ export function useDiaryCheck(
     readPublished(INDEXER, petId.toString())
       .then(async (r) => {
         if (!live) return;
-        // no published diary: nothing to show; a diary that could not be read is said so, with a retry (A109)
+        // no published diary: nothing to show; a diary that could not be read is said so, with a retry
         if (r.kind === "none") return setDiaryCheck(null);
         if (r.kind === "unread") return said("unread");
         const log = r.log;
         said("checking");
         // a pet kept a moment ago is not indexed yet, and its diary cannot be anchored until its hatching is: wait for
-        // it, saying so, rather than call a genuine diary failed (A39)
+        // it, saying so, rather than call a genuine diary failed
         if (
           !(await hatchIndexed(
             petId.toString(),

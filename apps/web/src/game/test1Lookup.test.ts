@@ -6,7 +6,7 @@ import { test1Lookup, TEST1_PER_CALL } from "./test1Lookup";
 const WALLET = "0x00000000000000000000000000000000000000aa";
 const answer = (body: unknown) => (async () => new Response(JSON.stringify(body))) as unknown as typeof fetch;
 
-describe("finding a holder's TapeCode-Test1 (H9)", () => {
+describe("finding a holder's TapeCode-Test1", () => {
   it("passes the index's tokens on as a hint, with the batch size for this door", async () => {
     expect(await test1Lookup(WALLET, answer({ ok: true, tokens: ["7", "4321"], at: 1, block: 2 }))).toEqual({
       perCall: TEST1_PER_CALL,

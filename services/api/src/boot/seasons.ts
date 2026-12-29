@@ -1,11 +1,11 @@
 /**
- * Seasons and their keepsakes (P7: out of server.ts's boot).
+ * Seasons and their keepsakes (out of server.ts's boot).
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -30,7 +30,7 @@ export { withHistory, withPackets, withTree, withDiaries } from "../routes/chain
 import type { KeeperCheck } from "../server";
 
 /**
- * Seasons: standings fought in a worker thread with a time budget (A38), and the proof that an entry is a pet on
+ * Seasons: standings fought in a worker thread with a time budget, and the proof that an entry is a pet on
  * X Layer.
  */
 export function createSeasons({
@@ -44,7 +44,7 @@ export function createSeasons({
   dataDir: string;
   isKeeper: KeeperCheck | undefined;
 }) {
-  // standings fought in a worker thread with a time budget, kept on disk (A38)
+  // standings fought in a worker thread with a time budget, kept on disk
   const seasons = createSeasonStore(
     process.env.LINGXI_SEASON_STORE,
     Date.now,
@@ -53,7 +53,7 @@ export function createSeasons({
   // proving an entry is a pet on X Layer: its keeper's signature, and its card thinks as its brain on chain does
   const seasonNonces = createNonceBook();
   const mindChecker = createMindChecker();
-  // netlists a season proof has read; a taped-out netlist never changes (A115)
+  // netlists a season proof has read; a taped-out netlist never changes
   const seasonNetlists = createNetlistCache();
   const prove: SeasonProver | undefined =
     chainCtx && isKeeper
@@ -63,7 +63,7 @@ export function createSeasons({
             now: Date.now,
             nonces: seasonNonces,
             // a proven entry's brain is read through the visitors' client, at most MAX_CIRCUIT_READS circuits, each
-            // netlist read once for the whole server (A115)
+            // netlist read once for the whole server
             brainOf: async (id) => {
               const onChain = await readPet(visitorPub, chainCtx.deployment, BigInt(id));
               const circuit = await loadCircuitFromChain(visitorPub, onChain.processor, onChain.brainId, undefined, {
@@ -71,7 +71,7 @@ export function createSeasons({
               });
               return { fast: circuitBrain(circuit), nState: circuit.nState };
             },
-            // the comparison itself runs off the request thread, with a budget (A62)
+            // the comparison itself runs off the request thread, with a budget
             circuitOf: async (id) => {
               const onChain = await readPet(visitorPub, chainCtx.deployment, BigInt(id));
               return loadCircuitFromChain(visitorPub, onChain.processor, onChain.brainId, undefined, {
@@ -85,7 +85,7 @@ export function createSeasons({
 }
 
 /**
- * A finished week's best-placed proven pet gets its brain taped out and sent to its owner's wallet (PRD F26).
+ * A finished week's best-placed proven pet gets its brain taped out and sent to its owner's wallet.
  */
 export function startKeepsakes({
   jobs,
@@ -99,7 +99,7 @@ export function startKeepsakes({
   seasons: ReturnType<typeof createSeasonStore>;
 }) {
   if (relayer) {
-    // a finished week's best-placed proven pet gets its brain taped out and sent to its owner's wallet (PRD F26)
+    // a finished week's best-placed proven pet gets its brain taped out and sent to its owner's wallet
     const giveKeepsakes = () =>
       settleAwards(seasons, async (entry, petId) => {
         const card = parseCard(entry.pet.card);
@@ -128,7 +128,7 @@ export function startKeepsakes({
           : { ok: false, detail: r.detail };
       });
     // one job, first run 30 s after the start and then every ten minutes: the health report's first pass (jobsRan)
-    // is then done in 30 s, where a separate first run left the ten-minute job unrun for ten minutes (HB8-10)
+    // is then done in 30 s, where a separate first run left the ten-minute job unrun for ten minutes
     jobs.every("season keepsakes", 10 * 60_000, giveKeepsakes, { firstAfter: 30_000 });
   }
 }

@@ -1,8 +1,8 @@
 /**
- * Whether a contract's source is published and matches what runs on X Layer, asked of Sourcify itself (plan 4.13).
+ * Whether a contract's source is published and matches what runs on X Layer, asked of Sourcify itself.
  * Every page that says a contract is verified asks here first, so the claim is Sourcify's answer, never fixed text.
  *
- * A71: with a server of its own, the page asks it, and it asks Sourcify (services/api/src/sourcify.ts): an answer from
+ * with a server of its own, the page asks it, and it asks Sourcify (services/api/src/sourcify.ts): an answer from
  * Sourcify without its CORS header, as in an outage, is a console error the browser logs before any code sees it, and
  * through the server it is words on the page instead. The on-chain copy has no server and asks Sourcify directly.
  */

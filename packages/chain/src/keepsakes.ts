@@ -1,5 +1,5 @@
 /**
- * Growing-up keepsakes (plan 47, A5): 满月 (30 days), 百日 (100) and 周岁 (365). For a pet kept on X Layer, its owner
+ * Growing-up keepsakes: 满月 (30 days), 百日 (100) and 周岁 (365). For a pet kept on X Layer, its owner
  * may make each day's keepsake once, in OKB, after the day has passed on the chain's clock and once the pet has a save
  * of that day or later. The page is drawn on chain from the pet's saved state when it is made; it stays with the person
  * who made it. Everything the game shows about keepsakes is read here from the chain.

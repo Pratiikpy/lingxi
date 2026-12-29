@@ -30,7 +30,7 @@ test("a friend's duel link opens straight onto the fight, and leaving ends it (e
   await sheet(a.page, "spar");
   await a.page.getByRole("button", { name: "Challenge a friend by link" }).click();
   const link = await a.page.locator(".sp-link").inputValue();
-  // the server keeps the challenge; the link carries only its short id (A32)
+  // the server keeps the challenge; the link carries only its short id
   expect(link, "the link carries a short id for the challenge").toMatch(/#duel=s\.[A-Za-z0-9_-]{16}$/);
 
   const b = await player({ lang: "zh", scheme: "dark", size: "desktop" });
@@ -96,7 +96,7 @@ test("a friend's card starts a spar; a damaged one says so for a moment (en, lig
   const home = `home:${(await stored(page, "lingxi.player.v1"))!}`;
 
   // a friend in the player's home, whose card is a pet with no lessons yet; wherever its lane, the room stands it where
-  // a phone shows it (A69), and close beside the player's pet is fine, since a tap answers only on a body (A25)
+  // a phone shows it, and close beside the player's pet is fine, since a tap answers only on a body
   const secret = randomBytes(16).toString("hex");
   const friendId = keyedId(secret);
   const friend = await RoomSocket.open(`${run.api.replace("http", "ws")}/live`, p.web);

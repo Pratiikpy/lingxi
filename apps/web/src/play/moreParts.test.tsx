@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R72: the Pet sheet's "Shops, friends and more" ran about sixteen screens on a phone, twenty panels one after another
+ * the Pet sheet's "Shops, friends and more" ran about sixteen screens on a phone, twenty panels one after another
  * under three headings, so a player could not find the item shop or their badges. It is now in named parts, listed at
  * its top: a tap on one jumps the sheet to it and puts the focus on its heading, and each part has a way back to the
  * list. Nothing is taken out: every panel is still drawn, in its part.
@@ -40,7 +40,7 @@ async function parts(lang: "en" | "zh") {
   return { view, moves };
 }
 
-describe("the Pet sheet's 'more' in parts (R72)", () => {
+describe("the Pet sheet's 'more' in parts", () => {
   it("lists every part at its top, in order, in the player's language", async () => {
     const en = await parts("en");
     const index = Array.from(document.querySelectorAll(".me-parts-index button")).map((b) => b.textContent);

@@ -57,7 +57,7 @@ import {
 import type { StarterLine } from "@lingxi/brain";
 import { boosted, decayLeft, effectOf, newGrowth } from "./skills";
 
-/** O03: how long, in beats, same-beat cares are kept for the diary, and at most how many. */
+/** how long, in beats, same-beat cares are kept for the diary, and at most how many. */
 export const QUICK_CARE_BEATS = 2 * 24 * 60;
 export const QUICK_CARE_CAP = 400;
 
@@ -154,13 +154,13 @@ export function inputWord(p: Pet, beat: number, action: number, event: number, o
  */
 export function kinshipNow(p: Pick<Pet, "kinship" | "kinBeat" | "growth">, beat: number): number {
   if (p.kinBeat === undefined) return p.kinship ?? 0;
-  // Kin Keeper (plan 4.4): a point fades over a longer stretch
+  // Kin Keeper: a point fades over a longer stretch
   const every = boosted(KINSHIP_DECAY, effectOf(p.growth, "KINSHIP_KEEP"));
   return Math.max(0, (p.kinship ?? 0) - Math.floor(Math.max(0, beat - p.kinBeat) / every));
 }
 
 /**
- * Experience, with the pet's XP skills (plan 4.4) applied exactly: the boost is counted in hundredths and the
+ * Experience, with the pet's XP skills applied exactly: the boost is counted in hundredths and the
  * remainder carried, so even +3% adds up over many small gains instead of always rounding away.
  */
 export function gainXp(p: Pet, n: number): void {
@@ -176,12 +176,12 @@ function miss(p: Pet, kind: CareMiss, beat: number): void {
   p.missed = [...(p.missed ?? []), { kind, beat }].slice(-8);
 }
 
-/** G3: the enjoyment bar: its top, what one rewarded care fills, and what each beat empties (a care's worth in ENJOY_EMPTY_BEATS). */
+/** the enjoyment bar: its top, what one rewarded care fills, and what each beat empties (a care's worth in ENJOY_EMPTY_BEATS). */
 export const ENJOY_MAX = 100;
 export const ENJOY_PER_CARE = 25;
 export const ENJOY_EMPTY_BEATS = 20;
 
-/** Whether a care answers a need the pet has right now (G3): only that care is counted and can teach it something. */
+/** Whether a care answers a need the pet has right now: only that care is counted and can teach it something. */
 function answersNeed(p: Pet, c: Care): boolean {
   const m = {
     food: toVisible(p.meters.food),
@@ -216,23 +216,23 @@ function answersNeed(p: Pet, c: Care): boolean {
 
 /**
  * One beat of decay. `alone`: the owner is away (catch-up). A pet left on its own and awake grows bored twice as fast
- * (G5): its joy falls at double rate, down to the floor and never past it while the floor holds, so a content pet left in
+ *: its joy falls at double rate, down to the floor and never past it while the floor holds, so a content pet left in
  * the forest still gets restless enough to explore, and being left costs nothing worse.
  */
 function decay(p: Pet, beat = p.beat, alone = false): void {
-  // a hibernating pet's food is empty: its sleep does not count toward growing up either (G5)
+  // a hibernating pet's food is empty: its sleep does not count toward growing up either
   if (p.hibernating) {
     p.stalledBeats = (p.stalledBeats ?? 0) + 1;
     return;
   }
-  // the enjoyment bar empties a little every beat (G3)
+  // the enjoyment bar empties a little every beat
   if (p.enjoy) p.enjoy = Math.max(0, p.enjoy - Math.ceil(ENJOY_PER_CARE / ENJOY_EMPTY_BEATS));
   const was = { food: p.meters.food, joy: p.meters.joy, clean: p.meters.clean, energy: p.meters.energy };
   const ill = p.sick ? 2 : 1;
-  // the Care skills (plan 4.4) slow each meter's decay and strengthen sleep; integer maths, so a replay agrees
+  // the Care skills slow each meter's decay and strengthen sleep; integer maths, so a replay agrees
   const g = p.growth;
   const less = (m: "food" | "joy" | "clean" | "energy") => Math.floor((DECAY_PER_HOUR[m] * decayLeft(g, m)) / 1000);
-  // G5 and D1: each need held at the floor until FLOOR_HOLDS beats have passed without the care that answers it, then
+  // each need held at the floor until FLOOR_HOLDS beats have passed without the care that answers it, then
   // falling at an eighth of the rate; sleeping answers tiredness
   const since = sinceCaredOf(p);
   for (let i = 0; i < 4; i++) since[i] = since[i]! + 1;
@@ -254,7 +254,7 @@ function decay(p: Pet, beat = p.beat, alone = false): void {
     ? clampMeter(p.meters.energy + boosted(SLEEP_GAIN_PER_HOUR, effectOf(g, "SLEEP_GAIN")))
     : fall(p.meters.energy, less("energy") * ill, 3);
   for (const k of ["food", "joy", "clean", "energy"] as const) if (was[k] > 0 && p.meters[k] === 0) miss(p, k, beat);
-  // time with a need at zero does not count toward growing up (G5)
+  // time with a need at zero does not count toward growing up
   if (p.meters.food === 0 || p.meters.joy === 0 || p.meters.clean === 0 || p.meters.energy === 0)
     p.stalledBeats = (p.stalledBeats ?? 0) + 1;
   // neglect: an empty food bowl or a filthy pet, six hours running, makes it ill
@@ -340,14 +340,14 @@ function think(p: Pet, brain: Brain, beat: number, action: number, event: number
   }
   if (nudge > 0 && (action !== ACTION.none || event !== EVENT.none)) {
     const t = TRAITS[nudge - 1]!;
-    // Deep Memory (plan 4.4): a percent more growth, carried exactly in hundredths like experience
+    // Deep Memory: a percent more growth, carried exactly in hundredths like experience
     const grow = (p.traitCarry ?? 0) + 100 + effectOf(p.growth, "TRAIT_GROWTH");
     p.traits[t] = Math.min(TRAIT_MAX, p.traits[t] + Math.floor(grow / 100));
     if (effectOf(p.growth, "TRAIT_GROWTH")) p.traitCarry = grow % 100;
   }
 }
 
-/** While a need's floor holds, a need that was at the floor or above when the beat began ends it no lower (G5, D1). */
+/** While a need's floor holds, a need that was at the floor or above when the beat began ends it no lower. */
 function holdFloor(p: Pet, before: Pet["meters"]): void {
   const since = sinceCaredOf(p);
   const floor = NEED_FLOOR * SUB;
@@ -356,7 +356,7 @@ function holdFloor(p: Pet, before: Pet["meters"]): void {
   });
 }
 
-/** D1: the care that answers a need starts that need's floor days again (a meal food, play or a pat joy, a bath cleanliness, sleep or any care tiredness). */
+/** the care that answers a need starts that need's floor days again (a meal food, play or a pat joy, a bath cleanliness, sleep or any care tiredness). */
 function answered(p: Pet, needs: ReadonlyArray<0 | 1 | 2 | 3>): void {
   if (!needs.length) return;
   const since = sinceCaredOf(p);
@@ -368,7 +368,7 @@ function answered(p: Pet, needs: ReadonlyArray<0 | 1 | 2 | 3>): void {
 /** Replay every beat from the pet's last beat up to `now`, the owner away. */
 /**
  * A pet whose last beat is ahead of `beat` (the game's clock ran ahead and has come back to real time) moved back to it
- * with nothing else changed, so it lives on at once instead of waiting, frozen, for real time to catch up (P1 S6).
+ * with nothing else changed, so it lives on at once instead of waiting, frozen, for real time to catch up.
  * Its other marks of time are kept no later than its beat.
  */
 function rebased(p0: Pet, beat: number): Pet {
@@ -384,7 +384,7 @@ function rebased(p0: Pet, beat: number): Pet {
 
 /**
  * `chose`, when given, hears what the pet's brain chose each beat it was awake (its want), so the game can count the
- * pet's own choices made while the player was away as it counts those made while watched (G8).
+ * pet's own choices made while the player was away as it counts those made while watched.
  */
 export function catchUp(
   p0: Pet,
@@ -400,7 +400,7 @@ export function catchUp(
   const gap = target - p.beat;
   const skipped = Math.max(0, gap - MAX_CATCH_UP);
   // the needs decay through the whole absence (up to DECAY_SPAN), the brain thinks only through its last MAX_CATCH_UP
-  // beats (G5): ten days alone is ten days of neglect, not three
+  // beats: ten days alone is ten days of neglect, not three
   for (let k = Math.max(0, skipped - (DECAY_SPAN - MAX_CATCH_UP)); k < skipped; k++) decay(p, p.beat + k + 1, true);
   let b = p.beat + skipped;
   while (b < target) {
@@ -410,7 +410,7 @@ export function catchUp(
     const awake = !p.asleep;
     const before = { ...p.meters };
     think(p, brain, b, ACTION.none, eventAt(b), false);
-    // the floor holds against what the pet does on its own too, a sulk or a romp, while its owner is away (G5)
+    // the floor holds against what the pet does on its own too, a sulk or a romp, while its owner is away
     holdFloor(p, before);
     if (chose && awake) chose(p.last.want, b);
   }
@@ -484,17 +484,17 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
       return { pet: p, note: "hibernationEnded" };
     }
   }
-  // G3: care that answers a need is counted; it also teaches the pet something while it is still enjoying the attention
+  // care that answers a need is counted; it also teaches the pet something while it is still enjoying the attention
   const needed = answersNeed(p, c);
   // rewarded only while the bar has room for a whole care, so a full bar waits for time to empty it
   const rewarded = needed && (p.enjoy ?? 0) + ENJOY_PER_CARE <= ENJOY_MAX;
-  // every care is counted; one that answered a need is counted again for evolution (G3)
+  // every care is counted; one that answered a need is counted again for evolution
   const counted = (n: number) => Math.min(255, n + 1);
   if (needed && (c.kind === "feed" || c.kind === "play" || c.kind === "clean" || c.kind === "pet")) {
     const was = p.needs ?? { feed: 0, play: 0, clean: 0, pet: 0 };
     p.needs = { ...was, [c.kind]: Math.min(255, was[c.kind] + 1) };
   }
-  // a meal is thought about with the hunger the pet had when it came (G5): "fed when hungry" means hungry before eating
+  // a meal is thought about with the hunger the pet had when it came: "fed when hungry" means hungry before eating
   const foodWhenFed = p.meters.food;
   switch (c.kind) {
     case "feed": {
@@ -557,7 +557,7 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
       p.meters.joy = addVisible(p.meters.joy, 40);
       p.counts.pet = counted(p.counts.pet);
       // kinship grows at most once every 12 hours (after any fading is settled)
-      // Warm Memory (plan 4.4): kinship may grow sooner, never more often than every six hours
+      // Warm Memory: kinship may grow sooner, never more often than every six hours
       if (
         p.kinBeat === undefined ||
         p.beat - p.kinBeat >= Math.max(360, KINSHIP_EVERY - effectOf(p.growth, "KINSHIP_SOONER"))
@@ -594,7 +594,7 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
       action = ACTION.talk;
       break;
   }
-  // D1: only the care that answers a need holds that need's floor; tiredness is the pet's own to sleep off, so any care
+  // only the care that answers a need holds that need's floor; tiredness is the pet's own to sleep off, so any care
   // (an owner looking in) and its own sleep hold that one. Hunger and dirt, which make it ill, need a meal and a bath.
   answered(p, [3]);
   if (note === "ate" || note === "overfed" || note === "woke") answered(p, [0]);
@@ -608,7 +608,7 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
       ...(c.item.clean ? [2 as const] : []),
       ...(c.item.energy ? [3 as const] : []),
     ]);
-  // taps inside one beat are one thought: the first is thought about and logged, the rest change only the meters (G3)
+  // taps inside one beat are one thought: the first is thought about and logged, the rest change only the meters
   if (p.careBeat !== p.beat) {
     if (c.kind === "feed") {
       const fedTo = p.meters.food;
@@ -623,7 +623,7 @@ export function care(p0: Pet, c: Care, now: number, brain: Brain, event: SensedE
     action !== p.careAction &&
     !(p.quickCares ?? []).some(([b, a]) => b === p.beat && a === action)
   ) {
-    // O03: another kind of care in the same beat is not logged, so it is kept (once a kind a beat) for the diary here
+    // another kind of care in the same beat is not logged, so it is kept (once a kind a beat) for the diary here
     const keepFrom = p.beat - QUICK_CARE_BEATS;
     p.quickCares = [...(p.quickCares ?? []).filter(([b]) => b >= keepFrom), [p.beat, action] as [number, number]].slice(
       -QUICK_CARE_CAP,
@@ -649,7 +649,7 @@ export function liveBeat(p0: Pet, now: number, brain: Brain, event: number = EVE
 }
 
 /**
- * A newly hatched pet's first thought (B5): what it decides, watched, on its senses at `now`, so the room, the thinking
+ * A newly hatched pet's first thought: what it decides, watched, on its senses at `now`, so the room, the thinking
  * strip and the circuit view show a real decision from the first second rather than a blank record. Nothing is logged
  * and its memory is unchanged: its first logged beat comes with the first minute, as before.
  */
@@ -666,7 +666,7 @@ export function exert(p0: Pet, energy: number, now: number, brain: Brain): Pet {
   return p;
 }
 
-/** Work at the bench (plan 4.5): the recipe's energy spent and its experience earned, with the XP skills applied. */
+/** Work at the bench: the recipe's energy spent and its experience earned, with the XP skills applied. */
 export function work(p0: Pet, energy: number, xp: number, now: number, brain: Brain): Pet {
   const p = exert(p0, energy, now, brain);
   gainXp(p, xp);

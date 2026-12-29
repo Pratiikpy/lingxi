@@ -1,5 +1,5 @@
 /**
- * A64: a papers write cut short must never cost the papers already kept. A pet's papers are written to a temporary file
+ * a papers write cut short must never cost the papers already kept. A pet's papers are written to a temporary file
  * and renamed into place, so a write that stops half way (a full disk, a killed process) leaves that pet's last papers
  * whole. Here the disk write itself is cut short: it puts down the first half of what it was given, then fails.
  */
@@ -30,7 +30,7 @@ const signer = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 const first = JSON.stringify({ name: "Pip", line: "gentle", pendingLog: [1, 2, 3] });
 const second = JSON.stringify({ name: "Pip", line: "gentle", pendingLog: [1, 2, 3, 4, 5, 6] });
 
-describe("a papers write cut short (A64)", () => {
+describe("a papers write cut short", () => {
   it("leaves the pet's papers as they were kept, and the next write goes through", async () => {
     const { createPapersStore } = await import("../src/papers");
     const file = join(mkdtempSync(join(tmpdir(), "papers-atomic-")), "papers.json");

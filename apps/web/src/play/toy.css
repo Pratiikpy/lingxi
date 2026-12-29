@@ -1,4 +1,4 @@
-/* Row T, the circuit toy (BUILD-STATUS 398): six switches, the pet's answer beside its face, and its gates below. */
+/* Row T, the circuit toy: six switches, the pet's answer beside its face, and its gates below. */
 .toy {
   display: flex;
   flex-direction: column;
@@ -79,7 +79,7 @@
   font-size: 14px;
   color: var(--ink-soft);
 }
-/* T16-2: the line and, unseen, the longest it can become share one cell, so its answer arriving moves nothing */
+/* the line and, unseen, the longest it can become share one cell, so its answer arriving moves nothing */
 .toy-chain-slot {
   display: grid;
 }

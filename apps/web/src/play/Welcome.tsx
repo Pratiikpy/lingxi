@@ -1,5 +1,5 @@
 /**
- * "While you were away" (PRD U4): what really happened during an absence,
+ * "While you were away": what really happened during an absence,
  * read from the pet's own replayed log (friends who came by, toys, a fright,
  * and what its brain chose to do), and one small thing it found for the bag.
  * Shown once per absence.
@@ -75,7 +75,7 @@ const ZERO: Record<"food" | "joy" | "energy" | "clean", { en: string; zh: string
 };
 
 /**
- * HB8-1: the floor holds a need for four days without its care, then it falls on and can reach zero. Then the card no
+ * the floor holds a need for four days without its care, then it falls on and can reach zero. Then the card no
  * longer says the needs waited at their lowest: it says they fell past it, which are at zero, and, when food or
  * cleanliness is empty (what makes a pet ill), what it needs before it falls ill.
  */
@@ -97,7 +97,7 @@ function fallenText(empty: Array<"food" | "joy" | "energy" | "clean">, now: stri
   return `It was alone too long for its needs to wait at their lowest: it is ${now} now.${zero}${fix ? ` Without ${fix} soon, it will fall ill.` : ""}`;
 }
 
-/** How its needs held up while the player was away (G5): said plainly, never as blame. */
+/** How its needs held up while the player was away: said plainly, never as blame. */
 export function needsText(
   pet: Pick<Pet, "name" | "meters" | "sick" | "hibernating" | "sinceCared">,
   lang: Lang,
@@ -138,7 +138,7 @@ function leadWithTaught(frames: Frame[]): Frame[] {
 }
 
 /** What happened while the player was away, read once from the pet's log when the absence is first shown. */
-/** What a visitor may notice about this pet (G4): the lessons it knows, its habits, its line, stage and form. */
+/** What a visitor may notice about this pet: the lessons it knows, its habits, its line, stage and form. */
 function visitContextOf(pet: Pet, ms: number) {
   const stage = stageOf(pet, ms);
   return {
@@ -151,7 +151,7 @@ function visitContextOf(pet: Pet, ms: number) {
   };
 }
 
-/** A visitor's keepsake in words (G4). */
+/** A visitor's keepsake in words. */
 function giftText(g: VisitorGift, lang: Lang): string {
   if (g.kind === "coins") return lang === "zh" ? zhText`${g.n} 金币` : `${g.n} coins`;
   if (g.kind === "decor") return DECOR_BY_ID[g.id]?.name[lang] ?? g.id;
@@ -163,11 +163,11 @@ function report(pet: Pet, absence: { from: number; to: number }) {
   const frames = rewind(pet, mindForPet(pet), absence.to - absence.from + 1);
   const window = frames.filter((f) => f.at !== null && f.at >= absence.from * 60_000 && f.at <= absence.to * 60_000);
   return {
-    // the story leads with what the pet's taught lessons chose (G1), then the latest of the rest, five in all
+    // the story leads with what the pet's taught lessons chose, then the latest of the rest, five in all
     events: leadWithTaught(window.filter((f) => f.senses.event !== 0)),
     napped: window.some((f) => f.want === 3),
     find: awayFind(awaySeed(pet), absence.from, absence.to, ROOMS[HOME]?.drops ?? []),
-    // the travelling pets who came by, for the album (M9)
+    // the travelling pets who came by, for the album
     visits: visitorsDuring(awaySeed(pet), absence.from, absence.to, visitContextOf(pet, absence.to * 60_000)),
   };
 }
@@ -251,7 +251,7 @@ function AwayCard({ pet, absence }: { pet: Pet; absence: { petKey: string; from:
         )}
         {story.events.length ? (
           <ul className="welcome-list">
-            {/* D18: told together, so no sentence is said twice in one card; a moment past its lines is told without quotes */}
+            {/* told together, so no sentence is said twice in one card; a moment past its lines is told without quotes */}
             {tellMoments(story.events, lang, strongestHabit(pet.traits)).map((said, i) => {
               const f = story.events[i]!;
               return (

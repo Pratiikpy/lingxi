@@ -1,5 +1,5 @@
 /**
- * Row T, the circuit toy (BUILD-STATUS 398): the switches a person flips become the pet's senses, the situation is
+ * Row T, the circuit toy: the switches a person flips become the pet's senses, the situation is
  * packed for X Layer exactly as PetRegistry._packBits packs it, and the mark beside the answer says honestly what X
  * Layer said, or did not.
  */

@@ -70,7 +70,7 @@ export function stop(p: Pick<Started, "pid" | "name"> & { child?: ChildProcess }
 }
 
 /**
- * Stops anvil the way it saves its fork cache (P3a): anvil writes what it fetched from X Layer to its cache only when it
+ * Stops anvil the way it saves its fork cache: anvil writes what it fetched from X Layer to its cache only when it
  * is interrupted (SIGINT), and CI keeps that cache between runs, so a run that ended with a kill left the next to fetch
  * everything again from endpoints that answer a burst with 403. Waits up to `ms` for it to exit, then stops it hard.
  * Windows has no interrupt to send another process; there it is stopped at once.
@@ -146,12 +146,12 @@ export interface PinnedFork {
 }
 
 /**
- * anvil's arguments for a fork at the pinned block (P3a). One endpoint, with anvil's own retries and timeout: reading
+ * anvil's arguments for a fork at the pinned block. One endpoint, with anvil's own retries and timeout: reading
  * from both official endpoints with longer timeouts and more retries was tried, and on CI it made the fork tests' own
  * requests time out. anvil logs what it does (no --silent), so a run's anvil.log shows a failed read of X Layer (the
  * endpoint answers a burst from one address with CloudFront 403, which anvil does not retry); its cache is kept between
  * CI runs (stopSaving), so few reads leave the machine. LINGXI_E2E_UPSTREAM overrides the endpoint. The states anvil
- * spills to disk go to `statesDir`, the run's own folder, removed once anvil has stopped (R86, anvilState.ts).
+ * spills to disk go to `statesDir`, the run's own folder, removed once anvil has stopped (anvilState.ts).
  */
 export function forkArgs(fork: PinnedFork, port: number, statesDir: string): string[] {
   return [

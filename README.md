@@ -25,7 +25,7 @@
 
 **Lingxi (灵犀) is a pet you teach in your own words.** Tell it "hug me when I come home at night". It does, and it lights up the rule it followed. The reason to believe it: its mind is a circuit of NAND gates and memory latches you can read, and every lesson becomes gates in it; once its owner keeps it on X Layer, that circuit is taped out there, and anyone with its log, or its published diary, can replay it and see that it matches. What a kept pet has learned, not even we can change. Open the link and hatch an egg, in a browser or inside Telegram; it is free, and money buys looks and keepsakes, never power.
 
-**Status, 6 December 2026.** Everything in this README is live on X Layer mainnet, and the founder eggs are on sale. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; every figure can be checked on the [live-numbers page](https://lingxi.knole.me/numbers.html).
+**Status, 29 December 2026.** Everything in this README is live on X Layer mainnet; the founder egg sale ran from 5 to 19 December and is closed. Lingxi was started from nothing for X Layer TapeOut Accelerate on 15 November 2026; every figure can be checked on the [live-numbers page](https://lingxi.knole.me/numbers.html).
 
 ## In three minutes
 
@@ -48,7 +48,7 @@
 
 **The revenue model.** Two rails, both live on mainnet ([fees in full](#two-fee-rails-bem-burned-okb-to-the-project)). Every fee paid in BEM is burned in the same transaction, so what players spend feeds TapeOut's own economy. Designs priced in OKB pay a 3% fee on each sale to the project, which funds running the game.
 
-**Built during the event.** Lingxi was started from nothing for X Layer TapeOut Accelerate: its first commit is dated 2026-11-15, and its whole history is public in this repository.
+**Built during the event.** Lingxi was started from nothing for X Layer TapeOut Accelerate: its first commit is dated 2026-11-15, and its whole history is public in this repository. A snapshot of the source is also kept on X Layer itself with TapeGit: [`tape://25.2.419.tape`](https://tapegit.com/repo.html?r=25.2.419).
 
 ---
 
@@ -127,7 +127,7 @@ There are two OKB rails. The first is the project's own extras, each sent straig
 | Saved looks: three more outfits kept for one tap, up to three times | 0.05 BEM | the whole price burned |
 | A colour for a pet's name, shown wherever its name is (back to plain is free) | 0.05 BEM | the whole price burned |
 | Holder outfit for TapeCode-Test1 and Rig holders (each token once), and BEM and FAB holders at the snapshot block | free | nothing |
-| Founder eggs: 419 numbered eggs, 19 kept back for gifts, two per wallet; holders first from 5 December 12:00 UTC, everyone from 6 December, closing 19 December | 0.1 OKB each | to the project's income wallet |
+| Founder eggs: 419 numbered eggs, 19 kept back for gifts, two per wallet; holders first from 5 December 12:00 UTC, everyone from 6 December; the sale closed on 19 December | 0.1 OKB each | to the project's income wallet |
 | Season pass: the season's outfit (three pieces), two home pieces and the season's courtyard behind the home, kept for good; for yourself or a friend, one per wallet per season | 0.1 OKB | to the project's income wallet |
 | Growing-up keepsake: a page drawn on X Layer for a pet's 30th, 100th or 365th day, with its portrait frame for home (the parties themselves are free for every pet) | 0.05 OKB | to the project's income wallet |
 
@@ -232,7 +232,7 @@ packages/send     TapeKit's TapeSend module (letters between homes; closed: its 
 packages/art      hand-placed pixel art: bodies, expressions, stages, outfits
 packages/api      one zod schema for each request the game sends the server: the server validates with them, the
                   game builds its requests as their types
-contracts         Solidity (Foundry): the twelve contracts above, with unit tests and fork tests against X Layer
+contracts         Solidity (Foundry): the sixteen contracts above, with unit tests and fork tests against X Layer
 services/api      Hono server: site hosting, live rooms, teach-by-words, the relayer that tapes out brains, the
                   history indexer, vouchers, adoption papers, the agents' API, and the same-origin door to X Layer
 ```
@@ -262,20 +262,20 @@ flowchart TB
 
 ## Tests
 
-Every number below is counted by `scripts/readme-facts.mts` from the suites themselves, and `pnpm status:check` fails when one goes stale.
+Every number below is counted by `scripts/readme-facts.mts` from the suites themselves, and `npx tsx scripts/readme-facts.mts --check` fails when one goes stale.
 
 | Suite | Command | Passing |
 |---|---|---|
-| TypeScript, every package | `pnpm test` | <!--f:tests-->2941<!--/f--> (game <!--f:tests-game-->425<!--/f--> · world <!--f:tests-world-->210<!--/f--> · api <!--f:tests-api-->831<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->153<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->1102<!--/f--> · art <!--f:tests-art-->44<!--/f-->) |
+| TypeScript, every package | `pnpm test` | <!--f:tests-->2989<!--/f--> (game <!--f:tests-game-->425<!--/f--> · world <!--f:tests-world-->202<!--/f--> · api <!--f:tests-api-->832<!--/f--> · api-schema <!--f:tests-api-schema-->46<!--/f--> · brain <!--f:tests-brain-->59<!--/f--> · handheld <!--f:tests-handheld-->41<!--/f--> · chain <!--f:tests-chain-->157<!--/f--> · send <!--f:tests-send-->30<!--/f--> · web <!--f:tests-web-->1153<!--/f--> · art <!--f:tests-art-->44<!--/f-->) |
 | Contracts, unit, fuzz and invariant | `cd contracts && forge test` | <!--f:forge-unit-->370<!--/f--> |
 | Contracts on a fork of X Layer mainnet (reads only) | `cd contracts && forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'` | <!--f:forge-fork-->95<!--/f--> |
-| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->1013<!--/f--> |
+| The server and the chain package, with their fork tests, each on a pinned fork of X Layer (reads only) | `pnpm test:fork` | <!--f:tests-api-fork-->1018<!--/f--> |
 | End to end: the game in real browsers, against a fork of X Layer | `pnpm e2e` | <!--f:e2e-->196<!--/f--> tests in <!--f:e2e-specs-->67<!--/f--> specs (each a file in `e2e/specs/`; CI runs every one on each push) |
 | With a screen reader: NVDA reads the game's first minutes aloud, in English and Chinese, while the keyboard plays; every phrase it speaks is kept and checked | `pnpm e2e:sr` | run on demand on Windows (it needs NVDA, installed with `npx @guidepup/setup install`, and the screen's focus, so CI does not run it) |
 
-`pnpm status:check` runs all of it, plus lint, the type check, the repo's hygiene checks and whether the live site serves the current commit.
+`pnpm lint`, `pnpm typecheck` and `pnpm claims:check` go with them: the last runs the check behind every sentence in [docs/claims.md](docs/claims.md), against X Layer and the live site.
 
-Every fix the audits asked for that changed the game, the server, the contracts or the tools has a patch that undoes it and the test that must then fail (the rows without one, and why, are listed in `scripts/regressions/without.json`: <!--f:revert-without-->A73, A87, A93<!--/f-->): <!--f:regressions-->630<!--/f--> pairs, and `pnpm revert:check` applies each patch to a clean copy and proves its test fails. CI runs it on every push for the pairs the push adds or changes, and on all of them every night. `pnpm coverage` holds the rules packages, the game's four stores, the server (with its fork tests) and every contract to at least 80% of lines and of branches, and CI fails below that.
+`pnpm coverage` holds the rules packages, the game's four stores, the server (with its fork tests) and every contract to at least 80% of lines and of branches, and CI fails below that.
 
 The handheld's C core is checked against the game bit for bit: every input and memory state of the starter brains (16.7 million for the gentle one), the evolution, seal and rule circuits, composed children and instincts, pet #1's 33-word mainnet log, and hundreds of random trips through sickness, hibernation and the catch-up limit; its USB link is tested against the game's own client.
 

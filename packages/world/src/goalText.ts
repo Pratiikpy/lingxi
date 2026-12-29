@@ -1,6 +1,6 @@
 /**
- * What a community goal counts and how it says so (plan 4.10), in a module of its own: plain data and text, with no
- * game code under it, so the live numbers page shows a goal without loading the world it pays rewards into (R43).
+ * What a community goal counts and how it says so, in a module of its own: plain data and text, with no
+ * game code under it, so the live numbers page shows a goal without loading the world it pays rewards into.
  * goals.ts re-exports every name here, so its readers are unchanged.
  */
 
@@ -30,7 +30,7 @@ export const SETTLED_DAYS = 3;
 
 /**
  * A wallet's saves count for at most this many pets a day (UTC, by block time): the most pets a player keeps (the
- * game's roster). Hatching is free, so without it one wallet's saves would grow with every pet it hatched (A64).
+ * game's roster). Hatching is free, so without it one wallet's saves would grow with every pet it hatched.
  */
 export const SAVES_PER_WALLET_DAY = 8;
 

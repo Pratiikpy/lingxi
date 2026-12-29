@@ -1,4 +1,4 @@
-/** P5: the pet in words, for a player who cannot see the room, in both languages. */
+/** the pet in words, for a player who cannot see the room, in both languages. */
 import { describe, expect, it } from "vitest";
 import { type Pet, SUB, createPet, mindBrain } from "@lingxi/game";
 import { petDoing, petNeeds, petSpoken } from "./petSpoken";
@@ -14,7 +14,7 @@ const pet = (over: Partial<Pet> = {}): Pet => ({
   ...over,
 });
 
-describe("the pet in words (P5)", () => {
+describe("the pet in words", () => {
   it("says what the circuit has the pet doing, or that it is asleep", () => {
     expect(petDoing(pet({ last: { want: 2, mood: 1, nudge: 0, rule: 0, word: 0 } }), "en")).toBe("wants to play");
     expect(petDoing(pet({ last: { want: 2, mood: 1, nudge: 0, rule: 0, word: 0 } }), "zh")).toBe("想玩");

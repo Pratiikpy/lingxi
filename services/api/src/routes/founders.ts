@@ -1,5 +1,5 @@
 /**
- * GET /api/founders (plan 47, A3): the founder-egg sale as the contract has it now, and the founders' wall, every pet
+ * GET /api/founders: the founder-egg sale as the contract has it now, and the founders' wall, every pet
  * made a founder with its number, name, line, when and in which transaction, and the egg it came from. The sale is read
  * from FounderEggs' `saleState`, the wall from the index of its events (founders.ts); names come from PetLook and lines
  * from the registry, both remembered. Before the contract is deployed the answer is the same shape, empty: no sale, no
@@ -72,7 +72,7 @@ export function withFounders(app: Hono, reads: FounderReads): Hono {
   let saleReading: Promise<void> | null = null;
   const names = new Map<string, { name: string; at: number }>();
   const lines = new Map<string, number>();
-  // one refresh at a time, whoever asks: requests arriving during it wait for the same one (A52)
+  // one refresh at a time, whoever asks: requests arriving during it wait for the same one
   let refreshing: Promise<void> | null = null;
 
   const readSale = () =>

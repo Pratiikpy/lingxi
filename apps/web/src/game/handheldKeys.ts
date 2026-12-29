@@ -1,5 +1,5 @@
 /**
- * Where the game and the browser handheld leave packets for each other (plan 4.14), kept apart from the game's
+ * Where the game and the browser handheld leave packets for each other, kept apart from the game's
  * stores so the handheld page loads nothing of the game.
  */
 

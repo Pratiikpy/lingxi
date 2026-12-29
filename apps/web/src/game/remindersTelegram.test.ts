@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * TG3: inside Telegram, reminders come from Lingxi's bot. Turning them on asks Telegram's own popup for the bot to
+ * inside Telegram, reminders come from Lingxi's bot. Turning them on asks Telegram's own popup for the bot to
  * message the player, then sends the plan with Telegram's signed launch data; a refusal there is said as Telegram's,
  * and turning them off tells the server to stop. The browser's notifications are never asked for.
  */
@@ -34,7 +34,7 @@ afterEach(() => {
 
 const pet = { name: "Mochi" } as never;
 
-describe("reminders inside Telegram (TG3)", () => {
+describe("reminders inside Telegram", () => {
   it("ask Telegram for the bot to message the player, then send the plan with the signed launch data", async () => {
     telegram(true);
     const calls: Array<{ url: string; body: Record<string, unknown> }> = [];

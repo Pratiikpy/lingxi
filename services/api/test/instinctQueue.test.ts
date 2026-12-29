@@ -1,5 +1,5 @@
 /**
- * A115: an instinct relay's reads run before the tape-out queue, capped, so a circuit made to take many slow reads holds
+ * an instinct relay's reads run before the tape-out queue, capped, so a circuit made to take many slow reads holds
  * up no paid tape-out, and is refused after at most MAX_CIRCUIT_READS reads.
  */
 import { mkdtempSync } from "node:fs";

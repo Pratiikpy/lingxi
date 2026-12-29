@@ -1,5 +1,5 @@
 /**
- * The season pass and the keepsakes on the suite's fork (plan 47 A4, A5), shared by the season-pass and keepsake specs:
+ * The season pass and the keepsakes on the suite's fork, shared by the season-pass and keepsake specs:
  * both contracts deployed by their own scripts as rehearsals (`--dry`: the market's and the registry's owners
  * impersonated, every value read back), then a server and games started against that deployment, as the real site
  * would run once the record names them. A game may be started with no server (`serverless`): its clock is then X
@@ -26,7 +26,7 @@ export interface Passes {
   items: Record<string, Record<string, number>>;
   keepsakes: Address;
   keepsakesBlock: number;
-  /** the founder eggs, when they were deployed first (`founders`): all three of plan 47's contracts on one fork */
+  /** the founder eggs, when they were deployed first (`founders`): all three of the sale contracts on one fork */
   founders: { eggs: Address; look: Address; block: number } | null;
   /** the server, when one was started */
   api: string | null;
@@ -51,7 +51,7 @@ function deploy(script: string, args: string[]): string {
 /**
  * Deploys the season pass and the keepsakes on the fork and starts a server (unless serverless) and the games; `origins`
  * are further games the server answers, which the caller serves itself. With `founders`, the founder eggs are deployed
- * first (helpers/founders.ts) and the keepsakes made knowing them, as on X Layer: every contract of plan 47 on one fork,
+ * first (helpers/founders.ts) and the keepsakes made knowing them, as on X Layer: every sale contract on one fork,
  * for the page-wide suites.
  */
 export async function startPasses(
@@ -59,7 +59,7 @@ export async function startPasses(
   opts: { wallets?: number[]; serverless?: boolean; origins?: string[]; founders?: boolean } = {},
 ): Promise<Passes> {
   const wallets = opts.wallets ?? [0, 1];
-  const dir = join(run.dir, opts.founders ? "plan47" : opts.serverless ? "passes-serverless" : "passes");
+  const dir = join(run.dir, opts.founders ? "saleFork" : opts.serverless ? "passes-serverless" : "passes");
   mkdirSync(join(dir, "stores", "diaries"), { recursive: true });
   const pub = createPublicClient({ transport: http(run.fork.rpc, { timeout: 180_000 }) }) as PublicClient;
   const file = join(dir, "deployment.json");

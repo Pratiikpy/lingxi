@@ -1,5 +1,5 @@
 /*
- * Lingxi on an M5Stack Cardputer ADV (plan 4.14): the platform layer around the shared C core.
+ * Lingxi on an M5Stack Cardputer ADV: the platform layer around the shared C core.
  *
  * The core (../../core) does everything a pet needs: its life, its brain, the screen, the trip log, the USB link.
  * This file only hands it time and keys, pushes its framebuffer to the display, reads and writes the serial line,

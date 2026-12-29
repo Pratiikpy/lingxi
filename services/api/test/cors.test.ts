@@ -24,7 +24,7 @@ describe("which origins may read which routes", () => {
   });
 });
 
-describe("a heavy read refused as busy (HB2-1)", () => {
+describe("a heavy read refused as busy", () => {
   it("still names the game's own origin, so the game's page can read that it was busy", async () => {
     const app = createApp(null);
     let last: Response | null = null;

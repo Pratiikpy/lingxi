@@ -1,5 +1,5 @@
 /**
- * P10: each connection kept its pet's whole card (up to CARD_MAX characters), and 4,000 connections could hold 136 MB
+ * each connection kept its pet's whole card (up to CARD_MAX characters), and 4,000 connections could hold 136 MB
  * of cards. The rooms now hold at most CARD_BUDGET of cards together, each network its share of what is free (as the
  * other shelves share theirs), and at most MAX_CONNECTIONS connections. A card the rooms cannot keep is answered as
  * unavailable, which the game says as such; it is never passed off as a damaged card.
@@ -85,7 +85,7 @@ function ask(asker: FakeSocket, who: string): Record<string, unknown> | undefine
 }
 const asks = { asksPerConnection: 50, asksPerAddress: 50 };
 
-describe("the rooms hold a bounded budget of cards, shared fairly by network (P10)", () => {
+describe("the rooms hold a bounded budget of cards, shared fairly by network", () => {
   it("hold at most 1,500 connections and 24 MB of cards", () => {
     expect(MAX_CONNECTIONS).toBe(1_500);
     expect(CARD_BUDGET).toBe(24 * 1024 * 1024);

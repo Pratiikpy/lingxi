@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/lookalike-names.mts`: every pet's current name on X Layer, read from PetLook, and each one that
- * carries a character that draws as nothing (A16), with the pets it passes for. Read-only: it sends no transaction.
- * Freeing such a name is the owner's `releaseName(petId)`, a mainnet transaction that is Prateek's to send.
+ * carries a character that draws as nothing, with the pets it passes for. Read-only: it sends no transaction.
+ * Freeing such a name is the owner's `releaseName(petId)`, a mainnet transaction only the owner can send.
  *
  *   --deployment <file>   the deployment to read (default packages/chain/deployments/xlayer.json)
  *   --check               exit 1 when any look-alike is found

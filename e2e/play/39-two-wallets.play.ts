@@ -1,6 +1,5 @@
 /**
- * Journey 39, two wallets in one browser (Half B batch 5: row W12 of tapeout/48-HALF-B-COVERAGE-MAP.md, the live check of
- * HB7-8's wallet choice). One Chrome profile holds Rabby (test account 5, its X Layer pointed at the suite's fork) and
+ * Journey 39, two wallets in one browser. One Chrome profile holds Rabby (test account 5, its X Layer pointed at the suite's fork) and
  * OKX Wallet (test account 6, a public test key, set up as a person does it: import a private key, EVM networks, a
  * password). OKX Wallet is never given the fork, so nothing in it is ever confirmed: each of its prompts is turned down.
  * A player keeps a pet on X Layer:
@@ -9,7 +8,7 @@
  *     the choice is kept (no question) and Rabby alone is asked;
  *   - the choice forgotten (a fresh page with the device's choice cleared), OKX Wallet chosen: OKX Wallet's prompt opens
  *     and Rabby's does not; turned down, the game's words.
- * Evidence: LINGXI_BATCH5_OUT (default qa/play/<today>/halfb-batch5/j39).
+ * Evidence: LINGXI_BATCH5_OUT (default qa/play/<today>/two-wallets/j39).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,7 +23,7 @@ import { test } from "./play";
 
 const OUT =
   process.env.LINGXI_BATCH5_OUT ??
-  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "halfb-batch5", "j39");
+  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "two-wallets", "j39");
 /** OKX Wallet 4.27.3, unpacked from the Chrome Web Store's own package (never committed: a third party's build) */
 const OKX_EXT = process.env.LINGXI_OKX_EXT ?? "";
 const RABBY = testAccount(5);
@@ -53,7 +52,7 @@ async function idsOf(ctx: BrowserContext): Promise<string[]> {
 }
 
 /**
- * OKX Wallet's first run, as a person does it (learned screen by screen, batch 5): Import wallet, "Seed phrase or
+ * OKX Wallet's first run, as a person does it (learned screen by screen): Import wallet, "Seed phrase or
  * private key", the security reminder's OK, the Private key tab, the key, Confirm, EVM-compatible networks, Password,
  * the password twice, Confirm, and the terms notice. Its forms live in a frame of their own (ses.html).
  */
@@ -97,7 +96,7 @@ async function setUpOkx(ctx: BrowserContext, key: string, shot: (p: Page, n: str
   await press("Confirm");
   await press("Password");
   await press("Next");
-  // one password for both fields (HB6-5): made once, where each field took its own from the clock, and two fields filled
+  // one password for both fields: made once, where each field took its own from the clock, and two fields filled
   // across a ten-second boundary on the busy PC differed, so Confirm stayed disabled
   const pw = ses().locator("input");
   const password = `lingxi-okx-${Date.now()}`.slice(0, 20) + "A!";

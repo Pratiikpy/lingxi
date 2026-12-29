@@ -1,4 +1,4 @@
-/** B4: what brings each Pet School lesson about, so the pet can be seen doing it right after it is taught. */
+/** what brings each Pet School lesson about, so the pet can be seen doing it right after it is taught. */
 import { describe, expect, it } from "vitest";
 import { LIGHT_BULB_BEATS, lessonTrigger, momentFor, momentsFor, stagedEvent } from "../src/lightBulb";
 import { PET_SCHOOL } from "../src/lessons";
@@ -6,7 +6,7 @@ import { EVENT } from "../src/sim";
 
 const kind = (id: string) => lessonTrigger(PET_SCHOOL.find((l) => l.id === id)!.rule);
 
-describe("the light-bulb moment (B4)", () => {
+describe("the light-bulb moment", () => {
   it("knows what brings each school lesson about", () => {
     expect(kind("share")).toEqual({ kind: "event", event: EVENT.friend });
     expect(kind("brave")).toEqual({ kind: "event", event: EVENT.scary });

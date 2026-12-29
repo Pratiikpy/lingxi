@@ -1,5 +1,5 @@
 /**
- * A page's own script must load and be the page's code, not a stub (A56). Since R39 and R43 a page may be drawn at
+ * A page's own script must load and be the page's code, not a stub. A page may be drawn at
  * build time and start its code from a small loader that imports it: the check follows the loader's imports, so the
  * loader passes when the code it starts answers, and fails when that code is missing or is not JavaScript.
  */
@@ -33,7 +33,7 @@ describe("the imports a page's entry script names", () => {
   });
 });
 
-describe("a page's script loads (A56)", () => {
+describe("a page's script loads", () => {
   const base = "https://lingxi.example/assets/verify-hYlXHdMh.js";
 
   it("a bundle of its own passes", async () => {

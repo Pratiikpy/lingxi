@@ -1,5 +1,5 @@
 /**
- * A16: a pet's name can carry no character that shows as nothing. PetLook (mainnet) refuses only some invisible code
+ * a pet's name can carry no character that shows as nothing. PetLook (mainnet) refuses only some invisible code
  * points, so a name like "Mochi" plus U+061C could pass for "Mochi"; the game refuses every one Unicode marks as
  * default-ignorable before anything is sent, and a name read from the chain that still carries one shows it.
  */
@@ -34,7 +34,7 @@ const DEFAULT_IGNORABLE: Array<[number, number]> = [
   [0xe0000, 0xe0fff],
 ];
 
-describe("names with characters that show as nothing (A16)", () => {
+describe("names with characters that show as nothing", () => {
   it("counts every code point Unicode marks as default-ignorable as hidden", () => {
     for (const [from, to] of DEFAULT_IGNORABLE)
       for (let cp = from; cp <= to; cp++) expect(hiddenCodePoint(cp), cp.toString(16)).toBe(true);

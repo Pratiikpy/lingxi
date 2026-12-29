@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R66: a community goal's keepsake is claimed only once the goal is finished (the server signs a voucher for a
+ * a community goal's keepsake is claimed only once the goal is finished (the server signs a voucher for a
  * complete goal and a wallet that helped, services/api/src/voucher.ts). The shop offered Claim on every keepsake while
  * every goal stood open at 0, and the tap led into a wallet and ended "not finished". Claim now waits for the goal,
  * says why in the player's language, and never asks the wallet for a claim that cannot be signed.
@@ -46,11 +46,11 @@ async function card(lang: "en" | "zh", report: Report | null) {
   return { button, why: why?.textContent ?? null, onClaim, view };
 }
 
-describe("a keepsake's Claim waits for its goal (R66)", () => {
+describe("a keepsake's Claim waits for its goal", () => {
   it("while the goal is open at 0, Claim is unavailable, says why, and asks no wallet", async () => {
     const { button, why, onClaim, view } = await card("en", { state: "open", total: 0, mine: 0 });
     expect(button.textContent).toBe("Claim");
-    // a11y R8: each row's button says what it claims, so a list of them is not four alike "Claim"s
+    // each row's button says what it claims, so a list of them is not four alike "Claim"s
     expect(button.getAttribute("aria-label")).toMatch(/^Claim \S/);
     expect(button.disabled).toBe(true);
     expect(why).toContain("Opens when everyone together finishes the goal");

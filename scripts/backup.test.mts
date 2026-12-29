@@ -1,5 +1,5 @@
 /**
- * R5: the daily backup (deploy/backup.mjs), run for real on a scratch data folder, with a local folder standing in
+ * the daily backup (deploy/backup.mjs), run for real on a scratch data folder, with a local folder standing in
  * for Google Drive. The server's address key (data/ip-key) never leaves this PC: it is in the local copy, which sits
  * on the same disk as the key, and not in the Drive copy, since with the key a coded IPv4 address can be reversed by
  * trying every address. Drive keeps 30 days, so what is removed from the server is gone from every copy within a
@@ -65,7 +65,7 @@ describe.skipIf(!hasRclone)("the daily backup (R5)", () => {
   });
 });
 
-describe("a Drive failure keeps its reason, and a passing one is retried over minutes (R81)", () => {
+describe("a Drive failure keeps its reason, and a passing one is retried over minutes", () => {
   it("shortens rclone's quoted request address, so the error after it survives the cut", async () => {
     const { failureReason } = await import("../deploy/backupReason.mjs");
     const url = `https://www.googleapis.com/drive/v3/files?alt=json&fields=${"files%28id%2Cname%2Csize".repeat(12)}&q=x`;
@@ -84,14 +84,14 @@ describe("a Drive failure keeps its reason, and a passing one is retried over mi
     const { DRIVE_RETRY } = await import("../deploy/backupReason.mjs");
     expect(DRIVE_RETRY).toEqual(["--retries", "5", "--retries-sleep", "2m"]);
     const script = readFileSync(join(root, "deploy", "backup.mjs"), "utf8");
-    // the copy carries them; the check compares once whatever they say, so the script retries it itself (R91)
+    // the copy carries them; the check compares once whatever they say, so the script retries it itself
     expect(script.match(/\.\.\.DRIVE_RETRY/g)?.length).toBe(1);
     expect(script).toMatch(/\["copy", dest, `\$\{REMOTE\}\/\$\{date\}`, \.\.\.stayHere, \.\.\.DRIVE_RETRY\]/);
     expect(script).toContain("failureReason(");
   });
 });
 
-describe("the Drive steps rclone does not retry are retried by the backup itself (R91)", () => {
+describe("the Drive steps rclone does not retry are retried by the backup itself", () => {
   it("a step that fails and then works is tried again after the wait, and its answer kept", async () => {
     const { retrying } = await import("../deploy/backupReason.mjs");
     const waits: number[] = [];

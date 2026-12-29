@@ -1,9 +1,9 @@
 /**
- * P10: an agent's pet keeps no input log. A pet's log takes a word a minute it thinks (@lingxi/game sim.ts), and it
+ * an agent's pet keeps no input log. A pet's log takes a word a minute it thinks (@lingxi/game sim.ts), and it
  * serves the pet's proofs on X Layer, its diary and Rewind; an agent's pet is never kept on chain, and no route serves
  * its log (the agent API shows its state, its season entry carries its card). Kept, it grew 14.3 KB a pet each day an
  * agent cared for it, without end: 70 MB a day at the cap of 5,000 pets, and the store's file with it. It is now started
- * afresh each time the pet is caught up, as a guest pet's is cut past its bound (A148), so the pet holds its state and
+ * afresh each time the pet is caught up, as a guest pet's is cut past its bound, so the pet holds its state and
  * not its history.
  */
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { createAgentStore } from "../src/agents";
 
 const DAY = 86_400_000;
 
-describe("an agent's pet keeps no input log (P10)", () => {
+describe("an agent's pet keeps no input log", () => {
   it("does not grow with the days it is cared for", () => {
     // the store's file is its pets as memory holds them: a pet's log, and its size a day, are read there
     vi.useFakeTimers();

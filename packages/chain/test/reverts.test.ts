@@ -1,5 +1,5 @@
 /**
- * A19: the contract's own reason for refusing a call, wherever it sits in the error. viem puts a decoded custom error
+ * the contract's own reason for refusing a call, wherever it sits in the error. viem puts a decoded custom error
  * on a later line of its message ("The contract function "breed" reverted." comes first), and a wallet may pass back
  * only the error's selector; the game reads the name from the decoded error, then from anywhere in the text.
  */
@@ -15,7 +15,7 @@ const reverted = (errorName: string, args: readonly unknown[]) => {
   });
 };
 
-describe("the contract's own reason for a refusal (A19)", () => {
+describe("the contract's own reason for a refusal", () => {
   it("is read from viem's decoded error, though its message starts with another line", () => {
     const e = reverted("NotAdult", [41n]);
     expect(e.message.split("\n")[0]).not.toMatch(/NotAdult/);

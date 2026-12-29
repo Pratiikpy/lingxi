@@ -61,7 +61,7 @@ describe("the daily token budget for teaching and voices", () => {
   });
 });
 
-describe("each address has its share of the day, and the cost per call is measured (A53)", () => {
+describe("each address has its share of the day, and the cost per call is measured", () => {
   it("an address past its share is refused before the model is called, another is not, and a new day resets it", async () => {
     let now = Date.UTC(2026, 10, 20, 9);
     const budget = createTokenBudget({ perDay: 100_000, perAddress: 3_400, now: () => now });
@@ -115,7 +115,7 @@ describe("each address has its share of the day, and the cost per call is measur
   });
 });
 
-describe("the teach route charges each lesson to the address that asked (A53)", () => {
+describe("the teach route charges each lesson to the address that asked", () => {
   it("one address past its share is told yourShare while another address teaches on", async () => {
     const budget = createTokenBudget({ perDay: 100_000, perAddress: 1_700 });
     const app = createApp(budgetedClient(fakeClient().client as never, budget));
@@ -140,7 +140,7 @@ describe("the teach route charges each lesson to the address that asked (A53)", 
   });
 });
 
-describe("the model day keeps room for those who have spent little (A83)", () => {
+describe("the model day keeps room for those who have spent little", () => {
   it("heavy addresses cannot spend the last quarter of the day; a newcomer still can", () => {
     const budget = createTokenBudget({ perDay: 100_000, perAddress: 10_000 });
     // seven heavy addresses spend their whole shares: 70% of the day

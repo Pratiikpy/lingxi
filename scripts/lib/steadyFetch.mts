@@ -1,5 +1,5 @@
 /**
- * Reading the live site from a check (A5). The site is served from one PC through a Cloudflare tunnel, and one request
+ * Reading the live site from a check. The site is served from one PC through a Cloudflare tunnel, and one request
  * can meet a passing edge or origin error (a 520 when the tunnel drops a reply) while the site is up. Such an answer,
  * or a dropped connection, is tried again a few times, a few seconds apart; any other answer counts at once. Every
  * retry is reported with what came first, so a site that keeps failing still fails, and one that hiccuped says so.

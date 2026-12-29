@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * B4: right after a lesson is taught, Try it says what will bring it about. An event lesson sends the player to watch
+ * right after a lesson is taught, Try it says what will bring it about. An event lesson sends the player to watch
  * the friend, toy or noise the room stages; a care lesson asks for the care; a moment lesson shows what the pet would
  * do then, beside what it would have done without the lesson, with nothing changed.
  */
@@ -37,7 +37,7 @@ async function open(id: string) {
   return { host, useTrial, useGame, close, done: () => done };
 }
 
-describe("Try it follows what brings the lesson about (B4)", () => {
+describe("Try it follows what brings the lesson about", () => {
   it("an event lesson says a friend is coming and sends the player back to the room to watch", async () => {
     const { host, useTrial, useGame, close, done } = await open("share");
     expect(host.textContent).toContain("A friend comes by");
@@ -59,7 +59,7 @@ describe("Try it follows what brings the lesson about (B4)", () => {
   it("a moment lesson shows what the pet would do then, without changing it", async () => {
     const { host, useTrial, useGame, close } = await open("nap");
     expect(host.textContent).toMatch(/will do this/);
-    // N7: the moment is listed after a colon, so a condition such as "you're here" never reads "when it's you're here"
+    // the moment is listed after a colon, so a condition such as "you're here" never reads "when it's you're here"
     expect(host.textContent).toMatch(/will do this when: /);
     expect(host.textContent).not.toMatch(/when it's/);
     const pet = useGame.getState().pet!;

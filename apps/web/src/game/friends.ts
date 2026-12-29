@@ -1,5 +1,5 @@
 /**
- * Pet friendships on this device (PRD M7). Each of your pets keeps its own
+ * Pet friendships on this device. Each of your pets keeps its own
  * friendships; a friend is another player's pet, named by that player's id and
  * the pet's name, so friendships belong to pets rather than to players.
  */

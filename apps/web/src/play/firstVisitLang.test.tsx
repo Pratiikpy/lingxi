@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P47-10: a first visit in Chinese. A new player whose browser is set to Chinese gets the first visit's own hatch screen
+ * a first visit in Chinese. A new player whose browser is set to Chinese gets the first visit's own hatch screen
  * in Chinese (FirstVisit.tsx), and the page under it must say so too: its language (which a screen reader reads it in,
  * and which picks the Chinese fonts), its title (the browser tab) and its description. The full game set them once it
  * took over, but the first visit's screen never did, so the page stayed lang="en" with the English title until the
@@ -26,7 +26,7 @@ afterEach(() => {
   leave();
 });
 
-describe("a first visit in the reader's language (P47-10)", () => {
+describe("a first visit in the reader's language", () => {
   it("names the page Chinese, with its Chinese title, while the first visit's hatch screen is on show", async () => {
     await visit({ at: Date.UTC(2026, 11, 5, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

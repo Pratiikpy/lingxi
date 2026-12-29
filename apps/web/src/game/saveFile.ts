@@ -1,5 +1,5 @@
 /**
- * The save file (P1 S5): the whole game in one file the player keeps, locked with a passphrase they choose. It carries
+ * The save file: the whole game in one file the player keeps, locked with a passphrase they choose. It carries
  * the keys that hold pets on X Layer, so it is handled like a wallet's key: nothing in it can be read without the
  * passphrase, and nobody can recover a lost passphrase, us included.
  *
@@ -23,8 +23,8 @@ const MAX_ROUNDS = 5_000_000;
 export const MIN_PASSPHRASE = 10;
 /** More text than a browser's storage holds is not a save. */
 const MAX_SAVE_CHARS = 5_500_000;
-/** Kept out of a save file: a tab's stamps, a move's backup and note, the goal gifts taken here (HB8-6), and the copies the save module keeps. */
-/** HB8-6: the goal gifts this device has seen taken stay with it, so a restored file cannot take them again. */
+/** Kept out of a save file: a tab's stamps, a move's backup and note, the goal gifts taken here, and the copies the save module keeps. */
+/** the goal gifts this device has seen taken stay with it, so a restored file cannot take them again. */
 const LEFT_OUT = new Set([
   "lingxi.writer.lease",
   "lingxi.handheld.lease",

@@ -1,5 +1,5 @@
 /**
- * G3: progress that means something. Care gives experience only when it answers a need, through an enjoyment bar that
+ * progress that means something. Care gives experience only when it answers a need, through an enjoyment bar that
  * fills with each rewarded care and empties slowly; taps inside one beat are one thought; evolution counts real care.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ const fresh = () => createPet({ name: "Pip", line: "gentle", now: T0, tzOffsetMi
 /** a pet whose food meter reads `food` of 1000 */
 const withFood = (p: Pet, food: number): Pet => ({ ...p, meters: { ...p.meters, food: food * SUB } });
 
-describe("experience for care that answers a need (G3)", () => {
+describe("experience for care that answers a need", () => {
   it("feeding a hungry pet teaches it something; feeding a full one does not", () => {
     const hungry = care(withFood(fresh(), 200), { kind: "feed", food: "mochi" }, T0 + MIN, brain).pet;
     const full = care(withFood(fresh(), 950), { kind: "feed", food: "mochi" }, T0 + MIN, brain).pet;

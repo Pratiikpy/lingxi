@@ -1,5 +1,5 @@
 /**
- * R101: the pet's name in the room's header is never cut inside a word while a smaller size would hold it. On a 390 px
+ * the pet's name in the room's header is never cut inside a word while a smaller size would hold it. On a 390 px
  * phone "Numibo" was drawn "Numib" over "o" (R75's overflow-wrap, meant to put a two-word name on two lines, broke
  * one-word names too). The name now steps down from its own size to a 14 px floor until its longest word fits
  * (apps/web/src/play/fitName.ts); a two-word name still takes two lines at its own size; and the phone is also narrowed
@@ -78,7 +78,7 @@ test("a name that needs three lines at its own size steps down to two, every wor
   expect((await nameLayout(p.page)).words).toEqual({ Ana: true, Bo: true, Cy: true, Di: true });
 });
 
-test("the longest Chinese name a player can give is drawn whole on a phone, and on a 320 px phone it either fits or ends in an ellipsis with its whole name on the heading (R104, P7)", async ({
+test("the longest Chinese name a player can give is drawn whole on a phone, and on a 320 px phone it either fits or ends in an ellipsis with its whole name on the heading (R104)", async ({
   player,
 }) => {
   const p = await player({ lang: "zh", scheme: "dark", size: "phone" });

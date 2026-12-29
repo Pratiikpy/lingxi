@@ -98,7 +98,7 @@ export function evolutionInputs(
 ): EvolutionInputs {
   const days = Math.max(1, dayOf(p, now));
   const diet = DIETS.indexOf(argmax(DIETS, (d) => p.diet[d]));
-  // care that answered a need (G3); a pet from before that was kept counts all its care, as it always did
+  // care that answered a need; a pet from before that was kept counts all its care, as it always did
   const n0 = p.needs ?? p.counts;
   const cares = n0.feed + n0.play + n0.clean + n0.pet;
   const perDay = cares / days;

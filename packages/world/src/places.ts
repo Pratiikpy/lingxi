@@ -1,5 +1,5 @@
 /**
- * The world's places (P7: out of world.ts): every room with its look, drops, shop and secrets, the exits
+ * The world's places (out of world.ts): every room with its look, drops, shop and secrets, the exits
  * between rooms, which rooms neighbour which, the affinities a room favours, and the energy a move and a look cost.
  */
 /**
@@ -15,7 +15,7 @@ import { ROOM_TEXT, type RoomText } from "./rooms";
 import { ITEM, SHOPS } from "./catalogue";
 
 export const HOME = 65;
-/** The village green (row V): the clearing, where the board for the village pet stands. */
+/** The village green: the clearing, where the board for the village pet stands. */
 export const VILLAGE_GREEN = 49;
 
 export const MOVE_ENERGY = 15;
@@ -33,9 +33,9 @@ export interface Room extends RoomText {
   /** rarity tier from the sheet (1 rare … 9 common) and the weight made from it */
   drops: Array<{ item: number; tier: number; weight: number }>;
   shop: number[];
-  /** the kinds of pet at home here (the source's room affinity): Normal, Insect, Scrap, Eerie */
+  /** the kinds of pet at home here: Normal, Insect, Scrap, Eerie */
   affinity: Affinity[];
-  /** looks around that fill this room's familiarity bar; 0 = no bar (plan 4.5, the source's scavenge cost / 50) */
+  /** looks around that fill this room's familiarity bar; 0 = no bar */
   familiarSize: number;
 }
 

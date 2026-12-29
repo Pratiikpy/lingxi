@@ -1,7 +1,7 @@
 /* Sunrise Pet: the Lingxi brand tokens. One colour per behaviour, one radius
-   family, one spacing scale, one motion system (28-UX-MOTION-FEEL.md §4). */
+   family, one spacing scale, one motion system. */
 
-/* R29: the pixel face of the Chinese page titles, and --display-cjk, the face a page title is set in */
+/* the pixel face of the Chinese page titles, and --display-cjk, the face a page title is set in */
 @import "./display-cjk.css";
 
 :root {
@@ -26,9 +26,9 @@
   --line: var(--plum);
   --track: #f1e4d2;
   --on-accent: var(--plum);
-  /* P5: coral for text, at 4.5:1 or better on the card and the band in each theme (the brand coral is for fills) */
+  /* coral for text, at 4.5:1 or better on the card and the band in each theme (the brand coral is for fills) */
   --coral-ink: #b34624;
-  /* R31: grounds with a colour of their own (the spar sheet's arena, daily-challenge and TapeFly cards, the thinking
+  /* grounds with a colour of their own (the spar sheet's arena, daily-challenge and TapeFly cards, the thinking
      strip): light washes in the light theme; in the dark one the same hue mixed into the dark card, so none is a bright
      island, and the theme's ink reads on each */
   --ground-arena: linear-gradient(135deg, #e2fbf0, #ede4fa);
@@ -38,7 +38,7 @@
   --strip: rgba(255, 253, 248, 0.93);
   /* the thinking strip once a lesson decided: its mark, and the tag naming the rule a lesson or a parent gave */
   --taught-ink: #c2410c;
-  /* a warning line (the pet is ill, a refusal): this orange on the light card, the coral on the dark one (P47-12) */
+  /* a warning line (the pet is ill, a refusal): this orange on the light card, the coral on the dark one */
   --warn-ink: #c2410c;
   --tag-taught: #ffd9d3;
   --tag-taught-ink: #8a2d0a;
@@ -48,12 +48,12 @@
 
   --display: "Pixelify Sans Variable", "Baloo 2 Variable", ui-rounded, system-ui, sans-serif;
   --round: "Baloo 2 Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", ui-rounded, system-ui, sans-serif;
-  /* R63: the pixel face (--display) is for text of 20px and above. Its letters sit on a grid of tenths of the font size,
+  /* the pixel face (--display) is for text of 20px and above. Its letters sit on a grid of tenths of the font size,
      and a C differs from an O, a G from a B, by one square of it: below 20px that square blurs shut ("BRAIN OIROUIT",
      "Bift giver"). A label smaller than that is set in this face, bold (scripts/pixelFace.test.mts holds the line) */
   --label: var(--round);
   --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* code: real monospace faces first, so a Chinese page never hands code to a CJK serif (A99) */
+  /* code: real monospace faces first, so a Chinese page never hands code to a CJK serif */
   --mono:
     ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", "Noto Sans Mono", monospace;
 
@@ -154,7 +154,7 @@
   color-scheme: dark;
 }
 
-/* R34: in Chinese the display face is the round one. Pixelify Sans has no Chinese, so a display-face heading with a
+/* in Chinese the display face is the round one. Pixelify Sans has no Chinese, so a display-face heading with a
    name or a number in it ("MOMO已经学会的", "11月26日", "持有 TapeOut？") came out half pixel, half the system's
    Chinese; the pixel Chinese face (display-cjk.css) is cut to the fixed page titles and cannot hold a pet's name or a
    date. So every display-face line in Chinese is set whole in the round face, the one the game's Chinese words already
@@ -191,17 +191,17 @@ body {
 button {
   font: inherit;
   color: inherit;
-  /* CR7: a quick double tap on a button no longer selects its label */
+  /* a quick double tap on a button no longer selects its label */
   -webkit-user-select: none;
   user-select: none;
 }
-/* R26: a link is drawn in the theme's ink and underlined, visited or not, in both themes: never the browser's own blue or
+/* a link is drawn in the theme's ink and underlined, visited or not, in both themes: never the browser's own blue or
    purple. A link with a look of its own (a button, a nav item) sets it on its class, which outranks this */
 a {
   color: var(--ink);
   text-underline-offset: 3px;
 }
-/* P5: read by screen readers, not drawn: live announcements and names a picture gives everyone else */
+/* read by screen readers, not drawn: live announcements and names a picture gives everyone else */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -213,7 +213,7 @@ a {
   white-space: nowrap;
   border: 0;
 }
-/* R9: a text link a finger can find. It is drawn as the line of text it is; the area that takes a tap is 44 px tall
+/* a text link a finger can find. It is drawn as the line of text it is; the area that takes a tap is 44 px tall
    and at least 44 wide, centred on it. For a link in or after a sentence, where a 44 px box would tear the lines apart. */
 .tap {
   position: relative;
@@ -243,7 +243,7 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    /* P5: once, not forever: a looping animation cut to 0.01 ms still ran, as a flicker */
+    /* once, not forever: a looping animation cut to 0.01 ms still ran, as a flicker */
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -262,7 +262,7 @@ html:lang(en) {
     "Lingxi Latin Quotes", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI",
     sans-serif;
 }
-/* R97: and the other way round. Labels and titles are set in --round, whose first face, Baloo 2, is a Latin one: on a
+/* and the other way round. Labels and titles are set in --round, whose first face, Baloo 2, is a Latin one: on a
    Chinese page its narrow quotes (5.3 px at 16 px) stood cramped against the characters. There the quote marks come
    from the faces Chinese text is set in (on Android, Noto Sans CJK; on Apple, PingFang; on Windows, YaHei) */
 @font-face {

@@ -1,8 +1,8 @@
 /**
- * HB9-6: the notice lane and the hint ring watch the whole page for a sheet or dialog that opens, closes or starts
+ * the notice lane and the hint ring watch the whole page for a sheet or dialog that opens, closes or starts
  * sliding out. Every other change to the page (a clock's digits, a meter, a line of the pet's words) used to make each
  * of them measure the page again in the next frame, two forced layouts in every frame the game drew anything, which
- * kept the main thread busy and made presses wait 35-50 ms before they were even handled (CI, plan 47's 100 ms).
+ * kept the main thread busy and made presses wait 35-50 ms before they were even handled (CI, past the 100 ms budget).
  * Only a change that adds or removes one of these layers, or marks one as closing, is worth a look.
  */
 

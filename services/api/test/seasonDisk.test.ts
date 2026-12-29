@@ -1,5 +1,5 @@
 /**
- * P10: only the open week of the season is held in memory. Each entry carries its pet's whole card (up to 34,000
+ * only the open week of the season is held in memory. Each entry carries its pet's whole card (up to 34,000
  * characters), so twelve weeks of 64 entries held 34 MB at the cap. A week that has closed keeps in memory only what is
  * asked of it often (its standings, its keepsake, how many entered); its entries stay in its file, read when the week
  * is asked for, and a finished week's answer is written once beside it and served as written.
@@ -52,7 +52,7 @@ const bigPet = (name: string, i: number) => ({
 });
 const fileIn = () => join(mkdtempSync(join(tmpdir(), "season-p10-")), "season.json");
 
-describe("only the open week of the season in memory (P10)", () => {
+describe("only the open week of the season in memory", () => {
   it("holds the open week's entries, and of each closed week its standings alone", async () => {
     const perWeek = 20;
     /** four weeks of twenty 20 KB cards, each week read back once it has closed: what the store then holds */

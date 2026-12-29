@@ -1,8 +1,8 @@
-/** A92: the line on a shared diary image says what holds for that pet. */
+/** the line on a shared diary image says what holds for that pet. */
 import { describe, expect, it } from "vitest";
 import { diaryFooter } from "./diaryFooter";
 
-describe("the shared diary image's footer (A92)", () => {
+describe("the shared diary image's footer", () => {
   it("a pet kept on X Layer: its mind is taped out there and its saved days can be checked", () => {
     expect(diaryFooter(true, "en")).toBe(
       "Lingxi · its mind is taped out on X Layer, and its saved days can be checked there",

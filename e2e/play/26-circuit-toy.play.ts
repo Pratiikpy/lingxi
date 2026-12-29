@@ -1,5 +1,5 @@
 /**
- * Journey 26, the circuit toy (plan 41 row T, BUILD-STATUS 398). In every look: a new pet's Mind tab opens on the toy;
+ * Journey 26, the circuit toy. In every look: a new pet's Mind tab opens on the toy;
  * each switch is flipped on and off, and every answer the toy marks as X Layer's is asked again here, straight from
  * the suite's fork (the processor's step on the egg's starter circuit), and must equal the brain package's own beat.
  * On the desktop look, played fully: all 48 situations the switches can make; X Layer slow, silent and the device
@@ -202,11 +202,11 @@ test("journey 26: a pet kept on X Layer is asked as itself, and after a lesson s
   await snap(p, J, "stale");
 });
 
-test("journey 26: W13, a kept pet taught a lesson and taped out again through the server's relay: X Layer answers with the taught rule in every situation (desktop-light-en)", async ({
+test("journey 26: a kept pet taught a lesson and taped out again through the server's relay: X Layer answers with the taught rule in every situation (desktop-light-en)", async ({
   run,
   player,
 }) => {
-  // Half B batch 4, row W13: the relay is the suite's own server on the fork, paying with a fork account; nothing real
+  // the relay is the suite's own server on the fork, paying with a fork account; nothing real
   test.setTimeout(900_000);
   const look = { size: "desktop", scheme: "light", lang: "en" } as const;
   const p = await player(look);

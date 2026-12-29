@@ -1,5 +1,5 @@
 /**
- * The lesson library (T4, T5): lessons players chose to share, with how many pets
+ * The lesson library: lessons players chose to share, with how many pets
  * learned each one and the pet that taught it first. A lesson is a rule in the
  * pet's own vocabulary, so what other players see is built from that structure
  * (chips), never from free text; the only words shown are the first teacher pet's
@@ -8,7 +8,7 @@
  * hidden once reports from different players (an IPv6 /48 is one) reach five and a third of the
  * players who learned it, so a few addresses cannot bury a lesson many learned.
  *
- * A full library always makes room (A64, A79): a new share first removes a hidden lesson, else the lesson the fewest
+ * A full library always makes room: a new share first removes a hidden lesson, else the lesson the fewest
  * players learned, the one quiet longest among those, so keeping a lesson takes real learners, not one friend, and a
  * lesson many learned is the last to go. One sharer holds at most MAX_PER_SHARER lessons nobody else learned: past
  * that, their own oldest goes.
@@ -32,7 +32,7 @@ export interface LibraryEntry {
   firstAt: number;
   uses: number;
   /**
-   * who reported it, as keyed ids (never the raw address), in a set of fixed size: compact in memory (SeenBits, P10), and
+   * who reported it, as keyed ids (never the raw address), in a set of fixed size: compact in memory (SeenBits), and
    * written to the file as the SeenSet it always was
    */
   reports: SeenBits;
@@ -41,9 +41,9 @@ export interface LibraryEntry {
   users: SeenBits;
   /** who shared it, as a keyed id; absent on lessons shared before it was kept */
   from?: string;
-  /** "keyed" once its ids are keyed codes (P6a); absent on a lesson kept before, whose ids are coded on load */
+  /** "keyed" once its ids are keyed codes; absent on a lesson kept before, whose ids are coded on load */
   ids?: "keyed";
-  /** when it was last shared or learned (A79); absent on lessons kept before, which count from `firstAt` */
+  /** when it was last shared or learned; absent on lessons kept before, which count from `firstAt` */
   lastAt?: number;
 }
 
@@ -51,9 +51,9 @@ export interface LibraryEntry {
 const SAVE_DELAY_MS = 2_000;
 
 const MAX_ENTRIES = 5000;
-/** The most lessons one sharer holds that nobody else learned (A64). */
+/** The most lessons one sharer holds that nobody else learned. */
 const MAX_PER_SHARER = 50;
-/** Reports from different players (an IPv6 /48 is one) that hide a lesson, at the least (A120). */
+/** Reports from different players (an IPv6 /48 is one) that hide a lesson, at the least. */
 const HIDE_AT = 5;
 /** ...and at least this share of the players who learned it. */
 const HIDE_SHARE = 1 / 3;
@@ -97,12 +97,12 @@ const plainId = (id: string) =>
     .update(`lingxi-library:${prefixOf(id) ?? id}`)
     .digest("hex")
     .slice(0, 16);
-/** A plain id as the keyed id the same player has now (P6a). */
+/** A plain id as the keyed id the same player has now. */
 const keyedFrom = (plain: string) => pseudonym("library", plain);
 
 /**
  * A player as the library counts them: an IPv6 caller is its /48, so one network is one learner and one reporter
- * (A120). The id is keyed with the server's address key (pseudonym.ts), so it cannot be checked against a guessed
+ *. The id is keyed with the server's address key (pseudonym.ts), so it cannot be checked against a guessed
  * address; it is the keyed code of the plain id a player had before, so ids kept then are coded into the same ids.
  */
 export const hashId = (id: string) => keyedFrom(plainId(id));
@@ -137,7 +137,7 @@ export function createLibrary(store?: string, limits: { max?: number; perSharer?
         let reports = seenFrom(e.reports);
         let users = seenFrom(e.users);
         let from = e.from;
-        // ids kept before they were keyed are keyed now (P6a), so each player keeps counting once
+        // ids kept before they were keyed are keyed now, so each player keeps counting once
         if (e.ids !== "keyed") {
           plain = true;
           reports = keyedSet(reports);
@@ -197,7 +197,7 @@ export function createLibrary(store?: string, limits: { max?: number; perSharer?
   const oldest = (list: LibraryEntry[]) =>
     list.reduce<LibraryEntry | null>((a, e) => (!a || e.firstAt < a.firstAt ? e : a), null);
   const quiet = (e: LibraryEntry) => e.lastAt ?? e.firstAt;
-  /** What a new share from `from` removes to fit, if anything (A64, A79): there is always room. */
+  /** What a new share from `from` removes to fit, if anything: there is always room. */
   const roomFor = (from: string): { ok: true; drop: string | null } | { ok: false } => {
     const all = [...entries.values()];
     const mine = all.filter((e) => e.from === from && solo(e));

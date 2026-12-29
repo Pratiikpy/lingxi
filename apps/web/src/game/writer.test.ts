@@ -88,7 +88,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect([a.isWriter(), b.isWriter()]).toEqual([false, true]);
   });
 
-  it("a tab told of another tab taking the lease stops at once, without waiting for its timer (A70)", async () => {
+  it("a tab told of another tab taking the lease stops at once, without waiting for its timer", async () => {
     const { storage, open } = tabs();
     // the browser's storage event, as it reaches the first tab when another page writes a key
     const told = new Set<(key: string) => void>();
@@ -117,7 +117,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect(told.size, "and it stops listening once it has given the game up").toBe(0);
   });
 
-  it("a tab that renews from a stale view cannot take the game back from the tab that took it over (A97)", async () => {
+  it("a tab that renews from a stale view cannot take the game back from the tab that took it over", async () => {
     // each tab sees storage as it was when the other's last write reached it, as in a browser: writes are delivered
     // to the other tab, with its storage event, only when `deliver` runs
     const views = { a: new Map<string, string>(), b: new Map<string, string>() };
@@ -200,7 +200,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect(writers, "exactly one tab writes, without anyone pressing 'play here'").toBe(1);
   });
 
-  it("a stamp from a page of the build before generations is still respected as a claim (A97)", async () => {
+  it("a stamp from a page of the build before generations is still respected as a claim", async () => {
     const { storage, open, renew } = tabs();
     const a = open("a");
     expect(await a.acquire()).toBe(true);
@@ -210,7 +210,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect(JSON.parse(storage.getItem(STAMP_KEY)!).id, "and is not written over").toBe("an-older-page");
   });
 
-  it("a page gives its lease up as it goes, so its own reload plays at once (A8)", async () => {
+  it("a page gives its lease up as it goes, so its own reload plays at once", async () => {
     const { open, storage } = tabs();
     const before = open("before-reload");
     expect(await before.acquire()).toBe(true);
@@ -223,7 +223,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
     expect([before.isWriter(), after.isWriter()]).toEqual([false, true]);
   });
 
-  it("a lease that is not renewed within the watch is a page that died without a word: it is taken over (A8)", async () => {
+  it("a lease that is not renewed within the watch is a page that died without a word: it is taken over", async () => {
     const { open, die } = tabs();
     const crashed = open("crashed");
     expect(await crashed.acquire()).toBe(true);
@@ -276,7 +276,7 @@ describe("one writer across tabs, without Web Locks (a lease in storage)", () =>
   });
 });
 
-describe("is the game open in another tab? (A7)", () => {
+describe("is the game open in another tab?", () => {
   const stamp = (until: number) => JSON.stringify({ id: "other", until });
   const store = (v: string | null) => ({ getItem: () => v });
 

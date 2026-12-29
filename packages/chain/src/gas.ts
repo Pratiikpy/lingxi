@@ -1,5 +1,5 @@
 /**
- * O18 (finding F10): a wallet that estimates gas on its own server can propose a limit too low for the call (Rabby
+ * A wallet that estimates gas on its own server can propose a limit too low for the call (Rabby
  * proposed 42,920 for a founder purchase needing 145,489), the transaction runs out of gas on chain, and the player pays
  * a network fee for nothing. The game's paid calls carry their own limit: estimated on the game's RPC, against the same
  * state the simulation just passed on, with 30% headroom. A wallet may still show and change it; it is never left to a

@@ -84,7 +84,7 @@ export function composeChild(a: RefTarget, b: RefTarget): ChildCircuit {
 export const INSTINCT_VERSION = "LX-INSTINCT/1";
 
 /**
- * An owned circuit as an everyday instinct (PRD X1): a new circuit that REFs the
+ * An owned circuit as an everyday instinct: a new circuit that REFs the
  * pet's own brain and the instinct circuit, both reading the same 16 pins, each
  * keeping its memory as a block of the state (the pet's own first). The glue is
  * one plain rule anyone can check: when the instinct wants anything but idle, its

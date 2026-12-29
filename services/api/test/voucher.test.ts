@@ -17,7 +17,7 @@ const g1 = GOALS.find((g) => g.id === "g1")!;
 const alice = "0x1111111111111111111111111111111111111111";
 const bob = "0x2222222222222222222222222222222222222222";
 const inWindow = g1.start + 3600;
-/** `n` saves by wallet `w`, one entry each as the ledger keeps them, eight a day (the most a wallet counts, A64). */
+/** `n` saves by wallet `w`, one entry each as the ledger keeps them, eight a day (the most a wallet counts). */
 const save = (w: string, n: number): Entry[] =>
   Array.from({ length: n }, (_, i) => ({
     m: "saves",
@@ -38,7 +38,7 @@ const ask = async (a: Hono, q: string) => {
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
 
-describe("keepsake vouchers (plan 4.6)", () => {
+describe("keepsake vouchers", () => {
   it("signs for a contributor to a completed goal, and the signature is the shop's EIP-712 voucher", async () => {
     const a = app([...save(alice, 100), ...save(bob, 60), ...town]);
     const { status, body } = await ask(a, `wallet=${alice}&goal=g1`);
@@ -102,9 +102,9 @@ describe("keepsake vouchers (plan 4.6)", () => {
         (p) => deployment.items[p.id as keyof typeof deployment.items],
       ),
     );
-    // a keepsake belongs to each goal of the first round; the monthly rounds after it (G4) have none and get no voucher
+    // a keepsake belongs to each goal of the first round; the monthly rounds after it have none and get no voucher
     for (const g of GOALS.filter((x) => !x.id.includes("-"))) {
-      // saves come one entry each, eight a day at most counting for a wallet (A64); the rest may come in one entry
+      // saves come one entry each, eight a day at most counting for a wallet; the rest may come in one entry
       const of = (w: string): Entry[] =>
         g.metric === "saves"
           ? Array.from({ length: g.target }, (_, i) => ({

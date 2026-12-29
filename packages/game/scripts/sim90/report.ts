@@ -112,7 +112,7 @@ export function report(n: SimNumbers): string {
 
 export function targets(n: SimNumbers): string {
   const now = evaluateTargets(n);
-  const lines = ["Targets (38-PLAN-GAME-DESIGN.md section 2): now / recorded"];
+  const lines = ["Targets: now / recorded"];
   for (const t of BALANCE_TARGETS) {
     const m = now.find((x) => x.id === t.id)!;
     const rec = BALANCE_MEASURED.targets[t.id]?.status ?? "unrecorded";

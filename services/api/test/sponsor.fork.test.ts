@@ -1,5 +1,5 @@
 /**
- * H4 on an X Layer fork (skipped unless FORK_RPC and RELAY_KEY_FILE are set; `pnpm test:fork --only services/api`):
+ * On an X Layer fork (skipped unless FORK_RPC and RELAY_KEY_FILE are set; `pnpm test:fork --only services/api`):
  * a new player with no wallet asks through the real route, the relayer hatches the pet to their device key and sends
  * it gas, the device key saves a day with that gas alone, and moves the pet to a real wallet in one transfer. Every
  * refusal leaves the relayer's balance as it was.

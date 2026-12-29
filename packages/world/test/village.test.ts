@@ -1,5 +1,5 @@
 /**
- * D2: a village happening every day, different every day for 90 days, each with an effect a player can use that day.
+ * a village happening every day, different every day for 90 days, each with an effect a player can use that day.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -20,7 +20,7 @@ import {
 const day = (n: number) => new Date(Date.UTC(2026, 10, 23) + n * 86_400_000).toISOString().slice(0, 10);
 const at = (d: string, hour = 10) => Date.parse(`${d}T00:00:00Z`) + hour * 3_600_000;
 
-describe("village happenings (D2)", () => {
+describe("village happenings", () => {
   it("are different every day for at least 90 days, and of all three kinds", () => {
     const ids = Array.from({ length: 90 }, (_, n) => happeningOn(day(n)).id);
     expect(new Set(ids).size).toBe(90);
@@ -93,7 +93,7 @@ describe("village happenings (D2)", () => {
   });
 });
 
-describe("in the evening the village comes home (D24)", () => {
+describe("in the evening the village comes home", () => {
   const dayOf = async (kind: "market" | "lucky" | "gift") => {
     const { happeningOn } = await import("../src");
     for (let d = 0; d < 9; d++) {

@@ -1,5 +1,5 @@
 /**
- * The five players the plan names (38-PLAN-GAME-DESIGN.md section 1), each a schedule of visits and a way of
+ * The five players the simulator plays, each a schedule of visits and a way of
  * spending them, and the day-by-day numbers each one's 90 days come to.
  *
  * Every player cares the same honest way when it visits (careFor): food from the bag while the pet is hungry,
@@ -41,7 +41,7 @@ const ERRANDS = 3;
 const CARE_EVERY = 30;
 
 /**
- * Every way a tapper can turn taps into care (B8): pats and words, a mini-game played for three stars, a bath, a meal.
+ * Every way a tapper can turn taps into care: pats and words, a mini-game played for three stars, a bath, a meal.
  * Each is run as its own tapper, so level-not-by-tapping holds against the fastest, not just against pats.
  */
 export const TAP_PATHS = ["petTalk", "play3", "clean", "feed"] as const;
@@ -148,7 +148,7 @@ function visit(
   life.arrive(start);
   const routine = (t: number, h: number) => {
     life.quests(t);
-    // D16, D24: today's village happening first, as a player who reads the home screen's village line goes to it before
+    // today's village happening first, as a player who reads the home screen's village line goes to it before
     // spending on anything else; then again after care, in case the pet was asleep or tired the first time
     life.villageErrand(t);
     life.openBoxes(t);
@@ -258,13 +258,13 @@ export function playType(type: PlayerType, seed: number, days: number, tap?: Tap
     const tiers = life.tiersOpen();
     const form = life.pet.form !== undefined;
     const visited = life.world.visited.length;
-    // G4: a visitor met for the first time, a keepsake left, a resident's request first asked, a season turned
+    // a visitor met for the first time, a keepsake left, a resident's request first asked, a season turned
     const met = Object.keys(life.album).length;
     const request = life.requestToday();
     const freshRequest = request !== null && !seenRequests.has(request);
     if (request) seenRequests.add(request);
     const season = worldSeasonAt(midnight).id;
-    // D2, D16: the village's happening counts as something new only on a day the player met it (bought, looked around
+    // the village's happening counts as something new only on a day the player met it (bought, looked around
     // in the lucky room, or took the gift), never by its id alone
     const happening = life.happeningId(midnight + 12 * 3_600_000);
     const freshHappening = life.happeningMet(end) && !seenHappenings.has(happening);
@@ -329,7 +329,7 @@ export function playType(type: PlayerType, seed: number, days: number, tap?: Tap
     weekends,
     maxDailyCoinsIn: Math.max(...rows.map((r) => r.coinsIn)),
     allAffordableDay,
-    // D16: a day the player opens the game; a day it stays away holds nothing to meet (what came by waits for its return)
+    // a day the player opens the game; a day it stays away holds nothing to meet (what came by waits for its return)
     daysWithNothingNew: rows.filter((r) => r.watched > 0 && r.newThings === 0).length,
     fewestThingsLeft: Math.min(...thingsLeft),
     lessonFiresPerWatchedMinute: watched ? rows.reduce((s, r) => s + r.lessonFires, 0) / watched : 0,

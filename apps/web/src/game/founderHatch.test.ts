@@ -1,6 +1,6 @@
 /**
- * HB7-1: the hatch from a founder egg carries the game's own gas limit, as the founder purchase and the crowning do
- * (O18). Played with Rabby on the fork it went with the wallet's own guess, 46,079, for a hatch that uses about
+ * the hatch from a founder egg carries the game's own gas limit, as the founder purchase and the crowning do
+ *. Played with Rabby on the fork it went with the wallet's own guess, 46,079, for a hatch that uses about
  * 208,000: it ran out of gas on chain and its fee was spent.
  */
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { hatchFromEgg } from "./founderHatch";
 
 const ME = "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc";
 
-describe("the hatch from a founder egg (HB7-1)", () => {
+describe("the hatch from a founder egg", () => {
   it("is sent with the game's estimate and its headroom, not left to the wallet's guess", async () => {
     const sent: Array<{ gas?: bigint; functionName?: string }> = [];
     const pub = {

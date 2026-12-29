@@ -217,7 +217,7 @@ export function gameSprite(look: Look): PixelCanvas {
 /* ── installing the art ───────────────────────────────────────────────────── */
 
 /**
- * The one alpha PetLook cannot write (A17): it prints a see-through colour as `fill-opacity:.PP`, PP being
+ * The one alpha PetLook cannot write: it prints a see-through colour as `fill-opacity:.PP`, PP being
  * round(alpha / 255 * 100), and 254 rounds to 100, which comes out as `fill-opacity:.:0`.
  */
 export const UNWRITABLE_ALPHA = 254;

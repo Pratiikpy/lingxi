@@ -1,5 +1,5 @@
 /**
- * Pet School goals (PRD F8) and trap orders (PRD F7).
+ * Pet School goals and trap orders.
  *
  * Every Pet School lesson is a level with three goals: three situations the pet
  * should meet the lesson's way. A goal is checked by running the pet's own

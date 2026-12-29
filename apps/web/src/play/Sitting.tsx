@@ -1,5 +1,5 @@
 /**
- * Pet-sitting screens (PRD C10, M2): sending a pet to a friend, the owner's
+ * Pet-sitting screens: sending a pet to a friend, the owner's
  * waiting card, the friend's arrival card, and sending it home.
  */
 
@@ -136,7 +136,7 @@ export function SitPanel({ pet }: { pet: Pet }) {
                   ? lang === "zh"
                     ? zhText`${pet.name}的存档太大，送不到朋友那里${sizeNote(e, lang)}。什么都没有发出去，它还在你身边。`
                     : `${pet.name}'s save is too large to send to a friend ${sizeNote(e, lang)}. Nothing was sent; it is still with you.`
-                  : // the server's own refusals, each said for what it is: trying again would not help (A50)
+                  : // the server's own refusals, each said for what it is: trying again would not help
                     firstLine(e) === "tooMany"
                     ? lang === "zh"
                       ? "这个网络地址已经有 8 只宠物的存档放在朋友那里（照看结束后还会保留一周）。等最早的那份到期一周后再送吧。什么都没有发出去。"
@@ -169,9 +169,9 @@ export function SitPanel({ pet }: { pet: Pet }) {
 
 /** The owner's view while the pet is away: it waits here, frozen, until it comes home. */
 export function AwayCard({ pet }: { pet: Pet }) {
-  // a little one waiting at the adoption centre has its own card (plan 4.8)
+  // a little one waiting at the adoption centre has its own card
   if (atCentre(pet)) return <CentreCard pet={pet} />;
-  // a pet out on the handheld (plan 4.14)
+  // a pet out on the handheld
   if (atHandheld(pet)) return <HandheldAwayCard pet={pet} />;
   return <FriendAwayCard pet={pet} />;
 }
@@ -273,7 +273,7 @@ export function SitArrival() {
       setArrival(pack ? { pack, code: m[1]!, key: m[2]! } : { error: true });
     };
     void read();
-    // Back or Forward onto a sitting link already taken in only clears it: the pet is not collected twice (P6)
+    // Back or Forward onto a sitting link already taken in only clears it: the pet is not collected twice
     return watchLinks(
       () => void read(),
       () => {

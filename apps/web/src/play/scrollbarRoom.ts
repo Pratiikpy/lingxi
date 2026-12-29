@@ -1,5 +1,5 @@
 /**
- * HB4-4, CI-3: the page keeps its scrollbar's room only while it scrolls. A sheet locks the page behind it (R69,
+ * the page keeps its scrollbar's room only while it scrolls. A sheet locks the page behind it (
  * `html:has(.sheet) { overflow: hidden }`), and a desktop browser then takes away a scrollbar the page had: the whole
  * home moved 16 px sideways as a sheet opened and back as it closed. Keeping the room (`scrollbar-gutter: stable`) on
  * every page, scrolling or not, cost a page that does not scroll the same 16 px for nothing: in a narrow desktop window

@@ -1,5 +1,5 @@
 /**
- * The three mini-games (PRD C3). Two are always there; the third changes with the
+ * The three mini-games. Two are always there; the third changes with the
  * season, the way Uni's arcade rotates. Rules here are pure so they can be tested;
  * the screens live in the app.
  */
@@ -19,7 +19,7 @@ export function seasonOf(date: Date, south = false): Season {
 }
 
 /**
- * D11: the rotating game follows the world's own season (worldSeason.ts, four 28-day seasons), so the home screen's
+ * the rotating game follows the world's own season (worldSeason.ts, four 28-day seasons), so the home screen's
  * "Blossom Weeks" and the game's dress never disagree: Blossom Weeks are spring, Lantern Weeks summer (lantern nights at
  * the shore), Harvest Weeks autumn, Frost Weeks winter. `seasonOf` (the calendar) is kept for anything that means it.
  */

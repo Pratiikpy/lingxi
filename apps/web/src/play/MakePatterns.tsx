@@ -1,5 +1,5 @@
 /**
- * R75: the bag's sewing and building patterns. A new player's bag showed all of them at once, dimmed, each with its
+ * the bag's sewing and building patterns. A new player's bag showed all of them at once, dimmed, each with its
  * needs in red ("Daffodil ×2 (0) + Old Bottle ×1 (0)") and a Sew it could not use: a wall of what was not yet possible.
  * Now what can be made comes first with its button; when nothing can, one plain line says what to do; every other
  * pattern waits in a closed fold, the nearest to done first, each naming what it takes and what the bag holds towards

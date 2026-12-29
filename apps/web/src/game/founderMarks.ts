@@ -1,6 +1,6 @@
 /**
- * Which of this device's pets are founders (plan 47 A3), as a small store the drawing code can read without pulling in
- * any chain code (P3). Its only writer is chainRecords.ts: each pet's number comes from its chain record, which holds
+ * Which of this device's pets are founders, as a small store the drawing code can read without pulling in
+ * any chain code. Its only writer is chainRecords.ts: each pet's number comes from its chain record, which holds
  * what FounderEggs.numberOf said after the pet's hatch or crown and on every load since (founders.ts refreshes it).
  * Other players' pets never come through here: their numbers are the server's vouched field.
  */
@@ -10,7 +10,7 @@ import { create } from "zustand";
 export interface FounderTask {
   egg: number;
   name: string;
-  /** "pending": the hatch was sent and X Layer has not confirmed it yet; the chain store keeps watching (P47-11) */
+  /** "pending": the hatch was sent and X Layer has not confirmed it yet; the chain store keeps watching */
   state: "working" | "pending" | "done" | "failed";
   /** why it did not finish, as founders.ts names it */
   problem?: string;

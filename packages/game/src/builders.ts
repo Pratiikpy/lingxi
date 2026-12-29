@@ -1,5 +1,5 @@
 /**
- * Builders' Lane (PRD R2): five resident pets that are fan tributes to people
+ * Builders' Lane: five resident pets that are fan tributes to people
  * who build TapeOut, each in a room of its own. They are drawn from what those
  * people made and say in public, never from their likeness, and every card says
  * the pet is a tribute and not affiliated.
@@ -175,11 +175,11 @@ export function behemothFighter(name: string): Fighter {
         out = r.outputs;
       }
       st.forEach((b, i) => (state[i] = b));
-      // calm (row B1): in LX-SPAR/3 mood is a trade, and the happy mood it had made it easy prey for an untaught pet
+      // calm: in LX-SPAR/3 mood is a trade, and the happy mood it had made it easy prey for an untaught pet
       return (num(out, ACC) & 7) | (1 << 3);
     },
   };
-  // level 2, a boss's, and calm (G2, B1): the starters lose most of their spars against it, and a pet taught the lessons
+  // level 2, a boss's, and calm: the starters lose most of their spars against it, and a pet taught the lessons
   // in behemothCounter.generated.ts wins most (builders.test.ts)
   return { name, brain, memory: new Array<number>(BEHEMOTH_PINS.nState).fill(0), level: BEHEMOTH_LEVEL };
 }
@@ -360,7 +360,7 @@ export const builderIn = (room: number): BuilderPet | null => BUILDER_PETS.find(
 export const LANE_ORDER: readonly BuilderId[] = ["builder", "diver", "tapboy", "mars", "behemoth"];
 
 /**
- * What a builder pet says and how it looks, as a circuit each (plan 4.11), taped out with the other rules.
+ * What a builder pet says and how it looks, as a circuit each, taped out with the other rules.
  *   in  bits 0-5  the four-minute slot of the day (the same for everyone, so a line is shared by all who visit)
  *       bits 6-7  time of day (0 night, 1 morning, 2 day, 3 evening)
  *       bit  8    you have met it before

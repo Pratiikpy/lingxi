@@ -251,7 +251,7 @@ export const CHURNERS: Churner[] = [
     name: "homes",
     every: 2_000,
     tick: async (ctx) => {
-      // a new home with its decor and one wallet: when full, the home seen longest ago goes (A74)
+      // a new home with its decor and one wallet: when full, the home seen longest ago goes
       await makeHomes(ctx, ctx.state.homeNext++, 1, 1);
     },
   },

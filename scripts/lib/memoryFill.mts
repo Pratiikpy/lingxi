@@ -292,7 +292,7 @@ export const STEPS: Step[] = [
           if (r.ok !== true || size < 600_000) break;
         }
       }
-      // then the count (P10): the smallest packs, 8 an address, until the shelf holds MAX_PACKS
+      // then the count: the smallest packs, 8 an address, until the shelf holds MAX_PACKS
       const tiny = (i: number) => JSON.stringify({ v: 1, pet: { bornAt: i } });
       for (let a = 0; ctx.world.stores.sitting.stats().packs < ctx.caps.sitting.maxPacks && a < 40_000; a++) {
         if (a % 64 === 0) ctx.check();

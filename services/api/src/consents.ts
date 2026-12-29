@@ -1,5 +1,5 @@
 /**
- * Breeding consents on X Layer (A63). Saying yes to a little one signs `allowPartner(pet, wallet, true)` on a breeder,
+ * Breeding consents on X Layer. Saying yes to a little one signs `allowPartner(pet, wallet, true)` on a breeder,
  * and the consent stands until that wallet uses it once, the pet is sold, or its owner withdraws it. The breeders keep
  * consents in a mapping a page cannot list, and X Layer's public nodes answer log queries over at most 100 blocks, so
  * the server walks both breeders' Consent events forward in windows, keeps its place in a file, and serves each pet's

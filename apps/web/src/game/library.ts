@@ -17,7 +17,7 @@ export interface LibraryLesson {
 export const libraryAvailable = () => BASE !== "";
 
 /**
- * HB5-7: the shelf as last read. The game reads it in its warm-up (useGameServices), so the library opens on it at once
+ * the shelf as last read. The game reads it in its warm-up (useGameServices), so the library opens on it at once
  * and reads the shelf again behind it; before, every opening waited on the server under "Opening the library...", over
  * 100 ms even at normal speed and most of a second on a slow phone, and the teach sheet then moved as the shelf came.
  */

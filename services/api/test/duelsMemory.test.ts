@@ -1,5 +1,5 @@
 /**
- * P10: what the duel shelf keeps in memory. A link's id is the start of its code's SHA-256 in base64url (A32), cut from
+ * what the duel shelf keeps in memory. A link's id is the start of its code's SHA-256 in base64url, cut from
  * the whole 43-character digest; kept as cut, each id held its whole digest alive. The shelf now keeps each id as a
  * string of its own. And the day's map of what each address stored was bounded only by how many addresses came that day:
  * it now holds 20,000 callers, past which newcomers share one allowance, "(others)", so a crowd of addresses cannot grow
@@ -28,7 +28,7 @@ const post = (app: Hono, ip: string, c: string) =>
   });
 const ok = async (r: Response | Promise<Response>) => ((await (await r).json()) as { ok: boolean }).ok;
 
-describe("the duel shelf in memory (P10)", () => {
+describe("the duel shelf in memory", () => {
   it("keeps a link's id as a string of its own, not a cut of its digest", async () => {
     const n = 10_000;
     const [each, store] = await bytesEach(

@@ -1,5 +1,5 @@
 /**
- * R75: one header on every page of the site. The privacy and terms pages sat in a narrower column (760 px, its header
+ * one header on every page of the site. The privacy and terms pages sat in a narrower column (760 px, its header
  * 60 px in from everyone else's on a desktop, 4 px higher), and the handheld's in a 640 px one under "← Lingxi" where
  * every other page says "Lingxi · 灵犀". Each page's frame is now the same: 880 px across, the same space above and at
  * the sides, its header "Lingxi · 灵犀" on the left and the language button on the right; what a page holds may be
@@ -30,7 +30,7 @@ function rule(css: string, selector: string): Record<string, string> {
   );
 }
 
-describe("one header on every page (R75)", () => {
+describe("one header on every page", () => {
   it("every page's home link reads Lingxi · 灵犀", () => {
     const brands = code.flatMap((f) =>
       [...readFileSync(f, "utf8").matchAll(/className="v-brand"[^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => ({

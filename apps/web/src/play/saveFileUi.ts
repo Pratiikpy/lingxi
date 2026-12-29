@@ -1,5 +1,5 @@
 /**
- * Whether the save-file sheet is open, kept apart from the sheet itself (P3): the hatch screen only opens it, and the
+ * Whether the save-file sheet is open, kept apart from the sheet itself: the hatch screen only opens it, and the
  * sheet's own code (the save readers, moving pets, the sheet frame) loads with the game behind it.
  */
 import { create } from "zustand";

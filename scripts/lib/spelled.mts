@@ -1,6 +1,6 @@
 /**
  * Counts as the landing spells them, so a claims check can hold a spelled-out number ("Seventy places", "七十个地方")
- * to the count it stands for (A110). Covers 1 to 99, which is every count the landing spells.
+ * to the count it stands for. Covers 1 to 99, which is every count the landing spells.
  */
 
 const ONES = [

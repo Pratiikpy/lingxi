@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R65: a new player's badge shelf asked to "Teach 1 lessons", "Send 1 gifts" and six more in the plural. Every goal of
+ * a new player's badge shelf asked to "Teach 1 lessons", "Send 1 gifts" and six more in the plural. Every goal of
  * one now reads in the singular in English; Chinese is unchanged, having no plural.
  */
 import { createElement } from "react";
@@ -22,7 +22,7 @@ async function shelf(lang: "en" | "zh") {
   return { goals, view };
 }
 
-describe("the badge shelf's goals of one (R65)", () => {
+describe("the badge shelf's goals of one", () => {
   it("says one of a thing in the singular, for every badge a new player sees", async () => {
     const { goals, view } = await shelf("en");
     expect(goals).toContain("Teach 1 lesson");

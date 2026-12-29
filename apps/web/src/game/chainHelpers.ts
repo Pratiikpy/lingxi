@@ -1,7 +1,7 @@
 /**
- * The ways this device reaches X Layer and Lingxi's server (P7: out of chain.ts): the player's wallet, the
- * device's own key for keeping a pet for free (H4) and saving it automatically, who signs a relayed request, the
- * record of a birth, and a newborn's first day saved at once (A33).
+ * The ways this device reaches X Layer and Lingxi's server (out of chain.ts): the player's wallet, the
+ * device's own key for keeping a pet for free and saving it automatically, who signs a relayed request, the
+ * record of a birth, and a newborn's first day saved at once.
  */
 import { walletNeeded } from "./move";
 import { type Account, type Address, type Hex, type WalletClient } from "viem";
@@ -31,7 +31,7 @@ export async function connectWallet(): Promise<WalletClient> {
   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
   const { createWalletClient, custom, http, privateKeyToAccount } = await viem();
   if (devKey) return createWalletClient({ chain, transport: http(rpc), account: privateKeyToAccount(devKey) });
-  // HB7-8: with two wallets the player is asked which, once
+  // with two wallets the player is asked which, once
   const provider = await chooseWallet();
   if (!provider) {
     // inside Telegram there is never a wallet: offer to carry the pets to the browser
@@ -68,7 +68,7 @@ export type KeptFree =
   | { ok: true; petId: string | null; hatchTx: string | null; grantTx: string | null }
   | { ok: false; reason: string };
 
-/** Asks the server to keep this pet on X Layer for this device's key (H4), signed by that key. */
+/** Asks the server to keep this pet on X Layer for this device's key, signed by that key. */
 export async function askToKeep(key: Awaited<ReturnType<typeof sessionAccount>>, pet: Pet): Promise<KeptFree> {
   const { request, signature } = await signSponsorRequest(key, {
     line: pet.line,
@@ -197,7 +197,7 @@ export async function autoGasLow(): Promise<boolean> {
 }
 
 /**
- * A33: the Breeder records only a newborn's mixed memory, so until a day is saved X Layer reads it as an egg with every
+ * the Breeder records only a newborn's mixed memory, so until a day is saved X Layer reads it as an egg with every
  * meter at 0 (PetLook's picture, its metadata, its proof page). Its first day is saved at once, from the wallet that
  * owns it, with the memory the chain mixed and the newborn's own stage and meters. Returns whether it was saved; when it
  * was not (refused in the wallet, refused on chain, the network), the birth stands and the Save button saves day 1.
@@ -207,7 +207,7 @@ export async function saveFirstDay(wallet: WalletClient, record: ChainRecord, pe
   try {
     // counted the way PetRegistry counts days: from block time
     const day = chainDay(record, Number((await publicClient.getBlock()).timestamp) * 1000);
-    // HB8-18: a first day sent and not confirmed yet is followed before it is called unsaved, so Save never sends it twice
+    // a first day sent and not confirmed yet is followed before it is called unsaved, so Save never sends it twice
     const dep = deployment;
     const tx = await withFollow(
       () =>

@@ -1,7 +1,7 @@
 /**
- * A14: nothing covers the Decorate bar, and the pet's "!" steps aside while the player decorates, coming back when they
- * press Done. P3a: with a piece in hand the bar folds to one strip, the room takes the tap, and the shelves come back.
- * R70: and the bar never covers the room at all: it stands in the care column's place, under the room on a phone and
+ * nothing covers the Decorate bar, and the pet's "!" steps aside while the player decorates, coming back when they
+ * press Done. With a piece in hand the bar folds to one strip, the room takes the tap, and the shelves come back.
+ * and the bar never covers the room at all: it stands in the care column's place, under the room on a phone and
  * beside it on a desktop, so the whole room where a piece goes is in view, before a piece is picked and after.
  */
 type Box = { x: number; y: number; width: number; height: number };
@@ -28,7 +28,7 @@ for (const look of [
     await page.screenshot({ path: test.info().outputPath(`decorate-${look.lang}-${look.scheme}-${look.size}.png`) });
     const stage = (await page.locator(".stage").boundingBox())!;
     expect(overlap((await bar.boundingBox())!, stage), "the bar covers none of the room").toBe(0);
-    // P3a: with a piece in hand the bar folds to one strip
+    // with a piece in hand the bar folds to one strip
     const affordable = bar
       .locator(".decor-piece.shop")
       .filter({ hasText: look.lang === "zh" ? "15 金币" : "15 coins" })

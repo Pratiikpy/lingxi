@@ -1,5 +1,5 @@
 /**
- * Whether this server can save (R45). On 2026-11-27 the PC's disk filled and the indexer, goals, sales and circuits
+ * Whether this server can save. On 2026-11-27 the PC's disk filled and the indexer, goals, sales and circuits
  * stores failed to write (ENOSPC) while /api/health said every job was ok: a store's job logs its error and tries again
  * on its next turn, so once space came back the report forgot it. Every store writes through durable.ts's writeFlushed,
  * which notes here each write that fails; the boot names the data folder whose disk is watched. The health report gives

@@ -1,5 +1,5 @@
 /**
- * The pet's voice (T6): one short line in the pet's own words for what its circuit
+ * The pet's voice: one short line in the pet's own words for what its circuit
  * has just decided. The brain decides; the model only puts that decision into
  * words, so it is told the decision and the feelings behind it and is never asked
  * what the pet should do. Lines are cached by situation, so the same moment costs

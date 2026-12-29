@@ -1,5 +1,5 @@
 /**
- * HB8-18: what every screen does with a write sent and not confirmed yet (game/sent.ts). It says so, stays busy while
+ * what every screen does with a write sent and not confirmed yet (game/sent.ts). It says so, stays busy while
  * the write is followed, and then says how it ended: gone through, turned down on X Layer, or still not confirmed. It
  * never says the write "didn't go through", and a flow that goes on after its write goes on once X Layer confirms it.
  */
@@ -25,7 +25,7 @@ const pending = async () => {
   return new StillPending("purchase", "0xd9a7");
 };
 
-describe("a write sent and not confirmed yet (HB8-18)", () => {
+describe("a write sent and not confirmed yet", () => {
   it("is said to be on its way, then gone through once X Layer confirms it, and the screen's own step runs", async () => {
     const { whileSent } = await import("./sent");
     const said: string[] = [];

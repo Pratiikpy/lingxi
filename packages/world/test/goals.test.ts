@@ -44,13 +44,13 @@ describe("community goals", () => {
     expect(nextTier(goal, 10)).toBeNull();
   });
 
-  it("stops progress at the target, as the source caps the pot", () => {
+  it("stops progress at the target", () => {
     expect(goalProgress(goal, 25)).toBe(1);
     expect(goalProgress(goal, -3)).toBe(0);
     expect(tiersReached(goal, 25)).toEqual([25, 50, 75, 100]);
   });
 
-  it("has a window and a deadline (the source's goals had neither)", () => {
+  it("has a window and a deadline", () => {
     expect(goalState(goal, 0, 999)).toBe("upcoming");
     expect(goalState(goal, 4, 1_500)).toBe("open");
     expect(goalState(goal, 4, 2_000)).toBe("ended");
@@ -83,7 +83,7 @@ describe("community goals", () => {
     expect(small.ok && big.ok && small.world.coins).toBe(big.ok ? big.world.coins : -1);
   });
 
-  it("never pays a tier to someone who gave nothing (the source let a 0 contribution claim)", () => {
+  it("never pays a tier to someone who gave nothing", () => {
     expect(claimableTiers(fresh(), goal, { total: 10, mine: 0 })).toEqual([]);
     expect(claimGoalTiers(fresh(), goal, { total: 10, mine: 0 })).toEqual({ ok: false, reason: "notContributed" });
     expect(claimGoalTiers(fresh(), goal, { total: 1, mine: 1 })).toEqual({ ok: false, reason: "noTier" });
@@ -105,7 +105,7 @@ describe("community goals", () => {
 
   it("keeps the shipped goals honest", () => {
     expect(goalErrors(GOALS)).toEqual([]);
-    // the first round, then a round of the same four each month (G4)
+    // the first round, then a round of the same four each month
     expect(GOALS.slice(0, 4).map((g) => g.metric)).toEqual(["saves", "hatched", "children", "burned"]);
     expect(GOALS).toHaveLength(4 * (1 + LATER_ROUNDS));
     for (let k = 1; k <= LATER_ROUNDS; k++) {
@@ -143,7 +143,7 @@ describe("community goals", () => {
   });
 });
 
-describe("the goals keep a monthly rhythm (G4)", () => {
+describe("the goals keep a monthly rhythm", () => {
   it("names the round running now and when the next begins, every month for a year", () => {
     const first = goalRoundAt(GOALS[0]!.start + 60);
     expect(first.goals.map((g) => g.id)).toEqual(["g1", "g2", "g3", "g4"]);

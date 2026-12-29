@@ -1,5 +1,5 @@
 /**
- * Weekly seasons on the server (PRD F25, A5): the public list of this week's
+ * Weekly seasons on the server: the public list of this week's
  * entries, one per device, open until the week ends. The server keeps the list
  * and serves the standings it computes from it; the standings are a pure
  * function of the list (see @lingxi/game season.ts), so any browser can fetch
@@ -38,7 +38,7 @@ interface Week {
   by: Record<string, string>;
   /** entry key → the on-chain pet it was proven to be; only these can win the keepsake. Never served. */
   pets?: Record<string, string>;
-  /** entry key → the code of the address that entered it (never the address, P6a), for the per-address cap. Never served. */
+  /** entry key → the code of the address that entered it (never the address), for the per-address cap. Never served. */
   from?: Record<string, string>;
   /** entry key → the code of that address's IPv6 /48, when it has one. Never served. */
   net?: Record<string, string>;
@@ -47,10 +47,10 @@ interface Week {
 
 /** Entries one address may hold in a week. */
 export const MAX_ENTRIES_PER_ADDRESS = 3;
-/** A week's places that may go to pets raised by agents: a quarter, so they can never crowd players out (A41). */
+/** A week's places that may go to pets raised by agents: a quarter, so they can never crowd players out. */
 export const MAX_AGENT_ENTRIES = MAX_ENTRIES / 4;
 
-/** The champion's keepsake (PRD F26): its brain taped out on X Layer and sent to its owner. */
+/** The champion's keepsake: its brain taped out on X Layer and sent to its owner. */
 export interface Award {
   key: string;
   name: string;
@@ -81,7 +81,7 @@ export interface SeasonView {
   entries: SeasonEntry[];
   standings: Standing[];
   digest: string;
-  /** the standings are not yet those of these entries: they are being fought (A38) */
+  /** the standings are not yet those of these entries: they are being fought */
   pending?: true;
   award?: Award;
 }
@@ -107,7 +107,7 @@ export interface SeasonStore {
   award: (week: string, award: Award) => void;
   /** every week kept, oldest first */
   weeks: () => string[];
-  /** a finished week's whole answer as the route wrote it once (P10), or null: an open week, or one not written yet */
+  /** a finished week's whole answer as the route wrote it once, or null: an open week, or one not written yet */
   finishedAnswer: (week: string) => string | null;
   /** keeps `text`, the route's answer for `week`, when the week is finished; otherwise nothing */
   keepAnswer: (week: string, text: string) => void;
@@ -116,7 +116,7 @@ export interface SeasonStore {
 const tag = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /**
- * The entry that makes way for a proven pet in a full week (A141): the newest unproven entry of the network (an IPv6
+ * The entry that makes way for a proven pet in a full week: the newest unproven entry of the network (an IPv6
  * /48, else the address) holding the most entries; null when every entry is proven.
  */
 function makeWay(
@@ -145,7 +145,7 @@ function senderOf(key: string, from: Record<string, string>, net: Record<string,
   return n === undefined ? { by } : { by, net: n };
 }
 
-/** A week kept before addresses were coded, its senders coded as they would be today (P6a); null when it held none. */
+/** A week kept before addresses were coded, its senders coded as they would be today; null when it held none. */
 function recodedWeek(w: Week): Week | null {
   if (!w.from || Object.values(w.from).every((v) => CODE.test(v))) return null;
   const from: Record<string, string> = {};
@@ -158,7 +158,7 @@ function recodedWeek(w: Week): Week | null {
   return { ...w, from, net };
 }
 
-/** Where standings come from: fought on the spot (tests), or by the server's runner off the request thread (A38). */
+/** Where standings come from: fought on the spot (tests), or by the server's runner off the request thread. */
 export interface StandingsSource {
   get: (week: string, entries: readonly SeasonEntry[]) => StandingsAnswer;
 }
@@ -184,7 +184,7 @@ const awardFinal = (a: Award | undefined): boolean =>
   !!a && (!!a.brainId || a.none === "noWallet" || a.tries >= MAX_TRIES);
 
 /**
- * What memory keeps of a week that has closed, where the store has a file (P10): what is asked of it often, while its
+ * What memory keeps of a week that has closed, where the store has a file: what is asked of it often, while its
  * entries (each with its pet's whole card: 34 MB at the cap of twelve weeks of 64) stay in its file, read when the week
  * itself is asked for.
  */
@@ -202,14 +202,14 @@ export function createSeasonStore(
 ): SeasonStore {
   /** the weeks held whole: the open week, and with no file (tests) every week */
   const weeks = new Map<string, Week>();
-  // one file a week (A123): an entry rewrites its own week, never every week kept
+  // one file a week: an entry rewrites its own week, never every week kept
   const shards = file ? openShards(file, ".before-weeks", "season week") : null;
   for (const [w, raw] of shards?.all() ?? []) {
     const v = raw as Week;
     if (!WEEK.test(w) || !v || !Array.isArray(v.entries)) continue;
     const coded = recodedWeek(v);
     const week = { ...(coded ?? v), entries: v.entries.slice(0, MAX_ENTRIES), by: v.by ?? {} };
-    // a keepsake given while the week's file could not be read was kept beside it, and is the week's (P10)
+    // a keepsake given while the week's file could not be read was kept beside it, and is the week's
     const beside = file ? loadJson(join(`${file}.d`, `${w}.award`)) : null;
     if (beside?.state === "ok" && !awardFinal(week.award)) week.award = beside.value as Award;
     weeks.set(w, week);
@@ -246,7 +246,7 @@ export function createSeasonStore(
     if (c && !s.pending) c.fought = { standings: s.standings, digest: s.digest };
     return s;
   };
-  /** every week that has ended leaves memory for its summary, its entries kept in its file (P10) */
+  /** every week that has ended leaves memory for its summary, its entries kept in its file */
   const settle = () => {
     if (!shards) return;
     const t = now();
@@ -309,7 +309,7 @@ export function createSeasonStore(
       const key = w.by[who] ?? tag(`lingxi-season:${week}:${who}`).slice(0, 12);
       let at = entries.findIndex((e) => e.key === key);
       if (at < 0 && entries.length >= MAX_ENTRIES) {
-        // a full week takes a proven pet in place of the newest unproven entry from the most crowded network (A141)
+        // a full week takes a proven pet in place of the newest unproven entry from the most crowded network
         const out = opts.petId ? makeWay(entries, pets, from, net) : null;
         if (!out) return { ok: false, reason: "full" };
         entries = entries.filter((e) => e.key !== out);
@@ -319,7 +319,7 @@ export function createSeasonStore(
       }
       if (at < 0 && opts.agent && entries.filter((e) => e.agent).length >= MAX_AGENT_ENTRIES)
         return { ok: false, reason: "agentsFull" };
-      // an address holds a few entries, and its IPv6 /48 four addresses' worth, so one network cannot fill the week (A117)
+      // an address holds a few entries, and its IPv6 /48 four addresses' worth, so one network cannot fill the week
       const senders = Object.keys(from).flatMap((k) => senderOf(k, from, net) ?? []);
       if (at < 0 && sender && heldOverCoded(senders, sender, MAX_ENTRIES_PER_ADDRESS))
         return { ok: false, reason: "tooMany" };

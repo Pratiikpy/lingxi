@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** A148: the store keeps the last thirty days of a guest pet's log when it saves it, and never cuts a kept pet's. */
+/** the store keeps the last thirty days of a guest pet's log when it saves it, and never cuts a kept pet's. */
 import { afterEach, describe, expect, it } from "vitest";
 import { GUEST_LOG_KEEP, type Pet } from "@lingxi/game";
 import { leave, visit } from "./testGame";

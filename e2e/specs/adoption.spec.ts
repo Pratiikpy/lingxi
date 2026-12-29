@@ -1,5 +1,5 @@
 /**
- * P9: adoption, played end to end. Two players' pets make a family on X Layer (the A31 road); the little one's player
+ * adoption, played end to end. Two players' pets make a family on X Layer; the little one's player
  * offers it at the adoption centre while it is young, signing its papers; a third player, with a wallet of their own,
  * finds it at the centre with its papers checked against X Layer, adopts it with BEM, and it comes home to them. X Layer
  * is read after: the little one belongs to the adopter, the price left the adopter's wallet, and the seller and the
@@ -12,7 +12,7 @@ import { stored, walletOf } from "../helpers/browser";
 import { reach } from "../helpers/chain";
 import { REGISTRY, childOf, familyOnChain, hatchEgg } from "../helpers/family";
 
-test("a little one offered at the adoption centre is adopted by a third player with BEM (zh dark desktop offers, en light phone adopts) (P9)", async ({
+test("a little one offered at the adoption centre is adopted by a third player with BEM (zh dark desktop offers, en light phone adopts)", async ({
   player,
   run,
 }) => {

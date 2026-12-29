@@ -1,7 +1,7 @@
 /**
- * R36: whether a dialog lies over the room (family.css's .fam-modal: a quest's lines, a gift, a proposal, a newborn, a
+ * whether a dialog lies over the room (family.css's .fam-modal: a quest's lines, a gift, a proposal, a newborn, a
  * welcome back). A dozen parts of the game each draw their own, so it is read from the page, as NoticeLane reads it to
- * put the notices under the dialog's dim (R35). PlayApp uses it to keep the pet's passing words waiting while one is
+ * put the notices under the dialog's dim. PlayApp uses it to keep the pet's passing words waiting while one is
  * open: under the dim its bubble, drawn near white in both themes, was still the brightest thing behind the dialog
  * (brighter than a dark dialog's own card), and the pet seemed to say two things at once.
  */
@@ -20,10 +20,10 @@ export function useDialogOpen(): boolean {
   return useSyncExternalStore(subscribe, dialogOpen, () => false);
 }
 
-/** A dialog other than the party is open (HB5-1): the party waits under nothing, so it waits for the room. */
+/** A dialog other than the party is open: the party waits under nothing, so it waits for the room. */
 const otherThanParty = (): boolean => !!document.querySelector(".fam-modal:not(.party-modal)");
 
-/** Whether a dialog other than the growing-up party lies over the room (HB5-1). */
+/** Whether a dialog other than the growing-up party lies over the room. */
 export function useDialogBesidesParty(): boolean {
   return useSyncExternalStore(subscribe, otherThanParty, () => false);
 }

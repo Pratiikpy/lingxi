@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * R43: the live numbers page as the build renders it, before any of its script and before the server has answered: its
+ * the live numbers page as the build renders it, before any of its script and before the server has answered: its
  * header, title and explanation, the note that it is reading the chain, and the links it ends with, in English and in
  * Chinese. It holds no number at all, since none has been read yet: every figure appears only once the page has read it.
  */
@@ -34,7 +34,7 @@ const words = (html: string) =>
 
 afterEach(() => vi.resetModules());
 
-describe("the live numbers page rendered at build time (R43)", () => {
+describe("the live numbers page rendered at build time", () => {
   it("draws the page's header, title, explanation and the note that it is reading the chain", async () => {
     const html = await rendered("en");
     expect(html).toContain('<main class="agents numbers">');

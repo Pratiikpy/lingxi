@@ -1,5 +1,5 @@
 /**
- * `pnpm site:release`: builds the site into a release folder of its own and makes it live in one step (A10). Nothing
+ * `pnpm site:release`: builds the site into a release folder of its own and makes it live in one step. Nothing
  * the live site serves is touched until the new release is complete and checked; then the pointer is replaced, the
  * release before it is kept for a rollback, and releases that stopped being live more than 14 days ago are let go.
  *

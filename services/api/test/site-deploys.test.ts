@@ -1,4 +1,4 @@
-/** A4: a deploy never strands a player. Pages are always asked for again, and an open page's files stay served. */
+/** a deploy never strands a player. Pages are always asked for again, and an open page's files stay served. */
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,7 +27,7 @@ function deployed() {
   return withSite(new Hono(), releaseSource(site));
 }
 
-describe("deploys (A4)", () => {
+describe("deploys", () => {
   it("sends every page with no-cache, so a browser never reuses an old page past a deploy", async () => {
     const app = deployed();
     for (const path of ["/", "/play.html", "/index.html"]) {

@@ -1,5 +1,5 @@
 /**
- * A18: a pet's line on chain always matches its state. Mainnet pet #2 was hatched with line 0 and a bold pet's
+ * a pet's line on chain always matches its state. Mainnet pet #2 was hatched with line 0 and a bold pet's
  * starting state, by a script that passed the line's index and its name separately; a day saved over another line's
  * pet could never be undone. Both writes now check the state's own line before any wallet prompt.
  */
@@ -28,7 +28,7 @@ function chain(recordedLine = 0) {
   return { pub: pub as never, wallet: { account: { address: OWNER } } as never, simulate };
 }
 
-describe("a pet's line on chain matches its state (A18)", () => {
+describe("a pet's line on chain matches its state", () => {
   it("hatches with the index of the line it is given by name", async () => {
     const c = chain();
     await expect(hatchOnChain(c.pub, c.wallet, d, "bold", stateOf(1))).rejects.toThrow(/stop/);

@@ -2,7 +2,7 @@
  * `pnpm claims:check`: every row of docs/claims.md has a check, and each row passes on its own evidence: an automatic
  * check against X Layer mainnet and the live site, its test run in its own package (a browser spec counts when CI's
  * latest completed run on master passed it), its README fact, the judge check's step it names, or stated evidence for
- * a manual row (A56).
+ * a manual row.
  *
  *   pnpm claims:check [--only id,id] [--milestone]
  */
@@ -72,7 +72,7 @@ const pub = createPublicClient({
 
 const BEM = (n: number) => BigInt(Math.round(n * 1e8));
 const BURN = "0x000000000000000000000000000000000000dEaD";
-/** The wallet the founder eggs', season passes' and keepsakes' OKB is sent to (plan 47, D7). */
+/** The wallet the founder eggs', season passes' and keepsakes' OKB is sent to. */
 const INCOME = "0x83240ae16af4c76637d51ab0ef2a42a8df776361";
 const PROJECT = (d.deployer as string | undefined) ?? "0xA551feD6f2Ab35d509A71B74D5E9F38742E0aaD8";
 const same = (a: unknown, b: unknown) => String(a).toLowerCase() === String(b).toLowerCase();
@@ -292,7 +292,7 @@ const AUTO: Record<string, Check> = {
       (x: { type: string; stateMutability?: string }) => x.type === "function" && x.stateMutability === "payable",
     );
     expect(payable.length === 0, "the gift contract takes payment");
-    // BEM and FAB are a snapshot at a fixed block, not live balances (A58)
+    // BEM and FAB are a snapshot at a fixed block, not live balances
     const snap = [
       { type: "function", name: "snapshotBlock", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
     ] as const;
@@ -327,7 +327,7 @@ const AUTO: Record<string, Check> = {
       !market || BigInt(market.split(" ")[1]!) <= owed,
       `the BEM market holds more than it owes (${market}, owed ${owed})`,
     );
-    // OKB: only the first market, and exactly what it owes the project's treasury (its 3% fee, until withdrawn) (A46)
+    // OKB: only the first market, and exactly what it owes the project's treasury (its 3% fee, until withdrawn)
     const okb: string[] = [];
     for (const k of CONTRACTS) {
       const a = d[k];
@@ -344,7 +344,7 @@ const AUTO: Record<string, Check> = {
     return `BEM only in the second market, ${market ? market.split(" ")[1] : "0"} of ${owed} owed; OKB only in the first, ${v1} wei, all owed to the project`;
   },
   "two-step-owners": async () => {
-    // an owned contract answers owner(); a two-step one also answers pendingOwner() (A47)
+    // an owned contract answers owner(); a two-step one also answers pendingOwner()
     const abi = [
       { type: "function", name: "owner", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
       { type: "function", name: "pendingOwner", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
@@ -364,7 +364,7 @@ const AUTO: Record<string, Check> = {
     expect(one.length === 1 && one[0] === "outfitMarket", `one-step ownership: ${one.join(", ") || "none"}`);
     return `two-step: ${two.join(", ")}; one-step: outfitMarket`;
   },
-  // the reason the README gives for closed letters, read as the game reads it (A90): the hub's code not approved
+  // the reason the README gives for closed letters, read as the game reads it: the hub's code not approved
   "letters-status": async () => {
     const status = await lettersStatus(pub, d.processor);
     expect(
@@ -373,7 +373,7 @@ const AUTO: Record<string, Check> = {
     );
     return `letters status "hub": TapeSend's hub runs code TapeKit has not approved`;
   },
-  // the states the README's owner table states (A89): every owner the deployer, the art still open, the renderer
+  // the states the README's owner table states: every owner the deployer, the art still open, the renderer
   // PetLook, the voucher signer the game's, and of the two breeders only BreederV2 recording births
   "owner-state": async () => {
     const one = (sig: string) => parseAbi([sig]);
@@ -435,7 +435,7 @@ const AUTO: Record<string, Check> = {
   },
   "circuit-table": async () => {
     // the README's circuit table: gates (TAP-02 counts memory latches as gates) and memory bits of each core circuit,
-    // compiled by this repo, which the judge check proves is byte for byte what is on chain (A56)
+    // compiled by this repo, which the judge check proves is byte for byte what is on chain
     const want: Record<string, [number, number]> = {
       gentle: [296, 8],
       bold: [233, 8],
@@ -464,7 +464,7 @@ const AUTO: Record<string, Check> = {
     expect(cap === 1000, `the market's royalty cap is ${cap} bps`);
     return "royalties capped at 10% on chain";
   },
-  // read through pet #1 (A88): its brain circuit, that circuit's holder against pet #1's owner, and that circuit's
+  // read through pet #1: its brain circuit, that circuit's holder against pet #1's owner, and that circuit's
   // container, opened; any of them changing fails the claim
   "home-container": async () => {
     const opener = [
@@ -523,7 +523,7 @@ const AUTO: Record<string, Check> = {
     return `pet #1 thinks with circuit #${brainId}, held by its owner; its home is container ${container}, opened`;
   },
   rooms: async () => {
-    // the landing spells the count out; it must be the number of rooms the world has (A110)
+    // the landing spells the count out; it must be the number of rooms the world has
     const n = Object.keys(ROOMS).length;
     const copy = readFileSync(join(root, "apps/web/src/landing/copy.ts"), "utf8");
     const en = englishCount(n);
@@ -555,7 +555,7 @@ const AUTO: Record<string, Check> = {
   "save-cost": async () => {
     const gasPrice = await pub.getGasPrice();
     // the gas the real mainnet saves used, read from each save's own receipt (the server's index names the
-    // transactions; their gas comes from the chain) (A56), priced in dollars at OKB's price on OKX right now (A110)
+    // transactions; their gas comes from the chain), priced in dollars at OKB's price on OKX right now
     const used: bigint[] = [];
     for (const id of [1, 2, 3]) {
       const h = (await (await steadyFetch(`${LIVE}/api/pets/${id}/history`)).res.json()) as {
@@ -589,7 +589,7 @@ const AUTO: Record<string, Check> = {
     return "adult on day 8";
   },
   "deweb-sources": async () => {
-    // the on-chain copy's proof page, read from X Layer: it has no server to fall back on, and says so (A127)
+    // the on-chain copy's proof page, read from X Layer: it has no server to fall back on, and says so
     const html = await onChainWhole(root, "verify.html");
     const assets = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]!);
     expect(assets.length > 0, "the on-chain proof page names no scripts");
@@ -637,7 +637,7 @@ const AUTO: Record<string, Check> = {
     ])) as boolean;
     expect(live, "1.2.419.tape is not live");
     // and it carries the build the README names: its build.json, read from X Layer, names the commit the README gives
-    // (A85: "is live" alone said nothing of what it serves). The copy is published once, as each publish costs OKB, so
+    // ("is live" alone said nothing of what it serves). The copy is published once, as each publish costs OKB, so
     // the README says which build it holds; how far it lags this checkout is the status check's sites row (it is
     // pending there between publishes, and fails at --milestone)
     const named = readmeCopyCommit(readFileSync(join(root, "README.md"), "utf8"));
@@ -656,7 +656,7 @@ const AUTO: Record<string, Check> = {
     );
     return `1.2.419.tape is live, container ${container}, built from ${named} as the README says; against this checkout it ${why}`;
   },
-  // row T: the circuit toy promises X Layer answers as the page does; asked here as the toy asks it (BUILD-STATUS 398)
+  // row T: the circuit toy promises X Layer answers as the page does; asked here as the toy asks it
   "toy-agrees": async () => {
     let seed = 11;
     const rnd = (n: number) => {
@@ -691,14 +691,14 @@ const AUTO: Record<string, Check> = {
     const bad: string[] = [];
     const notes: string[] = [];
     for (const p of ["", "play.html", "verify.html", "numbers.html", "tree.html", "agents.html", "api/health"]) {
-      // a passing edge hiccup is tried again and reported; a page that keeps failing still fails (A5)
+      // a passing edge hiccup is tried again and reported; a page that keeps failing still fails
       try {
         const { res, retried } = await steadyFetch(`${LIVE}/${p}`);
         if (!res.ok) bad.push(`${p || "/"} ${res.status}`);
         const note = retryNote(p || "/", retried);
         if (note) notes.push(note);
         if (!res.ok || p.startsWith("api/")) continue;
-        // a 200 from a page shell is not a page: its own script must load, and be the game's (A56)
+        // a 200 from a page shell is not a page: its own script must load, and be the game's
         const html = await res.text();
         const src = /<script[^>]+type="module"[^>]+src="\.?\/?([^"]+)"/.exec(html)?.[1];
         if (!/<title>[^<]*(Lingxi|灵犀)/.test(html) || !src) {
@@ -738,13 +738,13 @@ const say = (ok: boolean, id: string, text: string) => {
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  ${id.padEnd(18)} ${text}`);
 };
-/** a row whose evidence is not in yet: never PASS (A56) */
+/** a row whose evidence is not in yet: never PASS */
 const pend = (id: string, text: string) => {
   pending++;
   console.log(`PENDING  ${id.padEnd(18)} ${text}`);
 };
 
-/** The read-only check of mainnet, run once for every judge row; each row passes only on the step it names (A56). */
+/** The read-only check of mainnet, run once for every judge row; each row passes only on the step it names. */
 let judged: Array<{ ok: boolean; what: string }> | null = null;
 function judge(): Array<{ ok: boolean; what: string }> {
   if (judged) return judged;
@@ -779,7 +779,7 @@ function judge(): Array<{ ok: boolean; what: string }> {
   return judged;
 }
 
-/** The machine, for the row runner (scripts/lib/claimsRun.mts, A87). */
+/** The machine, for the row runner (scripts/lib/claimsRun.mts). */
 const runDeps: RunDeps = {
   root: root.replace(/\\/g, "/"),
   exists: (path) => existsSync(path),

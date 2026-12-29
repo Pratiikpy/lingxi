@@ -1,7 +1,7 @@
 /**
- * P47-17 (journey 33 in desktop, light, Chinese): the Decorate shelf's prices ("40 金币") are 10.5 px coral on the
+ * Seen in journey 33 in desktop, light, Chinese: the Decorate shelf's prices ("40 金币") are 10.5 px coral on the
  * shop tiles' lavender tint, #b34624 on #ede4fa, 4.47:1, under the 4.5:1 small text needs; the coral was chosen against
- * the light card (P5), not the tint the shop tiles stand on. On a shop tile the price is now the coral deepened towards
+ * the light card, not the tint the shop tiles stand on. On a shop tile the price is now the coral deepened towards
  * the theme's ink, which reads on the tint in both themes.
  */
 import { readFileSync } from "node:fs";
@@ -37,7 +37,7 @@ const mix = (a: string, b: string, p: number) =>
     .map((x) => x.toString(16).padStart(2, "0"))
     .join("");
 
-describe("the Decorate shelf's prices read on the shop tiles (P47-17)", () => {
+describe("the Decorate shelf's prices read on the shop tiles", () => {
   it("a shop tile's price is the coral deepened towards the ink, at 4.5:1 on the tint in every theme", () => {
     const rule = [...decor.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
       m[1]!.split(",").some((s) => s.trim() === ".decor-piece.shop small"),

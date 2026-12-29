@@ -1,4 +1,4 @@
-/** The mailbox (PRD S7): letters, newest first, each opened in place; a gift is taken once. */
+/** The mailbox: letters, newest first, each opened in place; a gift is taken once. */
 
 import { useEffect, useState } from "react";
 import { ITEM } from "@lingxi/world";
@@ -22,12 +22,12 @@ export function MailboxPanel() {
     play("tap");
     void fetchMail();
   };
-  // R36: an empty mailbox has the resident cat napping in it, and a mailbox still fetching has it looking up, as every
+  // an empty mailbox has the resident cat napping in it, and a mailbox still fetching has it looking up, as every
   // other empty or waiting list in the game does (a bare line read as something missing)
   if (!letters.length) {
     if (!loaded || fetching)
       return <CuteState who={{ cat: "look" }} busy text={L("Fetching the mail…", "正在取信……")} />;
-    // R40: mail that could not be fetched is not an empty mailbox (a dropped connection read as "No letters yet."); it
+    // mail that could not be fetched is not an empty mailbox (a dropped connection read as "No letters yet."); it
     // is said as the game's other failed panels say it, with a way to fetch it again
     if (failed)
       return (

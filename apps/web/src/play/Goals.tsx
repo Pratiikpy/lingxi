@@ -1,5 +1,5 @@
 /**
- * The Together tab of the quest book (plan 4.10): the community goals. Each card carries the giver's ask, the
+ * The Together tab of the quest book: the community goals. Each card carries the giver's ask, the
  * shared total against the target with the four tier marks, the time left, what each tier gives and whether it is
  * reached, the player's own part, the button to take what is waiting, and who helped most. Every number comes
  * from X Layer through our server; the card says how it is counted.
@@ -290,7 +290,7 @@ export function TogetherPanel() {
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const { status, refresh } = useGoals();
-  // the round of goals running now, and when the next one begins (G4)
+  // the round of goals running now, and when the next one begins
   const round = goalRoundAt(Math.floor(gameNow() / 1000));
   useEffect(() => {
     void refresh();

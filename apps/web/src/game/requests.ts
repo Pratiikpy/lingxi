@@ -38,7 +38,7 @@ export function withQuery(path: string, query: Record<string, string | undefined
 
 /**
  * POST /api/teach: the owner's words, and the pet as the lesson is checked against it: its whole mind as its card
- * (skills, instincts, family, owned instinct) and the lesson slots the player's quests gave (A11).
+ * (skills, instincts, family, owned instinct) and the lesson slots the player's quests gave.
  */
 export const teachBody = (
   words: string,
@@ -76,7 +76,7 @@ export function voiceBody(o: {
     sick: Boolean(o.pet.sick),
     asleep: o.pet.asleep,
     moment: o.tapped ? "petted" : "decided",
-    // G9: its habits and whether a lesson its owner taught decided, so the line sounds like this pet
+    // its habits and whether a lesson its owner taught decided, so the line sounds like this pet
     habits: habitsOf(o.pet.traits).slice(0, 3),
     taught: o.taught ?? false,
   };
@@ -146,7 +146,7 @@ export const pushPlanBody = (
 /** POST /api/push/stop. */
 export const pushStopBody = (endpoint: string): PushStopBody => ({ endpoint });
 
-/** POST /api/telegram/remind (TG3): the reminders, with Telegram's signed launch data in place of a subscription. */
+/** POST /api/telegram/remind: the reminders, with Telegram's signed launch data in place of a subscription. */
 export const telegramRemindBody = (
   initData: string,
   lang: "en" | "zh",

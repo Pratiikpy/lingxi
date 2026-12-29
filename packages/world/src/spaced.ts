@@ -1,5 +1,5 @@
 /**
- * F9: a Latin name set into Chinese text gets a space on each side that meets a Chinese character, as "X Layer" already
+ * a Latin name set into Chinese text gets a space on each side that meets a Chinese character, as "X Layer" already
  * does in the copy ("把 Ember 存上 X Layer", not "把Ember存上 X Layer"). Only values with a Latin letter in them are
  * spaced, and only where they touch an ideograph: a Chinese name, a number or a value beside punctuation is left as is.
  *
@@ -34,7 +34,7 @@ export function zhText(strings: TemplateStringsArray, ...values: readonly Part[]
 }
 
 /**
- * G10-1: text written by someone else (the model's Chinese reply) with `name` in it, spaced by the same rule: a Latin
+ * text written by someone else (the model's Chinese reply) with `name` in it, spaced by the same rule: a Latin
  * name meeting an ideograph gets a space on that side, a name already spaced or Chinese is left as it is.
  */
 export function spaceNameIn(text: string, name: string): string {

@@ -1,8 +1,7 @@
 # Claims
 
 Every factual sentence Lingxi publishes, where it appears, and how it is checked. `scripts/claims-check.mts` reads this
-table, refuses a row without a check, and runs every automatic check against X Layer and the live site;
-`pnpm status:check` runs it. A sentence that changes changes here first.
+table, refuses a row without a check, and runs every automatic check against X Layer and the live site. A sentence that changes changes here first.
 
 Kinds of check:
 
@@ -49,7 +48,6 @@ Kinds of check:
 | circuits-compiler | README | The circuits on chain are byte for byte what this repo's compiler produces. | judge: equals this repo's compiler output |
 | minds-taped-out | README (EN, ZH), proof page, agents page (EN, ZH) | Every pet's mind is a circuit of NAND gates and latches; once its owner keeps it on X Layer, that circuit is taped out there (the line's starter circuit at hatching, its own when its new mind is put on chain). | test:apps/web/src/game/chain.test.ts |
 | opening-sentence | landing (EN, ZH), the meta descriptions of index, play, verify, handheld and agents, the web manifest, the agent API, the README banner | Lingxi is a pet whose mind is a real circuit of NAND gates, taped out on X Layer once its owner keeps it there; no public text says every pet's mind is a circuit on X Layer. | test:apps/web/src/landing/opening.test.ts |
-| revert-pairs | README | Every fix the audits asked for that changed the game, the server, the contracts or the tools has a patch that undoes it and a test that must then fail; the rows without one are named, each with its reason in `scripts/regressions/without.json`, and the status check fails a done row that has neither. | facts:revert-without |
 | teach-taped-out | README | A taught rule is compiled into the circuit; for a pet kept on X Layer, the new circuit is taped out when its owner puts its new mind on chain. | test:e2e/specs/relay.spec.ts |
 | handheld-circuit | README, handheld panel | The handheld runs the circuit read from X Layer when the pet's mind is on chain, the game's own circuit otherwise, checked on all 65,536 inputs. | test:e2e/specs/handheld.spec.ts |
 | tapekit-letters | README, home panel | Letters between homes stay closed: on X Layer mainnet TapeSend's hub runs code TapeKit has not approved, and Lingxi does not send letters between homes in any state; pets' letters travel over TapeRelay instead. | auto:letters-status |
@@ -73,8 +71,8 @@ Kinds of check:
 | pet1-log | README, proof page | Pet #1's log hashes to the value on chain. | judge: the log's hash chain equals the hash committed on chain |
 | pet1-replay | README, proof page | Pet #1's log replays to the memory saved on chain. | judge: replaying the log gives exactly the memory saved on chain |
 | anchored | README, proof page | Before replaying a log, the proof page anchors every brain it names to the pet's own Hatched and BrainChanged events. | test:packages/chain/test/anchor.test.ts |
-| public-rpcs | README, proof page | The proof page reads X Layer through the public RPCs, or the judge's own; Lingxi's server only when every public one fails, and it says so. | test:apps/web/src/game/rpcAsk.test.ts |
-| sourcify | README, proof page | All twelve contracts are verified on Sourcify as an exact match of creation and runtime bytecode. | auto:sourcify |
+| public-rpcs | README, proof page | The proof page reads X Layer through the public RPCs, or the reader's own; Lingxi's server only when every public one fails, and it says so. | test:apps/web/src/game/rpcAsk.test.ts |
+| sourcify | README, proof page | All sixteen contracts are verified on Sourcify as an exact match of creation and runtime bytecode. | auto:sourcify |
 | growth | landing, README | In a week a pet grows from baby to adult (adult on day 8). | auto:growth |
 | rooms | landing, README | Seventy places to wander. | auto:rooms |
 | quests | README | 81 story quests, three dailies a day and a fourth at the weekend (the village vote). | facts:quests |
@@ -83,21 +81,21 @@ Kinds of check:
 | residents | README | Nine residents and five Builders' Lane pets, each greeted by its own circuit. | facts:residents |
 | tests | README | The test counts in the README. | facts:tests |
 | no-server-lessons | landing, README | Pet School lessons and hand-built rules need no server. | test:packages/game/test/lessons.test.ts |
-| deweb | README, landing (EN, ZH) | The whole site is published on chain at 1.2.419.tape, from commit 4cdc4a1 (2026-11-29), and the README says which build it holds: its `build.json`, read from X Layer, names the commit the README gives. Republished 2026-11-29 after Prateek funded it (0.0145 OKB: 120 files sent, 67 stale removed); the status check's sites row says how far the copy lags. | auto:deweb |
+| deweb | README, landing (EN, ZH) | The whole site is published on chain at 1.2.419.tape, from commit 4cdc4a1 (2026-11-29), and the README says which build it holds: its `build.json`, read from X Layer, names the commit the README gives. Republished 2026-11-29. | auto:deweb |
 | deweb-sources | proof page (on-chain copy) | The on-chain copy's proof page reads X Layer only from the browser, has no server to fall back on, and says so; Sourcify is asked directly. | auto:deweb-sources |
 | deweb-server | on-chain copy | The on-chain copy has no server of its own; its proof page asks Lingxi's indexer only for public things (which transactions to read, an owner's published log) and proves each on X Layer. | test:apps/web/src/game/rpcAsk.test.ts |
 | live-pages | README, landing | The live site serves the game, the proof page, the numbers, the tree of life and the agents' API. | auto:live-pages |
 | red-packet | landing, README | Red packets hold USDT in a contract, and a circuit decides each share. | test:contracts/test/RedPacket.fork.t.sol |
 | families | landing, README | A child's mind is its parents' circuits composed by REF, on chain when both parents are kept there. | test:contracts/test/BreederV2.fork.t.sol |
 | handheld | README, landing (EN, ZH) | The handheld runs the same circuit and the game replays its trip bit for bit before taking the pet back. | test:packages/handheld/test/trip.test.ts |
-| cardputer-build | README | The Cardputer firmware builds (849 KB of flash, 240 KB of RAM). | manual: PlatformIO build of env `cardputer-adv`, recorded in BUILD-STATUS section 102; the self-test image runs on an emulated ESP32-S3 (`pnpm --filter @lingxi/handheld chip:selftest`). |
+| cardputer-build | README | The Cardputer firmware builds (849 KB of flash, 240 KB of RAM). | manual: PlatformIO build of env `cardputer-adv`; the self-test image runs on an emulated ESP32-S3 (`pnpm --filter @lingxi/handheld chip:selftest`). |
 | adoption-young | README, landing (EN, ZH) | Only a bred, still young pet that never changed hands can be offered for adoption. | test:contracts/test/AdoptionCentre.fork.t.sol |
 | readme-no-wallet | README, landing (EN, ZH) | A pet is hatched and raised with no wallet and no sign-up; X Layer comes in only when its owner wants it kept for good. | test:e2e/specs/new-player.spec.ts |
 | readme-not-stronger | README, terms, landing (EN, ZH) | Nothing that can be bought makes a pet stronger: the extras are for looks and for others. | manual: 2026-11-28, read from the code: a decoration (packages/world/src/decor.ts, Decor) has an id, name, price, drawing, colours and its shop or keepsake entry, and no effect; an outfit (packages/art/src/wear.ts, Wearable) has an id, slot, name, drawing, colours and set, and no effect; room space, saved looks and name colours (Extras) change what a home holds and how a pet looks; breeding and adoption give a pet, not strength |
 | readme-five-players | README | A 90-day simulator of five kinds of player (once a day, three short visits, a weekend away, a tapper, a spar grinder) holds the game's pacing as a test. | test:packages/game/test/balance.test.ts |
 | readme-open-all | README | The game opens a little at a time: the map and the bag on the pet's second day, spars on its third; a locked tab offers "Open everything now", which opens every part at once. | test:apps/web/src/game/reveal.test.ts |
 | readme-built-during | README | Lingxi was started from nothing for X Layer TapeOut Accelerate; its first commit is dated 2026-11-15 and its whole history is public. | manual: 2026-11-28, `git log --reverse` in this repository: the first commit, 6144451, is dated 2026-11-15; the repository is public at github.com/Pratiikpy/lingxi |
-| readme-telegram | README, landing (EN, ZH) | The game runs inside Telegram as a mini app (@LingxiPetBot). | manual: BUILD-STATUS sections 74 and 81 (tested in the real Telegram Web client); t.me/LingxiPetBot/Play answered 200 on 2026-11-28 |
+| readme-telegram | README, landing (EN, ZH) | The game runs inside Telegram as a mini app (@LingxiPetBot). | manual: tested in the real Telegram Web client; t.me/LingxiPetBot/Play answered 200 on 2026-11-28 |
 | landing-counts | landing (EN, ZH) | The landing's counts are the game's own: 70 rooms, 80 story quests in 12 arcs each opened and closed in its giver's lines, three dailies a day from 42, 9 residents, 29 pieces to wear, five pets on Builders' Lane, and a royalty of up to 10%; each dressed pet wears a whole set, captioned with that set's name and title; every overview tile and header link leads to a section. | test:apps/web/src/landing/facts.test.ts |
 | landing-sets | landing (EN, ZH), wardrobe | Wearing a whole set gives a pet that set's title, and every set the wardrobe names can be worn whole. | test:apps/web/src/play/sets.test.ts |
 | toy-agrees | landing (EN, ZH), game (Mind tab) | Flip what the pet senses and X Layer's processor answers too, the same as the page: the toy asks the egg's starter circuit, or a kept pet's own brain through the registry, and says when X Layer did not answer or the brain is not on chain. | auto:toy-agrees |

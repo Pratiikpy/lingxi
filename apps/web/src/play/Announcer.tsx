@@ -1,5 +1,5 @@
 /**
- * R8: what the game says aloud. A screen reader reads a live region only when its text changes while the region is
+ * what the game says aloud. A screen reader reads a live region only when its text changes while the region is
  * already on the page. The care note ("Kiko ate it all up.") and the pet's words were each a new element that arrived
  * holding its text, and NVDA said nothing after a feed, a bath or a pat. So one polite region is always on the page,
  * out of sight, and each new note and each new line is put into it as a new node, which is what makes it read (the
@@ -15,7 +15,7 @@ import { zhText } from "../i18n/spaced";
 export function Announcer({ name, voice }: { name: string; voice: boolean }) {
   const t = useT();
   const { lang } = useLang();
-  // CR7: what was said carries its language: after a switch, a line in the old language is no longer on the page
+  // what was said carries its language: after a switch, a line in the old language is no longer on the page
   const [said, setSaid] = useState<{ key: string; text: string; lang: string } | null>(null);
   // the words of the moment a note or a line arrives: the name, the language and whether the pet may speak
   const now = useRef({ t, lang, name, voice });

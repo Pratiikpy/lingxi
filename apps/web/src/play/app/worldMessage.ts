@@ -1,5 +1,5 @@
 /**
- * P7: the one message over the world at a time, each shown for as long as it takes to read, a newer one replacing it.
+ * the one message over the world at a time, each shown for as long as it takes to read, a newer one replacing it.
  * A small store of its own, so each feature that has something to say (a birth found on chain, a refused decoration, a
  * world notice, a visit, a spar) shows its message where it lives, and the screen only reads it.
  */

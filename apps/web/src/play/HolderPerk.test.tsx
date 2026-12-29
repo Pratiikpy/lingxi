@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * H9: the holder perks are named on the hatch screen, a holder sees what their wallet gives, and a non-holder sees what
+ * the holder perks are named on the hatch screen, a holder sees what their wallet gives, and a non-holder sees what
  * the perks are and that nothing was taken.
  */
 import { act, createElement } from "react";
@@ -38,8 +38,8 @@ async function open(lang: "en" | "zh" = "en") {
   return { host, text, hold, close: () => (act(() => root.unmount()), host.remove()) };
 }
 
-describe("the holder perks on the hatch screen (H9)", () => {
-  it("tells a wallet in the snapshot that a pin waits, though it holds no BEM or FAB today (C3)", async () => {
+describe("the holder perks on the hatch screen", () => {
+  it("tells a wallet in the snapshot that a pin waits, though it holds no BEM or FAB today", async () => {
     const s = await open();
     await s.hold({ snapshot: true });
     expect(s.text()).toMatch(/you held BEM or FAB at the snapshot \(block 76,052,000\)/);
@@ -48,7 +48,7 @@ describe("the holder perks on the hatch screen (H9)", () => {
     s.close();
   });
 
-  it("says a pin already claimed is claimed, and promises no second one (C3)", async () => {
+  it("says a pin already claimed is claimed, and promises no second one", async () => {
     const s = await open();
     await s.hold({ test1: true, pinClaimed: true });
     expect(s.text()).toMatch(/this wallet's holder pin is already claimed/);
@@ -59,7 +59,7 @@ describe("the holder perks on the hatch screen (H9)", () => {
   it("names the perks and who gets them before any check, and the check signs nothing", async () => {
     const s = await open();
     expect(s.text()).toMatch(/A TapeCode-Test1 gilds your eggs/);
-    // C3: BEM and FAB give the pin by the snapshot, never by today's balance
+    // BEM and FAB give the pin by the snapshot, never by today's balance
     expect(s.text()).toMatch(
       /Test1 and Rig holders, and wallets that held at least 0\.1 BEM or 10 FAB at the snapshot \(X Layer block 76,052,000\), get the free pin/,
     );

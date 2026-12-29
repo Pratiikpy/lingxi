@@ -1,5 +1,5 @@
 /**
- * A resident's greeting now (plan 4.11): their circuit picks the mood and the line from what is true at this moment.
+ * A resident's greeting now: their circuit picks the mood and the line from what is true at this moment.
  */
 
 import { CHARACTERS, type Line } from "./characters";

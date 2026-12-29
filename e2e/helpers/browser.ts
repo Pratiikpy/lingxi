@@ -198,7 +198,7 @@ export async function keepOnChain(p: Opened, run: Run, withBrain = false): Promi
 const node = process.execPath;
 const tsx = join(ROOT, "services/api/node_modules/tsx/dist/cli.mjs");
 
-/** A releases folder for one spec, in the run's scratch folder, served as the live site serves its releases (A10). */
+/** A releases folder for one spec, in the run's scratch folder, served as the live site serves its releases. */
 export function siteFolder(run: Run, name: string): { site: string } {
   const site = join(run.dir, name, "site");
   rmSync(site, { recursive: true, force: true });
@@ -219,7 +219,7 @@ export async function buildSite(
   release: "A" | "B",
   opts: { offline?: boolean } = {},
 ): Promise<string> {
-  // the offline worker (P6) only where a spec asks for it: the others hold and drop the game's own requests
+  // the offline worker only where a spec asks for it: the others hold and drop the game's own requests
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     VITE_CHAIN: "rehearsal",

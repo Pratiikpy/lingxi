@@ -1,5 +1,5 @@
 /**
- * P47-12 (journey 33 in phone, dark, Chinese): the Pet page's warning line, "生病了，给它吃点药吧" (the pet is ill), was
+ * Seen in journey 33 in phone, dark, Chinese: the Pet page's warning line, "生病了，给它吃点药吧" (the pet is ill), was
  * #c2410c on the dark card #231c3d, 3.1:1, under the 4.5:1 small text needs, and every warning line drawn in the same
  * orange on a card that follows the theme read the same. They now take the theme's warning ink, which is that orange on
  * the light card and the dark theme's coral on the dark one.
@@ -38,7 +38,7 @@ const darkColour = (v: string): string => {
   return ref ? darkColour(tokenIn(ref[1]!).at(-1)!) : v;
 };
 
-describe("warning lines read in both themes (P47-12)", () => {
+describe("warning lines read in both themes", () => {
   const uses: Array<[string, string]> = [
     ["./play.css", ".rows dd.warn"],
     ["./play.css", ".pl-send .warn"],
@@ -46,7 +46,7 @@ describe("warning lines read in both themes (P47-12)", () => {
     ["./family.css", ".fam-consents .warn"],
     ["./games.css", ".games .warn"],
     ["./arena.css", ".sp-coach .sp-warn"],
-    // HB6-2: a low meter's word ("low", "低") was the brand coral, 2.5:1 on the light card (journey 35's layout probe)
+    // a low meter's word ("low", "低") was the brand coral, 2.5:1 on the light card (journey 35's layout probe)
     ["./play.css", ".meter.low .meter-head span"],
   ];
   for (const [file, selector] of uses)

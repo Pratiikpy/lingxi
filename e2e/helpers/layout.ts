@@ -1,6 +1,6 @@
 /**
  * What a person looking at a screen at phone size or in dark would call broken, measured in the page as it stands
- * (plan 47 step 4): text cut off by its box, an element running off the side of the screen, two controls drawn over
+ *: text cut off by its box, an element running off the side of the screen, two controls drawn over
  * each other, a button the player cannot reach because it sits outside the window and nothing scrolls to it, and the
  * page scrolling sideways. Contrast is axe's (helpers/a11y.ts). Each problem names the element and what was measured,
  * so the picture taken at the same moment shows it.

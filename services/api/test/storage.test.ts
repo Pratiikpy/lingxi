@@ -1,5 +1,5 @@
 /**
- * R45: a store write that fails must not hide behind a healthy report. On 2026-11-27 the PC's disk filled, the indexer,
+ * a store write that fails must not hide behind a healthy report. On 2026-11-27 the PC's disk filled, the indexer,
  * goals, sales and circuits stores failed to save (ENOSPC), and /api/health still said every job was ok. Every store
  * writes through durable.ts's writeFlushed, which now notes a failed write; the health report gives the data disk's
  * free space and the writes that failed; and the public answer says `store: false` while the server cannot save, so the
@@ -18,7 +18,7 @@ import { createTokenBudget } from "../src/tokenBudget";
 
 afterEach(() => forgetStorage());
 
-// every test's folder is removed after the file (R95: they were left behind, 310 of them)
+// every test's folder is removed after the file (they were left behind, 310 of them)
 const made: string[] = [];
 afterAll(() => {
   for (const d of made) rmSync(d, { recursive: true, force: true, maxRetries: 3 });
@@ -30,7 +30,7 @@ const dir = () => {
 };
 const MIN = 60_000;
 
-describe("a store write that fails is noted (R45)", () => {
+describe("a store write that fails is noted", () => {
   it("still throws to its caller, and is counted with its file and its reason", () => {
     const missing = join(dir(), "no-such-folder", "indexer.json");
     expect(() => saveJson(missing, { a: 1 })).toThrow();
@@ -52,7 +52,7 @@ describe("a store write that fails is noted (R45)", () => {
   });
 });
 
-describe("whether the server can save (R45)", () => {
+describe("whether the server can save", () => {
   it("can, with no failure and room on the disk", () => {
     // the disk stands in at twice the alarm: this PC's own disk is read by the test below, and is not this test's
     watchDisk(dir(), () => DISK_ALARM_GB * 2);
@@ -78,7 +78,7 @@ describe("whether the server can save (R45)", () => {
   });
 });
 
-describe("the health answers say so (R45)", () => {
+describe("the health answers say so", () => {
   it("the public answer carries store: true, and false while the server cannot save", async () => {
     const app = createApp(null);
     expect(await (await app.request("/api/health")).json()).toMatchObject({ ok: true, store: true });

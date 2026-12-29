@@ -1,5 +1,5 @@
 /**
- * Neighbours (plan 4.3): trust with the residents and the Builders' Lane pets. The strip under a conversation, the
+ * Neighbours: trust with the residents and the Builders' Lane pets. The strip under a conversation, the
  * note that says what a gift or a step did, the gift picker that remembers each neighbour's taste, the list of all
  * fourteen in the Pet sheet, and the part of a lane card where a lane pet's friendship lives.
  */
@@ -288,7 +288,7 @@ export function NeighboursPanel() {
   const lang = useLang((s) => s.lang) as Lang;
   const zh = lang === "zh";
   const world = useWorld((s) => s.world);
-  // R71: whom the player has met, for the star: a step waits only with someone met
+  // whom the player has met, for the star: a step waits only with someone met
   const builders = useBuilders((s) => s.met);
   const rooms = useBadges((s) => s.ledger.rooms_seen);
   const met = useMemo(() => ({ builders, rooms: rooms ?? [] }), [builders, rooms]);
@@ -318,7 +318,7 @@ export function NeighboursPanel() {
                   aria-hidden="true"
                 />
               ) : lane ? (
-                // R71: the lane pet as itself, as on its card, not a placeholder
+                // the lane pet as itself, as on its card, not a placeholder
                 <span className="nb-face nb-lane-face" aria-hidden="true">
                   <BuilderArt b={lane} scale={1} ms={gameNow()} />
                 </span>
@@ -326,7 +326,7 @@ export function NeighboursPanel() {
               <div className="nb-who">
                 <b>
                   {neighbourName(f.id, lang)}
-                  {/* R41: the star's meaning in words a screen reader reads, not only in a hover title */}
+                  {/* the star's meaning in words a screen reader reads, not only in a hover title */}
                   {waiting && (
                     <span className="nb-star" title={zh ? "有新的一步" : "A step is waiting"}>
                       <span aria-hidden="true">★</span>

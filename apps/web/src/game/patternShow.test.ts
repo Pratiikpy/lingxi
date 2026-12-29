@@ -9,7 +9,7 @@ const litAt = (steps: ReturnType<typeof showSteps>, t: number) => {
   return lit;
 };
 
-describe("the pattern game's showing (A9)", () => {
+describe("the pattern game's showing", () => {
   it("first puts out the press that ended the last round", () => {
     const steps = showSteps([2], GAP);
     expect(steps[0]).toEqual({ at: PRESS_MS, lit: null });

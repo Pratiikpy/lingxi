@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: var(--s4);
 }
-/* the founders' wall (plan 47 A3): each founder a card on the dawn shell's sky, its number large */
+/* the founders' wall: each founder a card on the dawn shell's sky, its number large */
 .founders .fw-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -57,7 +57,7 @@
 }
 .fw-links a {
   color: #8a2c5c;
-  /* R9, HB2-2: each link a 44 px touch target, not a 20 px line of text against the card's words */
+  /* each link a 44 px touch target, not a 20 px line of text against the card's words */
   display: inline-flex;
   align-items: center;
   justify-content: center;

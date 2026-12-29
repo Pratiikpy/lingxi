@@ -13,7 +13,7 @@
 }
 .agents h1 {
   margin: 0;
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: clamp(30px, 5vw, 46px);
   line-height: 1.05;
@@ -39,7 +39,7 @@
   font-size: 0.82rem;
   line-height: 1.5;
   white-space: pre-wrap;
-  /* R25: an address breaks only at the places CodeBlock marks (after a slash, before "?" and "&"); a run with no such
+  /* an address breaks only at the places CodeBlock marks (after a slash, before "?" and "&"); a run with no such
      place that is wider than the box still breaks rather than push the page sideways */
   overflow-wrap: anywhere;
 }
@@ -107,7 +107,7 @@
   border-radius: var(--r-sm);
   background: var(--card);
 }
-/* R68: kept a list item, so the manifest shows its open marker; 44 px from its line and padding */
+/* kept a list item, so the manifest shows its open marker; 44 px from its line and padding */
 .ag-manifest summary {
   padding-block: 11px;
   line-height: 22px;

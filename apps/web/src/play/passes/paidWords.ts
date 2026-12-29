@@ -1,5 +1,5 @@
 /**
- * Every season-pass and keepsake screen's words for what did not happen (plan 47 A4, A5; done checks "every refusal
+ * Every season-pass and keepsake screen's words for what did not happen (done checks "every refusal
  * reads well"), in the game's plain voice: what changed (nothing, unless it says otherwise) and what to do next. One
  * table, so a refusal reads the same on the season sheet, in the shop and on the Pet page.
  */

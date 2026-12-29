@@ -118,7 +118,7 @@ describe("the pet's life, bit for bit", () => {
     const core = await loadCore();
     const tb = starterBrain("gentle");
     const ops: TripOp[] = [
-      { op: "away", n: 8000 }, // G5: the floor holds four days, then food runs out: a care mistake
+      { op: "away", n: 8000 }, // the floor holds four days, then food runs out: a care mistake
       { op: "away", n: 2600 }, // a full day empty: ill
       { op: "care", kind: 2, arg: 3 }, // too sick to play
       { op: "care", kind: 7, arg: 0 }, // medicine
@@ -271,7 +271,7 @@ describe("taking a pet along and bringing it home", () => {
   });
 });
 
-describe("a log a moment ahead of the game's clock is waited for, never accepted early (A6)", () => {
+describe("a log a moment ahead of the game's clock is waited for, never accepted early", () => {
   async function trip(seed: number) {
     const core = await loadCore();
     const tb = starterBrain("gentle");

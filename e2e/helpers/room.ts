@@ -8,9 +8,9 @@ export const spotFor = laneOf;
 type Stage = keyof typeof HALF;
 
 /**
- * The room pixel to tap a visitor whose lane is `lane`: where the room stands it on the floor this page shows (A69),
+ * The room pixel to tap a visitor whose lane is `lane`: where the room stands it on the floor this page shows,
  * in the middle of the part of its body the player's own pet does not cover (a pet is drawn over visitors, and a tap
- * answers only on a body, A25). Bodies are taken as 0.7 of a pet's half-width, inside its outline. `nth` moves along
+ * answers only on a body). Bodies are taken as 0.7 of a pet's half-width, inside its outline. `nth` moves along
  * that part, for another try.
  */
 export async function visitorPoint(

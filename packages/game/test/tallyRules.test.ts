@@ -1,5 +1,5 @@
 /**
- * G11: what each thing a player does counts toward, pinned. The web client and the 90-day simulator both count by these
+ * what each thing a player does counts toward, pinned. The web client and the 90-day simulator both count by these
  * rules, so a change here is a change to what every quest, daily and badge reads.
  */
 import { describe, expect, it } from "vitest";
@@ -29,7 +29,7 @@ const pet = (o: Partial<Pet> = {}): Pet => ({
   ...o,
 });
 
-describe("what a player's actions count toward (G11)", () => {
+describe("what a player's actions count toward", () => {
   it("a care counts as what it did, by the pet's time of day; waking an awake pet counts nothing", () => {
     const p = pet();
     const [all, byTime] = careTally("feed", false, { pet: p, note: "ate" });

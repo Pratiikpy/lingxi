@@ -1,4 +1,4 @@
-/** Plan 47 A3, done check 7: every reason a founder screen gives reads in both languages, and says something real. */
+/** Every reason a founder screen gives reads in both languages, and says something real. */
 import { describe, expect, it } from "vitest";
 import { PROBLEMS, problemText } from "./founderWords";
 import { asProblem } from "./FounderTaskNote";
@@ -13,7 +13,7 @@ describe("the founder screens' refusals", () => {
       expect(en).not.toBe(zh);
     }
   });
-  it("names every case done check 7 lists", () => {
+  it("names every case", () => {
     for (const p of [
       "noWallet",
       "wrongNetwork",

@@ -1,5 +1,5 @@
 /**
- * H4: the sponsor route. A refusal sends nothing and is named; a hatch answers with the pet and both transactions;
+ * the sponsor route. A refusal sends nothing and is named; a hatch answers with the pet and both transactions;
  * a pet whose gas never arrived gets the gas alone; what the relayer reports is what the player is told.
  */
 import { mkdtempSync } from "node:fs";
@@ -55,7 +55,7 @@ const ask = async (key = privateKeyToAccount(generatePrivateKey())) => {
   return { ...request, signature };
 };
 
-describe("the sponsor route (H4)", () => {
+describe("the sponsor route", () => {
   it("says whether it is on, so the game offers it only then", async () => {
     expect(await (await app().a.request("/api/sponsor")).json()).toEqual({ ok: true, on: true });
     expect(await (await app({ enabled: false }).a.request("/api/sponsor")).json()).toEqual({ ok: true, on: false });
@@ -67,7 +67,7 @@ describe("the sponsor route (H4)", () => {
     const r = await post(a, body);
     expect(r).toEqual({ status: 200, json: { ok: true, petId: "41", hatchTx: "0xh", grantTx: "0xg" } });
     expect(hatch).toHaveBeenCalledWith(d, body.to.toLowerCase(), "gentle", BigInt(gentle));
-    // what the relayer says the sends cost is what the day's OKB budget counts (B9)
+    // what the relayer says the sends cost is what the day's OKB budget counts
     expect(gate.pets()[0]?.spentWei).toBe("60000000000000");
   });
 

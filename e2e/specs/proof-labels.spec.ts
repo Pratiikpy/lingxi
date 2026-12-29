@@ -1,5 +1,5 @@
 /**
- * A57: the proof page labels each check by what it does. A kept pet's memory reads "as saved" until a log replays to
+ * the proof page labels each check by what it does. A kept pet's memory reads "as saved" until a log replays to
  * it on the page; the step check is named for the random steps it compares and gives its verdict only when it is done;
  * memory reads bit 0 first everywhere; a file that is not a log is said to be one. Once the published diary replays
  * to the saved memory, the memory reads "proven by replay".

@@ -32,7 +32,7 @@ export function chainLog(h: string, word: number): string {
 }
 
 export function chainAll(h: string, words: ArrayLike<number>): string {
-  // on bytes, one buffer for the whole chain: no hex string between beats (A114)
+  // on bytes, one buffer for the whole chain: no hex string between beats
   const buf = new Uint8Array(34);
   buf.set(hexToBytes(h), 0);
   for (let i = 0; i < words.length; i++) {

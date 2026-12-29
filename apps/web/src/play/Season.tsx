@@ -1,5 +1,5 @@
 /**
- * Weekly seasons (PRD F25, A5): enter the pet's brain with one tap; every entry
+ * Weekly seasons: enter the pet's brain with one tap; every entry
  * spars every other entry from both sides; the table can be recomputed in the
  * browser from the public entry list; ties go to the smaller brain.
  */
@@ -47,7 +47,7 @@ function left(ms: number, lang: string): string {
       : `${h}h`;
 }
 
-/** While the server is still working out standings, how often and how many times the card asks again (A38). */
+/** While the server is still working out standings, how often and how many times the card asks again. */
 const PENDING_ASK_MS = 3_000;
 const PENDING_ASKS = 20;
 
@@ -61,7 +61,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [check, setCheck] = useState<{ same: boolean; digest: string } | null>(null);
-  /** the recompute under way, fought in a worker (A84); ended if the sheet closes */
+  /** the recompute under way, fought in a worker; ended if the sheet closes */
   const [checking, setChecking] = useState(false);
   const refighting = useRef<{ stop: () => void } | null>(null);
   useEffect(() => () => refighting.current?.stop(), []);
@@ -98,7 +98,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
           },
         });
       }
-      // the champion's keepsake outfit (F26)
+      // the champion's keepsake outfit
       if (tier === 3) useWorld.getState().giveLaurel();
       markAwarded(l.week);
     }
@@ -107,7 +107,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
     setState("loading");
     return readBoth().then(show);
   }, [readBoth, show]);
-  // read when the card opens (it starts out loading), and again while the server is still working out standings (A38)
+  // read when the card opens (it starts out loading), and again while the server is still working out standings
   useEffect(() => {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -146,7 +146,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
       }
     }
     let r = await enterSeason(entry, proof ?? undefined);
-    // the server is checking many pets on X Layer just now: nothing was entered, and trying again is the answer (A62)
+    // the server is checking many pets on X Layer just now: nothing was entered, and trying again is the answer
     const checkerBusy = !r.ok && r.reason === "notProven" && r.detail === "busy";
     if (!r.ok && r.reason === "notProven" && !checkerBusy) {
       why = "notProven";
@@ -337,7 +337,7 @@ export function SeasonCard({ pet }: { pet: Pet }) {
 
 type Standing = SeasonView["standings"][number];
 
-/** Last week's winner, where the asking pet finished, and the keepsake its brain became (PRD F26). */
+/** Last week's winner, where the asking pet finished, and the keepsake its brain became. */
 function LastWeek({
   last,
   champ,

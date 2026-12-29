@@ -1,5 +1,5 @@
 /**
- * A65: wording that said more than was true. The landing says when pet #1 was hatched rather than that it "lives" on
+ * wording that said more than was true. The landing says when pet #1 was hatched rather than that it "lives" on
  * X Layer; the live-numbers page, which says it is refreshed every minute, now is; the proof page's times name their
  * zone.
  */

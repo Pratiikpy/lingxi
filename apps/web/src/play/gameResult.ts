@@ -1,5 +1,5 @@
 /**
- * What the screen says after a game (G8): every game lifts the pet's joy, more for each star, so even a game with no
+ * What the screen says after a game: every game lifts the pet's joy, more for each star, so even a game with no
  * stars is fun for it, but only a good game is called a great time.
  */
 import { zhText } from "../i18n/spaced";

@@ -1,5 +1,5 @@
 /**
- * P10: the room keeps a bounded budget of pets' cards; one it could not keep is answered as unavailable. The game reads
+ * the room keeps a bounded budget of pets' cards; one it could not keep is answered as unavailable. The game reads
  * that answer as such and says so, in both languages, and never as a damaged card or one that cannot spar.
  */
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { cannotSparText, noFamilyText } from "./liveCardWords";
 
 const about = { t: "card", id: "p1", name: "Mochi", line: "gentle", stage: "child" };
 
-describe("a friend's card the room could not keep is unavailable, and said so (P10)", () => {
+describe("a friend's card the room could not keep is unavailable, and said so", () => {
   it("reads an unavailable card as unavailable, a whole one as it came, an unchanged one from what it kept", () => {
     const kept = new Map([["p1", '{"lessons":[]}']]);
     expect(friendCardOf({ ...about, unavailable: true }, kept, 5)).toEqual({

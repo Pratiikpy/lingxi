@@ -1,4 +1,4 @@
-/** The mind check's worker (A62): is the entered pet's mind the circuit on X Layer? Off the server's request thread. */
+/** The mind check's worker: is the entered pet's mind the circuit on X Layer? Off the server's request thread. */
 import { parentPort, workerData } from "node:worker_threads";
 import { type Circuit, type StarterLine, circuitBrain } from "@lingxi/brain";
 import { type PetCard, mindBrain } from "@lingxi/game";

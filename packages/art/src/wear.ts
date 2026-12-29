@@ -1,5 +1,5 @@
 /**
- * Wearables (PRD S4): cosmetic only, never stats. Three slots after Uni and
+ * Wearables: cosmetic only, never stats. Three slots after Uni and
  * Aavegotchi: head, face and a held item. Each piece is drawn in its own
  * colours and placed from the drawn body itself (the top of the head, the eye
  * line, the right side), so it sits right on every egg line, stage and adult
@@ -127,7 +127,7 @@ export const WEARABLES: readonly Wearable[] = [
     rows: [".y.y.", "yybyy", ".ybby".slice(0, 5), "yybyy", ".y.y.", "..G..", ".GG..", "..G..", "..G.."],
     colors: { y: "#FFC83D", b: "#7A5236", G: "#4E9E6A" },
   },
-  // ── keepsakes from the story quests (plan 4.2): never sold or sewn, only given ──
+  // ── keepsakes from the story quests: never sold or sewn, only given ──
   {
     id: "charm",
     slot: "head",
@@ -225,7 +225,7 @@ export const WEARABLES: readonly Wearable[] = [
     rows: ["GG.......GG", "GgG.....GgG", ".GgGGGGGgG.", "..GgGyGgG..", "....OOO...."],
     colors: { O, G: "#4E9E6A", g: "#7FCB8E", y: "#FFC83D" },
   },
-  // ── limited pieces on X Layer (plan 4.9): bought for BEM at the item shop, held in a wallet ──
+  // ── limited pieces on X Layer: bought for BEM at the item shop, held in a wallet ──
   {
     id: "nand-crown",
     slot: "head",
@@ -273,7 +273,7 @@ export const wearableOf = (id: string, pieces: ReadonlyMap<string, Wearable> = c
 
 export type Outfit = Partial<Record<Slot, string>>;
 
-/** Sets: wearing every piece of one gives a title and a little sparkle (cosmetic, PRD M3). */
+/** Sets: wearing every piece of one gives a title and a little sparkle (cosmetic). */
 export const SETS: Readonly<Record<string, { name: { en: string; zh: string }; title: { en: string; zh: string } }>> = {
   picnic: { name: { en: "Picnic", zh: "野餐" }, title: { en: "Picnic star", zh: "野餐之星" } },
   winter: { name: { en: "Winter walk", zh: "冬日散步" }, title: { en: "Snow strider", zh: "踏雪者" } },
@@ -285,7 +285,7 @@ export const SETS: Readonly<Record<string, { name: { en: string; zh: string }; t
 
 /**
  * The set an outfit completes, if any: the outfit is wholly one set, a piece of it in every slot the set has pieces for
- * and nothing else worn (the rule @lingxi/world's setOf keeps; P6: Winter walk and Scholar have two pieces each).
+ * and nothing else worn (the rule @lingxi/world's setOf keeps; Winter walk and Scholar have two pieces each).
  */
 export function completeSet(outfit: Outfit): string | null {
   const worn = SLOTS.filter((s) => outfit[s]);

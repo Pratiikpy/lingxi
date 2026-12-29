@@ -1,5 +1,5 @@
 /**
- * R63: the pixel face (Pixelify Sans, --display) only where it can be read. Its letters are drawn on a grid of tenths of
+ * the pixel face (Pixelify Sans, --display) only where it can be read. Its letters are drawn on a grid of tenths of
  * the font size, and a C differs from an O, a G from a B, by one square of that grid: below 20px that square is under
  * two screen pixels and blurs shut on a 1x screen ("BRAIN OIROUIT", "bisouit.mind", "Bift giver"), and at 13px it still
  * misreads on a phone's 2x screen. So the pixel face is for text of 20px and above; a label below that is set in the
@@ -52,7 +52,7 @@ export function pixelRules(css: string): Array<{ selector: string; size: number 
   return out;
 }
 
-describe("the pixel face only where it can be read (R63)", () => {
+describe("the pixel face only where it can be read", () => {
   const found = walk(src)
     .filter((f) => f.endsWith(".css"))
     .flatMap((f) =>

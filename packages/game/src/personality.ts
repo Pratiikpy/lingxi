@@ -1,5 +1,5 @@
 /**
- * Personality every day (G9): a pet's habits colour what it says about its choices. The choice is always the
+ * Personality every day: a pet's habits colour what it says about its choices. The choice is always the
  * circuit's; the words are chosen by the pet's strongest habit, so a shy pet and a greedy one say the same choice in
  * their own way. No new randomness: the same pet with the same traits says the same line for the same choice.
  */
@@ -11,7 +11,7 @@ import type { MomentKey } from "./replay";
 
 type Lines = Readonly<Record<MomentKey, { en: string; zh: string }>>;
 
-/** What the Pet sheet says of a pet's nature (R64). */
+/** What the Pet sheet says of a pet's nature. */
 export interface Nature {
   /** the egg's line: the temperament it hatched with, and its nature for life */
   line: StarterLine;
@@ -24,7 +24,7 @@ export interface Nature {
 /**
  * A pet's nature as its sheet says it: the egg's line first, then the habits grown from what it does, counted from
  * HABIT as the voice and the visitors count them. A trait's first points of drift are a leaning, never its nature: a
- * Bold egg taught to share was read "gentle" the first time it met a friend (R64).
+ * Bold egg taught to share was read "gentle" the first time it met a friend.
  */
 export function natureOf(p: { line: StarterLine; traits: Readonly<Record<Trait, number>> }): Nature {
   const habits = habitsOf(p.traits).slice(0, 2);
@@ -126,7 +126,7 @@ export const HABIT_LINES: Readonly<Record<Trait, Lines>> = {
   },
 };
 
-/** D6: a second line for every habit and choice, so a story of several moments is not one sentence repeated. */
+/** a second line for every habit and choice, so a story of several moments is not one sentence repeated. */
 export const HABIT_LINES_2: Readonly<Record<Trait, Lines>> = {
   brave: {
     idle: { en: "I stood tall and looked around, just in case.", zh: "我挺直身子四处看看，以防万一。" },
@@ -205,7 +205,7 @@ export function habitLine(habit: Trait, key: MomentKey, lang: "en" | "zh", momen
   return ((moment % 2) + 2) % 2 === 0 ? HABIT_LINES[habit][key][lang] : HABIT_LINES_2[habit][key][lang];
 }
 
-/** D6: how each habit rests, for the "what I chose today" strip: the circuit's rest, in the pet's own way. */
+/** how each habit rests, for the "what I chose today" strip: the circuit's rest, in the pet's own way. */
 export const HABIT_REST: Readonly<Record<Trait, { en: string; zh: string }>> = {
   brave: { en: "keep watch", zh: "站岗" },
   curious: { en: "wonder", zh: "发呆琢磨" },

@@ -1,18 +1,17 @@
 /**
- * Journey 37, the rest of the wallet matrix with Rabby (Half B batch 4: the parts of W13, W14, W21 and X05 that batch 7
- * left PENDING in tapeout/48-HALF-B-COVERAGE-MAP.md). On the suite's fork, with Rabby holding a throwaway key (test
+ * Journey 37, the rest of the wallet matrix with Rabby. On the suite's fork, with Rabby holding a throwaway key (test
  * account 5, given OKB, BEM and USDT only on the fork), a player:
  *   - keeps a pet and saves its day: the keep's note ("costs only network gas, well under a cent") beside each
- *     receipt's fee (W14);
+ *     receipt's fee;
  *   - teaches it and tapes its new mind out with the wallet itself (SelfTape): the quote pictured, the BEM approval
- *     turned down once (X05), then every step signed; the quote's BEM and OKB beside the receipts and Transfer logs
- *     (W14), the allowance left to the fee's spender (W21), and the circuit the chain holds checked by the game itself,
- *     the toy then answering as X Layer (W13, the own-wallet path);
- *   - fills a red packet: the USDT approval turned down once (X05), then filled; the amount on screen beside the
- *     Transfer log (W14), and the allowance left (W21's question, asked of USDT).
- * Rabby estimates gas against mainnet on a fork (F10), so every registry, TapeOut and packet call is given a limit by
+ *     turned down once, then every step signed; the quote's BEM and OKB beside the receipts and Transfer logs,
+ *     the allowance left to the fee's spender, and the circuit the chain holds checked by the game itself,
+ *     the toy then answering as X Layer (the own-wallet path);
+ *   - fills a red packet: the USDT approval turned down once, then filled; the amount on screen beside the
+ *     Transfer log, and the allowance left.
+ * Rabby estimates gas against mainnet on a fork, so every registry, TapeOut and packet call is given a limit by
  * hand in Rabby's own settings, as a player can, and the journey says so.
- * Evidence: LINGXI_BATCH4_OUT (default qa/play/<today>/halfb-batch4/j37).
+ * Evidence: LINGXI_BATCH4_OUT (default qa/play/<today>/wallet-rest/j37).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,7 +38,7 @@ import { test } from "./play";
 
 const OUT =
   process.env.LINGXI_BATCH4_OUT ??
-  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "halfb-batch4", "j37");
+  join(__dirname, "..", "..", "..", "qa", "play", new Date().toISOString().slice(0, 10), "wallet-rest", "j37");
 const ACCOUNT = testAccount(5);
 const ME = ACCOUNT.address;
 const KEY = toHex(ACCOUNT.getHdKey().privateKey!);
@@ -369,7 +368,7 @@ test.describe("journey 37: the rest of the wallet matrix with Rabby", () => {
             Number(formatEther(valueSent)) <= Number(okbShown[1]),
           `shown ${okbShown[1]}, spent ${formatEther(okbSpent)}, value ${formatEther(valueSent)}`,
         );
-      // W21: the fee's spender is the address the approve named
+      // the fee's spender is the address the approve named
       const approves = txs
         .flatMap((t) => t.logs as Array<{ token: string; event: string; args: { owner?: string; spender?: Address } }>)
         .filter((l) => l.token.toLowerCase() === bem.toLowerCase() && l.event === "Approval");

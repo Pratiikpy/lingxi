@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P12: in a friend's home with the friend away, the room says so after a short wait, and says nothing while the friend
+ * in a friend's home with the friend away, the room says so after a short wait, and says nothing while the friend
  * is there, in one's own home, or before the live room has answered.
  */
 import { act, createElement } from "react";
@@ -36,7 +36,7 @@ async function shown(
   return text;
 }
 
-describe("a friend's home with the friend away (P12)", () => {
+describe("a friend's home with the friend away", () => {
   it("says the friend is not home, and how they come back, once the room has had time to bring them", async () => {
     const early = await shown({ status: "on", space: `home:${FRIEND}`, members: {} }, 1_000);
     expect(early, "not before the grace").toBe("");

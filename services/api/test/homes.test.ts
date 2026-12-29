@@ -50,7 +50,7 @@ function fakeChain({ founders = false }: { founders?: boolean } = {}) {
   return { state, chain };
 }
 
-describe("linking a wallet to a home (plan 4.9)", () => {
+describe("linking a wallet to a home", () => {
   it("links a wallet that signed this home's message, and only that wallet", async () => {
     const homes = createHomes({ chain: fakeChain().chain });
     const sig = await alice.signMessage({ message: homeLinkMessage(HOME) });
@@ -94,7 +94,7 @@ describe("linking a wallet to a home (plan 4.9)", () => {
   });
 });
 
-describe("what visitors see (plan 4.9)", () => {
+describe("what visitors see", () => {
   const placed = (n: number, chainPieces: string[] = []) => [
     ...chainPieces.map((id) => ({ id, x: 30, y: 80 })),
     ...[
@@ -212,7 +212,7 @@ describe("what visitors see (plan 4.9)", () => {
   });
 });
 
-describe("the live room with linked homes (plan 4.9)", () => {
+describe("the live room with linked homes", () => {
   const { state, chain } = fakeChain();
   const rooms = new LiveRooms(createDecorStore(), createHomes({ chain, freshMs: 0 }));
   const http = createServer();
@@ -528,7 +528,7 @@ describe("the live room with linked homes (plan 4.9)", () => {
   });
 });
 
-describe("a room's name colours are read sparingly (A52)", () => {
+describe("a room's name colours are read sparingly", () => {
   it("the same pet asked twice at once is read once, and a player is read colours for at most 12 distinct pets an hour", async () => {
     let t = 0;
     const { state, chain } = fakeChain();
@@ -550,7 +550,7 @@ describe("a room's name colours are read sparingly (A52)", () => {
   });
 });
 
-describe("a full set of linked homes lets go of the one seen longest ago (A74)", () => {
+describe("a full set of linked homes lets go of the one seen longest ago", () => {
   it("a new link succeeds when full, and the home seen longest ago is the one let go", async () => {
     let now = 1_000;
     const homes = createHomes({ chain: fakeChain().chain, maxHomes: 3, now: () => now });
@@ -587,7 +587,7 @@ describe("a full set of linked homes lets go of the one seen longest ago (A74)",
     await again.link("homecccc", alice.address, await sign("homecccc"));
     expect(again.wallets("homebbbb"), "last seen read back from the file").toEqual([]);
     expect(again.wallets("homeaaaa")).toEqual([alice.address]);
-    // the shape kept before A74 (owner -> wallets) is read, each home counting as seen longest ago
+    // the shape kept before the current version (owner -> wallets) is read, each home counting as seen longest ago
     const { writeFileSync } = await import("node:fs");
     const old = join(mkdtempSync(join(tmpdir(), "homes-")), "homes.json");
     writeFileSync(old, JSON.stringify({ homeolddd: [alice.address] }));
@@ -595,7 +595,7 @@ describe("a full set of linked homes lets go of the one seen longest ago (A74)",
   }, 20_000);
 });
 
-describe("a player in a room keeps their home's links (A74)", () => {
+describe("a player in a room keeps their home's links", () => {
   it("saying hello in a room marks the player's home as seen", async () => {
     const seen: string[] = [];
     const homes = { ...createHomes({ chain: fakeChain().chain }), seen: (owner: string) => seen.push(owner) };
@@ -628,7 +628,7 @@ describe("a player in a room keeps their home's links (A74)", () => {
   });
 });
 
-describe("home views have a limit per player (A81)", () => {
+describe("home views have a limit per player", () => {
   it("one player's 21st uncached home view in a minute reads nothing; another player still reads; cached views are free", async () => {
     const { state, chain } = fakeChain();
     const homes = createHomes({ chain, now: () => 1_000 });
@@ -649,7 +649,7 @@ describe("home views have a limit per player (A81)", () => {
   });
 });
 
-describe("the home caches hold 5,000 readings each (P10)", () => {
+describe("the home caches hold 5,000 readings each", () => {
   it("lets the reading kept longest go once full, and reads it from the chain again", async () => {
     expect(CACHE_ENTRIES).toBe(5_000);
     const { state, chain } = fakeChain();
@@ -668,7 +668,7 @@ describe("the home caches hold 5,000 readings each (P10)", () => {
   });
 });
 
-describe("a pet's founder number in its player's company (plan 47, A3)", () => {
+describe("a pet's founder number in its player's company", () => {
   it("shows only while a linked wallet owns the pet: an unlinked claim, or another's pet, has none", async () => {
     const { state, chain } = fakeChain({ founders: true });
     const homes = createHomes({ chain });
@@ -750,7 +750,7 @@ describe("a pet's founder number in its player's company (plan 47, A3)", () => {
   });
 });
 
-describe("founders in live rooms (plan 47, A3)", () => {
+describe("founders in live rooms", () => {
   const { state, chain } = fakeChain({ founders: true });
   const rooms = new LiveRooms(createDecorStore(), createHomes({ chain, freshMs: 0 }));
   const http = createServer();

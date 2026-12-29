@@ -1,4 +1,4 @@
-"""Paints the two season courtyards (BUILD-STATUS 403): Blossom and Lantern, each by day, evening and night.
+"""Paints the two season courtyards: Blossom and Lantern, each by day, evening and night.
 
 The courtyard is the yard behind the pet's hut. It is composed from the places' own paintings, each piece copied from
 the same time of day of its source so the light already matches: the home (65) for the forest, the ground, the rocks and

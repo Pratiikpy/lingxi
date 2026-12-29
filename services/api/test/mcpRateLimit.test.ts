@@ -1,5 +1,5 @@
 /**
- * HB1-4: the MCP door's rate limit was a 429 carrying JSON-RPC -32603 ("internal error") and "try again later", with no
+ * the MCP door's rate limit was a 429 carrying JSON-RPC -32603 ("internal error") and "try again later", with no
  * Retry-After, though its window is an hour: a client read the server's own fault and could not tell how long to wait.
  * It now answers -32000 (a server-defined error, as JSON-RPC keeps that range), the wait in the error's data, and the
  * same wait in Retry-After, as the REST doors and TAP-13's RATE_LIMITED do.
@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import { withMcp } from "../src/mcp";
 import { RateLimiter } from "../src/limit";
 
-describe("the MCP door's rate limit (HB1-4)", () => {
+describe("the MCP door's rate limit", () => {
   it("answers 429 with -32000, Retry-After and the wait in seconds, the time the window really frees", async () => {
     const app = withMcp(new Hono(), { limiter: new RateLimiter(3, 3_600_000) });
     const call = () =>
@@ -33,7 +33,7 @@ describe("the MCP door's rate limit (HB1-4)", () => {
   });
 });
 
-describe("how long a refused caller waits (HB1-4)", () => {
+describe("how long a refused caller waits", () => {
   const W = 16_000;
   it("is 0 for a caller with room, and until enough of its oldest calls leave the window", () => {
     const l = new RateLimiter(2, W);

@@ -1,5 +1,5 @@
 /**
- * R17: why the server started. pm2 restarts the server when a release goes out, when the watchdog finds it hung, when
+ * why the server started. pm2 restarts the server when a release goes out, when the watchdog finds it hung, when
  * the PC comes back up, and when someone restarts it by hand; its log says that each happened and not which. This
  * ledger is one line for each cause as it acts (deploy/noteRestart.mjs, run by the release command and the watchdog)
  * and one for each start (the server, as it comes up). A start with a cause written shortly before it is explained by

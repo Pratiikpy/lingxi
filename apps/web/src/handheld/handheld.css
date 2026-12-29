@@ -1,7 +1,7 @@
-/* The browser handheld (plan 4.14): the page in the game's own tokens, the device drawn after an M5Stack Cardputer
+/* The browser handheld: the page in the game's own tokens, the device drawn after an M5Stack Cardputer
    ADV: a pale body, the 240x135 screen in a dark bezel, and a keyboard of the keys a pet needs. */
 
-/* R34: the header the site's pages share: home (here, back to the game) and the language button */
+/* the header the site's pages share: home (here, back to the game) and the language button */
 @import "../styles/page-head.css";
 
 body {
@@ -11,7 +11,7 @@ body {
   font-family: var(--body);
 }
 
-/* R75: the frame every page has (880 px, the same space above and at the sides), so the header sits where every page's
+/* the frame every page has (880 px, the same space above and at the sides), so the header sits where every page's
    does; the title's words and the device keep their own measure inside it */
 .hh-page {
   box-sizing: border-box;
@@ -26,7 +26,7 @@ body {
 
 .hh-head h1 {
   margin: var(--s2) 0 var(--s1);
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: 30px;
   line-height: 1.1;
@@ -147,7 +147,7 @@ body {
 }
 
 .hh-panel {
-  /* R75: under the device, as wide as it was in the page's old 640 px column */
+  /* under the device, as wide as it was in the page's old 640 px column */
   box-sizing: border-box;
   width: 100%;
   max-width: 608px;

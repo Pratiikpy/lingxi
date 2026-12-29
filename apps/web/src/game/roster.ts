@@ -1,5 +1,5 @@
 /**
- * How the roster of pets is read from its save and written back (P1). A pet this build cannot read (saved by a newer
+ * How the roster of pets is read from its save and written back. A pet this build cannot read (saved by a newer
  * Lingxi, of a line it does not know, or beyond what the roster holds) is never dropped: it is kept exactly as saved,
  * written back with every save, and taken into the roster by a build that knows it.
  */
@@ -18,7 +18,7 @@ export interface Roster {
 export const knownPet = (p: unknown): p is Pet =>
   !!p && typeof p === "object" && (p as Pet).version === 1 && !!STARTERS[(p as Pet).line];
 
-/** A saved pet made current: lessons always a list, and a pet from before levels were spent keeps the level it showed (plan 4.4). */
+/** A saved pet made current: lessons always a list, and a pet from before levels were spent keeps the level it showed. */
 const tidy = (p: Pet): Pet => withGrowth({ ...p, lessons: Array.isArray(p.lessons) ? p.lessons : [] });
 
 /** The name a kept pet was saved with, for the pets screen. */

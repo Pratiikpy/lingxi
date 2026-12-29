@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-5: a daily or the weekly gift is cashed only for a day the server's clock has confirmed. While /api/time cannot
+ * a daily or the weekly gift is cashed only for a day the server's clock has confirmed. While /api/time cannot
  * be reached care goes on, but a clock record pushed a day ahead does not pay for a day that has not come.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -46,7 +46,7 @@ function patsDone(g: Awaited<ReturnType<typeof open>>) {
 
 afterEach(() => leave());
 
-describe("a day's rewards wait for the server's clock (HB8-5)", () => {
+describe("a day's rewards wait for the server's clock", () => {
   it("pays a daily for today once the server has answered", async () => {
     const g = await open(answering(T0));
     g.quests.rollToday();

@@ -1,5 +1,5 @@
 /**
- * Row T (BUILD-STATUS 398): the circuit toy's one live question to X Layer, through the proof page's client: X Layer's
+ * Row T: the circuit toy's one live question to X Layer, through the proof page's client: X Layer's
  * public nodes in turn, Lingxi's server only when every one of them failed, and the answer says which.
  */
 import { petRegistryAbi, processorAbi } from "@lingxi/chain";

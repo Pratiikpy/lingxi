@@ -1,5 +1,5 @@
 /**
- * P7: replaying a pet's log against X Layer, out of VerifyApp so each outcome can be checked on its own. A starter brain
+ * replaying a pet's log against X Layer, out of VerifyApp so each outcome can be checked on its own. A starter brain
  * is compiled for real and the log is replayed through it; the chain's answers (the indexer's hints, the anchoring of
  * the brains to the pet's own events, the circuits) are passed in, so every way the check can end is reached here.
  */
@@ -37,17 +37,17 @@ const chain = {
   circuitOf: async () => circuit,
 };
 
-describe("parseLog (P7)", () => {
+describe("parseLog", () => {
   it("reads a log of words, or of segments", () => {
     expect(parseLog(JSON.stringify({ words }))).toEqual({ words });
     expect(parseLog(JSON.stringify({ segments: [{ brainId: "42", words }] }))?.segments).toHaveLength(1);
   });
-  it("a file that is not a log is no log (A57)", () => {
+  it("a file that is not a log is no log", () => {
     for (const text of ["not json", "null", "{}", '{"words":5}', "[1,2]"]) expect(parseLog(text)).toBeNull();
   });
 });
 
-describe("replayLogOnChain (P7)", () => {
+describe("replayLogOnChain", () => {
   it("a log that hashes to the pet's, anchored and replayed from its hatching memory, passes", async () => {
     const out = await replayLogOnChain(pet, { words }, chain);
     expect(out.kind).toBe("ok");
@@ -111,7 +111,7 @@ describe("replayLogOnChain (P7)", () => {
     expect(out.kind).toBe("badState");
   });
 
-  it("a log that only lands when replayed from a newborn's memory is told as one that runs from birth (A66)", async () => {
+  it("a log that only lands when replayed from a newborn's memory is told as one that runs from birth", async () => {
     const fromBirth = { ...pet, state: stateOf(run(new Array(n).fill(0))) };
     const out = await replayLogOnChain(fromBirth, { words }, chain);
     expect(out).toEqual({ kind: "birth", beats: words.length });

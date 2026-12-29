@@ -1,5 +1,5 @@
 /**
- * Moving pets between Telegram and a browser (PRD S11). Each place keeps its own
+ * Moving pets between Telegram and a browser. Each place keeps its own
  * storage and only a browser has a wallet, so the player moves their pets: this
  * side hands its save to the server for a one-time code (15 minutes, works once),
  * and the other side opens with the code and takes the save before the game reads
@@ -23,14 +23,14 @@ const BASE = API_BASE;
 /** The Telegram bot that hosts the Mini App, once it exists (for moving pets into Telegram). */
 export const TG_BOT = ((import.meta.env.VITE_TG_BOT as string | undefined) ?? "LingxiPetBot").replace(/^@/, "");
 /** Keys that stay with this device on a move (which passes through our server); a save file carries them, sealed by its
- * passphrase. The letters identity (H13) is one: its keys never reach our server. */
+ * passphrase. The letters identity is one: its keys never reach our server. */
 const STAY = new Set(["lingxi.session.v1", "lingxi.device.v1", "lingxi.reminders.v1", "lingxi.letters.v1"]);
 const BEFORE = "lingxi.before-move.v1";
 const MOVED = "lingxi.moved.v1";
 const ARRIVED = "lingxi.arrived";
 /**
  * Never part of a save that travels, nor replaced by one that lands: a tab's stamps, the goal gifts this device has seen
- * taken (HB8-6, goals.ts), and the copies the save module keeps (save.ts).
+ * taken (goals.ts), and the copies the save module keeps (save.ts).
  */
 const NEVER = new Set(["lingxi.writer.lease", "lingxi.handheld.lease", "lingxi.goals.taken.v1"]);
 /** Keys that act for this device or player: one replaced by a different one is kept for good under REPLACED. */

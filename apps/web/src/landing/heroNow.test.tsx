@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * B3: the landing's first screen says what is happening now: the town teaching Sprout this week (with the live board's
+ * the landing's first screen says what is happening now: the town teaching Sprout this week (with the live board's
  * count once it is read) and the miner's lamp, each a link, in both languages and in the page the build writes.
  */
 import { createElement } from "react";
@@ -11,7 +11,7 @@ import { HeroNow } from "./LandingApp";
 const draw = (lang: "en" | "zh", week: { proposals: number; votes: number; phase: string } | null) =>
   renderToStaticMarkup(createElement(HeroNow, { lang, week }));
 
-describe("the hero's now lines (B3)", () => {
+describe("the hero's now lines", () => {
   it("name the village pet and the lamp, and link to the game and to the holders' section", () => {
     const html = draw("en", null);
     expect(html).toContain("teaching Sprout, the village pet");

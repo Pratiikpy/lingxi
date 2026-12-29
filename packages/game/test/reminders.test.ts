@@ -23,7 +23,7 @@ describe("reminders: when the pet will next need you", () => {
   it("the predicted moment matches what the game itself shows then (to within one step)", () => {
     const pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain });
     const hungry = upcomingNeeds(pet, T0, brain).find((n) => n.kind === "hungry")!;
-    // G5: the reminder comes as food reaches the floor where the pet's needs wait
+    // the reminder comes as food reaches the floor where the pet's needs wait
     expect(toVisible(catchUp(pet, hungry.at, brain).meters.food)).toBeLessThanOrEqual(240);
     expect(toVisible(catchUp(pet, hungry.at - 20 * 60_000, brain).meters.food)).toBeGreaterThan(240);
   });
@@ -37,7 +37,7 @@ describe("reminders: when the pet will next need you", () => {
   });
 
   it("a long-neglected pet reports its needs right away, sickness included", () => {
-    // G5: a pet falls ill only after days of neglect: eight days alone
+    // a pet falls ill only after days of neglect: eight days alone
     const pet = catchUp(
       createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain }),
       T0 + 8 * 24 * H,

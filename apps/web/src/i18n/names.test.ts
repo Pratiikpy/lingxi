@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "./index";
 
-describe("names a player tells apart (H5)", () => {
+describe("names a player tells apart", () => {
   it("no instinct shares its name with an egg line, in either language", () => {
     for (const lang of ["en", "zh"] as const) {
       const lines = ["gentle", "bold", "curious"].map((l) => translate(lang, `line.${l}` as never));

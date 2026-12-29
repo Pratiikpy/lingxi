@@ -11,7 +11,7 @@
  *     file, written by the build for any build with no server), so the copy has its mailbox
  *     and welcome gift; the game leaves out letters marked as needing the server;
  *   - art files no script, stylesheet or page names are left out (the public folder
- *     holds the whole source art set, most of which the game never shows);
+ *     holds the whole art set, most of which the game never shows);
  *   - big animated rooms are re-encoded with a smaller palette, and sounds as 64 kbps
  *     mono, because every byte is paid for once, on chain.
  * Chain reads go to X Layer's official nodes, which DeWEB counts as on-chain.
@@ -64,7 +64,7 @@ for (const f of walk(join(out, "art"))) {
 }
 // the service worker exists only for reminders, which this build does not offer
 rmSync(join(out, "sw.js"), { force: true });
-// the letters to every player (H11) are shipped as mail.json by the build itself, as for any build with no server
+// the letters to every player are shipped as mail.json by the build itself, as for any build with no server
 
 // 2. smaller heavy files, same names
 let saved = 0;

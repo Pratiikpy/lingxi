@@ -1,5 +1,5 @@
 /**
- * Live numbers (plan 4.10): what Lingxi has done on X Layer, read from the chain. Pet counts come from the pet
+ * Live numbers: what Lingxi has done on X Layer, read from the chain. Pet counts come from the pet
  * indexer (PetRegistry's events); outfit sales from the two markets' Minted and Sold events, read here in the
  * same 100-block windows; burned BEM, pins claimed and pets hatched from the contracts' own views. Each number
  * carries the contract it comes from and what it counts, so anyone can check it.
@@ -29,7 +29,7 @@ const SALES = [
   parseAbiItem("event Sold(uint256 indexed listingId, address indexed buyer, uint32 quantity, uint256 paid)"),
 ] as const;
 /**
- * Who made each design and who listed each copy (C2), so a creator buying their own design, or a seller their own
+ * Who made each design and who listed each copy, so a creator buying their own design, or a seller their own
  * listing, is told from a player's purchase. Both markets index the creator and the seller; `Listed` differs in its other
  * fields between the first market and the second, so both forms are read.
  */
@@ -44,7 +44,7 @@ const WHO = [
     "event Listed(uint256 indexed listingId, address indexed seller, uint256 indexed id, uint32 quantity, uint96 priceEach, uint64 expiresAt, address buyer)",
   ),
 ] as const;
-/** Bumped when the stored totals gain a field only a fresh walk can fill (C2: who bought). */
+/** Bumped when the stored totals gain a field only a fresh walk can fill (who bought). */
 const SALES_STORE_VERSION = 2;
 /** The OKB market's fee: a sale emits no fee event, so the fee is each payment at the rate in force (OutfitMarket.sol). */
 const FEE_CHANGED = parseAbiItem("event FeeChanged(uint16 feeBps, address indexed treasury)");
@@ -56,7 +56,7 @@ const views = parseAbi([
   "function sold(uint8) view returns (uint256)",
   "function nextId() view returns (uint256)",
 ]);
-/** The span of the page's activity line (H10). */
+/** The span of the page's activity line. */
 const WEEK_SEC = 7 * 86_400;
 /**
  * The walk of circuit mints reads forward from the processor's deploy block, so the newest mints are read last: until it
@@ -70,18 +70,18 @@ export interface MarketTotals {
   /** what buyers paid, in the market's own currency's base units */
   paid: string;
   sales: number;
-  /** bought by the team's own wallets (C2) */
+  /** bought by the team's own wallets */
   byTeam: { copies: number; paid: string };
-  /** a creator buying their own design, or a seller their own listing, outside the team (C2) */
+  /** a creator buying their own design, or a seller their own listing, outside the team */
   selfBuys: { copies: number; paid: string };
-  /** bought by everyone else, and how many distinct wallets bought (plan 37's H10 addendum) */
+  /** bought by everyone else, and how many distinct wallets bought */
   byPlayers: { copies: number; paid: string; buyers: number };
 }
 
 type Split = { copies: number; paid: string };
 const emptySplit = (): Split => ({ copies: 0, paid: "0" });
 
-/** What a market that pays a fee to a treasury has paid the project (H8). */
+/** What a market that pays a fee to a treasury has paid the project. */
 export interface Earned {
   /** OKB paid to the project's treasury, in wei: each sale's fee at the rate in force when it was paid */
   okb: string;
@@ -90,7 +90,7 @@ export interface Earned {
   treasury: Address;
   /** whether that treasury is the project's wallet */
   toProject: boolean;
-  /** of `okb`, what came from the team's own purchases: the team paying itself (C2) */
+  /** of `okb`, what came from the team's own purchases: the team paying itself */
   fromTeam: string;
 }
 
@@ -132,7 +132,7 @@ export function createSalesCounter(opts: {
   if (opts.store && hasStore(opts.store)) {
     try {
       const held = readStore(opts.store) as Stored;
-      // a store from before C2 knows no buyers: the markets are read again from their first blocks
+      // a store from an earlier version knows no buyers: the markets are read again from their first blocks
       if (held.v === SALES_STORE_VERSION) data = held;
     } catch {
       // a damaged file starts again from the deploy blocks
@@ -225,7 +225,7 @@ export function createSalesCounter(opts: {
             t.copies += Number(a.quantity);
             t.paid = (BigInt(t.paid) + a.paid).toString();
             t.sales += 1;
-            // who bought (C2): the team's own wallets, a creator or seller buying their own, or a player
+            // who bought: the team's own wallets, a creator or seller buying their own, or a player
             const buyer = String(a.buyer ?? "").toLowerCase();
             const maker = name === "Minted" ? data.creators[k]![String(a.id)] : data.sellers[k]![String(a.listingId)];
             const split = team.has(buyer) ? t.byTeam : buyer && buyer === maker ? t.selfBuys : t.byPlayers;
@@ -294,9 +294,9 @@ export interface NumbersDeps {
   };
   petsIndexedTo: () => number;
   sales: SalesCounter;
-  /** circuits on other processors that REF a Lingxi circuit (H6), counted from chain */
+  /** circuits on other processors that REF a Lingxi circuit, counted from chain */
   refs?: RefScanner;
-  /** what happened on chain since a time, from PetRegistry's events (H10) */
+  /** what happened on chain since a time, from PetRegistry's events */
   activity?: (sinceSec: number) => {
     hatched: number;
     children: number;
@@ -304,14 +304,14 @@ export interface NumbersDeps {
     petsSaved: number;
     hatchers: number;
   };
-  /** who kept each pet, by the hatch's sender (H10) */
+  /** who kept each pet, by the hatch's sender */
   keepers?: () => { own: number; sponsored: number; other: number };
   /** Lingxi's relayer, whose hatches are sponsored keeps */
   sponsors?: string[];
-  /** whether the free keep is switched on for players now (C2: the page says when it is off) */
+  /** whether the free keep is switched on for players now (the page says when it is off) */
   sponsorOn?: () => boolean;
   /**
-   * The team's own wallets (C2): those named publicly, how many more are kept in the server's config, and the share of
+   * The team's own wallets: those named publicly, how many more are kept in the server's config, and the share of
    * the pet figures that belongs to all of them. The sales counter is given the same full list.
    */
   team?: {
@@ -322,7 +322,7 @@ export interface NumbersDeps {
       week: { hatched: number; children: number; saves: number; petsSaved: number; hatchers: number };
     };
   };
-  /** Lingxi's processor and the walk of its mints (H10) */
+  /** Lingxi's processor and the walk of its mints */
   circuits?: {
     processor: Address;
     fromBlock?: number;
@@ -340,9 +340,9 @@ export interface NumbersDeps {
     itemShop?: Address;
     adoption?: Address;
     extras?: Address;
-    /** the founder eggs (plan 47, A3), once deployed */
+    /** the founder eggs, once deployed */
     founderEggs?: Address;
-    /** the season pass and the growing-up keepsakes (plan 47, A4 and A5), once deployed */
+    /** the season pass and the growing-up keepsakes, once deployed */
     seasonPass?: Address;
     keepsakes?: Address;
   };
@@ -366,11 +366,11 @@ export interface Numbers {
     indexedTo: number;
     byTeam?: { hatched: number; children: number; saves: number; hatchers: number; savedLast24h: number };
   };
-  /** the team's own wallets, named and kept private (C2); every figure says how much of it is theirs */
+  /** the team's own wallets, named and kept private; every figure says how much of it is theirs */
   team: { wallets: string[]; hidden: number } | null;
   outfits: { okb: (MarketTotals & { indexedTo: number }) | null; bem: (MarketTotals & { indexedTo: number }) | null };
   burned: { market: string; breeding: string; shop: string; adoption: string; extras: string; total: string };
-  /** the last 7 days (H10): pets hatched and born, days saved, pets saved, wallets that hatched, circuits taped */
+  /** the last 7 days: pets hatched and born, days saved, pets saved, wallets that hatched, circuits taped */
   week: {
     since: number;
     hatched: number;
@@ -381,9 +381,9 @@ export interface Numbers {
     circuits: number | null;
     byTeam?: { hatched: number; children: number; saves: number; petsSaved: number; hatchers: number };
   } | null;
-  /** who kept the pets on X Layer (H10): their owner's own wallet, Lingxi's relayer (sponsored), or another wallet */
+  /** who kept the pets on X Layer: their owner's own wallet, Lingxi's relayer (sponsored), or another wallet */
   kept: { own: number; sponsored: number; other: number; sponsors: string[]; sponsorOn?: boolean } | null;
-  /** circuits Lingxi has taped out (H10): the processor's own count, the walk's count of mints, and the last 7 days */
+  /** circuits Lingxi has taped out: the processor's own count, the walk's count of mints, and the last 7 days */
   /** `fromBlock` is where the walk of mints starts: the processor's deploy block, so `minted` equals `total` once read */
   circuits: {
     total: number;
@@ -393,17 +393,17 @@ export interface Numbers {
     fromBlock: number | null;
     processor: Address;
   } | null;
-  /** what the first (OKB) market's 3% has paid the project (H8); null where no market pays a treasury */
+  /** what the first (OKB) market's 3% has paid the project; null where no market pays a treasury */
   earned: (Earned & { indexedTo: number }) | null;
-  /** paid extras bought (plan 4.9): room packs, look packs and name colours; null before the contract exists */
+  /** paid extras bought: room packs, look packs and name colours; null before the contract exists */
   extras: { room: number; looks: number; colours: number } | null;
   /**
-   * The founder eggs (plan 47, A3), from FounderEggs' own counts: eggs sold and given, founders made (eggs hatched or
+   * The founder eggs, from FounderEggs' own counts: eggs sold and given, founders made (eggs hatched or
    * crowned), and OKB taken in and sent to the treasury, in wei; null before the contract exists
    */
   founders: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
   /**
-   * The season passes (plan 47, A4), from SeasonPass itself: each season's edition with its price (wei) and passes
+   * The season passes, from SeasonPass itself: each season's edition with its price (wei) and passes
    * sold, all passes sold, and OKB taken in and sent to the treasury (wei); null before the contract exists
    */
   passes: {
@@ -413,7 +413,7 @@ export interface Numbers {
     okbWithdrawn: string;
   } | null;
   /**
-   * The growing-up keepsakes (plan 47, A5), from Keepsakes itself: how many were made for each day (30, 100, 365) and
+   * The growing-up keepsakes, from Keepsakes itself: how many were made for each day (30, 100, 365) and
    * in all, and OKB taken in and sent to the treasury (wei); null before the contract exists
    */
   keepsakes: {
@@ -423,7 +423,7 @@ export interface Numbers {
     okbWithdrawn: string;
   } | null;
   pins: number | null;
-  /** circuits on other TapeOut processors whose netlists REF a Lingxi circuit (H6); complete once every processor is read */
+  /** circuits on other TapeOut processors whose netlists REF a Lingxi circuit; complete once every processor is read */
   usedByOthers: {
     circuits: number;
     processors: number;
@@ -494,7 +494,7 @@ export async function readNumbers(d: NumbersDeps, nowMs = Date.now()): Promise<N
     : 0;
   const walked = d.circuits ? d.circuits.counter.totals(since) : null;
   const split = d.team ? d.team.byTeam(since) : null;
-  // the week's circuits from the processor's own count (C7); if that read fails, the walk's count once it is caught up
+  // the week's circuits from the processor's own count; if that read fails, the walk's count once it is caught up
   const walkWeek = walked && Number(head) - walked.indexedTo <= CAUGHT_UP_BLOCKS ? walked.since : null;
   const chainWeek = d.circuits?.counter.week ? await d.circuits.counter.week(since).catch(() => null) : null;
   const circuitsWeek = chainWeek ?? walkWeek;
@@ -613,13 +613,13 @@ export interface NumbersCache {
 }
 
 /**
- * R74: the numbers, read by the server's own job and kept, so a visit is answered from the last read at once. They were
+ * the numbers, read by the server's own job and kept, so a visit is answered from the last read at once. They were
  * read only when someone asked and kept a minute: a visit after a quiet minute waited for a whole read of the chain
  * (8.4 s for the page's first figures on a cold visit to the live site).
  */
 export function createNumbersCache(d: NumbersDeps): NumbersCache {
   let kept: Numbers | null = null;
-  // one refresh at a time, whoever asks: requests arriving during it share it (A52)
+  // one refresh at a time, whoever asks: requests arriving during it share it
   let refreshing: Promise<void> | null = null;
   return {
     refresh: () =>

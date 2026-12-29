@@ -1,5 +1,5 @@
 /**
- * P8: a dead RPC shows on /api/health within a minute. The report read the chain's head and showed null when it could
+ * a dead RPC shows on /api/health within a minute. The report read the chain's head and showed null when it could
  * not, so a dead node was a blank, never named, and the indexer's job turned "failing" only after three failures in a
  * row. The report now says whether the chain answered, and why not, on every refresh (it is cached for 30 s).
  */
@@ -25,7 +25,7 @@ const reportWith = (head: () => Promise<bigint>) =>
     dataDir: mkdtempSync(join(tmpdir(), "lingxi-health-")),
   });
 
-describe("the health report says whether the chain answers (P8)", () => {
+describe("the health report says whether the chain answers", () => {
   it("a chain that answers is ok, with the indexer's lag", async () => {
     const r = await reportWith(async () => 105n).detail();
     expect(r.chain).toBe("ok");
@@ -52,7 +52,7 @@ describe("the health report says whether the chain answers (P8)", () => {
   });
 });
 
-describe("the health report never waits out a silent node (HB1-3)", () => {
+describe("the health report never waits out a silent node", () => {
   it("answers within its bound when X Layer, or this PC's connection, does not answer at all", async () => {
     const never = () => new Promise<never>(() => {});
     const h = healthDetail({

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** G5: the welcome-back card says how the pet's needs held up while the player was away, plainly and never as blame. */
+/** the welcome-back card says how the pet's needs held up while the player was away, plainly and never as blame. */
 import { describe, expect, it } from "vitest";
 import { needsText } from "./Welcome";
 
@@ -10,7 +10,7 @@ const m = (food: number, joy = 900, energy = 900, clean = 900) => ({
   clean: clean * 60,
 });
 
-describe("how the needs held up while away (G5)", () => {
+describe("how the needs held up while away", () => {
   it("says the needs waited at their lowest, naming each one, in English and Chinese", () => {
     const p = { name: "Pip", meters: m(240, 240), sick: false, hibernating: false };
     expect(needsText(p, "en")).toBe("Its needs waited for you at their lowest: it is hungry and a little low now.");
@@ -29,7 +29,7 @@ describe("how the needs held up while away (G5)", () => {
     );
   });
 
-  it("once the four-day floor ran out, says the needs fell past it, which are at zero and what it needs before it falls ill (HB8-1)", () => {
+  it("once the four-day floor ran out, says the needs fell past it, which are at zero and what it needs before it falls ill", () => {
     // 6.5 days alone, as the game tester found it: Full and Happy at zero, Rested 60, Clean low
     const since: [number, number, number, number] = [9360, 9360, 9360, 9360];
     const p = { name: "Pip", meters: m(0, 0, 60, 120), sick: false, hibernating: false, sinceCared: since };

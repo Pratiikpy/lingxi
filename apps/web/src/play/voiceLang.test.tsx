@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P29: in Telegram, a line the pet said in English stayed on screen after the player switched to Chinese. A line is
+ * in Telegram, a line the pet said in English stayed on screen after the player switched to Chinese. A line is
  * shown only in the language it was said in; the next line comes in the new one.
  */
 import { act, createElement } from "react";
@@ -10,7 +10,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("the pet's words keep to the language they were said in (P29)", () => {
+describe("the pet's words keep to the language they were said in", () => {
   it("hides an English line once the player switches to Chinese, and shows the next one said in Chinese", async () => {
     await visit({ at: Date.UTC(2026, 11, 2, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

@@ -1,5 +1,5 @@
 /**
- * A13: an address that runs code refusing tokens. With EIP-7702 a wallet's own address can carry a contract's code;
+ * an address that runs code refusing tokens. With EIP-7702 a wallet's own address can carry a contract's code;
  * when that code has no ERC-721 or ERC-1155 receiver, every safe mint or transfer to it reverts (OpenZeppelin 5 names
  * the error). The simulation run before any wallet prompt already reports it; this recognises it, from viem's decoded
  * error or from the raw selector a wallet passes back, so the game can say why instead of "it didn't go through".
@@ -24,7 +24,7 @@ export function refusesTokens(e: unknown): boolean {
 }
 
 /**
- * A paid mint refused by its receiver (finding P47-1, 2026-12-05): an address carrying EIP-7702 code whose delegate
+ * A paid mint refused by its receiver: an address carrying EIP-7702 code whose delegate
  * rejects tokens may revert with data no contract here names, so `refusesTokens` cannot see it. When a simulated mint
  * to `to` reverts, the contract's own refusals (`abi`) do not explain it, and `to` runs code, the honest answer is that
  * the receiving wallet does not take the token. Reads one thing from the chain (the code at `to`); signs nothing.

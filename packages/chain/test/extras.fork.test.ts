@@ -1,5 +1,5 @@
 /**
- * The paid extras (plan 4.9) through the game's own helpers, on a fork of X Layer mainnet (skipped unless FORK_RPC
+ * The paid extras through the game's own helpers, on a fork of X Layer mainnet (skipped unless FORK_RPC
  * points at one). Extras is deployed from contracts/out onto the fork against the live pet registry and real BEM;
  * buyers get BEM by setting their balance in the token's storage, so every payment runs through the real token and
  * every burn lands on the real dead address. With DEPLOYMENT_FILE naming a deployment that carries the limited

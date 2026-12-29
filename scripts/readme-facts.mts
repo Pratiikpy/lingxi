@@ -154,7 +154,7 @@ const CONTRACT_KEYS = [
 
 const facts: Record<string, string> = {
   rooms: String(Object.keys(ROOMS).length),
-  // every piece a player's pet can wear: the wardrobe (A126), not the art's lit states or the residents' own pieces
+  // every piece a player's pet can wear: the wardrobe, not the art's lit states or the residents' own pieces
   wearables: String(Object.keys(PIECES).length),
   quests: String(STORY.length),
   dailies: String(DAILIES.length),
@@ -166,16 +166,6 @@ const facts: Record<string, string> = {
   residents: String(CHARACTERS.length),
   builders: String(LANE.length),
   contracts: String(CONTRACT_KEYS.filter((k) => typeof deployment[k] === "string").length),
-  // each fix with a patch that undoes it and the test that must then fail (`pnpm revert:check` proves the pairs)
-  regressions: String(
-    (JSON.parse(readFileSync(join(root, "scripts/regressions/list.json"), "utf8")) as unknown[]).length,
-  ),
-  // the rows without a revert pair, each with its reason in that file (A106)
-  "revert-without": Object.keys(
-    JSON.parse(readFileSync(join(root, "scripts/regressions/without.json"), "utf8")) as Record<string, string>,
-  )
-    .sort((x, y) => Number(x.slice(1)) - Number(y.slice(1)))
-    .join(", "),
 };
 {
   const e2e = e2eListed();

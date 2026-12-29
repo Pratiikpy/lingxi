@@ -1,4 +1,4 @@
-/** P6: an address the site does not have is answered with the site's own not-found page and status 404. */
+/** an address the site does not have is answered with the site's own not-found page and status 404. */
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -17,7 +17,7 @@ function site(withPage = true) {
   return withSite(new Hono(), relative(process.cwd(), root));
 }
 
-describe("an address the site does not have (P6)", () => {
+describe("an address the site does not have", () => {
   it("is answered with the site's not-found page, status 404, as a page", async () => {
     const r = await site().request("/no/such/page");
     expect(r.status).toBe(404);

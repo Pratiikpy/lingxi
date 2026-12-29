@@ -1,5 +1,5 @@
 /**
- * A keepsake's frame in a visited home (plan 47, A5): a frame names the keepsake it shows, and visitors see it only when
+ * A keepsake's frame in a visited home: a frame names the keepsake it shows, and visitors see it only when
  * X Layer says that keepsake exists, is held by one of the home's linked wallets, and is of the frame's day. Nothing
  * rests on the owner's word: a wrong owner, a wrong day, a missing keepsake, no keepsakes contract, or a chain that
  * cannot be read each leave the frame out. The chain here is a fake; the reader is also run against a fake client.
@@ -60,7 +60,7 @@ async function linked(chain: HomeChain, wallet = alice) {
   return homes;
 }
 
-describe("a frame names its keepsake (plan 47, A5)", () => {
+describe("a frame names its keepsake", () => {
   it("only a frame carries a keepsake, and only by a token id's shape", () => {
     expect(
       cleanPlaced([
@@ -99,7 +99,7 @@ describe("a frame names its keepsake (plan 47, A5)", () => {
   });
 });
 
-describe("which keepsakes the chain vouches for (plan 47, A5)", () => {
+describe("which keepsakes the chain vouches for", () => {
   it("one a linked wallet holds is vouched for with its day; another wallet's, or one that does not exist, is not", async () => {
     const { state, chain } = fakeChain();
     state.tokens["1"] = { owner: alice.address, day: 30 };
@@ -147,7 +147,7 @@ describe("which keepsakes the chain vouches for (plan 47, A5)", () => {
   });
 });
 
-describe("what visitors see of a frame (plan 47, A5)", () => {
+describe("what visitors see of a frame", () => {
   const view = { capacity: 12, held: [] as string[] };
   const frames = new Map([
     ["1", 30],
@@ -174,7 +174,7 @@ describe("what visitors see of a frame (plan 47, A5)", () => {
   });
 });
 
-describe("reading keepsakes from the chain (plan 47, A5)", () => {
+describe("reading keepsakes from the chain", () => {
   /** a client whose multicall answers ownerOf and page per token, a missing token failing both */
   const pubOf = (tokens: Record<string, KeepsakeFact>, down = false) => {
     const calls: Array<{ functionName: string; address: string }> = [];
@@ -212,7 +212,7 @@ describe("reading keepsakes from the chain (plan 47, A5)", () => {
   });
 });
 
-describe("a frame in a visited home (plan 47, A5)", () => {
+describe("a frame in a visited home", () => {
   const { state, chain } = fakeChain();
   const rooms = new LiveRooms(createDecorStore(), createHomes({ chain }));
   const http = createServer();

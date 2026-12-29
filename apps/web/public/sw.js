@@ -1,21 +1,21 @@
 /**
  * An answer worth keeping: a whole, successful one. A partial answer (206, to a Range request) is never kept: the
- * Cache API refuses it, and a slice must never stand in for the whole file (P10).
+ * Cache API refuses it, and a slice must never stand in for the whole file.
  */
 function keepable(answer) {
   return answer.ok && answer.status !== 206;
 }
 
 /*
- * Lingxi's service worker: the game opens offline, and reminders open the game when one is tapped (P6).
+ * Lingxi's service worker: the game opens offline, and reminders open the game when one is tapped.
  *
  * The build writes PRECACHE below (vite.config.ts offlineWorker, src/boot/offlineList.ts): the game page, every script
  * the game can load (the lazy ones too) with its styles and faces, and the home room's pictures, under the build's own
  * version, so each release installs a fresh copy and clears the last. All of it is fetched here as the worker installs:
  * the code a first visit loads arrives before the worker takes control, so only what it fetches itself is there offline
- * (R61). A file the network fails then is fetched on a later visit.
+ *. A file the network fails then is fetched on a later visit.
  * - pages: from the network first (a short wait), else the copy kept here, so a new release is always seen online;
- *   with no copy kept, the network however slow it is (R10)
+ *   with no copy kept, the network however slow it is
  * - scripts, styles and faces (their names change with every build): from here first, else the network, kept once
  *   fetched
  * - art: from here at once, refreshed from the network behind it
@@ -31,7 +31,7 @@ const PAGE_WAIT_MS = 3500;
 
 // a script, a style or a face is asked with the page's Origin header, and the worker kept it without one: a server or
 // CDN answering with Vary: Origin (Vite's own preview does) would make every kept copy miss offline. A file named by
-// its content, or a picture, is the same whoever asks, so the match ignores Vary (R61)
+// its content, or a picture, is the same whoever asks, so the match ignores Vary
 const SAME_FOR_ALL = { ignoreVary: true };
 
 /** Where a kept file lives: the art with the art, which outlives a release; the rest under this release. */
@@ -76,7 +76,7 @@ self.addEventListener("activate", (e) => {
 
 const fromNetworkFirst = async (request, event) => {
   const cache = await caches.open(CACHE);
-  // the one request to the network: its answer is kept whenever it comes, however late (R10)
+  // the one request to the network: its answer is kept whenever it comes, however late
   const fresh = fetch(request).then(async (answer) => {
     if (keepable(answer)) await cache.put(request, answer.clone());
     return answer;
@@ -175,7 +175,7 @@ self.addEventListener("push", (e) => {
   }
   const title = typeof data.title === "string" ? data.title.slice(0, 80) : "Lingxi";
   const body = typeof data.body === "string" ? data.body.slice(0, 200) : "";
-  // the installed app's icon also shows that the pet wants you (Y1)
+  // the installed app's icon also shows that the pet wants you
   if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(1).catch(() => {});
   e.waitUntil(
     self.registration.showNotification(title, {

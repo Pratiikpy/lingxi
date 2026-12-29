@@ -1,5 +1,5 @@
 /**
- * P10: an arena line's card is kept on disk, not in memory. A round holds 60 lines, each its pet's whole card (up to
+ * an arena line's card is kept on disk, not in memory. A round holds 60 lines, each its pet's whole card (up to
  * 34,000 characters), and 31 rounds held 49 MB at the cap. Each card is now also a file of its own, named by its digest,
  * read when a pick serves it (a few recent ones held); the round's file keeps its lines whole as before, cards and all.
  */
@@ -50,7 +50,7 @@ const pet = (name: string, i: number) => ({
 const fileIn = () => join(mkdtempSync(join(tmpdir(), "arena-p10-")), "arena.json");
 const ip = (i: number) => `10.6.${i >> 8}.${i & 255}`;
 
-describe("an arena line's card kept on disk (P10)", () => {
+describe("an arena line's card kept on disk", () => {
   it("holds a line without its card, and a pick serves the card as it was saved", async () => {
     /** six full rounds of lines with 20 KB cards: what the store then holds a line */
     const held = async (file: string | undefined) => {
@@ -108,7 +108,7 @@ describe("an arena line's card kept on disk (P10)", () => {
   });
 });
 
-describe("an arena card that cannot be read or written loses no line (P10)", () => {
+describe("an arena card that cannot be read or written loses no line", () => {
   const quiet = () => vi.spyOn(process.stderr, "write").mockImplementation(() => true);
 
   it("starts, and serves every card, when the card folder cannot be made", async () => {

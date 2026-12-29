@@ -62,7 +62,7 @@ describe("challenge links", () => {
     const back = decodeResult(encodeResult({ challenge, reply: rex, version: now.version }));
     expect(back.version).toBe(CURRENT_SPAR);
     expect(duel(back.challenge, back.reply, back.version).digest).toBe(now.digest);
-    // a link from before G2 has no version: it was fought in LX-SPAR/1 and replays so
+    // a link from an earlier version has no version: it was fought in LX-SPAR/1 and replays so
     const before =
       encodeResult({ challenge, reply: rex }).slice(0, 5) +
       btoa(JSON.stringify({ challenge, reply: rex }))
@@ -110,7 +110,7 @@ describe("challenge links", () => {
   });
 });
 
-describe("short duel links (A32)", () => {
+describe("short duel links", () => {
   const pet = (name: string): DuelPet => ({
     name,
     line: "gentle",

@@ -1,5 +1,5 @@
 /**
- * R3: the game's server address (and its live rooms' address) is read in one place, apps/web/src/game/apiBase.ts. It was copied into 30 files, so a
+ * the game's server address (and its live rooms' address) is read in one place, apps/web/src/game/apiBase.ts. It was copied into 30 files, so a
  * change to how the address is chosen had 30 places to go wrong. No other file of the game's own code reads
  * VITE_API_URL or names the local server's address (comments may still speak of them).
  */
@@ -22,7 +22,7 @@ function files(dir: string): string[] {
 /** The code of a file with its comments taken out. */
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
-describe("the server address is read in one place (R3)", () => {
+describe("the server address is read in one place", () => {
   const all = files(src).map((f) => relative(src, f).split("\\").join("/"));
 
   it("the one place reads it", () => {

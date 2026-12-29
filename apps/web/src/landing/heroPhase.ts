@@ -1,5 +1,5 @@
 /**
- * The time of day the landing's hero shows, kept apart from the scene (P3): the page reads it at once, while the scene
+ * The time of day the landing's hero shows, kept apart from the scene: the page reads it at once, while the scene
  * and its PIXI engine load after the first paint.
  */
 import { timeOfDay } from "@lingxi/brain";
@@ -20,7 +20,7 @@ export function phaseNow(): HeroPhase {
 }
 
 /**
- * R53: the script the page drawn at build time runs before its first paint, marking the visitor's time of day among the
+ * the script the page drawn at build time runs before its first paint, marking the visitor's time of day among the
  * page's three choices (the build cannot know the hour, so it drew Day, and the page then flipped to Dusk or Night when
  * its code arrived). The hours are written in from phaseAt, so the script and the page's code agree on every hour.
  */

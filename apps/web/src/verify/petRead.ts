@@ -1,8 +1,8 @@
 /**
- * The proof page's pet, read from X Layer (P7: out of VerifyApp). The pet named in the address is read on open, a
+ * The proof page's pet, read from X Layer (out of VerifyApp). The pet named in the address is read on open, a
  * family link followed (or an edited address) opens that pet, and the reader may ask for any other. Each is shown
- * with everything about it read alongside: its circuit (a brain past any pet's mind is not run, A38), its name colour
- * and the picture the registry serves for it. A pet number is digits; anything else is no pet, never a crash (A72).
+ * with everything about it read alongside: its circuit (a brain past any pet's mind is not run), its name colour
+ * and the picture the registry serves for it. A pet number is digits; anything else is no pet, never a crash.
  */
 import { startTransition, useCallback, useEffect, useEffectEvent, useState } from "react";
 import type { Circuit } from "@lingxi/brain";
@@ -34,29 +34,29 @@ interface ReadWords {
 
 /** `onFresh`: a read asked for starts from a clean page, so what the page showed of the last pet is cleared */
 export function usePetRead(t: ReadWords, onFresh: () => void) {
-  // the address may name a pet (#7) or a section of the page (#contracts, #rules): only a number is a pet (A72)
+  // the address may name a pet (#7) or a section of the page (#contracts, #rules): only a number is a pet
   const [id, setId] = useState(() => (/^\d{1,10}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : "1"));
   const [pet, setPet] = useState<ChainPet | null>(null);
   const [circuit, setCircuit] = useState<Circuit | null>(null);
   const [gates, setGates] = useState(0);
-  // why the pet's circuit is not shown: too big to run (A38), or not read just now
+  // why the pet's circuit is not shown: too big to run, or not read just now
   const [circuitError, setCircuitError] = useState<
     { tooBig: { gates: number; max: number } } | { unread: true } | null
   >(null);
   // with no deployment to read from, the page says so from the start
   const [err, setErr] = useState<string | null>(() => (deployment ? null : t.notDeployed));
   const [colour, setColour] = useState(0);
-  // its founder number and the transactions behind it (plan 47 A3); undefined while read, null with no founder eggs
+  // its founder number and the transactions behind it; undefined while read, null with no founder eggs
   const [founder, setFounder] = useState<FounderProof | null | undefined>(undefined);
-  // its growing-up keepsakes (plan 47 A5); null with no keepsakes deployed or none read
+  // its growing-up keepsakes; null with no keepsakes deployed or none read
   const [keepsakes, setKeepsakes] = useState<KeepsakeProof[] | null>(null);
-  // the picture and name the registry serves for this pet, drawn by PetLook; undefined while it is being read (P3: its
+  // the picture and name the registry serves for this pet, drawn by PetLook; undefined while it is being read (its
   // place is kept so the card does not jump when it arrives), null when there is none
   const [meta, setMeta] = useState<{ name: string; image?: string; same?: boolean } | null | undefined>(undefined);
 
   // a pet read from X Layer is shown with everything about it read alongside: its name colour, its picture, its circuit
   const show = useCallback(async (forId: string, p: ChainPet) => {
-    // P3: what is read from X Layer renders in transitions, in short slices, so the page answers while it draws
+    // what is read from X Layer renders in transitions, in short slices, so the page answers while it draws
     startTransition(() => {
       setPet(p);
       setMeta(undefined);
@@ -64,7 +64,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       setFounder(undefined);
       setKeepsakes(null);
     });
-    // its name colour (plan 4.9), from the extras contract
+    // its name colour, from the extras contract
     if (!deployment) return;
     if (deployment.extras)
       void nameColours(pc, deployment, [BigInt(forId)])
@@ -74,7 +74,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
     // palette the game would draw this pet in: its line's dawn colours for a founder
     const founderRead = readFounderProof(pc, deployment as FounderDeployment, BigInt(forId)).catch(() => null);
     void founderRead.then((f) => startTransition(() => setFounder(f)));
-    // its growing-up keepsakes (plan 47 A5); a read that fails leaves the row out, as the founder's does
+    // its growing-up keepsakes; a read that fails leaves the row out, as the founder's does
     void readKeepsakeProof(pc, deployment, BigInt(forId))
       .then((k) => startTransition(() => setKeepsakes(k)))
       .catch(() => startTransition(() => setKeepsakes(null)));
@@ -95,7 +95,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
       })
       .catch(() => setMeta(null));
     // a child's circuit REFs its parents' circuits; those are read from the chain too. A brain no pet's mind could be
-    // is not run (A38): the pet is still shown, its circuit is not
+    // is not run: the pet is still shown, its circuit is not
     setCircuitError(null);
     try {
       const c = await loadCircuitFromChain(pc, p.processor, p.brainId);
@@ -117,7 +117,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
     setPet(null);
     setErr(t.notFound);
   }, [t]);
-  // a pet number is digits; anything else (a typed word) is no pet, never a crash (A72)
+  // a pet number is digits; anything else (a typed word) is no pet, never a crash
   const fetchPet = (forId: string) =>
     deployment && /^\d{1,20}$/.test(forId.trim())
       ? readPet(pc, deployment, BigInt(forId.trim()))
@@ -134,7 +134,7 @@ export function usePetRead(t: ReadWords, onFresh: () => void) {
   const readOnOpen = useEffectEvent(() => fetchPet(id).then((p) => show(id, p).catch(notFound), notFound));
   useEffect(() => {
     if (deployment) void readOnOpen();
-    // a section named in the address is brought into view once the page has drawn it (A72)
+    // a section named in the address is brought into view once the page has drawn it
     const section = location.hash.slice(1);
     if (section && !/^\d+$/.test(section)) {
       const t = setTimeout(() => document.getElementById(section)?.scrollIntoView(), 300);

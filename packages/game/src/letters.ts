@@ -1,5 +1,5 @@
 /**
- * Pet letters over TapeRelay (H13): the parts the game and the server share. A player's relay identity is a TapeRelay
+ * Pet letters over TapeRelay: the parts the game and the server share. A player's relay identity is a TapeRelay
  * user identity (`key:0x<address>@relayN.taperelay.com`, made in their browser, no wallet); the server passes such an
  * address on in a room's presence only in its exact form. A letter is sealed and signed by the relay client; inside it,
  * this module's small form: one pet writing to one pet, at most PET_LETTER_MAX characters.
@@ -20,7 +20,7 @@ export const RELAY_NODES = [
 export const PET_LETTER_MAX = 600;
 /** The form version inside a letter. */
 const LETTER_FORM = 1;
-/** A pet's name in a letter is shown as the game shows any name (A16). */
+/** A pet's name in a letter is shown as the game shows any name. */
 const NAME_MAX = 12;
 const PLAYER_ID = /^[a-z0-9]{6,32}$/;
 

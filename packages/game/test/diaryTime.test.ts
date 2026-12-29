@@ -1,8 +1,8 @@
-/** A94: a diary never narrates minutes the chain shows did not pass. */
+/** a diary never narrates minutes the chain shows did not pass. */
 import { describe, expect, it } from "vitest";
 import { beatsOutrunChain, diaryText } from "../src/diary";
 
-describe("a diary's time against the chain's (A94)", () => {
+describe("a diary's time against the chain's", () => {
   it("a log of 33 beats saved 4 seconds after its hatching outruns the chain; one saved an hour later does not", () => {
     expect(beatsOutrunChain(33, 1_000, 1_004)).toBe(true);
     expect(beatsOutrunChain(33, 1_000, 1_000 + 3_600)).toBe(false);

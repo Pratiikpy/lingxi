@@ -1,5 +1,5 @@
 /**
- * Row M, the miner's lamp (BUILD-STATUS 400): a cosmetic whose glow is a wallet's lifetime FAB mined with FabX's
+ * Row M, the miner's lamp: a cosmetic whose glow is a wallet's lifetime FAB mined with FabX's
  * Proof-of-Design, read from the PoD contract's Claimed events on X Layer. The levels were set from the real spread of
  * every claiming wallet on 2026-12-02 (1,613 wallets): any claim lights it; 10 FAB (37% of miners), 200 FAB (11%) and
  * 2,000 FAB (1.7%) brighten it, so the top glow is rare but reachable. Never a power: nothing reads it but the drawing.

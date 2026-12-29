@@ -1,6 +1,6 @@
 /**
  * Whether a pet can start a family, in words: kept apart from the family screens (play/Family.tsx) so that the game's
- * start-up, which asks this for the pet card, does not load those screens (P3).
+ * start-up, which asks this for the pet card, does not load those screens.
  */
 import {
   type Pet,

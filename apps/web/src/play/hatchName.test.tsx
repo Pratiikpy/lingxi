@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * TG2: the name an egg comes with stays as the player switches its instincts on and off. It was read from the whole
+ * the name an egg comes with stays as the player switches its instincts on and off. It was read from the whole
  * circuit, instincts and all, so switching an instinct on (Tinkerer, the curious one) renamed the pet: the button had said "Hatch Numibo" and a pet
  * called Sukes hatched. The name hatched is the one on the button.
  */
@@ -10,7 +10,7 @@ import { MotionGlobalConfig } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leave, visit } from "../game/testGame";
 
-// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (CI-1b's wait
+// the room's code is in hand and its warm-up done at once: the hatch hands the pet over as the crack ends (the wait
 // for the room is hatchWarm.test.tsx's)
 vi.mock("../scene/sceneLoader", () => ({
   loadRoomScene: async () => ({ warmRoom: async () => {} }),
@@ -19,7 +19,7 @@ vi.mock("../scene/sceneLoader", () => ({
 
 afterEach(() => (vi.restoreAllMocks(), leave()));
 
-describe("the egg's name (TG2)", () => {
+describe("the egg's name", () => {
   it("stays the same as instincts are switched, and is the name that hatches", async () => {
     await visit({ at: Date.UTC(2026, 10, 26, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

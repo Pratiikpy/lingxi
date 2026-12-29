@@ -50,7 +50,7 @@ describe("site headers", () => {
     expect(scriptPolicy("<script>a\r\nb</script>").hashes).toEqual(scriptPolicy("<script>a\nb</script>").hashes);
   });
 
-  // P13: Cloudflare kept the service worker four hours when the server named no policy, so a release reached players
+  // Cloudflare kept the service worker four hours when the server named no policy, so a release reached players
   // late; a file that keeps its name across releases is always asked for again, and a hashed one is kept a year
   it("asks again for every file that keeps its name across releases, and keeps hashed assets", async () => {
     const app = site();

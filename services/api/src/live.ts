@@ -28,12 +28,12 @@ export const CAPACITY = 24;
 /** Connections one address may hold: enough for a family's or a classroom's devices behind one router, not a flood. */
 export const MAX_PER_ADDRESS = 12;
 /**
- * Connections the server holds in all (P10): each costs about 22 KB of the server's memory before its card, and 4,000
+ * Connections the server holds in all: each costs about 22 KB of the server's memory before its card, and 4,000
  * with their cards could take 136 MB.
  */
 export const MAX_CONNECTIONS = 1_500;
 /**
- * All the pets' cards the rooms hold together (P10), each network its share of what is free, as the other shelves share
+ * All the pets' cards the rooms hold together, each network its share of what is free, as the other shelves share
  * theirs: past it a card is not kept, and whoever asks for it is told it is unavailable.
  */
 export const CARD_BUDGET = 24 * 1024 * 1024;
@@ -41,20 +41,20 @@ export const CARD_BUDGET = 24 * 1024 * 1024;
 export const MAX_NEW_HOMES_PER_DAY = 5;
 const MAX_FRAME = 12_288;
 /**
- * What may wait in the server for one socket (A143): a socket that stops reading is closed past this, rather than
+ * What may wait in the server for one socket: a socket that stops reading is closed past this, rather than
  * hold everything sent to it until its pong is missed. Ten of the largest cards; a reading socket never gets near it.
  */
 export const MAX_BUFFERED = 256 * 1024;
-/** A pet's card is the one message allowed to be longer: the game's whole card budget, with room for its envelope (A26). */
+/** A pet's card is the one message allowed to be longer: the game's whole card budget, with room for its envelope. */
 const MAX_CARD_FRAME = 2 * CARD_MAX + 1_024;
-/** A card may hold as many lessons as a pet can learn (it was 8, which dropped a well-taught pet's card, A26). */
+/** A card may hold as many lessons as a pet can learn (it was 8, which dropped a well-taught pet's card). */
 const PROPOSAL_MS = 120_000;
-/** What the room keeps of a card that does not read as a pet card: the game reads it as damaged (A77). */
+/** What the room keeps of a card that does not read as a pet card: the game reads it as damaged. */
 export const DAMAGED_CARD = '{"damaged":true}';
-/** The most proposals one pet holds waiting for an answer (A64). */
+/** The most proposals one pet holds waiting for an answer. */
 const MAX_PROPOSALS = 16;
 /**
- * The pets one connection remembers being sent the card of (P10): past it, the one sent longest ago is let go, and asked
+ * The pets one connection remembers being sent the card of: past it, the one sent longest ago is let go, and asked
  * about again it is sent its card whole, as to a connection that never asked. Two full rooms' worth: a player in one
  * room, or moving between two, is never sent a card twice.
  */
@@ -72,11 +72,11 @@ export interface Member {
   stage: string;
   mood: number;
   x: number;
-  /** the pet's name colour (plan 4.9), present only when a wallet linked to this player's home owns the pet */
+  /** the pet's name colour, present only when a wallet linked to this player's home owns the pet */
   colour?: number;
-  /** the pet's founder number (plan 47, A3), present only when a wallet linked to this player's home owns the pet */
+  /** the pet's founder number, present only when a wallet linked to this player's home owns the pet */
   founder?: number;
-  /** the owner's TapeRelay address for pet letters (H13), passed on only in its exact form */
+  /** the owner's TapeRelay address for pet letters, passed on only in its exact form */
   relay?: string;
 }
 
@@ -94,22 +94,22 @@ interface Client {
   address: string;
   tokens: number;
   last: number;
-  /** bumped each time the card changes: an asker is sent a card once per change (A61) */
+  /** bumped each time the card changes: an asker is sent a card once per change */
   cardVersion: number;
-  /** the card version of each pet this client has been sent, the most recent `cardsKept` (P10) */
+  /** the card version of each pet this client has been sent, the most recent `cardsKept` */
   seen: Map<string, number>;
   /** when this client last asked for cards, for the per-connection limit */
   asks: number[];
   /** answered the last ping; when it last sent anything */
   alive: boolean;
   heard: number;
-  /** a full card is still going out to this socket: no second one is queued behind it (A143) */
+  /** a full card is still going out to this socket: no second one is queued behind it */
   cardWaiting?: boolean;
-  /** its pet's card was sent and could not be kept, the budget or its network's share being spent (P10) */
+  /** its pet's card was sent and could not be kept, the budget or its network's share being spent */
   cardUnkept?: boolean;
 }
 
-/** How a room watches its connections and limits asks (A61). */
+/** How a room watches its connections and limits asks. */
 export interface RoomLimits {
   /** a connection that sends nothing for this long is closed with 4001 ("idle") */
   idleMs: number;
@@ -118,11 +118,11 @@ export interface RoomLimits {
   /** asks for a card one connection may make in a minute, and one address */
   asksPerConnection: number;
   asksPerAddress: number;
-  /** the pets one connection remembers being sent the card of (P10) */
+  /** the pets one connection remembers being sent the card of */
   cardsKept: number;
-  /** the characters of cards all the rooms keep together (P10) */
+  /** the characters of cards all the rooms keep together */
   cardBudget: number;
-  /** a network may hold at most this part of what is free of the budget (P10, A141) */
+  /** a network may hold at most this part of what is free of the budget */
   cardShare: number;
 }
 const ROOM_LIMITS: RoomLimits = {
@@ -207,7 +207,7 @@ export class LiveRooms {
 
   /**
    * A home as a visitor sees it: what the owner placed, cut to what its linked wallets allow on X Layer, and the
-   * courtyard's dress (plan 47, A4): the season the owner chose while a linked wallet holds its pass, else the first
+   * courtyard's dress: the season the owner chose while a linked wallet holds its pass, else the first
    * pass held, else null (no courtyard).
    */
   private async shown(
@@ -218,7 +218,7 @@ export class LiveRooms {
     const yardPlaced = this.decor.courtyardPlaced(owner);
     const view = this.homes ? await this.homes.view(owner, who) : { capacity: MAX_PLACED, held: [], passes: [] };
     const courtyard = courtyardShown(this.decor.courtyard(owner), view.passes);
-    // a keepsake's frame (plan 47, A5) shows only with a keepsake the chain says a linked wallet holds, of its day
+    // a keepsake's frame shows only with a keepsake the chain says a linked wallet holds, of its day
     const named = [...placed, ...(courtyard ? yardPlaced : [])].flatMap((p) => (p.keepsake ? [p.keepsake] : []));
     const frames =
       this.homes && named.length ? await this.homes.keepsakesVouched(owner, named) : new Map<string, number>();
@@ -290,7 +290,7 @@ export class LiveRooms {
 
   private send(c: Client, msg: unknown, sent?: () => void): void {
     if (c.ws.readyState !== c.ws.OPEN) return;
-    // a socket that stops reading is closed rather than kept filling the server's memory (A143)
+    // a socket that stops reading is closed rather than kept filling the server's memory
     if (c.ws.bufferedAmount > MAX_BUFFERED) {
       c.ws.terminate();
       return;
@@ -326,7 +326,7 @@ export class LiveRooms {
     // a home shows its owner's decorations to everyone who comes in, as its linked wallets allow
     if (space.startsWith("home:")) {
       const owner = space.slice(5);
-      // the visitor's own views of homes are limited (A81)
+      // the visitor's own views of homes are limited
       void this.shown(owner, c.address).then((home) => {
         if (c.space?.startsWith(space)) this.send(c, { t: "decor", owner, ...home });
       });
@@ -343,7 +343,7 @@ export class LiveRooms {
     return true;
   }
 
-  /** `c` was sent `id`'s card at `version`: remembered as the most recent, the oldest let go past the bound (P10). */
+  /** `c` was sent `id`'s card at `version`: remembered as the most recent, the oldest let go past the bound. */
   private sentCard(c: Client, id: string, version: number): void {
     c.seen.delete(id);
     c.seen.set(id, version);
@@ -359,7 +359,7 @@ export class LiveRooms {
     return [...(this.spaces.get(c.space) ?? [])].find((o) => o.member.id === id && o !== c) ?? null;
   }
 
-  /** the characters of cards kept, in all and by network (P10) */
+  /** the characters of cards kept, in all and by network */
   private cardChars = 0;
   private readonly netCards = new Map<string, number>();
 
@@ -381,7 +381,7 @@ export class LiveRooms {
    * Keeps `card` as `c`'s pet's card when it fits: within the budget, and within its network's share of what is free (a
    * sixteenth of it, at most twelve connections' full cards, an IPv6 /48 four addresses' worth). One that does not fit
    * is not kept, and whoever asks for it is told it is unavailable; the game sends it again every beat, so it is kept
-   * once there is room (P10).
+   * once there is room.
    */
   private keepCard(c: Client, card: string): void {
     const had = c.card?.length ?? 0;
@@ -446,7 +446,7 @@ export class LiveRooms {
       } catch {
         return;
       }
-      // every message but a card stays small; a card may be as long as the game's card budget (A26)
+      // every message but a card stays small; a card may be as long as the game's card budget
       if (text.length > MAX_FRAME && m.t !== "card") return;
       this.onMessage(c, m);
     });
@@ -467,7 +467,7 @@ export class LiveRooms {
         // only the device holding the key behind this id may be it
         if (!/^[a-z0-9]{6,32}$/.test(id) || !this.decor.authorise(id, m.key))
           return this.send(c, { t: "refused", reason: "id" });
-        // a hidden character is shown, so no pet in the room can pass for another (A16)
+        // a hidden character is shown, so no pet in the room can pass for another
         const name = shownName(m.name, NAME_MAX) || "Pet";
         c.member = {
           id,
@@ -479,7 +479,7 @@ export class LiveRooms {
           // a TapeRelay user identity on an official node, or nothing: never a URL or a host of the sender's choosing
           ...(isRelayAddress(m.relay) ? { relay: m.relay } : {}),
         };
-        // the player is here: its home's links are the last to go when the server's store of them is full (A74)
+        // the player is here: its home's links are the last to go when the server's store of them is full
         this.homes?.seen(id);
         const space = validSpace(m.space);
         if (space) this.join(c, space);
@@ -496,7 +496,7 @@ export class LiveRooms {
         return;
       }
       case "relay": {
-        // a relay identity made after this pet came in (H13): set once, in its exact form, and told to the room
+        // a relay identity made after this pet came in: set once, in its exact form, and told to the room
         if (!c.member.id || c.member.relay || !isRelayAddress(m.relay)) return;
         c.member = { ...c.member, relay: m.relay };
         if (c.space) this.broadcast(c.space, { t: "relay", id: c.member.id, relay: m.relay }, c);
@@ -575,7 +575,7 @@ export class LiveRooms {
       case "card": {
         if (typeof m.lessons !== "string" || m.lessons.length > CARD_MAX) return;
         // a pet card: its lessons, and for a child its family (parents' lessons), kept only in its own shape, so nothing
-        // a sender adds travels with it (A77); whoever uses it still validates it in full
+        // a sender adds travels with it; whoever uses it still validates it in full
         // a card that does not read as one is kept as a short mark the game reads as damaged, so a friend is told the
         // card is damaged, as before, and none of it travels
         const card = canonicalCard(m.lessons) ?? DAMAGED_CARD;
@@ -586,7 +586,7 @@ export class LiveRooms {
       case "propose": {
         const target = this.peer(c, m.to);
         if (!target) return;
-        // a target keeps only recent proposals, and at most MAX_PROPOSALS, the oldest dropped (A64)
+        // a target keeps only recent proposals, and at most MAX_PROPOSALS, the oldest dropped
         const now = Date.now();
         for (const [who, at] of target.proposals) if (now - at > PROPOSAL_MS) target.proposals.delete(who);
         target.proposals.delete(c.member.id);
@@ -612,10 +612,10 @@ export class LiveRooms {
         c.proposals.delete(proposer.member.id);
         const yes = m.yes === true;
         const chain = yes ? chainInfo(m.chain) : undefined;
-        // the card once per change, as an ask sends it; after that the proposer's game uses the one it kept (A77)
+        // the card once per change, as an ask sends it; after that the proposer's game uses the one it kept
         let card: { card: string } | { cardUnchanged: true } | { cardUnavailable: true } | Record<string, never> = {};
         if (yes) {
-          // a card the rooms could not keep is said to be unavailable, never sent as some other card (P10)
+          // a card the rooms could not keep is said to be unavailable, never sent as some other card
           if (c.cardUnkept) card = { cardUnavailable: true };
           else if (proposer.seen.get(c.member.id) === c.cardVersion) card = { cardUnchanged: true };
           else {
@@ -637,12 +637,12 @@ export class LiveRooms {
         if (!c.space || typeof m.to !== "string") return;
         const target = [...(this.spaces.get(c.space) ?? [])].find((o) => o.member.id === m.to && o !== c);
         if (!target) return;
-        // a few asks a minute, per connection and per address (A61)
+        // a few asks a minute, per connection and per address
         const now = Date.now();
         c.asks = c.asks.filter((t) => now - t < 60_000);
         if (c.asks.length >= this.limits.asksPerConnection || !this.askers.take(c.address)) return;
         c.asks.push(now);
-        // the whole card once per change of it; after that a short answer, and the game keeps the card it has (A61)
+        // the whole card once per change of it; after that a short answer, and the game keeps the card it has
         const about = {
           t: "card",
           id: target.member.id,
@@ -650,11 +650,11 @@ export class LiveRooms {
           line: target.member.line,
           stage: target.member.stage,
         };
-        // a card the rooms could not keep is said to be unavailable, each time it is asked for (P10)
+        // a card the rooms could not keep is said to be unavailable, each time it is asked for
         if (target.cardUnkept) this.send(c, { ...about, unavailable: true });
         else if (c.seen.get(target.member.id) === target.cardVersion) this.send(c, { ...about, unchanged: true });
         else if (!c.cardWaiting) {
-          // no second card is queued behind one still going out (A143); a later ask brings it
+          // no second card is queued behind one still going out; a later ask brings it
           this.sentCard(c, target.member.id, target.cardVersion);
           c.cardWaiting = true;
           this.send(c, { ...about, lessons: target.card ?? "[]" }, () => (c.cardWaiting = false));
@@ -676,7 +676,7 @@ export class LiveRooms {
 
 /**
  * The visitor's address: Cloudflare's header (the server listens only behind the tunnel), else the socket's, keyed as
- * every HTTP limit keys it (`callerOf`): an IPv6 caller is its /64, a mapped IPv4 its IPv4 (A74).
+ * every HTTP limit keys it (`callerOf`): an IPv6 caller is its /64, a mapped IPv4 its IPv4.
  */
 export function addressOf(req: IncomingMessage): string {
   const cf = req.headers["cf-connecting-ip"];
@@ -697,7 +697,7 @@ export function attachLive(
 ): WebSocketServer {
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_CARD_FRAME });
   const held = new Map<string, number>();
-  // a /48 holds at most PREFIX_SHARE addresses' worth, so one network cannot take every connection (A112)
+  // a /48 holds at most PREFIX_SHARE addresses' worth, so one network cannot take every connection
   const network = new Map<string, number>();
   const count = (map: Map<string, number>, key: string, by: number) => {
     const n = (map.get(key) ?? 0) + by;

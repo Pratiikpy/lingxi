@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** A124: a sheet opened from another opens on top of it, as Escape already assumes. */
+/** a sheet opened from another opens on top of it, as Escape already assumes. */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
@@ -40,7 +40,7 @@ describe("stacked sheets (A124)", () => {
     MotionGlobalConfig.skipAnimations = false;
   });
 
-  it("takes the focus once, when it opens: a new onClose from its parent does not throw the player back to Close (R8)", async () => {
+  it("takes the focus once, when it opens: a new onClose from its parent does not throw the player back to Close", async () => {
     await visit({ at: Date.UTC(2026, 10, 26, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     MotionGlobalConfig.skipAnimations = true;

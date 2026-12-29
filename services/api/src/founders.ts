@@ -1,5 +1,5 @@
 /**
- * Founder eggs (plan 47, A3; BUILD-STATUS 402): every egg bought or given, every pet made a founder and every OKB sent
+ * Founder eggs: every egg bought or given, every pet made a founder and every OKB sent
  * to the treasury, read from FounderEggs' own events. The founders' wall, the family tree, live rooms and the numbers
  * page learn who the founders are here or from the contract's views, never from a save file or what a client says.
  *

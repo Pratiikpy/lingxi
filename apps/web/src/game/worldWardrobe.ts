@@ -1,5 +1,5 @@
 /**
- * The world store's actions for the wardrobe: outfits and furniture made or bought, what each pet wears, and saved looks (P7: out of world.ts, which composes them).
+ * The world store's actions for the wardrobe: outfits and furniture made or bought, what each pet wears, and saved looks (out of world.ts, which composes them).
  */
 import {
   deleteLook as deleteLookRule,

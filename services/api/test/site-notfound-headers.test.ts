@@ -1,5 +1,5 @@
 /**
- * R16: the not-found page is a page like any other. A HEAD for an address the site does not have was answered as
+ * the not-found page is a page like any other. A HEAD for an address the site does not have was answered as
  * plain text while a GET got the page, so a link checker or a preview saw a different answer from a visitor's; and the
  * page went out with no content policy of its own (the policy was looked up by the address asked for, which names no
  * file), though its script and styles are held to one on every other page.
@@ -21,7 +21,7 @@ function site() {
   return withSite(new Hono(), relative(process.cwd(), root));
 }
 
-describe("the not-found page's own answer (R16)", () => {
+describe("the not-found page's own answer", () => {
   it("a HEAD for a missing address is the page's answer without its body, as a GET's is with it", async () => {
     const app = site();
     const get = await app.request("/no/such/page");

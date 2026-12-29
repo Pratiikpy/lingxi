@@ -108,7 +108,7 @@ export function ProposalDialog({ pet }: { pet: Pet }) {
             ? zhText`${proposal.name}的主人想让${proposal.name}和${pet.name}一起养一只小宝宝。小宝宝的心智由它们俩完整的心智拼成，会住在对方家里。`
             : `${proposal.name}'s owner would like ${proposal.name} and ${pet.name} to raise a little one. Its mind will be built from both of theirs, whole, and it will live with them.`}
         </p>
-        {/* which of this pet's lessons go into the little one, said before the player agrees (A27) */}
+        {/* which of this pet's lessons go into the little one, said before the player agrees */}
         <p className="small fam-inherits">{proposalInherits(pet.name, pet.lessons.length, lang)}</p>
         <p className="small">
           {lang === "zh"
@@ -121,7 +121,7 @@ export function ProposalDialog({ pet }: { pet: Pet }) {
           </p>
         )}
         {onChain && (
-          // who the consent is really for (A63): the wallet that owns that pet on X Layer, whoever is asking in the room
+          // who the consent is really for: the wallet that owns that pet on X Layer, whoever is asking in the room
           <div className="fam-consent-to">
             <p className="small">
               {lang === "zh"
@@ -187,7 +187,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
   const replace = useGame((s) => s.replace);
   const [name, setName] = useState("");
   const [hatching, setHatching] = useState<"idle" | "busy" | string>("idle");
-  // a little one born on chain whose first day did not save there: its name, while the player is told (A33)
+  // a little one born on chain whose first day did not save there: its name, while the player is told
   const [unsaved, setUnsaved] = useState<string | null>(null);
   const chainBusy = useChain((s) => s.busy);
   // the BEM breeder's fee, read once; null on the free breeder or before it is read
@@ -300,7 +300,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
     }
     replace({ ...pet, lastBredDay: today(pet) });
     if (adopt(child)) play("success");
-    // born, but its first day is not on chain: say so and how to put it right before the dialog closes (A33)
+    // born, but its first day is not on chain: say so and how to put it right before the dialog closes
     if (!firstDay) return setUnsaved(child.name);
     clear();
   };
@@ -341,7 +341,7 @@ export function NewbornDialog({ pet }: { pet: Pet }) {
             ? zhText`白天它像${a.name}，心情也随${a.name}；夜里它像${b.name}，小习惯随${b.name}。`
             : `By day it acts like ${a.name}, with ${a.name}'s moods; by night like ${b.name}, with ${b.name}'s habits.`}
         </p>
-        {/* what it inherits, and whether it can learn yet, said before it is welcomed (A27) */}
+        {/* what it inherits, and whether it can learn yet, said before it is welcomed */}
         <p className="small fam-inherits">{newbornInherits(a, b, room, lang)}</p>
         <label className="fam-name">
           <span>{lang === "zh" ? "给它起个名字" : "Give it a name"}</span>
@@ -537,7 +537,7 @@ export function PetsPanel({ onPicked }: { onPicked: () => void }) {
 }
 
 /** Parents and children of the pet on screen. */
-/** The consents standing for a pet on X Layer, each confirmed on its breeder, with a way to withdraw one (A63). */
+/** The consents standing for a pet on X Layer, each confirmed on its breeder, with a way to withdraw one. */
 function ConsentsOnChain({ pet, lang }: { pet: Pet; lang: Lang }) {
   const record = useChain((s) => s.recordOf(pet));
   const busy = useChain((s) => s.busy);

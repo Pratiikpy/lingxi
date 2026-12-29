@@ -1,5 +1,5 @@
 /**
- * Plan 47 A4 done check 5 and A5: holding season passes or keepsakes changes nothing in play. A player whose world holds
+ * Holding season passes or keepsakes changes nothing in play. A player whose world holds
  * two passes (their pieces worn and placed, the courtyard dressed and decorated) and a 百日 keepsake (its frame placed,
  * its 长命锁 worn), and the same player holding none, live the same life over many seeds: the pet's day and care, and
  * what a room gives at every step, world for world; and the pet itself carries nothing of them, so its growth, spars and
@@ -71,7 +71,7 @@ const playOf = (w: WorldState) => {
   return rest;
 };
 
-describe("holding season passes or keepsakes gives no power (plan 47 A4, A5)", () => {
+describe("holding season passes or keepsakes gives no power", () => {
   for (let seed = 1; seed <= 12; seed++) {
     const rnd = xorshift(seed * 104_729);
     const line = LINES[seed % 3]!;

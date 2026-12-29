@@ -1,5 +1,5 @@
 /**
- * R33: one of the server's answers, read as JSON by a page that shows it (the numbers, the tree of life), giving up when
+ * one of the server's answers, read as JSON by a page that shows it (the numbers, the tree of life), giving up when
  * the server does not answer. A server that never answered left "Reading the chain…" on those pages for good; the server
  * answers from its own copy, at most a minute old, in well under a second, so fifteen seconds is a server not coming.
  */

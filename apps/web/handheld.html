@@ -30,7 +30,7 @@
   <body>
     <div id="root"></div>
     <script type="module">
-      // R39: the first screen (the handheld, rendered by the build into #root) is painted before the page's code runs,
+      // The first screen (the handheld, rendered by the build into #root) is painted before the page's code runs,
       // so on a slow phone that paint never waits behind script download or parsing. The code starts once the browser
       // reports the page's largest paint (or, where it reports no such thing, its first contentful paint, then two
       // frames); a tab opened in the background, which paints nothing, starts on the timer instead. With nothing

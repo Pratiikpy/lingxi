@@ -1,4 +1,4 @@
-/* paid extras (plan 4.9): a name in its colour, light or dark by the theme */
+/* paid extras: a name in its colour, light or dark by the theme */
 .pet-named {
   color: var(--nc-l);
 }
@@ -118,7 +118,7 @@
   }
 }
 
-/* a name carrying characters that show as nothing (A16): they are shown, and the name says so on a long press or hover */
+/* a name carrying characters that show as nothing: they are shown, and the name says so on a long press or hover */
 .named-hidden {
   text-decoration: underline dotted;
   text-underline-offset: 3px;

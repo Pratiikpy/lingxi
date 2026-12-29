@@ -1,5 +1,5 @@
 /**
- * A32: what a duel link carries. A challenge or result code is often thousands of characters, more than a chat message
+ * what a duel link carries. A challenge or result code is often thousands of characters, more than a chat message
  * holds, so with the live server the link carries a short token instead: `s.<id>`, the id being the first 16 characters
  * of the code's SHA-256, under which the server keeps the code. A token is resolved only to a code that hashes back to
  * it, so the server cannot swap one challenge for another. Without the server (the on-chain copy) the link carries the

@@ -1,5 +1,5 @@
 /**
- * P5: the pet for the keyboard and for a screen reader. The pet is drawn on the room's canvas, which neither can reach,
+ * the pet for the keyboard and for a screen reader. The pet is drawn on the room's canvas, which neither can reach,
  * so a real button stands where the pet is drawn (placed by the room's own rule, floor.ts roomOrigin): Tab reaches it,
  * Enter or Space pats the pet as a tap does, and its description is the pet in words (petSpoken.ts). It takes no
  * pointer events, so a tap still lands on the canvas, on the pet, its visitors and the floor, as before; its ring shows
@@ -20,7 +20,7 @@ export const SPEAK_EVERY_MS = 8_000;
 /** How long after the room is drawn the pet takes the focus following a hatching. */
 export const FOCUS_AFTER_HATCH_MS = 400;
 /**
- * How far above the pet's head the button reaches, in room pixels. HB1-6: it stood a grown pet's height (40) at every
+ * How far above the pet's head the button reaches, in room pixels. it stood a grown pet's height (40) at every
  * stage, so on a baby its ring hung 100 to 120 px above the head; it now follows the stage's own height (HEAD).
  */
 const ABOVE_HEAD = 4;
@@ -49,7 +49,7 @@ export function PetButton({ pet, stage, onPat }: { pet: Pet; stage: DrawnStage; 
   const stageWord = t(`stage.${stageOf(pet, now())}` as Key);
   const words = petSpoken(pet, stageWord, zh ? "zh" : "en");
 
-  // just hatched: the focus comes to the pet, so a screen reader's next words are the pet itself (R8, afterHatch.ts)
+  // just hatched: the focus comes to the pet, so a screen reader's next words are the pet itself (afterHatch.ts)
   // a moment after the pet's place in the room is known: a focus moved in the same breath as the button was made went
   // unannounced (NVDA said nothing after Hatch, though the focus was on the pet)
   const placed = place !== null;

@@ -12,7 +12,7 @@ const cpuAbi = parseAbi(["function nextId() view returns (uint256)"]);
 type Answer = { status: "success"; result: bigint } | { status: "failure"; error: Error };
 
 /**
- * Every processor's circuits, summed (C1): a processor's `nextId` is the id of its latest circuit (ids start at 1, so
+ * Every processor's circuits, summed: a processor's `nextId` is the id of its latest circuit (ids start at 1, so
  * it is the count itself; read back on mainnet). A processor whose count could not be read this time keeps the count it
  * last had, so a slow node never makes the day's total drop.
  */

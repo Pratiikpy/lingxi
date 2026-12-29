@@ -2,7 +2,7 @@
  * Quests, as a player does them. The first story quest is the pet's own: it asks, the player takes it, pats the pet
  * three times and hands it in, and the reward lands in the save. Then today's care daily (one of five, picked from the
  * player's seed and the day): done as it asks and handed in from the quest book. On the village vote's weekend a
- * fourth daily, the vote, comes with the three (row V), so the three are counted apart from it. The device's zone is set so it is
+ * fourth daily, the vote, comes with the three, so the three are counted apart from it. The device's zone is set so it is
  * morning, so every care daily, "feed in the morning" included, can be done whenever the test runs.
  */
 import type { Page } from "@playwright/test";
@@ -99,7 +99,7 @@ for (const look of [
 
     for (let i = 0; i < 3; i++) await patPet(page);
     await expect(page.locator(".pet-quest.ready"), "the pet says the quest is done").toBeVisible();
-    // N3: the tap that opens a finished quest hands it in; its card opens on the closing lines
+    // the tap that opens a finished quest hands it in; its card opens on the closing lines
     await tapMoving(page.locator(".pet-quest.ready"));
     await expect
       .poll(async () => Object.keys((await book(page)).done ?? {}), { message: "the quest is handed in" })
@@ -116,7 +116,7 @@ for (const look of [
     const p = await player({ ...look, timezoneId: zoneWithHour(7, 10) });
     const { page, t } = p;
     await hatch(p, "Pip");
-    // the three (care, social, explore) every day; on the vote's weekend the village's daily comes as a fourth (row V),
+    // the three (care, social, explore) every day; on the vote's weekend the village's daily comes as a fourth,
     // so which a run sees depends on the device's local day, and both are checked against it
     const village = new Set(DAILIES.filter((q) => q.group === "village").map((q) => q.id));
     await expect
@@ -140,7 +140,7 @@ for (const look of [
     await page.locator(".qb-tab", { hasText: t("Today", "今日") }).click();
     const card = page.locator(".qc-list li").filter({ hasText: care!.title[look.lang] });
     await expect(card.locator(".btn.primary"), "the daily is ready to hand in").toBeVisible();
-    // N3: one tap on the card hands it in
+    // one tap on the card hands it in
     await card.locator(".btn.primary").click();
     await expect
       .poll(async () => (await book(page)).today?.done ?? [], { message: "the daily is handed in" })

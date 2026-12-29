@@ -22,9 +22,9 @@ import { type Circuit, REF, decode, hexToBytes, load, refKey } from "@lingxi/bra
 import { MAX_RUN_GATES } from "@lingxi/game";
 
 export interface Deployment {
-  /** the block Lingxi's processor was deployed in, where a count of its circuits starts (H10) */
+  /** the block Lingxi's processor was deployed in, where a count of its circuits starts */
   processorBlock?: number;
-  /** the project wallet that deployed the contracts; the first market's treasury (H8) */
+  /** the project wallet that deployed the contracts; the first market's treasury */
   deployer?: Address;
   /** the block PetRegistry was deployed at, where an index of its events starts */
   registryBlock?: number;
@@ -45,20 +45,20 @@ export interface Deployment {
   outfitMarketV2Block?: number;
   /** the holder gift contract and the outfit it gives (a design on the BEM market) */
   holderGift?: Address;
-  /** the village pet's week-by-week record (plan 41 row V), the block it was deployed at, and its one writer */
+  /** the village pet's week-by-week record, the block it was deployed at, and its one writer */
   villageBook?: Address;
   villageBookBlock?: number;
   villageSigner?: Address;
   holderOutfit?: number;
-  /** the adoption centre (plan 4.8) and the block it was deployed at */
+  /** the adoption centre and the block it was deployed at */
   adoptionCentre?: Address;
   adoptionCentreBlock?: number;
-  /** the item shop (plan 4.6): sells on-chain items for burned BEM and redeems the game's vouchers */
+  /** the item shop: sells on-chain items for burned BEM and redeems the game's vouchers */
   itemShop?: Address;
   itemShopBlock?: number;
   /** its items: the game's piece id to the item kind's id on the BEM market */
   items?: Record<string, string>;
-  /** the paid extras (plan 4.9): room space, saved looks and name colours, every price burned */
+  /** the paid extras: room space, saved looks and name colours, every price burned */
   extras?: Address;
   extrasBlock?: number;
   /** the address whose signatures the shop accepts on vouchers */
@@ -75,7 +75,7 @@ export interface Deployment {
   processorIndex?: number;
   registry: Address;
   circuits: Record<string, { id: string; tx: string; gates: number }>;
-  /** the game's rules taped out as circuits on the same processor (plan 4.11), by rule name */
+  /** the game's rules taped out as circuits on the same processor, by rule name */
   rules?: Record<string, { id: string; tx: string; gates: number }>;
 }
 
@@ -153,7 +153,7 @@ export type Line = (typeof LOOK_LINES)[number];
 export const lineOfState = (state: bigint): number => Number((state >> 152n) & 3n);
 
 /**
- * A write refused before any wallet prompt because the state is another line's pet (A18): a hatch whose starting
+ * A write refused before any wallet prompt because the state is another line's pet: a hatch whose starting
  * state is not its line's, or a day's save over a pet of another line, which no later save could undo.
  */
 export class LineMismatchError extends Error {
@@ -168,11 +168,11 @@ export class LineMismatchError extends Error {
 
 const lineName = (i: number) => LOOK_LINES[i] ?? `line ${i}`;
 
-/** How long a hatch waits for X Layer to confirm it before the game says it is still waiting (A30). */
+/** How long a hatch waits for X Layer to confirm it before the game says it is still waiting. */
 export const RECEIPT_TIMEOUT_MS = 120_000;
 
 /**
- * A sent transaction as the chain says it is (A82): its receipt once mined; "pending" while the node knows it but has
+ * A sent transaction as the chain says it is: its receipt once mined; "pending" while the node knows it but has
  * not mined it; "unknown" only when the node answers that it knows no such transaction. A node that fails to answer
  * throws, so a caller asks again later and never takes a failed read for a transaction that was never sent.
  */
@@ -192,7 +192,7 @@ export async function sentState(pub: PublicClient, tx: Hex): Promise<Transaction
 }
 
 /**
- * What became of a hatch sent earlier (A30): its pet once mined, "failed" if X Layer turned it down, "pending" while
+ * What became of a hatch sent earlier: its pet once mined, "failed" if X Layer turned it down, "pending" while
  * the node knows the transaction but has not mined it, "unknown" when the node knows nothing of it (not yet seen, or
  * dropped).
  */
@@ -211,11 +211,11 @@ export async function hatchOutcome(
 /**
  * Hatches a pet of `line` with its starting state. The registry's line index is derived here from the name, and a
  * state of another line is refused: mainnet pet #2 was hatched with index 0 and a bold state by a script that passed
- * the two separately (A18).
+ * the two separately.
  */
 /**
  * Hatches a pet with its line's starter brain. `to` owns it: the signer by default, or another address when the
- * relayer hatches for a player's device key (H4); the id is read from the event mined for that owner.
+ * relayer hatches for a player's device key; the id is read from the event mined for that owner.
  */
 export async function hatchOnChain(
   pub: PublicClient,
@@ -241,16 +241,16 @@ export async function hatchOnChain(
     account,
   });
   const tx = await wallet.writeContract(request);
-  // remembered before the wait, so a hatch that is slow to confirm is never sent twice (A30)
+  // remembered before the wait, so a hatch that is slow to confirm is never sent twice
   onSent?.(tx);
-  // one not confirmed within the wait is StillPending, followed by the caller, never sent again (A30, HB8-18)
+  // one not confirmed within the wait is StillPending, followed by the caller, never sent again
   const r = await paidReceipt(pub, tx, "hatch", { waitMs: RECEIPT_TIMEOUT_MS });
   if (r.status !== "success") throw new RevertedOnChain("hatch", r.transactionHash);
   // the id from the mined Hatched event: someone else's hatch between the simulation and the block takes the simulated one
   return { petId: hatchedPetIdFrom(r, d.registry, owner), tx };
 }
 
-/** Saves a day: refused, before any wallet prompt, when the state is not of the pet's recorded line (A18). */
+/** Saves a day: refused, before any wallet prompt, when the state is not of the pet's recorded line. */
 export async function checkpointOnChain(
   pub: PublicClient,
   wallet: WalletClient,
@@ -351,7 +351,7 @@ export async function setBrainOnChain(
   return tx;
 }
 
-/** A brain that would run more gates each beat than an honest pet's whole mind can (A38). */
+/** A brain that would run more gates each beat than an honest pet's whole mind can. */
 export class BrainTooBigError extends Error {
   constructor(
     readonly gates: number,
@@ -363,7 +363,7 @@ export class BrainTooBigError extends Error {
 }
 
 /**
- * The most distinct circuits one load reads (A115). An honest brain is at most a family four generations deep, 31
+ * The most distinct circuits one load reads. An honest brain is at most a family four generations deep, 31
  * circuits; a circuit made to REF hundreds of others is refused once it passes this, after at most this many reads.
  */
 export const MAX_CIRCUIT_READS = 32;
@@ -378,7 +378,7 @@ export class CircuitTooWideError extends Error {
 type Netlist = Awaited<ReturnType<typeof readNetlist>>;
 
 /**
- * Netlists already read, by processor and circuit (A115). A taped-out netlist never changes (the processor's only
+ * Netlists already read, by processor and circuit. A taped-out netlist never changes (the processor's only
  * write is `tapeout`, which makes a new circuit), so a cache never goes stale; it is bounded, least recently used out.
  * One per chain: a fork and mainnet share addresses and ids, never netlists.
  */
@@ -415,9 +415,9 @@ export type NetlistCache = ReturnType<typeof createNetlistCache>;
  * Loads a circuit straight from the chain, together with every circuit it REFs
  * (a child's brain REFs both parents'), so it can be evaluated locally. Each
  * distinct circuit is read once however many paths lead to it, a circuit's REFs
- * are read together, at most `MAX_CIRCUIT_READS` distinct circuits are read (A115),
+ * are read together, at most `MAX_CIRCUIT_READS` distinct circuits are read,
  * and a brain that would run more than `maxGates` gates a beat is refused before
- * anyone runs it (A38): any pet can be pointed at any circuit on the processor.
+ * anyone runs it: any pet can be pointed at any circuit on the processor.
  */
 export async function loadCircuitFromChain(
   pub: PublicClient,

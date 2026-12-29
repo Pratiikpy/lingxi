@@ -1,5 +1,5 @@
 /**
- * A27: what a little one inherits, said before it is welcomed. A child's mind is its parents' whole minds as they are
+ * what a little one inherits, said before it is welcomed. A child's mind is its parents' whole minds as they are
  * at its birth (every lesson, the instincts, the capstone skills), since its circuit on chain is made of theirs; and a
  * child of well-taught parents may have no room to learn lessons of its own until it grows.
  */

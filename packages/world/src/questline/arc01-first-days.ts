@@ -1,6 +1,6 @@
 /**
- * Arc 1, First days (36-QUEST-LINE.md §3): the pet itself asks, one action per quest, each line names the button,
- * and each reward is the thing the next lesson uses (after the source's first main quests, note A §7). These
+ * Arc 1, First days: the pet itself asks, one action per quest, each line names the button,
+ * and each reward is the thing the next lesson uses. These
  * eleven are the onboarding: each carries a hint that points at the control.
  */
 

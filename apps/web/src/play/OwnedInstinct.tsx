@@ -1,5 +1,5 @@
 /**
- * X1: circuits you own on X Layer, taught as everyday instincts. Connect a
+ * circuits you own on X Layer, taught as everyday instincts. Connect a
  * wallet, list the circuits it owns on a processor, and teach one whose pins fit
  * a pet's brain. When the instinct wants anything, it answers; otherwise the
  * pet's own brain does. Its maker is credited, and ownership is checked again on
@@ -232,7 +232,7 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
           {owned && owned.length > 0 && (
             <ul className="owned-list">
               {owned.map((o) => {
-                // the processor's count is at least what it runs, so one past the budget here is past it for sure (A38)
+                // the processor's count is at least what it runs, so one past the budget here is past it for sure
                 const runs = o.gates <= INSTINCT_MAX_GATES;
                 const fits = o.nState <= room;
                 const isCurrent = current?.processor === o.processor && current.id === o.id;
@@ -246,7 +246,7 @@ export function OwnedInstinctPanel({ pet }: { pet: Pet }) {
                           zhText` · ${o.gates.toLocaleString("zh-CN")} 个门 · ${o.nState} 位记忆`,
                         )}
                       </span>
-                      {/* said on the page, not only in a tooltip a phone never shows (A38) */}
+                      {/* said on the page, not only in a tooltip a phone never shows */}
                       {!runs && <span className="small sp-warn owned-why">{tooManyGates(o.gates)}</span>}
                     </span>
                     <button

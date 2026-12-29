@@ -75,7 +75,7 @@ export function SendGiftPanel({ pet }: { pet: Pet }) {
   const [item, setItem] = useState<number | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  // kind treats for a friend's pet come first (plan 4.5); tools stay home, they are never used up
+  // kind treats for a friend's pet come first; tools stay home, they are never used up
   const items = Object.entries(bag)
     .filter(([id, n]) => n > 0 && ITEM[Number(id)] && ITEM[Number(id)]!.kind !== "tool")
     .sort(([a], [b]) => Number(!!ITEM[Number(b)]!.friend) - Number(!!ITEM[Number(a)]!.friend));
@@ -242,7 +242,7 @@ export function GiftArrival() {
     };
     read();
     // a link opened in a tab that already shows the game only changes the hash; Back or Forward onto a gift's link
-    // that was already opened does not open it again (P6)
+    // that was already opened does not open it again
     return watchLinks(read, () => {});
   }, []);
   useEffect(() => {

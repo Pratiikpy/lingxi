@@ -1,5 +1,5 @@
 /**
- * H5b: a new player can feed on day 1. Feed opens the bag's food although the Bag tab waits for day 2 (H5's reveal);
+ * a new player can feed on day 1. Feed opens the bag's food although the Bag tab waits for day 2 (H5's reveal);
  * the Bag tab itself still asks first. Played as a first visit, with nothing opened in advance.
  */
 import { type Opened, expect, hatch, savedPet, test } from "../fixtures";
@@ -18,7 +18,7 @@ for (const look of [
   { lang: "en", scheme: "light", size: "phone" },
   { lang: "zh", scheme: "dark", size: "desktop" },
 ] as const) {
-  test(`Feed works on day 1, and the Bag tab still waits (${look.lang}, ${look.scheme}, ${look.size}) (H5b)`, async ({
+  test(`Feed works on day 1, and the Bag tab still waits (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     const p = await player({ ...look, firstVisit: true });

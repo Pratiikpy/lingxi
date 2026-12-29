@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB7-8 (W12): with Rabby and OKX Wallet both in the browser, the game asked `window.okxwallet ?? window.ethereum`
+ * with Rabby and OKX Wallet both in the browser, the game asked `window.okxwallet ?? window.ethereum`
  * without a word, so a player who meant to pay with Rabby was asked by OKX Wallet. With two wallets announced
  * (EIP-6963) the game now asks which to use, once, asks only that one, and keeps the answer.
  */
@@ -41,7 +41,7 @@ function twoWallets() {
   return { rabby, okx };
 }
 
-describe("two wallets in one browser (HB7-8)", () => {
+describe("two wallets in one browser", () => {
   it("asks which wallet to use, asks only the chosen one, and keeps the choice", async () => {
     const { rabby, okx } = twoWallets();
     const { walletAddress } = await import("./network");

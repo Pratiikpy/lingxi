@@ -1,5 +1,5 @@
 /**
- * What Lingxi's MCP tools do (plan H7, TAP-15). Each returns an MCP tool result: a short text a model can read, and
+ * What Lingxi's MCP tools do (TAP-15). Each returns an MCP tool result: a short text a model can read, and
  * `structuredContent` with the same facts as data. Arguments that break a tool's input schema throw ToolArgsError (the
  * server answers -32602); a well-formed call the game refuses (an unknown pet, a lesson a pet cannot hold) is a tool
  * result with `isError: true`, so a model can read why and try again.
@@ -32,7 +32,7 @@ import type { VillageStore } from "./village";
 
 export interface ToolDeps {
   chain?: { pub: PublicClient; deployment: Deployment };
-  /** the village pet's store (row V), read-only here */
+  /** the village pet's store, read-only here */
   village?: VillageStore;
   /** proposals across every caller: each reads 65,536 situations twice (about 0.1 s on the shared event loop) */
   proposals?: RateLimiter;
@@ -56,7 +56,7 @@ async function readPetTool(args: Record<string, unknown>, deps: ToolDeps): Promi
   if (!deps.chain) throw new Error("unavailable");
   const r = await petView(deps.chain, args.id);
   if (r.status === 404) return text(`There is no pet #${args.id} on X Layer.`, { found: false, id: args.id }, true);
-  // X Layer slow or the reads full (HB1-2): said, with how long to wait, never taken for a pet that does not exist
+  // X Layer slow or the reads full: said, with how long to wait, never taken for a pet that does not exist
   if (r.status === 503)
     return text(
       String(r.body.detail),

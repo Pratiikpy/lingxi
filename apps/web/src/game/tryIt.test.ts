@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * H5: the "try it" moment. Right after a lesson, the game stages the lesson's situation on the pet's real mind (its
+ * the "try it" moment. Right after a lesson, the game stages the lesson's situation on the pet's real mind (its
  * memory as it is, nothing changed) and shows what it does, and which rule did it.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ const toyPlay: Rule = { when: { event: [2] }, then: { want: 7, mood: 3 } };
 const program = composeProgram("gentle", [toyPlay]);
 const fresh = new Array<number>(stateBits(program)).fill(0);
 
-describe("trying a lesson out (H5)", () => {
+describe("trying a lesson out", () => {
   it("stages the lesson's own situation: the senses it names, everything else calm and watched", () => {
     expect(stageFor(toyPlay)).toMatchObject({ event: 2, owner: 1, hunger: 0 });
     expect(stageFor({ when: { hunger: [2, 3] }, then: { want: 1, mood: 1 } }).hunger).toBe(2);

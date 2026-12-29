@@ -1,5 +1,5 @@
 /**
- * Using a founder egg (plan 47 A3), on the Pet page's X Layer panel: keep a pet raised on this device as a founder
+ * Using a founder egg, on the Pet page's X Layer panel: keep a pet raised on this device as a founder
  * (hatched on X Layer from the egg, with the same starter brain and state an ordinary keep uses), give a pet already
  * kept the founder's mark (crown), or, for a founder, its number and a link to its proof. Each use first shows the
  * confirm screen: the pet in its dawn colours, its name and the number, and that using an egg cannot be undone. A pet
@@ -65,7 +65,7 @@ function DawnPet({ who, scale = 3 }: { who: FounderWho; scale?: number }) {
 
 /**
  * The confirm screen before an egg is used: who becomes which founder, how it will look, and that it cannot be undone.
- * Named by its heading and its sentence (R93), modal (R73).
+ * Named by its heading and its sentence, modal.
  */
 export function FounderConfirm({
   who: pet,
@@ -284,7 +284,7 @@ export function FounderMark({ pet, record }: { pet: Pet; record: ChainRecord }) 
     } catch (e) {
       const problem = founderProblem(e);
       if (problem === "stillPending" && e instanceof Error && "tx" in e && typeof e.tx === "string") {
-        // HB8-18: sent and not confirmed yet. Said so, and the mark stays under way (no second press) while it is
+        // sent and not confirmed yet. Said so, and the mark stays under way (no second press) while it is
         // followed; once X Layer confirms it the row says the pet's number
         setAsking(false);
         setStep("");

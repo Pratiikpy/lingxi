@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * H11: when teaching in words is not on offer, the game says why. The on-chain copy has no server at all (it is not
+ * when teaching in words is not on offer, the game says why. The on-chain copy has no server at all (it is not
  * offline, and must not say so); a device with no connection is offline; a server that does not answer, or that has
  * teaching switched off, is each named for what it is.
  */
@@ -10,7 +10,7 @@ import { readTeachingState } from "./api";
 const answering = (body: unknown) => (async () => ({ json: async () => body })) as unknown as typeof fetch;
 const down = (async () => Promise.reject(new TypeError("Failed to fetch"))) as unknown as typeof fetch;
 
-describe("why teaching in words is or is not on offer (H11)", () => {
+describe("why teaching in words is or is not on offer", () => {
   it("is ready when the server says teaching is on", async () => {
     expect(await readTeachingState("https://lingxi.knole.me", true, answering({ teach: true }))).toBe("ready");
   });

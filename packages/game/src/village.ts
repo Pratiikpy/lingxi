@@ -1,9 +1,9 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the rules every side shares, so the server's count, the game's board, the
+ * Row V, the village pet: the rules every side shares, so the server's count, the game's board, the
  * proof page and anyone's recount script agree to the byte.
  *
  * - The week runs Monday 00:00 to Monday 00:00 Beijing time (UTC+8): proposals Monday to Friday, votes Saturday and
- *   Sunday until 20:00, then closed until Monday (Prateek, 2026-12-01). Weeks are numbered from the Unix epoch's first
+ *   Sunday until 20:00, then closed until Monday. Weeks are numbered from the Unix epoch's first
  *   Monday, so a week's number only ever grows (VillageBook records weeks in rising order).
  * - A proposal is one rule from the rule builder, cleaned from untrusted JSON and checked against the brain it would
  *   join: it must compile, fit the gate limit, and be new.

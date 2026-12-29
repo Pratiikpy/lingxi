@@ -1,5 +1,5 @@
 /**
- * G6: coins worth having. Spars cost no energy, so a pet watched fighting for an hour used to earn about 1,000 coins;
+ * coins worth having. Spars cost no energy, so a pet watched fighting for an hour used to earn about 1,000 coins;
  * the day's paid spars are now capped and the rest are free practice.
  */
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { PAID_SPARS_PER_DAY, type WorldState, newWorld, paidSparsLeft, paySpar }
 const DAY = 24 * 3_600_000;
 const T0 = Date.UTC(2026, 10, 23, 3, 0);
 
-describe("paid spars are capped per day (G6)", () => {
+describe("paid spars are capped per day", () => {
   it("pays the day's first paid spars, then none until the next day", () => {
     let w = newWorld("purse");
     const coins0 = w.coins;
@@ -27,7 +27,7 @@ describe("paid spars are capped per day (G6)", () => {
     expect(next.paid).toBe(5);
   });
 
-  it("resets on the player's own day, not at UTC midnight (D10)", () => {
+  it("resets on the player's own day, not at UTC midnight", () => {
     // a UTC+8 player: 07:00 and 09:00 local are one day, though UTC midnight (08:00 local) falls between them
     let w: WorldState = { ...newWorld("purse"), tz: 480 };
     const at7 = Date.UTC(2026, 10, 23, 23, 0); // 24 Nov 07:00 in UTC+8
@@ -52,7 +52,7 @@ describe("paid spars are capped per day (G6)", () => {
   });
 });
 
-describe("no recipe or trust branch is strictly worse than its alternative (G6)", () => {
+describe("no recipe or trust branch is strictly worse than its alternative", () => {
   it("every building material has a small batch, and a bulk batch beats it per piece", async () => {
     const { RECIPES, BULK_YIELD } = await import("../src/world");
     for (const out of [1301, 1302, 1303]) {
@@ -91,7 +91,7 @@ describe("no recipe or trust branch is strictly worse than its alternative (G6)"
   });
 });
 
-describe("long-lived things to save for at every stage (G6)", () => {
+describe("long-lived things to save for at every stage", () => {
   it("the Builder's commissions: one or more per stage from child to elder, never on the shelf, made for coins and materials", async () => {
     const { COMMISSIONS, buyDecor, commissionDecor } = await import("../src");
     const stages = new Set(COMMISSIONS.map((d) => d.commission!.stage));

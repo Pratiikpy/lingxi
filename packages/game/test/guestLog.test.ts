@@ -1,6 +1,6 @@
 /**
- * A148: a pet not kept on chain keeps the last thirty days of its input log, not every word since it hatched. Its log
- * serves only Rewind and its diary (keeping it on chain starts the log afresh, A66), so the words before are let go,
+ * a pet not kept on chain keeps the last thirty days of its input log, not every word since it hatched. Its log
+ * serves only Rewind and its diary (keeping it on chain starts the log afresh), so the words before are let go,
  * with the memory where the log now starts kept, so Rewind still replays the days it keeps exactly as before.
  */
 import { describe, expect, it } from "vitest";

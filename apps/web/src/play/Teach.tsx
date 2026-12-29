@@ -29,7 +29,7 @@ export function TeachPanel({ pet }: { pet: Pet }) {
   const t = useT();
   const { lang } = useLang();
   const [proposal, setProposal] = useState<{ rule: Rule; reply?: string; source: Source } | null>(null);
-  // the lesson just taught, offered to try out in the room (H5)
+  // the lesson just taught, offered to try out in the room
   const [learned, setLearned] = useState<Rule | null>(null);
   const stage = stageOf(pet, now());
   // the stage's slots, those its skills add and any a quest gave: the same capacity the game checks when it teaches
@@ -82,7 +82,7 @@ export function TeachPanel({ pet }: { pet: Pet }) {
           />
         ) : (
           <motion.div key="choose" className="teach-choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {/* full: the ways to teach stay, and a new lesson takes the newest one's place (H5) */}
+            {/* full: the ways to teach stay, and a new lesson takes the newest one's place */}
             {full && <p className="small">{t("teach.fullSwap", { name: pet.name })}</p>}
             <Library pet={pet} onPropose={(l) => propose(l.rule, undefined, { kind: "library", key: l.key })} />
             <p className="label">{t("teach.words")}</p>

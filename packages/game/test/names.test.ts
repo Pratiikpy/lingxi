@@ -29,7 +29,7 @@ describe("names from the brain", () => {
   });
 });
 
-describe("another player's pet name, as the game shows it (A16)", () => {
+describe("another player's pet name, as the game shows it", () => {
   it("shows a character that shows as nothing, so a name can never pass for another", () => {
     expect(shownName("Mochi\u061c", 12)).toBe("Mochi\ufffd");
     expect(shownName("Mo\u200bchi", 12)).toBe("Mo\ufffdchi");
@@ -64,7 +64,7 @@ describe("another player's pet name, as the game shows it (A16)", () => {
 
   it("stays quick on a hostile name: a long run of flag tags or joiners is read only so far", () => {
     const started = performance.now();
-    // P5: a flag followed by 200,000 tags is one visible character; it is held to 8 code units a character (96 here)
+    // a flag followed by 200,000 tags is one visible character; it is held to 8 code units a character (96 here)
     const flag = shownName("\u{1f3f4}" + "\u{e0067}".repeat(200_000), 12);
     expect(flag.length).toBeLessThanOrEqual(96);
     expect(flag.startsWith("\u{1f3f4}")).toBe(true);
@@ -73,7 +73,7 @@ describe("another player's pet name, as the game shows it (A16)", () => {
   });
 
   it("cuts a long name without splitting a character in two", () => {
-    // P5: twelve visible characters are kept whole, the cat among them (counted in UTF-16 units it was dropped)
+    // twelve visible characters are kept whole, the cat among them (counted in UTF-16 units it was dropped)
     expect(shownName("abcdefghijk🐱", 12)).toBe("abcdefghijk🐱");
     expect(shownName("abcdefghijkl🐱", 12)).toBe("abcdefghijkl");
     expect(shownName("abcdefghijklmnop", 12)).toBe("abcdefghijkl");
@@ -98,8 +98,8 @@ describe("another player's pet name, as the game shows it (A16)", () => {
   });
 });
 
-// P5: a name is limited and cut by the characters a reader sees, never inside one
-describe("names measured in visible characters (P5)", () => {
+// a name is limited and cut by the characters a reader sees, never inside one
+describe("names measured in visible characters", () => {
   it("counts an emoji with a skin tone, a family joined by ZWJ, a flag and an accent built from two code points as one each", () => {
     expect(visibleLength("👍🏽")).toBe(1);
     expect(visibleLength("👨‍👩‍👧")).toBe(1);
@@ -115,7 +115,7 @@ describe("names measured in visible characters (P5)", () => {
     expect(takeVisible("short", NAME_MAX)).toBe("short");
   });
 
-  // CI-1: the segmenter is made only for a name that needs it (making one cost the egg screen ~12 ms, ~50 ms on a slow
+  // The segmenter is made only for a name that needs it (making one cost the egg screen ~12 ms, ~50 ms on a slow
   // phone); text read without it must count exactly as the segmenter would
   it("reads plain names without the segmenter, and counts them exactly as it would", async () => {
     const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });

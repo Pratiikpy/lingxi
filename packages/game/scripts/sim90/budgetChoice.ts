@@ -38,10 +38,10 @@ export function budgetChoiceKey(): string {
 }
 
 /**
- * D13: the gate budget as a choice, over every set of school lessons and every order they could be taught in (a set is
+ * the gate budget as a choice, over every set of school lessons and every order they could be taught in (a set is
  * counted as fitting if its cheapest order fits): how many of the sets that fill a teen's four slots and an adult's six
- * fit with no Mind points and with five, and whether an elder can hold all eight with none. The first measure (D3) tried
- * one order only, and an order chosen well holds more (the reviewer's F1).
+ * fit with no Mind points and with five, and whether an elder can hold all eight with none. The first measure tried
+ * one order only, and an order chosen well holds more.
  */
 export function computeBudgetChoice(): BudgetChoice {
   const school = PET_SCHOOL.map((s) => s.rule);

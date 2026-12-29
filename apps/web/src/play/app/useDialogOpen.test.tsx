@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R36: while a dialog lies over the room (a quest's lines, a gift, a proposal), the game knows it, so the pet's
+ * while a dialog lies over the room (a quest's lines, a gift, a proposal), the game knows it, so the pet's
  * passing words wait for it to close, as they wait for a sheet.
  */
 import { act, createElement } from "react";
@@ -12,7 +12,7 @@ function Probe() {
   return createElement("output", null, useDialogOpen() ? "dialog" : "room");
 }
 
-describe("a dialog over the room (R36)", () => {
+describe("a dialog over the room", () => {
   it("is seen as it opens and as it closes, wherever on the page it is drawn", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const host = document.createElement("div");

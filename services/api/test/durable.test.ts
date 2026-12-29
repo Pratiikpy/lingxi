@@ -1,5 +1,5 @@
 /**
- * A139: a store's file survives a crash. A write is flushed to disk before it replaces the file, the file it replaces is
+ * a store's file survives a crash. A write is flushed to disk before it replaces the file, the file it replaces is
  * kept as `.bak`, and a file that cannot be read is moved aside (never written over) while the `.bak` is read instead.
  */
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";

@@ -1,5 +1,5 @@
 /**
- * Tape out the pet's brain with your own wallet (PRD F34): the full cost first,
+ * Tape out the pet's brain with your own wallet: the full cost first,
  * in every currency it takes and against what the wallet holds; one confirm;
  * then each step ticks off, ending with a check that the circuit on chain is
  * byte for byte the one compiled here.

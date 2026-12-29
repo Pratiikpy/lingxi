@@ -1,5 +1,5 @@
 /**
- * Takes the README's page shots from the live site (A93): each page at 1600 x 1000, once its own content has loaded,
+ * Takes the README's page shots from the live site: each page at 1600 x 1000, once its own content has loaded,
  * set in the dark window frame the README's images share, and written to `docs/readme/`. Run with `pnpm readme:shots`
  * after a page's words or look change, so the README never shows wording the site no longer says.
  */
@@ -77,7 +77,7 @@ try {
 } finally {
   await browser.close();
 }
-// which live build these images show, for the status check (A100)
+// which live build these images show, for the status check
 await recordShots(
   join(import.meta.dirname, ".."),
   SITE,

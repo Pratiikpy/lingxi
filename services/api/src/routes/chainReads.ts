@@ -1,12 +1,12 @@
 /**
- * What the server reads from X Layer for a page (P7: out of server.ts): a pet's history, red packets'
+ * What the server reads from X Layer for a page (out of server.ts): a pet's history, red packets'
  * claims, the family tree, and published diaries.
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -36,7 +36,7 @@ export function withHistory(app: Hono, indexer: Indexer): Hono {
   return app;
 }
 
-/** Who opened a red packet (A1): read from the claims index, never from a log query a public node would refuse. */
+/** Who opened a red packet: read from the claims index, never from a log query a public node would refuse. */
 export function withPackets(app: Hono, index: Pick<PacketIndex, "claimsOf" | "head">): Hono {
   app.get("/api/packets/:id/claims", (c) => {
     const id = c.req.param("id");
@@ -50,13 +50,13 @@ export function withPackets(app: Hono, index: Pick<PacketIndex, "claimsOf" | "he
   return app;
 }
 
-/** The most pets one page of the tree holds (A147). */
+/** The most pets one page of the tree holds. */
 export const TREE_PAGE_MAX = 1_000;
 
 /**
  * The tree of life: every pet on chain with its generation, ancestors and the
  * owners who raised them. Names come from PetLook and name colours from the
- * extras contract (plan 4.9); both are remembered for ten minutes. Founder numbers (plan 47, A3) come from FounderEggs'
+ * extras contract; both are remembered for ten minutes. Founder numbers come from FounderEggs'
  * own `numbersOf`, remembered the same way, except that a number once read is kept for good (a founder's number never
  * changes), and a pet the founder index has seen made a founder shows its number before the next read.
  */
@@ -76,7 +76,7 @@ export function withTree(
   const colours = new Map<string, { colour: number; at: number }>();
   const numbers = new Map<string, { number: number; at: number }>();
   const NAME_TTL = 10 * 60_000;
-  // one refresh at a time, whoever asks: requests arriving during it wait for the same one (A52)
+  // one refresh at a time, whoever asks: requests arriving during it wait for the same one
   let refreshing: Promise<void> | null = null;
   const refresh = async (pets: ReturnType<typeof indexer.pets>) => {
     if (nameOf) {
@@ -119,7 +119,7 @@ export function withTree(
     }
   };
   const founderOf = (id: string) => numbers.get(id)?.number || founders?.known?.(id) || 0;
-  // the built tree, kept until the indexer moves on or a name or colour changes (A147)
+  // the built tree, kept until the indexer moves on or a name or colour changes
   let built: { key: string; tree: ReturnType<typeof buildTree>; text: string } | null = null;
   const look = (pets: ReturnType<typeof indexer.pets>) =>
     pets.map((p) => `${names.get(p.id)?.name ?? ""}:${colours.get(p.id)?.colour ?? 0}:${founderOf(p.id)}`).join("|");
@@ -140,7 +140,7 @@ export function withTree(
       built = { key, tree, text: JSON.stringify({ ok: true, indexedTo: indexer.head(), ...tree }) };
     }
     c.header("Cache-Control", "public, max-age=30");
-    // a page of pets after a given one, for whoever wants the tree in parts (A147); the whole tree otherwise
+    // a page of pets after a given one, for whoever wants the tree in parts; the whole tree otherwise
     const after = c.req.query("after");
     const limit = Number(c.req.query("limit") ?? "");
     if (after !== undefined || c.req.query("limit") !== undefined) {
@@ -185,7 +185,7 @@ export function withDiaries(
     c.header("content-type", "application/json; charset=utf-8");
     const head = '{"ok":true,"log":';
     if ("text" in at) return c.body(`${head}${at.text}}`);
-    // streamed from its file a piece at a time, as fast as the reader takes it: no diary is ever held whole (A39)
+    // streamed from its file a piece at a time, as fast as the reader takes it: no diary is ever held whole
     const pieces = createReadStream(at.file)[Symbol.asyncIterator]();
     const bytes = new TextEncoder();
     let stage: "head" | "file" | "tail" = "head";
@@ -213,7 +213,7 @@ export function withDiaries(
   });
   app.post("/api/pets/:id/log", async (c) => {
     const ip = clientIp(c);
-    // a refusal a player can meet is an answer, not an error a browser would log (A39); only a malformed request is a 400
+    // a refusal a player can meet is an answer, not an error a browser would log; only a malformed request is a 400
     if (!limiter.take(ip)) return c.json({ ok: false, reason: "busy" });
     const id = c.req.param("id");
     let body: unknown;
@@ -222,7 +222,7 @@ export function withDiaries(
     } catch {
       return c.json({ ok: false, reason: "invalid" }, 400);
     }
-    // parsed once here; the store checks every cheap bound before the hash, which runs in a worker (A114)
+    // parsed once here; the store checks every cheap bound before the hash, which runs in a worker
     const published = PublishedLog.safeParse(body);
     if (!published.success || published.data.petId !== id) return c.json({ ok: false, reason: "invalid" }, 400);
     // with no chain answer the store refuses (unknown) and keeps nothing; the player is asked to try again

@@ -1,5 +1,5 @@
 /**
- * A22: every one-off event the game sends is on the world's EVENTS list, and every listed event is sent from somewhere.
+ * every one-off event the game sends is on the world's EVENTS list, and every listed event is sent from somewhere.
  * A quest or badge can only ask for a listed event, so one sent but unlisted counts for nothing, and one listed but never
  * sent is a goal no player can reach. Read from the game's own source, so a new noteEvent cannot slip past.
  */
@@ -24,7 +24,7 @@ const sent = new Set(
   sourceFiles(SRC).flatMap((f) => [...readFileSync(f, "utf8").matchAll(SENDS)].map((m) => (m[1] ?? m[2])!)),
 );
 
-describe("the game's one-off events (A22)", () => {
+describe("the game's one-off events", () => {
   it("are all on the world's list", () => {
     expect([...sent].filter((e) => !(EVENTS as readonly string[]).includes(e))).toEqual([]);
   });

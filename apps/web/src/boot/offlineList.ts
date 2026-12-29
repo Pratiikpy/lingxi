@@ -1,12 +1,12 @@
 /**
- * P6, R61: what the service worker keeps so the game opens offline (public/sw.js). Run at build time by vite.config.ts
+ * what the service worker keeps so the game opens offline (public/sw.js). Run at build time by vite.config.ts
  * (offlineWorker), over the chunks Rollup has just written.
  *
  * Every script the game page can load, the ones it imports at once and the ones it loads later (a sheet, a mini-game,
  * the room's renderer), each with its styles, and the faces its two languages are drawn in. The worker fetches the list
  * as it installs, so a game whose code arrived before the worker took control (a first visit) still has all of it.
  * The list once held only what the first screens import directly: about 30 scripts loaded behind the hatch screen were
- * never kept, and an offline reload after a first visit showed "Something went wrong" or a stuck splash (R61).
+ * never kept, and an offline reload after a first visit showed "Something went wrong" or a stuck splash.
  */
 
 /** What the list needs of one built chunk (Rollup's OutputChunk and Vite's metadata on it). */
@@ -44,7 +44,7 @@ export function homeRoomArt(rooms: ReadonlyArray<{ index: number; bgs: Record<st
 }
 
 /**
- * R90: the bag every new pet starts with (packages/world/src/world.ts newWorld, which the build cannot import either;
+ * the bag every new pet starts with (packages/world/src/world.ts newWorld, which the build cannot import either;
  * offlineList.test.ts holds the two together). The Bag shows each with its picture, and Feed lists them.
  */
 export const STARTER_BAG: readonly number[] = [11130, 11313, 11301];
@@ -60,7 +60,7 @@ export function starterBagArt(items: ReadonlyArray<{ index: number; art?: string
 }
 
 /**
- * R90: the rooms the map draws beside home, by their day picture. The map shows a picture for the rooms visited and the
+ * the rooms the map draws beside home, by their day picture. The map shows a picture for the rooms visited and the
  * ones next to where the pet is (packages/world/src/places.ts neighbours: the same floor one step away, or joined by an
  * exit), so a new pet's map, at home, draws these; the rest of the world is kept as it is visited (sw.js).
  */

@@ -1,5 +1,5 @@
 /**
- * Food, treats and drinks, and the respec drink that gives every skill point back. (P7: out of the item table in items.ts, which merges every group.)
+ * Food, treats and drinks, and the respec drink that gives every skill point back. (out of the item table in items.ts, which merges every group.)
  */
 import type { ItemDef } from "./items";
 import { I } from "./itemMaker";
@@ -197,7 +197,7 @@ export const FOOD: Record<number, ItemDef> = {
     xp: 100,
     energy: 60,
   }),
-  // the respec item (plan 4.4): drunk from the bag, every skill point comes back
+  // the respec item: drunk from the bag, every skill point comes back
   11403: I(
     "Fresh Start Tea",
     "重新开始茶",

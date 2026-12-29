@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * HB9-3: the onboarding hint ring points only into the layer on top. A sheet closed over the room slid out for 0.42 s
+ * the onboarding hint ring points only into the layer on top. A sheet closed over the room slid out for 0.42 s
  * still on the page and still counted as that layer, and the ring looked again only every half second: the control the
  * quest is about stayed unringed for up to a second after the sheet was closed. The ring now lets a closing sheet go
- * with the press (the closing mark of HB9-2) and looks again as the sheets change.
+ * with the press (its closing mark) and looks again as the sheets change.
  */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -31,7 +31,7 @@ const settle = () =>
     for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
   });
 
-describe("the hint ring as a sheet closes (HB9-3)", () => {
+describe("the hint ring as a sheet closes", () => {
   it("rings the quest's control again with the press, while the sheet is still sliding out", async () => {
     await visit({ at: Date.UTC(2026, 11, 8, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

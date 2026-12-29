@@ -1,5 +1,5 @@
 /**
- * The adoption centre (plan 4.8): offers of young bred pets, read from the centre and the registry, and the steps
+ * The adoption centre: offers of young bred pets, read from the centre and the registry, and the steps
  * to offer, withdraw and adopt. BEM moves straight from the buyer's wallet; the centre never holds any.
  */
 

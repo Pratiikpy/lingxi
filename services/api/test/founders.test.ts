@@ -1,5 +1,5 @@
 /**
- * Founder eggs on the server (plan 47, A3): the index of FounderEggs' events, the founders' wall at /api/founders, and
+ * Founder eggs on the server: the index of FounderEggs' events, the founders' wall at /api/founders, and
  * the snapshot that may seed the index. The chain here is a fake that answers as X Layer's public nodes do (at most 100
  * blocks a log query); the fork test (founders.fork.test.ts) runs the same code against the real contracts.
  */
@@ -84,7 +84,7 @@ function fakeChain(events: Ev[], head: number, totals?: Partial<FounderTotals>) 
   return { client, totalsAt, calls, setHead: (n: number) => (h = n) };
 }
 
-describe("the founder index (plan 47, A3)", () => {
+describe("the founder index", () => {
   it("reads the events exactly as FounderEggs declares them", () => {
     const declared = founderEggsAbi.filter((x) => x.type === "event").map((x) => toEventSelector(x as never));
     for (const e of FOUNDER_EVENTS) expect(declared, e.name).toContain(toEventSelector(e));
@@ -311,7 +311,7 @@ async function walked() {
   return index;
 }
 
-describe("the founders' wall, GET /api/founders (plan 47, A3)", () => {
+describe("the founders' wall, GET /api/founders", () => {
   it("before the contract is deployed: the same shape, empty, so a page never errors", async () => {
     const app = withFounders(new Hono(), { contract: null, index: null, sale: async () => null });
     const r = await app.request("/api/founders");

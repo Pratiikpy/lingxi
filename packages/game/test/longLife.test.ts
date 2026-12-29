@@ -1,5 +1,5 @@
 /**
- * G4: a long life. Visitors who come for what a pet has learned or become, or in a season of the world, each leaving
+ * a long life. Visitors who come for what a pet has learned or become, or in a season of the world, each leaving
  * keepsakes on its 3rd and 10th visit; the world's seasons turning every four weeks and coming round again.
  */
 import { describe, expect, it } from "vitest";
@@ -32,7 +32,7 @@ const names = {
   form: (f: string) => f,
 };
 
-describe("seasons of the world (G4)", () => {
+describe("seasons of the world", () => {
   it("turn every four weeks through all four and come round again", () => {
     const seen = Array.from({ length: 8 }, (_, i) => worldSeasonAt(SEASON_EPOCH + i * SEASON_DAYS * DAY + DAY).id);
     expect(seen).toEqual([...WORLD_SEASONS.map((s) => s.id), ...WORLD_SEASONS.map((s) => s.id)]);
@@ -42,7 +42,7 @@ describe("seasons of the world (G4)", () => {
   });
 });
 
-describe("visitors who come for what a pet is (G4)", () => {
+describe("visitors who come for what a pet is", () => {
   it("the album holds at least 36, at least 20 of them needing something", () => {
     expect(VISITORS.length).toBeGreaterThanOrEqual(36);
     expect(VISITORS.filter((v) => v.need).length).toBeGreaterThanOrEqual(20);
@@ -100,7 +100,7 @@ describe("visitors who come for what a pet is (G4)", () => {
   });
 });
 
-describe("elders mentor (G4)", () => {
+describe("elders mentor", () => {
   it("an elder passes one of its lessons to its own child; not a younger pet, not a stranger's child", async () => {
     const { createPet, mindBrain, mentorLesson, PET_SCHOOL: school } = await import("../src");
     const T0 = Date.UTC(2026, 10, 23, 9);

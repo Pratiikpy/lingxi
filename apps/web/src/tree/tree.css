@@ -52,7 +52,7 @@
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
-/* R9, HB2-3: the links about the chosen pet (its proof, its transaction, the founders' wall) are each a 44 px touch
+/* the links about the chosen pet (its proof, its transaction, the founders' wall) are each a 44 px touch
    target, never a 20 px line pressed against the lines around it */
 .tl-chosen p a {
   display: inline-flex;
@@ -158,12 +158,12 @@
   padding-top: var(--s3);
   border-top: 2px dashed var(--track);
 }
-/* R33: the tree could not be read: the way to read it now, under what happened */
+/* the tree could not be read: the way to read it now, under what happened */
 .tl-retry {
   justify-self: start;
 }
 
-/* a founder's mark (plan 47 A3), in the dawn shell's rose */
+/* a founder's mark, in the dawn shell's rose */
 .tl-founder {
   display: inline-block;
   padding: 0 6px;

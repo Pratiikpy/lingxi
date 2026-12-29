@@ -1,5 +1,5 @@
 /**
- * P7: no module imports another that, at run time, imports it back. A cycle makes a module's exports undefined while
+ * no module imports another that, at run time, imports it back. A cycle makes a module's exports undefined while
  * the other half is still loading, and it ties code together that should change apart. Type-only imports are left out:
  * they are erased before anything runs. Five such cycles in the web app and one in the game package were broken on
  * 2026-11-25; this keeps a new one from coming in.
@@ -22,7 +22,7 @@ const SOURCES = [
   "packages/api/src",
 ];
 
-describe("no import cycles at run time (P7)", () => {
+describe("no import cycles at run time", () => {
   for (const dir of SOURCES) {
     it(
       dir,

@@ -10,7 +10,7 @@ const child = (brainId: string): PetHistoryRecord => ({
   children: [],
 });
 
-describe("a child's lineage as the chain says it (A24)", () => {
+describe("a child's lineage as the chain says it", () => {
   it("is kept while its brain is the circuit the Breeder checked at birth", () => {
     expect(lineageNow(child("9"), "9")).toBe("kept");
   });

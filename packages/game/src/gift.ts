@@ -1,5 +1,5 @@
 /**
- * Gifts carried by pets (PRD Z2). A gift travels as a link: a short letter, an
+ * Gifts carried by pets. A gift travels as a link: a short letter, an
  * egg that hatches into a sibling of the sender's pet (same line, carrying what
  * the sender taught it), and optionally one item. The whole gift lives in the
  * link's fragment, so it needs no server and no wallet, and the server never

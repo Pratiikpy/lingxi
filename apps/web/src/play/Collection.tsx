@@ -1,5 +1,5 @@
 /**
- * The collection (D5): what the first screen's "Collection" count is made of, in one sheet. The visitor album with its
+ * The collection: what the first screen's "Collection" count is made of, in one sheet. The visitor album with its
  * hints and keepsakes, the badges, and every home piece, owned or not yet and where it comes from.
  */
 

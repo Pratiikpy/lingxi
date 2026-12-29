@@ -1,5 +1,5 @@
 /**
- * The pet's diary (PRD S1). Every line comes from what really happened: today's
+ * The pet's diary. Every line comes from what really happened: today's
  * logged input words are replayed through the brain the pet had at the time, and
  * the diary reads the care it received and what its circuit decided (naps,
  * wanderings, sulks, cuddles) out of that replay. Nothing is invented; a quiet
@@ -51,7 +51,7 @@ export function diaryOf(
   brainFor: (lessons: Rule[], outside?: OutsideInstinct, skills?: number[]) => Brain,
   beats = 24 * 60,
 ): DiaryLine[] {
-  // O03: cares given in a minute that already had one are not in the log; the diary on this device counts them too
+  // cares given in a minute that already had one are not in the log; the diary on this device counts them too
   const extra: Partial<Record<number, number>> = {};
   for (const [b, a] of pet.quickCares ?? []) if (b > pet.beat - beats) extra[a] = (extra[a] ?? 0) + 1;
   return diaryOfStretches(
@@ -68,7 +68,7 @@ export function diaryOf(
 export function diaryOfStretches(
   segs: ReadonlyArray<{ brain: Brain; words: readonly number[] }>,
   beats = 24 * 60,
-  /** cares not in the log (O03), by action, counted with the logged ones; the proof page passes none */
+  /** cares not in the log, by action, counted with the logged ones; the proof page passes none */
   extra: Partial<Record<number, number>> = {},
 ): DiaryLine[] {
   const total = segs.reduce((n, s) => n + s.words.length, 0);
@@ -162,7 +162,7 @@ function sumBefore(segs: ReadonlyArray<{ words: readonly number[] }>, idx: numbe
 
 /**
  * Whether a log of `words` beats (one a minute of the pet's life) holds more time than X Layer shows between the pet's
- * hatching and its latest save, both in seconds (A94). Such a log was not lived a beat a minute (the showcase pets'
+ * hatching and its latest save, both in seconds. Such a log was not lived a beat a minute (the showcase pets'
  * logs were written by a script in seconds), so its diary must not say how many minutes anything took. One beat of
  * slack, for a save made the minute its last beat was written.
  */
@@ -172,7 +172,7 @@ export function beatsOutrunChain(words: number, bornSec: number, savedSec: numbe
 
 /**
  * The diary line in the pet's own voice. `untimed`: the log's beats are not minutes the chain shows passed, so how long
- * something lasted is told in beats of the log (A94).
+ * something lasted is told in beats of the log.
  */
 export function diaryText(l: DiaryLine, lang: "en" | "zh", opts: { untimed?: boolean } = {}): string {
   const n = l.n ?? 0;
@@ -188,7 +188,7 @@ export function diaryText(l: DiaryLine, lang: "en" | "zh", opts: { untimed?: boo
   const en: Record<DiaryKey, string> = {
     fed: n > 1 ? `You fed me ${n} times. Yum.` : "You fed me. Yum.",
     played: n > 1 ? `We played ${n} times!` : "We played together!",
-    // the log keeps one care a minute, so this counts the times the owner came over to pat, not each tap (B6)
+    // the log keeps one care a minute, so this counts the times the owner came over to pat, not each tap
     petted: n > 1 ? `You came over to pat me ${n} times.` : "You came over to pat me.",
     cleaned: "I had a bath. I sneezed.",
     medicine: "I took my medicine. Bleh, but better.",

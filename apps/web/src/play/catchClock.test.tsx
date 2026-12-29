@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * N2: Catch the Treats runs one 20-second round. The screen redrawing mid-round hands the game a new onEnd each time;
+ * Catch the Treats runs one 20-second round. The screen redrawing mid-round hands the game a new onEnd each time;
  * that must never restart its clock (a newcomer saw 13s jump back to 20s), and the round ends exactly once.
  */
 import { act, createElement } from "react";
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the catch game's clock (N2)", () => {
+describe("the catch game's clock", () => {
   it("keeps counting down through redraws with a new onEnd, and ends once at 20 seconds", async () => {
     await visit({ at: Date.UTC(2026, 10, 21, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

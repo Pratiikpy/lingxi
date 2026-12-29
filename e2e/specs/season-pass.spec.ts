@@ -1,5 +1,5 @@
 /**
- * The season pass and the courtyard (plan 47 A4), played on the fork. SeasonPass is deployed on the suite's fork by its
+ * The season pass and the courtyard, played on the fork. SeasonPass is deployed on the suite's fork by its
  * own script (a rehearsal), with its Blossom and Lantern editions, and a server and two games are started against that
  * deployment, as the real site would run once the record names the pass. The fork's clock is the real one, inside
  * Blossom Weeks (to 13 December 2026); if a run falls in another season, the edition on sale is that season's. Then, as

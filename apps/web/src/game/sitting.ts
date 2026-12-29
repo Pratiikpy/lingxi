@@ -1,5 +1,5 @@
 /**
- * Pet-sitting across two devices (PRD C10, M2). The owner sends the pet to a
+ * Pet-sitting across two devices. The owner sends the pet to a
  * friend by link; the owner's own copy waits, frozen, until it comes home. The
  * friend cares for it (and may save it on chain with their own wallet when the
  * owner named them sitter there), then sends it home. The owner's game accepts

@@ -19,7 +19,7 @@ describe("care badges across every pet", () => {
     expect(progressOf(chef, l).next).toBeNull();
   });
 
-  it("gives no badge for simply hatching the first pet: Pet keeper starts at a second one, at most the roster's eight (G8)", () => {
+  it("gives no badge for simply hatching the first pet: Pet keeper starts at a second one, at most the roster's eight", () => {
     const keeper = BADGES.find((b) => b.id === "keeper")!;
     const first = record({}, "pets");
     expect(newTiers({}, first)).toEqual([]);
@@ -54,7 +54,7 @@ describe("care badges across every pet", () => {
     }
   });
 
-  it("a goal of one is said in the singular in English, for every badge that counts (R65)", () => {
+  it("a goal of one is said in the singular in English, for every badge that counts", () => {
     const of = (id: string) => BADGES.find((b) => b.id === id)!;
     expect(badgeGoal(of("teacher"), 1, "en")).toBe("Teach 1 lesson");
     expect(badgeGoal(of("giver"), 1, "en")).toBe("Send 1 gift");

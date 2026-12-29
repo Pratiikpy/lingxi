@@ -1,4 +1,4 @@
-/** G1: the diary credits the player. A moment a taught lesson decided is told as the lesson's doing, in both languages. */
+/** the diary credits the player. A moment a taught lesson decided is told as the lesson's doing, in both languages. */
 import { describe, expect, it } from "vitest";
 import { type Rule, STARTERS } from "@lingxi/brain";
 import { composeProgram, tellMoment, type Frame } from "../src";
@@ -17,7 +17,7 @@ const frame = (rule: number, want: number): Frame => ({
   memory: [],
 });
 
-describe("the diary credits the player (G1)", () => {
+describe("the diary credits the player", () => {
   it("tells a taught moment as the lesson's doing", () => {
     expect(tellMoment(frame(0, 7), "en")).toBe("Because you taught me, I wanted to share with a friend.");
     expect(tellMoment(frame(0, 7), "zh")).toBe("因为你教过我，我想和朋友分享。");

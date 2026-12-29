@@ -49,7 +49,7 @@ export async function findRival(round: number): Promise<Rival | null> {
     });
     if (!r.ok) return null;
     const body = (await r.json()) as { ok: boolean; pet?: DuelPet; team?: string[] };
-    // another player's pet name, shown as every other name from elsewhere is (A144)
+    // another player's pet name, shown as every other name from elsewhere is
     return body.ok && body.pet && Array.isArray(body.team)
       ? { pet: { ...body.pet, name: shownName(body.pet.name, 24) || "Friend" }, team: body.team }
       : null;

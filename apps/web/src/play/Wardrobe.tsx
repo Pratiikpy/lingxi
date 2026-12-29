@@ -1,5 +1,5 @@
 /**
- * The wardrobe (PRD S4, M3): what the pet wears, slot by slot, with a live
+ * The wardrobe: what the pet wears, slot by slot, with a live
  * preview; a full set of one theme earns a title. Cosmetic only, never stats.
  */
 
@@ -63,7 +63,7 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
   const key = String(pet.bornAt);
   const { canvas, overlay, outfit } = useWornArt(pet);
   const set = setOf(outfit);
-  // a season pass's set (plan 47 A4) gives its title through the same rule as the wardrobe's own
+  // a season pass's set gives its title through the same rule as the wardrobe's own
   const title = set ? (SETS[set] ?? SEASON_SETS[set]) : undefined;
   const chainHeld = world.wardrobe?.chainHeld ?? [];
   const seasonSets = Object.keys(SEASON_SETS).filter((k) => {
@@ -183,7 +183,7 @@ export function WardrobePanel({ pet }: { pet: Pet }) {
   );
 }
 
-/** Saved looks (plan 4.9): whole outfits kept under a name and put on in one tap. */
+/** Saved looks: whole outfits kept under a name and put on in one tap. */
 function SavedLooks({ petKey, outfit, lang }: { petKey: string; outfit: Outfit; lang: "en" | "zh" }) {
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const world = useWorld((s) => s.world);

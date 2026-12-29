@@ -10,7 +10,7 @@ const rules = [
 const giftWith = (egg: ReturnType<typeof eggOf>) =>
   encodeGift({ id: newGiftId(), from: { name: "Mochi", line: "gentle", stage: "elder" }, letter: "", egg, at: 0 });
 
-describe("a gift's egg (plan 4.4 lets a grown pet hold more than eight lessons)", () => {
+describe("a gift's egg (a grown pet may hold more than eight lessons)", () => {
   it("an egg from a pet with few lessons carries all of them", () => {
     const egg = eggOf("gentle", rules.slice(0, 3) as never);
     expect(egg.lessons).toHaveLength(3);

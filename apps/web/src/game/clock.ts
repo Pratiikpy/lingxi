@@ -1,5 +1,5 @@
 /**
- * The game's clock (P1 S6): real time as nearly as this page can know it, so a device clock set wrong moves neither a
+ * The game's clock: real time as nearly as this page can know it, so a device clock set wrong moves neither a
  * pet's day nor its rewards.
  *
  * - Whenever the game can reach its server, the device clock is corrected by the server's (`/api/time`, the round trip
@@ -11,7 +11,7 @@
  * - Before the server has answered on a visit, the game never goes back past the last moment it saw: a device clock set
  *   back offline holds the game there, and time runs on from it.
  * - Small corrections backwards (the round trip's noise) are absorbed rather than run backwards.
- * - HB8-5: what the server has vouched for is kept apart (`confirmedAt`): the moment of its last answer, carried on by
+ * - what the server has vouched for is kept apart (`confirmedAt`): the moment of its last answer, carried on by
  *   the monotonic timer alone, and kept across visits. A day's rewards (a daily, the weekly gift) are cashed only for a
  *   day this has reached, so a clock record pushed ahead while the server cannot be reached moves the pet's day but
  *   pays nothing for a day that has not come.
@@ -44,7 +44,7 @@ export interface ClockDeps {
 interface Saved {
   offset: number;
   seen: number;
-  /** the latest moment the server vouched for (HB8-5); absent before it ever answered */
+  /** the latest moment the server vouched for; absent before it ever answered */
   confirmed?: number;
 }
 
@@ -68,7 +68,7 @@ export function createClock(d: ClockDeps) {
   let anchorMono = d.mono();
   let persistedAt = 0;
   let asking: Promise<boolean> | null = null;
-  /** the server's time at its last answer on this visit, and the monotonic timer then (HB8-5) */
+  /** the server's time at its last answer on this visit, and the monotonic timer then */
   let vouched: { at: number; mono: number } | null = null;
   const savedConfirmed = Number.isFinite(saved.confirmed) ? saved.confirmed! : 0;
 

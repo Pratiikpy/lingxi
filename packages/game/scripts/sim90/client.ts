@@ -2,7 +2,7 @@
  * What the simulator needs from the web client, which the shared packages do not hold.
  *
  * What a spar win pays and how long a round is shown come from the game package, which the arena imports too, and so
- * do the tally rules (tallyRules.ts, G11): the simulator counts exactly what the client counts. Only a pet's spar level
+ * do the tally rules (tallyRules.ts): the simulator counts exactly what the client counts. Only a pet's spar level
  * by stage is asked here, through its shared twin.
  */
 
@@ -34,7 +34,7 @@ export function sparLevel(stage: string): number {
 
 /**
  * What a care, a food, a watched minute, the pet's choices while away, a talk and a look at a builder's pet count
- * toward, where each giver is found, and the view a quest condition reads: the client's own rules (G11), shared.
+ * toward, where each giver is found, and the view a quest condition reads: the client's own rules, shared.
  */
 export {
   GIVER_ROOM,

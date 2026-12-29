@@ -23,14 +23,14 @@ export const METERS: readonly MeterName[] = ["food", "joy", "energy", "clean"];
 export const DECAY_PER_HOUR = { food: 45, joy: 30, energy: 28, clean: 18 } as const;
 /** Energy regained per hour while asleep. */
 export const SLEEP_GAIN_PER_HOUR = 90;
-/** Beats of an empty food meter before the pet hibernates (two days: after it has fallen ill, G5). */
+/** Beats of an empty food meter before the pet hibernates (two days: after it has fallen ill). */
 export const HIBERNATE_AFTER = 48 * 60;
 /** The longest absence the brain thinks through beat by beat; the needs decay through more (DECAY_SPAN). */
 export const MAX_CATCH_UP = 3 * 24 * 60;
-/** beats of neglect (food or cleanliness at zero) before the pet falls ill: a full day, never a few hours (G5) */
+/** beats of neglect (food or cleanliness at zero) before the pet falls ill: a full day, never a few hours */
 export const SICK_AFTER = 24 * 60;
 /**
- * Kind to a once-a-day player (G5): a need decays at its own rate down to NEED_FLOOR (visible units) and stops there
+ * Kind to a once-a-day player: a need decays at its own rate down to NEED_FLOOR (visible units) and stops there
  * until the pet has gone FLOOR_HOLDS beats without any care; after that it falls on, at an eighth of the rate. The floor
  * sits just inside the lowest of the four bands the brain reads (below 250), so a waiting pet still feels its need and
  * acts on it (starving, it chooses to eat; bored, it explores) while nothing worse can happen. So one visit a day keeps a
@@ -40,7 +40,7 @@ export const NEED_FLOOR = 240;
 export const FLOOR_HOLDS = 4 * 24 * 60;
 /** The order of the four needs in sinceCared (and in the handheld's copy of it). */
 export const NEED_ORDER = ["food", "joy", "clean", "energy"] as const;
-/** Each need's beats since it was answered; a save from before D1 gives every need its one count. */
+/** Each need's beats since it was answered; a save from an earlier version gives every need its one count. */
 export const sinceCaredOf = (p: {
   sinceCared?: [number, number, number, number];
   uncaredBeats?: number;
@@ -113,15 +113,15 @@ export interface PetState {
   sick?: boolean;
   /** consecutive beats with food or cleanliness at zero */
   dirtyBeats?: number;
-  /** saves before D1: beats since any care at all, read once as every need's count (sinceCaredOf) */
+  /** older saves: beats since any care at all, read once as every need's count (sinceCaredOf) */
   uncaredBeats?: number;
   /**
-   * D1: beats since each need was last answered, in NEED_ORDER (food by a meal, joy by play or a pat, cleanliness by a
+   * beats since each need was last answered, in NEED_ORDER (food by a meal, joy by play or a pat, cleanliness by a
    * bath, energy by sleep or any care); each need's floor holds for FLOOR_HOLDS of its own beats, so a pat alone never
    * holds hunger or dirt
    */
   sinceCared?: [number, number, number, number];
-  /** beats spent with any need at zero: they do not count toward growing up (G5) */
+  /** beats spent with any need at zero: they do not count toward growing up */
   stalledBeats?: number;
   /** care mistakes so far (a meter running out, falling ill), shown kindly, never punished */
   mistakes?: number;
@@ -149,21 +149,21 @@ export interface PetState {
   /** every care given, by kind: what goals, adoption papers and trips count */
   counts: { feed: number; play: number; clean: number; pet: number; lessons: number };
   /**
-   * G3: care that answered a need, by kind: what evolution's care quality counts. Absent on a pet from before it was
+   * care that answered a need, by kind: what evolution's care quality counts. Absent on a pet from before it was
    * kept, whose counts then stand in for it.
    */
   needs?: { feed: number; play: number; clean: number; pet: number };
   /**
-   * G3: how much the pet is enjoying the attention, 0 to ENJOY_MAX. Each care that answers a need fills it and gives
+   * how much the pet is enjoying the attention, 0 to ENJOY_MAX. Each care that answers a need fills it and gives
    * experience; a full bar gives no more until time empties it. Absent on a pet from before: read as empty.
    */
   enjoy?: number;
-  /** G3: the beat of the last care thought about: taps inside one beat are one thought, one log word */
+  /** the beat of the last care thought about: taps inside one beat are one thought, one log word */
   careBeat?: number;
-  /** O03: the action of that care, so the same care tapped again in the beat is not counted twice */
+  /** the action of that care, so the same care tapped again in the beat is not counted twice */
   careAction?: number;
   /**
-   * O03: cares given inside a beat that already had one, as [beat, action]: not thought about or logged (one word a
+   * cares given inside a beat that already had one, as [beat, action]: not thought about or logged (one word a
    * minute), so the diary on this device adds them to what the log shows. Kept for the last two days only.
    */
   quickCares?: Array<[number, number]>;
@@ -172,10 +172,10 @@ export interface PetState {
   logHash: string;
   /**
    * every input word since hatching, in order (the log the checkpoints commit to); for a pet kept on X Layer after
-   * living in the browser, since the moment its hatch recorded (A66)
+   * living in the browser, since the moment its hatch recorded
    */
   pendingLog: number[];
-  /** the memory where the log starts, when it is not a newborn's zeros: the memory the hatch recorded (A66) */
+  /** the memory where the log starts, when it is not a newborn's zeros: the memory the hatch recorded */
   logStart?: number[];
   /**
    * When each logged word happened, kept sparsely: [log index, beat] wherever the
@@ -207,7 +207,7 @@ export interface PetState {
   };
   /** day number (since birth) this pet last had a child */
   lastBredDay?: number;
-  /** level, unspent skill points and the skills held (plan 4.4); absent on pets from before levels were spent */
+  /** level, unspent skill points and the skills held; absent on pets from before levels were spent */
   growth?: import("./skills").Growth;
   /** hundredths of an experience point carried between gains, so a small percent boost still counts */
   xpCarry?: number;
@@ -235,7 +235,7 @@ export function dayOf(p: Pick<PetState, "bornAt">, now: number): number {
   return Math.floor((now - p.bornAt) / DAY_MS) + 1;
 }
 
-/** How far a pet has grown, in days: its age less the time it spent with a need at zero (G5). */
+/** How far a pet has grown, in days: its age less the time it spent with a need at zero. */
 export function growthDayOf(p: Pick<PetState, "bornAt"> & { stalledBeats?: number }, now: number): number {
   return Math.floor((now - p.bornAt - (p.stalledBeats ?? 0) * BEAT_MS) / DAY_MS) + 1;
 }
@@ -268,7 +268,7 @@ export interface ParentInfo {
 }
 
 /**
- * An owned circuit taught as an everyday instinct (PRD X1): kept as the bytes it
+ * An owned circuit taught as an everyday instinct: kept as the bytes it
  * was taped out with (and every circuit it REFs), so the mind rebuilds offline.
  */
 export interface OutsideInstinct {

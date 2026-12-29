@@ -401,7 +401,7 @@ test("the shops on the fork, settled on chain, and what a visiting friend sees",
       timeout: 90_000,
     });
     const burned = await fork.extrasBurned();
-    // R74: the server reads the numbers every 40 s and the page says they are at most a minute old, so a purchase made
+    // the server reads the numbers every 40 s and the page says they are at most a minute old, so a purchase made
     // moments ago shows within that minute: the page is read again (it refreshes itself each minute) until it does
     await expect
       .poll(

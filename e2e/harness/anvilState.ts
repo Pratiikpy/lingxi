@@ -1,9 +1,9 @@
 /**
- * R86: where a run's anvil keeps the chain states it spills to disk, and their removal.
+ * where a run's anvil keeps the chain states it spills to disk, and their removal.
  *
  * anvil keeps a fork's recent states in memory and spills older ones to disk once there are more than it holds (some
  * hundreds of blocks). By default they go to ~/.foundry/anvil/tmp, and anvil removes them only when stopped gently; the
- * harness stops it hard on Windows, so long runs left their folders there (22 GB by 2026-11-29). R78 tried to spot the
+ * harness stops it hard on Windows, so long runs left their folders there (22 GB by 2026-11-29). An earlier version tried to spot the
  * folder by listing that directory around anvil's start, but anvil makes it only when it first spills, later than that,
  * and the listing could catch another project's anvil. Now each run tells its own anvil where to spill (anvil's
  * `--cache-path`, a folder inside the run's own folder) and removes that folder once anvil has stopped: exact, and

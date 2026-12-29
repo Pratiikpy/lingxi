@@ -1,5 +1,5 @@
 /**
- * A pet's growing-up party (plan 47 A5), played once at home. 满月 (day 30): the pet among red eggs, under drifting
+ * A pet's growing-up party, played once at home. 满月 (day 30): the pet among red eggs, under drifting
  * paper confetti. 百日 (day 100): the Builders' Lane's own 百日庆 come home, the neighbours from the lane standing round
  * a cake with its candles lit. Both say where the keepsake is made. Modal over the room; closes with its button or Esc.
  */
@@ -32,7 +32,7 @@ export function MilestoneParty() {
   const pet = useGame((s) => s.pets.find((p) => p.bornAt === party?.bornAt) ?? null);
   const founder = useOwnFounder(pet);
   const close = useRef<HTMLButtonElement>(null);
-  // HB5-1: a party due as the game opens was set before the welcome back came up and drawn over it, hiding it; it waits
+  // a party due as the game opens was set before the welcome back came up and drawn over it, hiding it; it waits
   // for any other dialog to close, then plays
   const waiting = useDialogBesidesParty();
   const art = useMemo(() => {

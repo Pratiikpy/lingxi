@@ -1,5 +1,5 @@
 /**
- * A38: a card carrying a brain too big to run neither freezes nor breaks another player's game. The crafted card is the
+ * a card carrying a brain too big to run neither freezes nor breaks another player's game. The crafted card is the
  * independent review's: an owned instinct of four levels of 55 REFs down to one gate, a 15 KB card that runs millions
  * of gates a beat (one step took 4.7 s before the fix). It arrives as a friend's card in a room, and as a duel link;
  * each time the game says the card is damaged, at once, and the page never stops drawing.

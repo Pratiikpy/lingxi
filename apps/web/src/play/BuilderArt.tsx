@@ -1,6 +1,6 @@
 /**
  * A Builders' Lane pet drawn as itself, wearing what it wears at the hour `ms` (Behemoth's lamps follow its CPU). Out
- * of Builders.tsx (R71) so the list of neighbours draws the lane pets without loading the lane card's chain reads.
+ * of Builders.tsx so the list of neighbours draws the lane pets without loading the lane card's chain reads.
  */
 import { useMemo } from "react";
 import { boundingBox, drawPet, wearOverlay } from "@lingxi/art";

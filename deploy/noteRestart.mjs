@@ -1,5 +1,5 @@
 /**
- * R17: writes one line in the restart ledger (services/api/src/restartLedger.ts reads it): who is about to restart the
+ * writes one line in the restart ledger (services/api/src/restartLedger.ts reads it): who is about to restart the
  * server, and why. Run by the release command (`node deploy/noteRestart.mjs release`, which names the commit) and
  * called by the watchdog. The line's form is the ledger's: {"at", "who", "why"}, one to a line.
  */

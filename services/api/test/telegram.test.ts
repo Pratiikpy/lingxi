@@ -1,5 +1,5 @@
 /**
- * TG1/TG3: Lingxi's Telegram bot. The webhook answers /start, /help and /stop only for Telegram (its secret header);
+ * Lingxi's Telegram bot. The webhook answers /start, /help and /stop only for Telegram (its secret header);
  * reminders from inside the mini app go only to the player Telegram's signature names, by the same scheduler and the
  * same rules as web push (quiet hours, one every three hours), and stop when the player says /stop or blocks the bot.
  */
@@ -76,7 +76,7 @@ const message = (text: string, over: Record<string, unknown> = {}) => ({
   },
 });
 
-describe("the mini app's launch data (TG3)", () => {
+describe("the mini app's launch data", () => {
   it("names the player only when Telegram signed it with this bot's token and it is fresh", () => {
     const data = signed({ id: 4242, language_code: "zh-hans" });
     expect(checkInitData(data, TOKEN, NOW_S)).toEqual({ id: 4242, lang: "zh" });
@@ -102,7 +102,7 @@ describe("the mini app's launch data (TG3)", () => {
   });
 });
 
-describe("the bot's webhook (TG1)", () => {
+describe("the bot's webhook", () => {
   it("answers /start in the player's language with a button that opens the game, and only for Telegram", async () => {
     const s = setup();
     expect((await s.hook(message("/start"), "not-the-secret")).status).toBe(401);
@@ -137,7 +137,7 @@ describe("the bot's webhook (TG1)", () => {
   });
 });
 
-describe("reminders by the bot (TG3)", () => {
+describe("reminders by the bot", () => {
   const plan = (initData: string) => ({
     initData,
     lang: "en" as const,

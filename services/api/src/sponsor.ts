@@ -1,11 +1,11 @@
 /**
- * A pet kept on X Layer for a player with no wallet (H4): who may ask, before anything is sent. The relayer hatches
+ * A pet kept on X Layer for a player with no wallet: who may ask, before anything is sent. The relayer hatches
  * the pet to the player's own device key and sends that key a little gas (relayer.ts sponsorHatch); this decides
  * whether it may. It is switched off unless the server is told to turn it on, because it spends the relayer's OKB.
  *
  * A request is the device key's signature over what it asks for (@lingxi/chain sponsor.ts), so nobody can have a pet
  * hatched to an address they do not hold; it is dated, and an address gets one sponsored pet ever, so it cannot be sent
- * twice. One network gets one a day and a /48 three, and the whole game a daily count and a daily OKB budget (B9): what
+ * twice. One network gets one a day and a /48 three, and the whole game a daily count and a daily OKB budget: what
  * today's sends really cost, read from their receipts, plus the most each request on its way may still cost. A slot is
  * held from the check to the outcome, so two requests at once cannot both pass; a request that sent nothing gives its
  * slot back.
@@ -23,7 +23,7 @@ import { CODE, codeOf, recoded, scrubAsides } from "./pseudonym";
 export const SPONSOR_GRANT_WEI = 50_000_000_000_000n;
 /** What one sponsored pet may cost the relayer at most: the grant, and gas for the hatch and the grant. */
 export const SPONSOR_SET_ASIDE_WEI = 80_000_000_000_000n;
-/** The day's OKB budget when the server is not told one: 25 pets at the most each may cost (B9). */
+/** The day's OKB budget when the server is not told one: 25 pets at the most each may cost. */
 export const DEFAULT_OKB_PER_DAY_WEI = 25n * 80_000_000_000_000n;
 /** How old (or how far ahead) a request may be. */
 export const SPONSOR_MAX_AGE_MS = 10 * 60_000;
@@ -42,7 +42,7 @@ export interface SponsoredPet {
   to: string;
   /** null when the hatch was sent and failed */
   petId: string | null;
-  /** the code of the network that asked (clientIp.ts names it; never kept as it is, P6a) */
+  /** the code of the network that asked (clientIp.ts names it; never kept as it is) */
   network: string;
   /** the code of that network's IPv6 /48, when it has one */
   net?: string;
@@ -50,7 +50,7 @@ export interface SponsoredPet {
   hatchTx: string | null;
   /** null when the gas never arrived; the same key may then ask for the gas alone */
   grantTx: string | null;
-  /** what it cost the relayer, in wei, as a decimal string (B9); absent on a pet kept before it was recorded */
+  /** what it cost the relayer, in wei, as a decimal string; absent on a pet kept before it was recorded */
   spentWei?: string;
   /** when its gas was sent later, alone (that cost is counted on that day) */
   grantAt?: number;
@@ -84,7 +84,7 @@ export interface SponsorOptions {
   enabled: boolean;
   /** sponsored pets for the whole game in one UTC day */
   perDay?: number;
-  /** OKB the relayer may spend keeping pets in one UTC day, in wei (B9) */
+  /** OKB the relayer may spend keeping pets in one UTC day, in wei */
   okbPerDayWei?: bigint;
   /** for one network (a /64 or an IPv4 address) in a day */
   perNetwork?: number;
@@ -108,7 +108,7 @@ export class SponsorGate {
       throw new Error(`the sponsor store ${o.file} and its .bak could not be read (both kept aside)`);
     this.store = got.state === "ok" ? (got.value as Store) : { pets: [] };
     this.store.pets ??= [];
-    // a pet kept before addresses were coded held the network that asked: it is coded now (P6a), and written twice so
+    // a pet kept before addresses were coded held the network that asked: it is coded now, and written twice so
     // the .bak each write keeps holds no address either
     if (this.store.pets.some((p) => !CODE.test(p.network))) {
       this.store = {
@@ -129,7 +129,7 @@ export class SponsorGate {
     return this.o.enabled;
   }
 
-  /** Every sponsored pet, oldest first: for the numbers page (H10). */
+  /** Every sponsored pet, oldest first: for the numbers page. */
   pets(): SponsoredPet[] {
     return this.store.pets.map((p) => ({ ...p }));
   }

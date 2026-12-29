@@ -1,5 +1,5 @@
 /**
- * Rewind (PRD F11): scrub back through today and see why the pet did what it
+ * Rewind: scrub back through today and see why the pet did what it
  * did. Every moment is a real replay of its logged senses through the brain it
  * had then; the strip is coloured by what it chose, and the jump buttons stop at
  * care, events and every change of mind.

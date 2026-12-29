@@ -1,5 +1,5 @@
 /**
- * Season proofs off the request thread (A62). Comparing an entered mind with the circuit on X Layer compiles the mind and
+ * Season proofs off the request thread. Comparing an entered mind with the circuit on X Layer compiles the mind and
  * runs both on all 65,536 inputs, from empty memory and from the pet's own: about 0.7 s for a 357-gate brain and 1.6 s
  * for a child's, on the thread that answers every request. Each check runs in a worker with a time budget; a few run at
  * once and a few wait, and past that a check is answered "busy" so the player tries again, never proven unchecked.

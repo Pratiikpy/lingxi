@@ -1,5 +1,5 @@
 /**
- * The world store's actions for outings and coins: walks and trips, rewards, gifts paid for, spars paid for, and claims (P7: out of world.ts, which composes them).
+ * The world store's actions for outings and coins: walks and trips, rewards, gifts paid for, spars paid for, and claims (out of world.ts, which composes them).
  */
 import {
   payReward as payRewardRule,

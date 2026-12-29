@@ -1,5 +1,5 @@
 /**
- * R58: the keyboard's place kept across a first visit's handover. A first visit draws the hatch screen on its own, and
+ * the keyboard's place kept across a first visit's handover. A first visit draws the hatch screen on its own, and
  * once the rest of the game has loaded the page hands over to the full game, which draws the same screen again
  * (FirstVisit.tsx). That swap replaced every control, so a keyboard or screen-reader player lost their place mid-way
  * (the focus fell to the page) and a key pressed just then did nothing. Where the focus was is noted before the swap,
@@ -49,27 +49,27 @@ export function keepFocus(root: Element | null): void {
   kept = placeOf(root, at);
 }
 
-/** The controls a press of Space acts on, and a pointer's press: where a press that a swap splits is finished (R99). */
+/** The controls a press of Space acts on, and a pointer's press: where a press that a swap splits is finished. */
 const PRESSABLE =
   'button, [role="switch"], [role="radio"], [role="checkbox"], input[type="checkbox"], input[type="radio"]';
 const HATCH = ".hatch";
 
-/** R103: how long after the watcher finishes a press a click of the browser's own on that control is taken as the same. */
+/** how long after the watcher finishes a press a click of the browser's own on that control is taken as the same. */
 export const ECHO_MS = 600;
-/** R103: how long the watching goes on once the full game is on screen: a press begun before the swap ends within it. */
+/** how long the watching goes on once the full game is on screen: a press begun before the swap ends within it. */
 export const HANDOVER_SETTLE_MS = 2_000;
 
 /**
- * R99: a press the handover splits, still landing. A button acts on Space when the key comes up, on the element that got
+ * a press the handover splits, still landing. A button acts on Space when the key comes up, on the element that got
  * it down, and a mouse's click needs its down and up on one element. The swap lands whenever React commits it, which
- * may be between the two (CI's keyboard spec, 52bd4a7: Space on an instinct switch did nothing, after R77): the down
+ * may be between the two (CI's keyboard spec, 52bd4a7: Space on an instinct switch did nothing): the down
  * reaches the old screen's control, the up the new screen's same control, and neither acts. While this watches, such a
  * press is finished on the new control, once; a press the swap did not split is left to the browser. And the focus is
  * noted as it moves on a hatch screen, so the screen drawn next puts it back where the player last was, however late its
  * swap lands.
  *
- * R103: a touch is left to the browser, which clicks the control under the finger when a tap ends wherever it began, so
- * finishing it too made a split tap act twice (the review of R85 to R102: a switch flipped back on 3 of 3 slowed first
+ * a touch is left to the browser, which clicks the control under the finger when a tap ends wherever it began, so
+ * finishing it too made a split tap act twice (a switch flipped back on 3 of 3 slowed first
  * visits); and a click of the browser's own on a control the watcher has just clicked is let go, whatever made it. The
  * page watches from its start until the full game has been on screen for HANDOVER_SETTLE_MS (main.tsx); stopping
  * forgets the place, so a hatch screen drawn later (a second egg) takes no focus from an old one.
@@ -96,7 +96,7 @@ export function watchHandover(doc: Document = document): () => void {
     // noted after its own click, so the next click on it within ECHO_MS is the browser's echo of the same press
     finished = { el, at: Date.now() };
   };
-  // R103: the press is finished once; a click of the browser's own that follows on the same control is not a second one
+  // the press is finished once; a click of the browser's own that follows on the same control is not a second one
   const onClick = (e: MouseEvent) => {
     const f = finished;
     if (!f) return;
@@ -116,7 +116,7 @@ export function watchHandover(doc: Document = document): () => void {
   const onKeyUp = (e: KeyboardEvent) => {
     if (e.key === " ") end(e.target);
   };
-  // R103: a mouse's or a pen's press; a touch is the browser's to finish
+  // a mouse's or a pen's press; a touch is the browser's to finish
   const onPointerDown = (e: PointerEvent) => {
     if (e.button === 0 && e.pointerType !== "touch") begin(e.target);
   };
@@ -148,7 +148,7 @@ export function restoreFocus(root: Element | null): boolean {
   const p = kept;
   kept = null;
   if (!p || !root) return false;
-  // R99: only a focus the swap took away is put back; one the player already has somewhere is left where it is
+  // only a focus the swap took away is put back; one the player already has somewhere is left where it is
   const at0 = document.activeElement;
   if (at0 instanceof HTMLElement && at0 !== document.body && at0.isConnected) return false;
   const all = focusables(root);

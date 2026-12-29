@@ -29,7 +29,7 @@ describe("teaching", () => {
     }
   });
 
-  it("a baby holds the school's first and any one of its own, within slots and its taught budget, on every line (D7)", async () => {
+  it("a baby holds the school's first and any one of its own, within slots and its taught budget, on every line", async () => {
     const { TAUGHT_BUDGET } = await import("../src/skills");
     expect(LESSON_CAPACITY.baby).toBe(2);
     expect(TAUGHT_BUDGET.child).toBeGreaterThanOrEqual(TAUGHT_BUDGET.baby);
@@ -67,7 +67,7 @@ describe("teaching", () => {
     const dup = teach(p, PET_SCHOOL[0]!.rule, T0);
     expect(dup.ok).toBe(false);
     if (!dup.ok) expect(dup.reason).toBe("duplicate");
-    // D7: a baby holds two, the school's first and one of its own
+    // a baby holds two, the school's first and one of its own
     const b = teach(p, PET_SCHOOL[1]!.rule, T0);
     expect(b.ok).toBe(true);
     if (!b.ok) return;

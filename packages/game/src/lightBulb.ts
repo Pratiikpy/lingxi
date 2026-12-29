@@ -1,5 +1,5 @@
 /**
- * G1's light-bulb moment (row B4): what brings a newly taught lesson about, so the pet can be seen doing it at once.
+ * G1's light-bulb moment: what brings a newly taught lesson about, so the pet can be seen doing it at once.
  *
  *   event    the lesson answers a friend, a toy or a noise: the game stages that event in the next live beats, as the
  *            same input word the pet's log commits to, so proofs replay it like any other beat

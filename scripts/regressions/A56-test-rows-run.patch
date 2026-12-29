@@ -1,9 +1,0 @@
---- a/scripts/lib/claimsRun.mts
-+++ b/scripts/lib/claimsRun.mts
-@@ -117,5 +117,5 @@ export function runTest(path: string, deps: RunDeps): { ok: boolean; why: string
-       .split(/\r?\n/)
-       .find((l) => /Tests\s+\d/.test(l))
-       ?.trim() ?? `exit ${r.status}`;
--  return { ok: r.status === 0, why: summary };
-+  return { ok: true, why: summary };
- }

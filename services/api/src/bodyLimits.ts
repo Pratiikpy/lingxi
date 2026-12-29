@@ -20,14 +20,14 @@ export const BODY_LIMITS: ReadonlyArray<readonly [RegExp, number]> = [
   // a pet left with a friend, or coming home from one (700,000 as before)
   [/^\/api\/sit(\/[^/]+\/home)?$/, SEND_LIMITS.sitBodyBytes],
   // a lesson in words, an arena snapshot or a season entry: each carries the pet's whole card (34,000 characters at
-  // most, the game's card budget; A11, A26)
+  // most, the game's card budget)
   [/^\/api\/(teach|arena\/snapshot|season\/enter)$/, 48 * KB],
-  // a duel code to keep under a short link: a result carries two pets' whole cards (MAX_DUEL_RESULT_CODE, A32)
+  // a duel code to keep under a short link: a result carries two pets' whole cards (MAX_DUEL_RESULT_CODE)
   [/^\/api\/duels$/, 192 * KB],
-  // the situation a line of the pet's voice is asked for, and a plan of upcoming reminders (A49: the sizes these
+  // the situation a line of the pet's voice is asked for, and a plan of upcoming reminders (the sizes these
   // routes used to check from the header alone)
   [/^\/api\/voice$/, 2 * KB],
-  // P8: an error the game reports about itself (ClientErrorBody: 300 + 200 + 40 characters)
+  // an error the game reports about itself (ClientErrorBody: 300 + 200 + 40 characters)
   [/^\/api\/errors$/, 2 * KB],
   [/^\/api\/push\/plan$/, 4 * KB],
   [/^\/api\/(lessons\/share|push\/stop)$/, 16 * KB],

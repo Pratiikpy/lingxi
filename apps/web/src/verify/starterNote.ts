@@ -1,7 +1,7 @@
 /**
- * A pet whose brain is another line's starter circuit (A136). Pet #2 on mainnet hatched as gentle with circuit #2, the
+ * A pet whose brain is another line's starter circuit. Pet #2 on mainnet hatched as gentle with circuit #2, the
  * bold starter: a test hatch from 15 November, before the game checked that a pet's brain matches its line. The proof
- * page says so rather than leave a judge to wonder; the chain records exactly that and every check reads what it holds.
+ * page says so rather than leave a reader to wonder; the chain records exactly that and every check reads what it holds.
  */
 const LINES = ["gentle", "bold", "curious"] as const;
 

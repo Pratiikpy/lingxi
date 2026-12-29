@@ -5,7 +5,7 @@
  */
 
 const GRID: Record<string, readonly string[]> = {
-  // the courtyard behind the home (plan 47 A4): a blossoming tree by a fence
+  // the courtyard behind the home: a blossoming tree by a fence
   yard: [
     "....####....",
     "..##.##.##..",
@@ -62,7 +62,7 @@ const GRID: Record<string, readonly string[]> = {
     ".....##.....",
     "............",
   ],
-  // R30: the heart's own edge, for a heart not yet earned (and drawn over a full one, so both read as hearts)
+  // the heart's own edge, for a heart not yet earned (and drawn over a full one, so both read as hearts)
   "heart-line": [
     "............",
     "..##....##..",
@@ -329,7 +329,7 @@ const GRID: Record<string, readonly string[]> = {
     "............",
     "............",
   ],
-  /* R21: the room's own actions, drawn small where the room is narrow: look around, decorate, talk */
+  /* the room's own actions, drawn small where the room is narrow: look around, decorate, talk */
   look: [
     "............",
     "..#####.....",

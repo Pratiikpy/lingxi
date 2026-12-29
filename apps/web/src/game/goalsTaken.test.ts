@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-6: a finished goal's gifts were recorded only in the save, so restoring a save file made before they were taken
+ * a finished goal's gifts were recorded only in the save, so restoring a save file made before they were taken
  * let them be taken again. The gifts taken are now kept on the device too, outside the save file, where a restore does
  * not reach; still once per player per goal.
  */
@@ -36,7 +36,7 @@ async function open(storage?: Parameters<typeof reload>[0]) {
 
 afterEach(() => leave());
 
-describe("a finished goal's gifts after a save file is restored (HB8-6)", () => {
+describe("a finished goal's gifts after a save file is restored", () => {
   it("are not taken again from a save made before they were taken", async () => {
     const a = await open();
     a.useGame.getState().hatch("gentle", "Kiri");

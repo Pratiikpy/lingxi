@@ -1,7 +1,7 @@
 /**
  * Journey 21, wallet ways, with a real wallet extension: Rabby (RabbyHub/Rabby v0.94.16, its GitHub release, sha256
  * e217124786b10482896287e17308c0d1609db3e2084fd0f62cf2b7a54b114110, unpacked into e2e/fixtures/rabby/ext and ignored
- * by git), driven as a person drives it, after QA_MASTER_GUIDE and HUMAN_QA_AUTOMATION_GUIDE §4: a persistent Chrome
+ * by git), driven as a person drives it: a persistent Chrome
  * profile of its own, the first-run import of a throwaway key (test account 3 of the public test mnemonic, funded only
  * on the suite's fork), usage data left off, and X Layer's RPC in Rabby pointed at the fork, so nothing reaches
  * mainnet. The game is served without a built-in key, as a player gets it, against the fork and the suite's server.
@@ -10,7 +10,7 @@
  * transaction; every popup is photographed before it is confirmed (what the player signs), and the result is read back
  * from the chain: the registry holds the pet, owned by the Rabby account.
  *
- * Desktop light English only: the wallet is a desktop browser's (the plan's full play), and Chrome extensions need a
+ * Desktop light English only: the wallet is a desktop browser's, and Chrome extensions need a
  * headed window.
  */
 import { mkdirSync } from "node:fs";
@@ -106,7 +106,7 @@ test("journey 21: keep a pet on X Layer with a real wallet extension (Rabby), re
     expect(owner.toLowerCase(), "owned by the Rabby account").toBe(ACCOUNT.address.toLowerCase());
     await shot(page, "07-kept");
 
-    // row V: a verified vote on the village board, its keeper's signature asked of the wallet. Next Monday a lesson is
+    // a verified vote on the village board, its keeper's signature asked of the wallet. Next Monday a lesson is
     // proposed (the voter key is met); on Saturday the vote is marked verified as the kept pet's keeper
     const no = villageWeek(Date.now()).no + 1;
     serverTime(run, weekStart(no) + 10 * HOUR);

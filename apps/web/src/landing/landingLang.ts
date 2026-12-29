@@ -1,6 +1,6 @@
 /**
  * The landing's language: the reader's (i18n's store), or, while the page is prerendered at build time, the language
- * being rendered (P3). On the server a zustand store is read through its initial state, so the build's render says which
+ * being rendered. On the server a zustand store is read through its initial state, so the build's render says which
  * language it wants through this context instead.
  */
 import { createContext, useContext } from "react";

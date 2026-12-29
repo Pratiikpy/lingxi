@@ -1,4 +1,4 @@
-/** The standings worker (A38): fights one week's entries, off the server's request thread, and hands back the result. */
+/** The standings worker: fights one week's entries, off the server's request thread, and hands back the result. */
 import { parentPort, workerData } from "node:worker_threads";
 import { type SeasonEntry, seasonStandings } from "@lingxi/game";
 

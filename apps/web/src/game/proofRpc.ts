@@ -2,7 +2,7 @@
  * How every verification in this site reads X Layer (the proof page, the rules self-check, the circuit hash table).
  *
  * The game reads through Lingxi's own server first, because a public node's rate-limit reply arrives without CORS
- * headers and breaks the page. A proof must not depend on us, so here the order is reversed: the judge's own RPC if
+ * headers and breaks the page. A proof must not depend on us, so here the order is reversed: the reader's own RPC if
  * they set one, then X Layer's public RPCs, paced; Lingxi's server answers only when every one of those failed, and
  * every answer says which host gave it, so the page can show it.
  */
@@ -58,7 +58,7 @@ export const useProofRpc = create<Tally>((set) => ({
 export function endpoints(start = 0): Endpoints {
   const pub = NETWORK === "xlayer" ? OFFICIAL_RPCS : rpcs;
   const mine = useProofRpc.getState().mine;
-  // the judge's own endpoint is asked once, first, even when it is one of the public ones
+  // the reader's own endpoint is asked once, first, even when it is one of the public ones
   const order = rotated(pub, start).filter((u) => !mine || new URL(u).host !== new URL(mine).host);
   return { mine, publicRpcs: order, fallback: NETWORK === "xlayer" ? API_RPC : null };
 }
@@ -74,7 +74,7 @@ export function proofClient(start = 0, onAnswer?: (host: string, fallback: boole
   });
 }
 
-/** Checks that an RPC a judge typed is an https X Layer node before any proof uses it. */
+/** Checks that an RPC a reader typed is an https X Layer node before any proof uses it. */
 export async function checkOwnRpc(
   url: string,
 ): Promise<{ ok: true } | { ok: false; reason: "address" | "unreachable" | "chain" }> {

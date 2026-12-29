@@ -1,5 +1,5 @@
 /**
- * Founder eggs (plan 47, A3): a numbered run of 419 eggs sold in OKB for 14 days, the first day for TapeOut holders.
+ * Founder eggs: a numbered run of 419 eggs sold in OKB for 14 days, the first day for TapeOut holders.
  * An egg makes one pet a founder for good, either by hatching a new pet from it or by crowning a pet already kept on
  * X Layer; the egg is burned and its number recorded against the pet. FounderLook then draws that pet in its line's
  * dawn colours. Everything the game shows about founders is read here from the chain, never from a save file.

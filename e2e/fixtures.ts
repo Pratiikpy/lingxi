@@ -5,7 +5,7 @@
  */
 import { test as base, expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { currentRun, type Run } from "./harness/run";
-import { type Plan47, startPlan47, stopPlan47 } from "./helpers/plan47";
+import { type SaleFork, startSaleFork, stopSaleFork } from "./helpers/saleFork";
 import { PET_FEET, PET_HOME, roomOrigin } from "../apps/web/src/scene/floor";
 
 export { expect };
@@ -45,20 +45,20 @@ export interface PlayerOptions extends Partial<Look> {
   timezoneId?: string;
   /** the player has asked the system for less motion */
   reducedMotion?: boolean;
-  /** a game other than the run's own (plan 47's, `plan47.game`) */
+  /** a game other than the run's own (the sale's, `saleFork.game`) */
   web?: string;
-  /** a device's saved browser state to start from (the device that raised plan 47's founder, `plan47.owner`) */
-  storageState?: Plan47["owner"];
+  /** a device's saved browser state to start from (the device that raised the founder, `saleFork.owner`) */
+  storageState?: SaleFork["owner"];
 }
 
-export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promise<Opened> }, { plan47: Plan47 }>({
-  // plan 47's contracts, server and game on the run's fork (helpers/plan47.ts): started once per worker, by the first
+export const test = base.extend<{ run: Run; player: (o?: PlayerOptions) => Promise<Opened> }, { saleFork: SaleFork }>({
+  // the sale contracts, server and game on the run's fork (helpers/saleFork.ts): started once per worker, by the first
   // test that asks for them, and stopped with the worker
-  plan47: [
+  saleFork: [
     async ({ browser }, use) => {
-      const p = await startPlan47(currentRun(), browser);
+      const p = await startSaleFork(currentRun(), browser);
       await use(p);
-      stopPlan47(p);
+      stopSaleFork(p);
     },
     { scope: "worker", timeout: 45 * 60_000 },
   ],
@@ -123,7 +123,7 @@ export async function dismiss(page: Page): Promise<void> {
 
 /** Opens the game and hatches a pet called `name`. */
 /**
- * Waits for the game's own hatch screen. A built site first shows a copy rendered at build time (P3), inert inside
+ * Waits for the game's own hatch screen. A built site first shows a copy rendered at build time, inert inside
  * `[data-prerender]` until the game renders over it; a spec acts on the game's screen, never on that copy.
  */
 export async function liveHatch(page: Page, timeout = 60_000): Promise<void> {
@@ -148,7 +148,7 @@ export async function sheet(page: Page, tab: string): Promise<void> {
   await page.locator(`.tab[data-hint=tab-${tab}]`).click();
   await page.locator(".sheet").waitFor();
   await page.waitForTimeout(600);
-  // the Pet tab keeps its shops and extras behind one entry (H5): opened here, as a player would to reach them
+  // the Pet tab keeps its shops and extras behind one entry: opened here, as a player would to reach them
   if (tab === "me") {
     const more = page.locator(".me-more-open[aria-expanded=false]");
     if (await more.count()) {

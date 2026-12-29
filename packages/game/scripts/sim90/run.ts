@@ -11,10 +11,10 @@ import { DAY1 } from "./players";
 import { budgetChoice } from "./budgetChoice";
 
 /**
- * G5: a pet of each line hatched on day 1's morning, cared for once (a pat), then left alone, lived by the game's own
+ * a pet of each line hatched on day 1's morning, cared for once (a pat), then left alone, lived by the game's own
  * catch-up hour by hour: its lowest need 72 hours later, and when it first falls ill (within ten days).
  */
-/** D1: the review's probe, a pet patted every 93.6 hours and nothing else, for 62 days. */
+/** the review's probe, a pet patted every 93.6 hours and nothing else, for 62 days. */
 function patOnly(): { stageDay62: string; ill: boolean; mistakes: number } {
   const H = 3_600_000;
   const start = DAY1 + 8 * H;
@@ -72,7 +72,7 @@ function tapPathNumbers(
 
 /**
  * The same simulation, handing the event loop back between its pieces (each player, each tapping path, the field), so
- * a test runner's own messages are not held up for the whole run (B8 added three tappers to it).
+ * a test runner's own messages are not held up for the whole run.
  */
 export async function runSimYielding(o: { seed?: number; days?: number } = {}): Promise<SimNumbers> {
   const seed = o.seed ?? DEFAULT_SEED;
@@ -111,7 +111,7 @@ export function runSim(o: { seed?: number; days?: number } = {}): SimNumbers {
     PlayerType,
     PlayerNumbers
   >;
-  // B8: the tapper down each tapping path, for level-not-by-tapping
+  // the tapper down each tapping path, for level-not-by-tapping
   const tapPaths = Object.fromEntries(TAP_PATHS.map((path) => [path, tapPathNumbers(players, seed, days, path)]));
   return {
     seed,

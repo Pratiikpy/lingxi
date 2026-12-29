@@ -4,7 +4,7 @@
  * is kept for the day and shown with a link so anyone can check it. The best
  * result per day stays on this device.
  *
- * Where the block comes from (A34): with the live server, from it (it finds each
+ * Where the block comes from: with the live server, from it (it finds each
  * day's block once), same origin, and checked on mainnet with two reads through
  * the server's door to X Layer; without a server (the on-chain copy), from the
  * public nodes, searched here.
@@ -68,7 +68,7 @@ export interface DailySources {
 }
 
 function sources(): DailySources {
-  // built the first time a block is checked, with viem's client half (P3)
+  // built the first time a block is checked, with viem's client half
   const door =
     API && ON_MAINNET
       ? lazyPublicClient(

@@ -1,5 +1,5 @@
 /**
- * Arcs 6 to 10 (36-QUEST-LINE.md §3): Flit the butterfly watcher, Nurse Why, Jab the spar coach, Twain at
+ * Arcs 6 to 10: Flit the butterfly watcher, Nurse Why, Jab the spar coach, Twain at
  * the Temple of the Wheel and Nimbus the daydreamer. Changes from the outline, where the mechanic belongs to a
  * later package, are noted beside the quest.
  */
@@ -212,7 +212,7 @@ export const ARC_6_TO_10: QuestDef[] = [
         "很好。放进这个急救箱，急救箱放在你够得着的地方。",
       ),
     ],
-    // the outline's moon tonic needs glow root and mint, both rare since finds follow rarity tiers (plan 4.5)
+    // the outline's moon tonic needs glow root and mint, both rare since finds follow rarity tiers
     objectives: [obj(from("CRAFT", 11405, 1), "Make a lucky tea", "做一杯幸运茶")],
     rewards: [coins(25), decor("firstaid"), trust("why", 5)],
   }),

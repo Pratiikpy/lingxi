@@ -1,5 +1,5 @@
 /**
- * TG1/TG3: Lingxi's Telegram bot. Before this, the bot was only a menu button: /start went unanswered, and a player
+ * Lingxi's Telegram bot. Before this, the bot was only a menu button: /start went unanswered, and a player
  * inside Telegram could not have reminders at all (the browser's notifications are blocked in Telegram's view).
  *
  * - The webhook answers /start, /help and /stop, in the player's language, with a button that opens the game. Every

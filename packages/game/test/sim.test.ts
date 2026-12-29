@@ -43,7 +43,7 @@ describe("a pet's day", () => {
   it("caps very long absences and hibernates instead of dying", () => {
     const p = catchUp(newPet(), T0 + 30 * DAY_MS, gentle);
     expect(p.hibernating).toBe(true);
-    // the brain thinks through at most the last three days; since G5 the needs decay through the whole absence, so a pet
+    // the brain thinks through at most the last three days; now the needs decay through the whole absence, so a pet
     // left a month has been hibernating (and thinking nothing) since about its sixth day alone
     expect(p.pendingLog.length).toBeLessThanOrEqual(MAX_CATCH_UP);
     expect(p.sick).toBe(true);
@@ -118,7 +118,7 @@ describe("256-bit checkpoint", () => {
     p = care(p, { kind: "play" }, T0 + BEAT_MS, gentle).pet;
     p = catchUp(p, T0 + DAY_MS / 2, gentle);
     const w = packState(p, "baby");
-    // the level (plan 4.4) is the last field: bits 234-240; nothing is written above it
+    // the level is the last field: bits 234-240; nothing is written above it
     expect(w < 1n << 241n).toBe(true);
     const u = unpackState(w, p.brain.length);
     expect(u.level).toBe(p.growth!.level);
@@ -163,7 +163,7 @@ describe("items from the world", () => {
   });
 });
 
-describe("a clock that comes back from running ahead (P1 S6)", () => {
+describe("a clock that comes back from running ahead", () => {
   it("moves a pet ahead of now back to now with nothing else changed, and it lives on at once", () => {
     // the pet lived three hours on a clock that ran ahead; the clock is now back on real time
     const ahead = catchUp(newPet(), T0 + 3 * 60 * BEAT_MS, gentle);

@@ -1,6 +1,6 @@
 /**
- * The jobs' node, as a fallback for visitors' reads, on a budget (A81). Visitors' reads go first to X Layer's official
- * host the jobs do not use (A52); when that host fails they fall back to the jobs' node, and without a budget a busy
+ * The jobs' node, as a fallback for visitors' reads, on a budget. Visitors' reads go first to X Layer's official
+ * host the jobs do not use; when that host fails they fall back to the jobs' node, and without a budget a busy
  * minute of visitors would land there and get it throttled, stalling the indexer and the relayer. Past the budget a
  * visitor's read fails at once, as a chain that cannot be read already does, and the jobs' node is never asked.
  */

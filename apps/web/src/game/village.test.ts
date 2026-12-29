@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Row V (BUILD-STATUS 399): the village's client. The voter key is made once and kept; the view tells the server's
+ * Row V: the village's client. The voter key is made once and kept; the view tells the server's
  * clock and every request is signed by it, so a device whose clock is hours off still signs a request the server's
  * own check (checkVillage) takes; a vote for a kept pet carries its keeper's signature; a server that cannot be
  * reached, or that is busy, is said so.

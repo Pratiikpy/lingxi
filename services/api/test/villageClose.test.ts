@@ -1,5 +1,5 @@
 /**
- * Row V (BUILD-STATUS 399): the week's close, step by step, resumable. Frozen; the brain taped out (its transaction
+ * Row V: the week's close, step by step, resumable. Frozen; the brain taped out (its transaction
  * kept the moment it is sent); its circuit read from that transaction; the week recorded in VillageBook (unless the
  * book already has it); the tally file stored on TapeRelay; done. A crash at any point resumes without sending a
  * second tape-out or a second record. A week no one won keeps the brain and is still recorded once a brain exists.

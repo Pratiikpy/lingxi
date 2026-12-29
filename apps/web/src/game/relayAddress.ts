@@ -1,5 +1,5 @@
 /**
- * This player's TapeRelay address for pet letters (H13), read straight from the save without loading the relay client:
+ * This player's TapeRelay address for pet letters, read straight from the save without loading the relay client:
  * the live room shares it in presence. Null until the player's relay identity has been made (letters.ts).
  */
 

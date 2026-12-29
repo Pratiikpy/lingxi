@@ -1,11 +1,11 @@
 /**
- * The automated playthrough (plan 4.2 done check, made honest by plan row G0): a simulated player plays every story
+ * The automated playthrough: a simulated player plays every story
  * quest and every daily through the world's own rules, with a real pet living by the game's own rules beside it.
  * It walks the room graph, looks around once an hour where an item really drops, crafts from real recipes, buys in
  * real shops, gives to residents, walks and travels. Wherever a quest offers a path that needs another player, the
  * solo path is taken, so this also proves no quest needs a second player.
  *
- * What changed with G0, and why. The playthrough used to give itself 500 coins at every shop, hold the pet's energy
+ * What changed, and why. The playthrough used to give itself 500 coins at every shop, hold the pet's energy
  * at 900 for every step, and add "the pet chose" (and its care, its minutes together, its healthy days, its meals)
  * straight into the tally. Each of those made it finish quests a real player might not. Now:
  *   - coins are only what the world pays (quest rewards, first visits, the weekly gift) and what spar wins pay;
@@ -16,7 +16,7 @@
  *     chose that, watched minute by minute; care is real care (a medicine counts only when it heals), minutes together
  *     are real watched minutes at the time of day asked, meals are real foods eaten, healthy days are real days;
  *   - an objective the real pet cannot reach is not forced: it is recorded with the reason, and the test asserts
- *     exactly which quests stay out of reach, so the list can only change on purpose (plan G8 owns fixing them).
+ *     exactly which quests stay out of reach, so the list can only change on purpose.
  * What the web app still counts by hand here, as before, are the things only another screen or person does:
  * saving to the chain, gifts, named events (a replay watched, a friend's visit), talks and Builders' Lane visits,
  * and wearing a piece while walking. The client's own tally glue (what a care or a watched minute counts) is the
@@ -75,7 +75,7 @@ const NEEDS_SOMEONE = (c: Condition) =>
   (c.type === "EVENT" && ["visited-by-friend", "pet-sat", "child-born"].includes(String(c.index))) || c.type === "BOND";
 /** The most minutes the player watches for a choice or a time together before calling it out of reach. */
 const PATIENCE = 12 * 60;
-/** How long a player waits for a choice of the pet's own, watching and leaving it there in turn: a week (G8). */
+/** How long a player waits for a choice of the pet's own, watching and leaving it there in turn: a week. */
 const AWAY_PATIENCE = 7 * 1440;
 
 /** An objective the real pet could not reach, and why: the quest is left undone rather than forced. */
@@ -191,7 +191,7 @@ class Player {
   }
   /**
    * Coins enough for `n`: sparring the softest partner for wins until there are (Arena.tsx's pay for a win). Only the
-   * day's paid spars pay (G6), so once they are used the player comes back the next day.
+   * day's paid spars pay, so once they are used the player comes back the next day.
    */
   afford(n: number) {
     for (let i = 0; this.w.coins < n; i++) {
@@ -328,7 +328,7 @@ class Player {
     const r = RECIPES.find((x) => x.out === out);
     if (!r) throw new Error(`no recipe makes ${out}`);
     for (const x of r.ins) this.have(x.item, x.amount);
-    // a tool is bought once and kept (plan 4.5); a room-only recipe is made in its room
+    // a tool is bought once and kept; a room-only recipe is made in its room
     if (r.tool !== undefined) this.have(r.tool, 1);
     if (r.room !== undefined) this.goTo(r.room);
     this.ready(r.energy + 5);
@@ -382,7 +382,7 @@ class Player {
   }
   /**
    * Wait until the pet's own brain has chosen `want` (in `room`, when one is named) `n` more times: watched a while, and
-   * then, as a player can, left there and come back to, since its choices while away count too (G8).
+   * then, as a player can, left there and come back to, since its choices while away count too.
    */
   choose(want: string, room: number | undefined, n: number) {
     if (room !== undefined) this.goTo(room);
@@ -411,7 +411,7 @@ class Player {
         }
         if (room !== undefined) this.goTo(room);
         // four hours at first; then, as a player would once that has not worked, left there for half a day (a pet
-        // that is well looked after takes a while to grow bored, and since G5 a long absence is safe)
+        // that is well looked after takes a while to grow bored, and now a long absence is safe)
         this.away(watched > 240 ? 12 * 60 : 4 * 60);
         if (want !== "eat") this.tend();
         if (room !== undefined) this.goTo(room);
@@ -773,11 +773,11 @@ function readBoth(q: QuestDef): string[] {
 
 /**
  * The story quests an honest player alone cannot finish today, and every quest that waits on one of them. Empty since
- * G8: the pet's choices while away count (quest 43), and quest 51 takes three mint as well. A new entry is a defect.
+ * the pet's choices while away count (quest 43), and quest 51 takes three mint as well. A new entry is a defect.
  */
 const OUT_OF_REACH: Readonly<Record<string, string>> = {};
 
-/** What the old playthrough reached that only the quests above lead to: nothing, since G8. */
+/** What the old playthrough reached that only the quests above lead to: nothing. */
 const KEPT_BACK = { pieces: [] as string[], decor: [] as string[], trust: [] as string[] };
 
 describe("the automated playthrough", () => {
@@ -837,10 +837,10 @@ describe("the automated playthrough", () => {
       expect(faults, "quest text a player could not read").toEqual([]);
       expect(read.en).toBe(read.zh);
       expect(read.en).toBeGreaterThan(p.log.length * 4);
-      // nothing asks a player to wait more than a night (36-QUEST-LINE.md §1), except quests that are about days (saving
+      // nothing asks a player to wait more than a night, except quests that are about days (saving
       // several days, coming back on different days, growing up). Counted now without the hours the pet slept to get its
       // energy back, which the old held-up energy hid, and the hours waited for the time of day a quest names; both are
-      // real waits, reported with SHOW_HOURS, and the plan's rows weigh them (G3 the energy, G4 the pacing)
+      // real waits, reported with SHOW_HOURS
       const aboutDays = (q: QuestDef) =>
         q.objectives.some(
           (o) =>
@@ -929,7 +929,7 @@ describe("the automated playthrough", () => {
       const seen = new Set<string>();
       const faults: string[] = [];
       const outOfReach = new Map<string, string>();
-      // the everyday dailies; the residents' requests (G4) are played in the test below
+      // the everyday dailies; the residents' requests are played in the test below
       const everyday = DAILIES.filter((q) => q.group !== "request");
       for (let day = 0; everyday.some((q) => !seen.has(q.id)) && day < 120; day += 2) {
         // every other day: a missed day never costs a daily (the pet, being real, misses its owner meanwhile)
@@ -948,7 +948,7 @@ describe("the automated playthrough", () => {
           }
           // the day can run out while the pet sleeps or the player waits for the evening: the next offer tries again
           if (localDay(p.now, 0) !== p.w.quests!.today!.day) continue;
-          // earning coins over several days of paid spars (G6) can carry the player into a day it already finished
+          // earning coins over several days of paid spars can carry the player into a day it already finished
           if (questStatus(q, p.w, p.view()) === "done") continue;
           expect(questStatus(q, p.w, p.view()), `${id} on day ${day}`).toBe("ready");
           p.must(completeQuest(p.w, q, p.view()), `hand in ${id}`);
@@ -968,7 +968,7 @@ describe("the automated playthrough", () => {
   );
 
   it(
-    "does every resident's request alone (G4): each errand can be gathered and handed over",
+    "does every resident's request alone: each errand can be gathered and handed over",
     () => {
       const p = new Player();
       const requests = DAILIES.filter((q) => q.group === "request");

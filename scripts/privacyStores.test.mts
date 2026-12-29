@@ -1,5 +1,5 @@
 /**
- * R6: the privacy page names everything the server keeps. Each store the server writes is mapped here to the words
+ * the privacy page names everything the server keeps. Each store the server writes is mapped here to the words
  * the page uses for it, in English and Chinese, and the page must carry them. A store the server opens that this map
  * does not name fails, so a new one cannot be added without the page saying so. On this PC the live data folder is
  * checked too: every file and folder in it must be one the map names.
@@ -110,7 +110,7 @@ function sources(dir: string): string[] {
   });
 }
 
-describe("the privacy page names everything the server keeps (R6)", () => {
+describe("the privacy page names everything the server keeps", () => {
   it("each store's words are on the page, in English and Chinese", () => {
     const missing = Object.entries(NAMED).flatMap(([k, [en, zh]]) =>
       [en, zh].filter((w) => !page.includes(w)).map((w) => `${k}: ${w}`),

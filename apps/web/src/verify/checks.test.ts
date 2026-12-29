@@ -1,5 +1,5 @@
 /**
- * P7: the proof page's two checks, out of VerifyApp so they can be tested against a chain that agrees, one that
+ * the proof page's two checks, out of VerifyApp so they can be tested against a chain that agrees, one that
  * disagrees on a single input, and one that fails to answer. A starter brain is compiled for real; the chain is faked
  * from the same circuit, so "agrees" means the local replay and the chain's answer are the same function.
  */
@@ -18,7 +18,7 @@ const honest = (state: bigint, word: number) => {
 };
 const noWait = () => Promise.resolve();
 
-describe("spotCheck (P7)", () => {
+describe("spotCheck", () => {
   it("asks 32 inputs, the first at the pet's saved memory, and every honest answer agrees", async () => {
     const asked: Array<[bigint, number]> = [];
     const shown: number[] = [];
@@ -46,7 +46,7 @@ describe("spotCheck (P7)", () => {
   });
 });
 
-describe("fullCheck (P7)", () => {
+describe("fullCheck", () => {
   const words = 1024;
 
   it("every input at the saved memory agrees with an honest chain, across four workers", async () => {

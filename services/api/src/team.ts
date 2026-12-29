@@ -1,5 +1,5 @@
 /**
- * The team's further wallets (C2): kept in a file outside the repo (`data/team.json`, `{"wallets": ["0x…"]}`), so the
+ * The team's further wallets: kept in a file outside the repo (`data/team.json`, `{"wallets": ["0x…"]}`), so the
  * numbers page can count the team's activity apart without naming a wallet its owner has not chosen to name. A missing
  * or damaged file, or an entry that is not an address, counts nothing rather than stopping the server.
  */

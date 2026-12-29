@@ -1,5 +1,5 @@
 /**
- * What the two sites are built from, and whether a site is current (A85): shared by the status check and the claims
+ * What the two sites are built from, and whether a site is current: shared by the status check and the claims
  * check, so the live site and the on-chain copy are judged by one rule.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -69,7 +69,7 @@ export async function onChainFile(root: string, path: string): Promise<string> {
   return hexToString(bytes);
 }
 
-/** A whole file of the on-chain copy, read from X Layer in pieces (A127): what the page itself is made of. */
+/** A whole file of the on-chain copy, read from X Layer in pieces: what the page itself is made of. */
 export async function onChainWhole(root: string, path: string, piece = 196_608): Promise<string> {
   const deployment = JSON.parse(readFileSync(join(root, "packages/chain/deployments/xlayer.json"), "utf8")) as {
     processor: Address;
@@ -139,7 +139,7 @@ export function copyIsNamed(s: Served, named: string): boolean {
   return !s.dirty && s.commit.startsWith(named);
 }
 
-/** Where the README's images say which live build they were taken from (A100). */
+/** Where the README's images say which live build they were taken from. */
 export const SHOTS_FILE = "docs/readme/shots.json";
 
 /** Records that `files` were just taken from the site at `site`, built from the commit its build.json names. */

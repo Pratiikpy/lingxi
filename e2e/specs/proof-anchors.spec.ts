@@ -1,5 +1,5 @@
 /**
- * A72: the proof page's section links work. The README links `verify.html#contracts` and the game's rules mark links
+ * the proof page's section links work. The README links `verify.html#contracts` and the game's rules mark links
  * `verify.html#rules`; the page read every hash as a pet number and crashed to a blank page on a word. Now a section
  * named in the address is shown and brought into view, the page reads pet #1, and a typed word is no pet, not a crash.
  */

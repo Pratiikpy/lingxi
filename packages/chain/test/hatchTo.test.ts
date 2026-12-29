@@ -1,5 +1,5 @@
 /**
- * H4: the relayer hatches a pet to a player's device key. `hatchOnChain` sends the hatch from the signer to the address
+ * the relayer hatches a pet to a player's device key. `hatchOnChain` sends the hatch from the signer to the address
  * it is given, and reads the pet's id from the mined event for that address, never the signer's.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -37,7 +37,7 @@ function chain(minedTo: Address) {
   return { pub: pub as never, wallet: wallet as never, simulate };
 }
 
-describe("a hatch sent for someone else (H4)", () => {
+describe("a hatch sent for someone else", () => {
   it("names the given address as the owner and reads the pet minted to it", async () => {
     const c = chain(DEVICE);
     const r = await hatchOnChain(c.pub, c.wallet, d, "gentle", 0x1234n, undefined, DEVICE);

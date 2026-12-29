@@ -1,5 +1,5 @@
 /**
- * Row T, the circuit toy (BUILD-STATUS 398): its logic, kept apart from the screen so it is tested on its own.
+ * Row T, the circuit toy: its logic, kept apart from the screen so it is tested on its own.
  *
  * Six switches a person can flip become the pet's sixteen senses (LX-PET/1); the situation is packed for X Layer the
  * way PetRegistry._packBits packs it (little-endian: bit 0 of the value is bit 0 of the first byte); and the mark
@@ -24,7 +24,7 @@ export interface ToySwitch {
 const CALM = { hunger: 0, joy: 2, energy: 2, clean: 2, action: 0, event: 0, owner: 0 } as const;
 
 export const SWITCHES: readonly ToySwitch[] = [
-  // N4: the levels a hatched pet's own rules answer ("starving then eat", "exhausted then sleep"), named as its rule
+  // the levels a hatched pet's own rules answer ("starving then eat", "exhausted then sleep"), named as its rule
   // chips name them; merely hungry or tired, a new pet carries on, which read as the switch doing nothing
   { id: "hungry", field: "hunger", on: 3, en: "Starving", zh: "饿坏了" },
   { id: "tired", field: "energy", on: 0, en: "Exhausted", zh: "累瘫了" },

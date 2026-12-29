@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G10: the first screen shows today's errands (how many done, the next one) and one collection count, each opening
+ * the first screen shows today's errands (how many done, the next one) and one collection count, each opening
  * where it lives.
  */
 import { act, createElement } from "react";
@@ -12,7 +12,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("today's errands and the collection on the first screen (G10)", () => {
+describe("today's errands and the collection on the first screen", () => {
   it("says how many of today's are done and names the next; counts the collection; each tap opens its sheet", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -57,7 +57,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
       ),
     );
     const errands = host.querySelector(".tcard-errands")!;
-    // the roll fills a slot this hand-dealt day left empty as the card is drawn (D22), as it would a beat later
+    // the roll fills a slot this hand-dealt day left empty as the card is drawn, as it would a beat later
     const { rolledWorld } = await import("../game/quests");
     const n = rolledWorld().quests!.today!.offered.length;
     expect(n).toBeGreaterThanOrEqual(3);
@@ -65,15 +65,15 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     expect(errands.textContent).toContain(QUESTLINE.find((q) => q.id === ids[1])!.title.en);
     const collect = host.querySelector(".tcard-collect")!;
     expect(collect.textContent).toContain(`${2 + 0 + 2}/${VISITORS.length + BADGES.length + DECOR.length}`);
-    // R8: the count is the button's name and the breakdown its description, each said once (NVDA read both twice)
+    // the count is the button's name and the breakdown its description, each said once (NVDA read both twice)
     expect(collect.getAttribute("aria-label")).toBe(
       `Collection ${2 + 0 + 2} of ${VISITORS.length + BADGES.length + DECOR.length}`,
     );
     expect(collect.getAttribute("title")).toContain("visitors 2/");
-    // D2: today's village happening, in words, under the card
+    // today's village happening, in words, under the card
     const { happeningAt } = await import("@lingxi/world");
     const h = happeningAt(useWorld.getState().world, Date.UTC(2026, 10, 23, 9));
-    // D9: on the pet's first day the map is closed, so the happening (somewhere the map reaches) is not told yet
+    // on the pet's first day the map is closed, so the happening (somewhere the map reaches) is not told yet
     expect(host.querySelector(".village-line")).toBeNull();
     const { useReveal } = await import("../game/reveal");
     await act(async () => useReveal.getState().openAll());
@@ -88,7 +88,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     host.remove();
   });
 
-  it("names an errand ready to hand in first, and says it is ready (D4)", async () => {
+  it("names an errand ready to hand in first, and says it is ready", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { useGame } = await import("../game/store");
@@ -137,7 +137,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     host.remove();
   });
 
-  it("shows, before the roll lands, the count and errand the roll then deals: nothing changes under the player (CR6, HB3-4)", async () => {
+  it("shows, before the roll lands, the count and errand the roll then deals: nothing changes under the player", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { useGame } = await import("../game/store");
@@ -179,7 +179,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     host.remove();
   });
 
-  it("tells the village happening of the player's own day from the first frame, before the roll saves its time zone (HB3-4)", async () => {
+  it("tells the village happening of the player's own day from the first frame, before the roll saves its time zone", async () => {
     // 20:00 UTC on 23 Nov is already 24 Nov for a player ten hours ahead: the stored world has no time zone yet
     const at = Date.UTC(2026, 10, 23, 20);
     await visit({ at });
@@ -230,7 +230,7 @@ describe("today's errands and the collection on the first screen (G10)", () => {
     host.remove();
   });
 
-  it('holds the "Today <pet> chose" line before the day\'s first choice, so the column does not move when it comes (HB3-4)', async () => {
+  it('holds the "Today <pet> chose" line before the day\'s first choice, so the column does not move when it comes', async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { useGame } = await import("../game/store");

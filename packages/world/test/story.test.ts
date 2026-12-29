@@ -120,7 +120,7 @@ describe("a story quest", () => {
     expect(acceptQuest(w, hello, view(w))).toEqual({ ok: false, reason: "done" });
   });
 
-  it("pays no coins again for a deed a milestone already paid for, on a save from before B6", () => {
+  it("pays no coins again for a deed a milestone already paid for, on a save from an earlier version", () => {
     let w = { ...newWorld("s"), claimed: ["hello"] };
     w = ok(acceptQuest(w, hello, view(w))).world;
     w = bump(w, "CARE", "pet", 3);
@@ -233,7 +233,7 @@ describe("dailies", () => {
   });
 });
 
-describe("a slot closed this morning is filled once its part opens (D22)", () => {
+describe("a slot closed this morning is filled once its part opens", () => {
   it("an evening hatch's second day starts with two errands and gets the third the same day the map opens, keeping the first two", async () => {
     const { DAILIES, newWorld: fresh } = await import("../src");
     let found = false;

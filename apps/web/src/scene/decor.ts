@@ -1,8 +1,8 @@
 /**
- * The home's decorations (P7: out of RoomScene): each placed piece drawn at twice the room's pixel size, pieces that
+ * The home's decorations (out of RoomScene): each placed piece drawn at twice the room's pixel size, pieces that
  * stand behind the pet's feet behind it and the rest in front, flat ones first so a rug never covers a lamp. While
  * decorating, tapping a piece picks it up. Redrawn only when the placed list changes, or a keepsake frame's portrait
- * (plan 47 A5) arrives from the chain: the player's own frames by frame, a friend's by the keepsake each names.
+ * arrives from the chain: the player's own frames by frame, a friend's by the keepsake each names.
  */
 import { type Container, Sprite, Texture } from "pixi.js";
 import { useFrames } from "../game/frames";

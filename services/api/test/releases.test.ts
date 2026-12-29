@@ -1,7 +1,7 @@
 /**
- * A10: the site is served from releases, each a complete build in a folder of its own, and `current.json` names the
+ * the site is served from releases, each a complete build in a folder of its own, and `current.json` names the
  * live one. Replacing that one file makes a release live, so a deploy never leaves a moment with pages missing; earlier
- * releases serve the files a page left open asks for later (A4).
+ * releases serve the files a page left open asks for later.
  */
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,7 +34,7 @@ const build = (tag: string) => ({
   [`assets/play-${tag}.js`]: `export const build = '${tag}';`,
 });
 
-describe("serving releases (A10)", () => {
+describe("serving releases", () => {
   it("serves the release current.json names, and the next one as soon as that file is replaced", async () => {
     const dir = site({ [A]: build("A"), [B]: build("B") });
     writePointer(dir, { release: A });

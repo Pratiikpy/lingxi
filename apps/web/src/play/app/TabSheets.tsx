@@ -1,7 +1,7 @@
 /**
- * P7: the game's tab sheets, out of PlayApp: the bag, the mail, the map, the collection, the quests, the mind, the spar,
+ * the game's tab sheets, out of PlayApp: the bag, the mail, the map, the collection, the quests, the mind, the spar,
  * the games, the pets and the Pet sheet with all it holds. Each panel's code still arrives only when it is wanted, and
- * every one says so while it is on the way and offers a Try again if it cannot be fetched (R33 for the tabs' panels; R35
+ * every one says so while it is on the way and offers a Try again if it cannot be fetched (for the tabs' panels, and
  * for the Pet sheet's and the collection's, which showed a blank and then the whole game's crash screen). Those are not
  * warmed up at start: most visits never open them.
  */
@@ -25,7 +25,7 @@ const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined
 import { SaveFileCard } from "../SaveFile";
 import { EvolutionChart, MeSheetBody, MindPanel, Sheet } from "../Sheets";
 
-// T16-3: the Mind tab's lesson panel, the one a new player opens first, is the first the warm-up fetches
+// the Mind tab's lesson panel, the one a new player opens first, is the first the warm-up fetches
 const TeachPanel = deferredPanel(() => import("../Teach").then((x) => x.TeachPanel), { hold: true, warmFirst: true });
 const AdoptionPanel = deferredPanel(() => import("../Adoption").then((x) => x.AdoptionPanel), { warm: false });
 const ArenaPanel = deferredPanel(() => import("../Arena").then((x) => x.ArenaPanel), { hold: true });
@@ -34,15 +34,15 @@ const ChainPanel = deferredPanel(() => import("../ChainPanel").then((x) => x.Cha
 const CollectionPanel = deferredPanel(() => import("../Collection").then((x) => x.CollectionPanel), { warm: false });
 const DiaryPanel = deferredPanel(() => import("../Diary").then((x) => x.DiaryPanel), { warm: false });
 const ExtrasPanel = deferredPanel(() => import("../Extras").then((x) => x.ExtrasPanel), { warm: false });
-// founder eggs (plan 47 A3): first in the shops, for a deployment that has them
+// founder eggs: first in the shops, for a deployment that has them
 const FounderEggCard = deferredPanel(() => import("../founders/FounderEggCard").then((x) => x.FounderEggCard), {
   warm: false,
 });
-// the season pass (plan 47 A4): its section of the shops, for a deployment that has it
+// the season pass: its section of the shops, for a deployment that has it
 const PassCard = PASSES_BUILT
   ? deferredPanel(() => import("../passes/PassCard").then((x) => x.PassCard), { warm: false })
   : null;
-// the growing-up days (plan 47 A5): free for every pet; the keepsake part only where the contract is deployed
+// the growing-up days: free for every pet; the keepsake part only where the contract is deployed
 const KeepsakeRow = deferredPanel(() => import("../keepsakes/KeepsakeRow").then((x) => x.KeepsakeRow), {
   warm: false,
 });
@@ -83,7 +83,7 @@ export function TabSheets({
   close: () => void;
   pick: (t: Tab) => void;
   pet: Pet;
-  /** the Bag tab still waits for day 2: Feed opens it all the same, titled for what it is doing (N8) */
+  /** the Bag tab still waits for day 2: Feed opens it all the same, titled for what it is doing */
   bagLocked?: boolean;
 }) {
   const t = useT();
@@ -101,7 +101,7 @@ export function TabSheets({
         <MailTabs />
       </Sheet>
       <Sheet open={tab === "map"} title={t("map.title")} onClose={close}>
-        {/* R33: the map and its Outside and Indoors switch first; a walk or trip under way above it, new ones below */}
+        {/* the map and its Outside and Indoors switch first; a walk or trip under way above it, new ones below */}
         <Outings pet={pet}>
           <MapPanel onGone={close} />
         </Outings>
@@ -134,7 +134,7 @@ export function TabSheets({
       </Sheet>
 
       <Sheet open={tab === "me"} title={t("me.title", { name: pet.name })} onClose={close}>
-        {/* H5: the pet first (who it is, keeping it on X Layer, its days, its growth and family); everything else behind one entry */}
+        {/* the pet first (who it is, keeping it on X Layer, its days, its growth and family); everything else behind one entry */}
         <Lazy>
           <MeSheetBody pet={pet} />
         </Lazy>
@@ -162,7 +162,7 @@ export function TabSheets({
         </Lazy>
         <hr className="divider" />
         <MoreBehind>
-          {/* R72: in named parts, listed at the top, each a jump away; every panel still drawn */}
+          {/* in named parts, listed at the top, each a jump away; every panel still drawn */}
           <MoreParts
             parts={[
               {
@@ -249,7 +249,7 @@ export function TabSheets({
             ]}
           />
         </MoreBehind>
-        {/* P6: privacy, terms and a contact, at the foot of the Pet sheet as at the foot of every page */}
+        {/* privacy, terms and a contact, at the foot of the Pet sheet as at the foot of every page */}
         <SiteFoot lang={lang} />
       </Sheet>
     </>

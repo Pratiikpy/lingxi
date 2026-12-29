@@ -1,5 +1,5 @@
 /**
- * Row V (BUILD-STATUS 399): the village's routes, with the real store and real signatures. Reading the week; a signed
+ * Row V: the village's routes, with the real store and real signatures. Reading the week; a signed
  * proposal and vote; a verified vote whose keeper the chain confirms; and every refusal: a tampered or replayed
  * request, the wrong act, a request for another week, an address bringing too many new keys, a keeper the chain does
  * not know, a closed week. The tally file is served once the week is frozen.
@@ -268,7 +268,7 @@ describe("the village routes", () => {
   });
 });
 
-describe("a signature that does not check is 401 on every signed route (HB1-8)", () => {
+describe("a signature that does not check is 401 on every signed route", () => {
   it("each village route answers a forged signature, the voter's or the keeper's, 401 badSignature and stores nothing", async () => {
     const voter = privateKeyToAccount(generatePrivateKey());
     const keeper = privateKeyToAccount(generatePrivateKey());

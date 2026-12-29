@@ -50,7 +50,7 @@ export function DecorIcon({ rows, colors }: { rows: readonly string[]; colors: R
 
 /**
  * The Decorate bar over the top of the room. With no piece in hand it shows one shelf at a time (the pieces, or the
- * Builder's commissions); once a piece is picked it folds into a slim strip, so the room below is free to tap (P3a: on
+ * Builder's commissions); once a piece is picked it folds into a slim strip, so the room below is free to tap (on
  * a phone the full bar once covered the whole room, and nothing could be placed).
  */
 export function DecorBar({
@@ -68,7 +68,7 @@ export function DecorBar({
   const buy = useWorld((s) => s.buyDecor);
   const [shelf, setShelf] = useState<"pieces" | "commissions">("pieces");
   const d = decorOf(world);
-  // in the courtyard (plan 47 A4) pieces go into its own eight spaces
+  // in the courtyard pieces go into its own eight spaces
   const inYard = useYardUi((s) => s.inYard) && !!yardDress(world);
   const yard = yardOf(world);
   const zh = lang === "zh";
@@ -134,12 +134,12 @@ export function DecorBar({
           {[
             ...DECOR.filter((p) => !p.commission && (!p.gift || d.owned.includes(p.id))),
             ...CHAIN_DECOR.filter((p) => (d.chainHeld ?? []).includes(p.id)),
-            // a season pass's pieces and a keepsake's frames (plan 47), while a wallet holds them
+            // a season pass's pieces and a keepsake's frames, while a wallet holds them
             ...Object.keys(PASS_DECOR)
               .filter((id) => (d.chainHeld ?? []).includes(id))
               .map((id) => ({ ...decorArt(id)!, price: 0 })),
           ].map((p) => {
-            // an on-chain piece is placed while a wallet holds it (plan 4.6); it is never bought here
+            // an on-chain piece is placed while a wallet holds it; it is never bought here
             const owned = d.owned.includes(p.id) || (!!p.chain && (d.chainHeld ?? []).includes(p.id));
             const placed = d.placed.some((x) => x.id === p.id) || yard.placed.some((x) => x.id === p.id);
             return (
@@ -178,7 +178,7 @@ const STAGE_NAME: Record<string, [string, string]> = {
   elder: ["elder", "老年"],
 };
 
-/** The Builder's commissions (G6): made to order from planks, bars and stone blocks, one or two for each stage. */
+/** The Builder's commissions: made to order from planks, bars and stone blocks, one or two for each stage. */
 function Commissions({ onSelect }: { onSelect: (id: string | null) => void }) {
   const { lang } = useLang();
   const zh = lang === "zh";

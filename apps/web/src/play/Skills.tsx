@@ -1,5 +1,5 @@
 /**
- * Levels and the four skill trees (plan 4.4). The skills screen: the pet's level and points, a tab per tree, the
+ * Levels and the four skill trees. The skills screen: the pet's level and points, a tab per tree, the
  * six tiers by three with their gates read from the same table the rules use, the chosen skill's details with the
  * reason when it cannot be taken, and the Fresh Start Tea that returns every point. Also the level-up moment.
  */

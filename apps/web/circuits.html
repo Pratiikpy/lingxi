@@ -65,7 +65,7 @@
   </nav>
 </main>
 <script>
-// A second, independent client (H6): no Lingxi game code and no library. It reads the catalogue, calls X Layer's
+// A second, independent client: no Lingxi game code and no library. It reads the catalogue, calls X Layer's
 // public RPC itself (eth_call to the processor's eval and step), and compares the chain's answer with the documented one.
 "use strict";
 const SEL = { eval: "934d06ea", step: "e8281a1a" }; // first 4 bytes of keccak256("eval(uint256,bytes)") and ("step(uint256,bytes,bytes)")
@@ -87,7 +87,7 @@ const word = (n) => BigInt(n).toString(16).padStart(64, "0");
 const pad32 = (hex) => hex + "0".repeat((64 - (hex.length % 64)) % 64);
 const packInput = (value, bits) => { let h = ""; for (let i = 0; i < Math.max(1, Math.ceil(bits / 8)); i++) h += Number((BigInt(value) >> BigInt(8 * i)) & 0xffn).toString(16).padStart(2, "0"); return h; };
 const unpack = (hex) => { let w = 0n; for (let i = 0; i < hex.length / 2; i++) w |= BigInt(parseInt(hex.slice(2 * i, 2 * i + 2), 16)) << BigInt(8 * i); return w; };
-// R75: in Chinese, a field's, a rule's and a memory bit's own Chinese name from the catalogue (nameZh), and Chinese brackets
+// In Chinese, a field's, a rule's and a memory bit's own Chinese name from the catalogue (nameZh), and Chinese brackets
 const nameOf = (f) => (lang === "zh" && f.nameZh ? f.nameZh : f.name);
 /** a name with the identifier a caller uses beside it, in Chinese: "稀有度（tier）" */
 const named = (f) => (lang === "zh" && f.nameZh ? `${f.nameZh}（${f.name}）` : f.name);
@@ -112,7 +112,7 @@ function callStep(id, stateHex, inputHex) {
 function bytesAt(ret, n) { const r = ret.slice(2); const off = parseInt(r.slice(64 * n, 64 * n + 64), 16) * 2; const len = parseInt(r.slice(off, off + 64), 16) * 2; return r.slice(off + 64, off + 64 + len); }
 
 let rpc = 0;
-// one request to X Layer at a time, whoever asks (C5): pressing several checks at once used to send them all together,
+// one request to X Layer at a time, whoever asks: pressing several checks at once used to send them all together,
 // and the public node turned every one away
 let line = Promise.resolve();
 const inTurn = (fn) => { const p = line.then(fn, fn); line = p.catch(() => undefined); return p; };
@@ -200,7 +200,7 @@ function ruleCard(r) {
     el("div", { class: "row" }, input, run, all), out);
 }
 
-/** A pin's name and values in the reader's language (C5): the catalogue carries the game's own Chinese beside the English. */
+/** A pin's name and values in the reader's language: the catalogue carries the game's own Chinese beside the English. */
 const pinName = named;
 const pinValues = (f) => (lang === "zh" && f.valuesZh ? f.valuesZh : f.values);
 

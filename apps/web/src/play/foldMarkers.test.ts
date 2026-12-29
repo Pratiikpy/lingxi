@@ -1,8 +1,8 @@
 /**
- * R68: a fold-out shows that it opens. A <summary> draws its open marker (▶, ▼) only while it is displayed as a list
+ * a fold-out shows that it opens. A <summary> draws its open marker (▶, ▼) only while it is displayed as a list
  * item; a rule that lays one out as flex or grid drops the marker, and the fold read as an empty heading ("Build a
  * rule" in the Mind sheet, the agents page's manifests). Every stylesheet of the game and its pages here keeps a
- * summary a list item. (The circuits page, static/, is the other half of R68 and its own work.)
+ * summary a list item. (The circuits page, static/, is the other half of this and its own work.)
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -32,7 +32,7 @@ function summaryDisplays(css: string): Array<{ selector: string; display: string
   return out;
 }
 
-describe("every fold-out keeps its open marker (R68)", () => {
+describe("every fold-out keeps its open marker", () => {
   it("no stylesheet lays a summary out as anything but a list item", () => {
     const bad = sheets(SRC).flatMap((f) =>
       summaryDisplays(readFileSync(f, "utf8"))

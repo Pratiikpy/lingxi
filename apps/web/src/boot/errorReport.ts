@@ -1,5 +1,5 @@
 /**
- * P8: the game reports its own uncaught errors to its server (POST /api/errors), so real players' bugs are seen
+ * the game reports its own uncaught errors to its server (POST /api/errors), so real players' bugs are seen
  * without anyone writing in. Only errors from the game's own scripts are sent (a browser extension's are not ours),
  * each distinct one once and at most five a visit, as its message, where it happened and the build: nothing about the
  * player. The server scrubs and limits them again (services/api/src/clientErrors.ts). With no server, as the on-chain
@@ -63,7 +63,7 @@ export function startErrorReports(
     post(`${base}/api/errors`, body);
   };
   const onError = (e: ErrorEvent) => {
-    // HB9-11: the browser's note that a ResizeObserver's callback changed the layout it was watching, so the change is
+    // the browser's note that a ResizeObserver's callback changed the layout it was watching, so the change is
     // delivered in the next frame. Nothing failed, the page has no script line for it (line 0 of the page itself), and
     // it took one of the visit's five reports from real errors: it arrived on every live visit's server log
     if (BROWSER_NOTES.test(e.message ?? "")) return;

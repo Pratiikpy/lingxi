@@ -1,4 +1,4 @@
-/* The save screens (P1): shown before the game loads, so they carry their own small set of styles on the tokens. */
+/* The save screens: shown before the game loads, so they carry their own small set of styles on the tokens. */
 .save-screen {
   min-height: 100dvh;
   display: grid;

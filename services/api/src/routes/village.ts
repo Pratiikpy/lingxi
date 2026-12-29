@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the village's routes.
+ * Row V, the village pet: the village's routes.
  *
  *   GET  /api/village              this week: its phase and close, the proposals with their counts, the brain's lessons
  *   GET  /api/village/history      every closed week: its circuit, its tally's hash, its records on chain and on TapeRelay
@@ -60,10 +60,10 @@ export interface VillageDeps {
 }
 
 /**
- * Each signature check's refusal (HB1-8). A signature that does not check, the voter's or the keeper's, is 401 as on the
+ * Each signature check's refusal. A signature that does not check, the voter's or the keeper's, is 401 as on the
  * relay and sponsor routes: no player meets one, so a script keying on the status never takes a forged vote as taken. A
  * request sent too slowly is normal play (the green shows "That took too long to send"), so it stays 200 with its
- * reason (A39, B9); a body not shaped as a signed request is 400.
+ * reason; a body not shaped as a signed request is 400.
  */
 export const VILLAGE_CHECK_STATUS: Record<"malformed" | "expired" | "badSignature" | "badKeeper", 200 | 400 | 401> = {
   malformed: 400,
@@ -85,7 +85,7 @@ export function withVillage(app: Hono, store: VillageStore, deps: VillageDeps = 
     kind: "hello" | "propose" | "vote" | "care",
   ): Promise<Response | { s: SignedVillage; voter: string; keeper: string | null; body: Record<string, unknown> }> {
     const caller = clientIp(c);
-    // the store keeps only codes made with the server's own key (pseudonym.ts, P6a), never a network address
+    // the store keeps only codes made with the server's own key (pseudonym.ts), never a network address
     const coded = codeOf(caller);
     if (!writes.take(caller) || !networks.take(coded.net ?? coded.by)) return busy(c);
     let raw: unknown;

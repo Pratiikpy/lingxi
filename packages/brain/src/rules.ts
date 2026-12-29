@@ -1,5 +1,5 @@
 /**
- * Game rules as circuits (plan 4.11). A rule is written once as plain arithmetic (its reference), compiled to NAND
+ * Game rules as circuits. A rule is written once as plain arithmetic (its reference), compiled to NAND
  * gates from its truth table, and taped out on Lingxi's processor. The game does not run the reference: it reads its
  * answers from the compiled circuit, so the circuit is the rule. On start the page compiles every rule again and
  * compares the bytes with the netlist stored on X Layer; a rule changed locally no longer matches its circuit.
@@ -20,7 +20,7 @@ export interface RuleCircuit {
   inBits: number;
   /** the rule as plain arithmetic: input word to 8-bit answer */
   reference: (word: number) => number;
-  /** what each input and answer bit means, for the circuit catalogue other projects read (H6) */
+  /** what each input and answer bit means, for the circuit catalogue other projects read */
   fields: { inputs: readonly RuleField[]; outputs: readonly RuleField[] };
 }
 

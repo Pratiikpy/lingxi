@@ -1,5 +1,5 @@
 /**
- * `pnpm --filter @lingxi/api build`: the server as plain JavaScript in services/api/dist (P3b). Run through tsx, every
+ * `pnpm --filter @lingxi/api build`: the server as plain JavaScript in services/api/dist. Run through tsx, every
  * start transpiled the server and its packages first, which on a machine short of memory took about four minutes while
  * the site was down; the built server starts without that step.
  *

@@ -1,5 +1,5 @@
 /**
- * A first visit's game page (P3): the hatch screen on its own, working from the moment it is drawn, while the rest of the
+ * A first visit's game page: the hatch screen on its own, working from the moment it is drawn, while the rest of the
  * game (about 400 KB of code) loads behind it. A slow phone used to show the hatch screen drawn but frozen until all of
  * the game had arrived and run.
  *
@@ -22,20 +22,20 @@ import { usePageMeta } from "../i18n/pageMeta";
 const CALM_CHECK_MS = 400;
 
 export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) => void; onFail: () => void }) {
-  // the page under this screen speaks the player's language from the first moment, as the full game's does (P47-10):
+  // the page under this screen speaks the player's language from the first moment, as the full game's does:
   // its lang, title and description were English for a Chinese player until the game took over
   usePageMeta("play");
   useEffect(() => {
     let over = false;
     let fingerDown = false;
-    // R58: a key held down is no calm moment: the swap would take the control from under it
+    // a key held down is no calm moment: the swap would take the control from under it
     let keyDown = false;
     let calmTimer: ReturnType<typeof setInterval> | null = null;
     const finish = (game: GameParts) => {
       if (over) return;
       over = true;
       stop();
-      // R58: where the keyboard is, kept for the full game's hatch screen to put back
+      // where the keyboard is, kept for the full game's hatch screen to put back
       keepFocus(document.querySelector(".hatch"));
       handOver(game);
     };
@@ -103,7 +103,7 @@ export function FirstVisit({ handOver, onFail }: { handOver: (game: GameParts) =
         void loadGame().then(
           (game) => {
             game.useGame.getState().hatch(line, name, instincts);
-            // B4: the draft is not cleared here: the full game is drawn in a transition, and a cleared draft redrew this
+            // the draft is not cleared here: the full game is drawn in a transition, and a cleared draft redrew this
             // screen's egg choices at once, for about 0.1 s, before the room took over; the room clears it (PlayApp.tsx)
             play("success");
             handOver(game);

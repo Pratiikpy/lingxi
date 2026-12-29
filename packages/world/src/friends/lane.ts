@@ -1,5 +1,5 @@
 /**
- * The five Builders' Lane pets as friends (plan 4.3). They live on their cards, not in talk, so their steps and
+ * The five Builders' Lane pets as friends. They live on their cards, not in talk, so their steps and
  * topics are read there. At level 3 each offers a story or a keepsake; at level 5 they send a photo instead of
  * visiting (a lane pet keeps its post).
  */

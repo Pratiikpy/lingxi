@@ -1,7 +1,7 @@
 /**
  * What the handheld's self-test compares against, recorded from X Layer when the firmware was built
  * (`scripts/build-selftest.ts` refuses to build if the compiled netlists hash otherwise, and writes these into the
- * firmware). The firmware cannot read the chain; the browser handheld reads X Layer and confirms them live (A59).
+ * firmware). The firmware cannot read the chain; the browser handheld reads X Layer and confirms them live.
  */
 
 /** keccak-256 of each starter's netlist on X Layer (circuits 1, 2, 3 of processor 0xf70d…3c4e) */

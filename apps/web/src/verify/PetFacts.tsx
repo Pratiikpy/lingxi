@@ -1,5 +1,5 @@
 /**
- * What the proof page shows of a pet (P7: out of VerifyApp): the picture the registry serves for it and whether it is
+ * What the proof page shows of a pet (out of VerifyApp): the picture the registry serves for it and whether it is
  * the game's own, what X Layer holds about it (owner, brain, days, log hash, memory and meters, each marked proven or
  * only reported), and the place to replay its log.
  */
@@ -33,23 +33,23 @@ export function PetFacts({
   state: ReturnType<typeof unpackState>;
   /** the picture and name the registry serves; undefined while it is read, null when there is none */
   meta: { name: string; image?: string; same?: boolean } | null | undefined;
-  /** its founder number and the transactions behind it (plan 47 A3); null with no founder eggs, undefined while read */
+  /** its founder number and the transactions behind it; null with no founder eggs, undefined while read */
   founder?: FounderProof | null;
-  /** its growing-up keepsakes, each with its transaction (plan 47 A5); null with none deployed */
+  /** its growing-up keepsakes, each with its transaction; null with none deployed */
   keepsakes?: KeepsakeProof[] | null;
   colour: number;
   gates: number;
-  /** a little one the Breeder hatched and nobody has saved (A33) */
+  /** a little one the Breeder hatched and nobody has saved */
   unsaved: boolean;
-  /** the starter line whose brain it carries, when that is another line's (A136) */
+  /** the starter line whose brain it carries, when that is another line's */
   starterOf: number | null;
-  /** a log has replayed to its saved memory on this page (A57) */
+  /** a log has replayed to its saved memory on this page */
   proven: boolean;
 }) {
   const t = T[lang];
   return (
     <>
-      {/* HB3-7: the picture's place is held with its caption's lines too (the name, the note and whether it matches),
+      {/* the picture's place is held with its caption's lines too (the name, the note and whether it matches),
           drawn unseen: the caption is taller than the picture on a phone, and the facts below dropped 64 to 85 px when
           it came */}
       {meta === undefined && (
@@ -71,7 +71,7 @@ export function PetFacts({
             {meta.same !== undefined && (
               <span className={meta.same ? "v-ok" : "v-bad"}>{meta.same ? t.pictureSame : t.pictureDiff}</span>
             )}
-            {/* a record whose line is not its state's (mainnet pet #2, A18) is said, not left for a reader to find */}
+            {/* a record whose line is not its state's (mainnet pet #2) is said, not left for a reader to find */}
             {!unsaved && pet.line !== lineOfState(pet.state) && (
               <span className="v-note v-line">
                 {t.lineMismatch
@@ -106,7 +106,7 @@ export function PetFacts({
         <dd className="mono">{short(pet.logHash)}</dd>
         <dt>{t.meters}</dt>
         <dd>
-          {/* proven only once a log has replayed to it on this page (A57) */}
+          {/* proven only once a log has replayed to it on this page */}
           {proven ? (
             <span className="v-tag v-tag-proven">{t.proven}</span>
           ) : (
@@ -119,7 +119,7 @@ export function PetFacts({
           </span>
           {!proven && <span className="v-note v-block">{t.savedOnlyNote}</span>}
           <br />
-          {/* a little one never saved holds only its mixed memory: its zeros are said to be zeros, not shown as its state (A33) */}
+          {/* a little one never saved holds only its mixed memory: its zeros are said to be zeros, not shown as its state */}
           {unsaved ? (
             <span className="v-note v-block v-unsaved">
               {t.unsaved.replace("{a}", pet.parentA.toString()).replace("{b}", pet.parentB.toString())}
@@ -152,7 +152,7 @@ export function LogPanel({
   name: string | null;
   result: string | null;
   passed: boolean;
-  /** the log runs from the pet's birth in the browser: neither a pass nor a failure (A66) */
+  /** the log runs from the pet's birth in the browser: neither a pass nor a failure */
   birth: boolean;
   hosts: ReadonlySet<string>;
   onFile: (file: File | undefined) => void;
@@ -188,7 +188,7 @@ export function LogPanel({
   );
 }
 
-/** A founder's number, and the two transactions behind it, each a link to X Layer's explorer (plan 47 A3). */
+/** A founder's number, and the two transactions behind it, each a link to X Layer's explorer. */
 function FounderFacts({ lang, f }: { lang: Lang; f: FounderProof }) {
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const link = (tx: string | null, label: string) => {
@@ -235,7 +235,7 @@ const KEEPSAKE_DAY: Record<number, [string, string]> = {
   365: ["周岁 (365 days)", "周岁（365 天）"],
 };
 
-/** A pet's growing-up keepsakes, each with who made it and its transaction (plan 47 A5). */
+/** A pet's growing-up keepsakes, each with who made it and its transaction. */
 function KeepsakeFacts({ lang, list }: { lang: Lang; list: KeepsakeProof[] }) {
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   return (

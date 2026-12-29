@@ -1,5 +1,5 @@
 /**
- * The garden (PRD W2, C4): four plots in the Mushroom Garden. Plant a seed from
+ * The garden: four plots in the Mushroom Garden. Plant a seed from
  * the bag, with compost to halve the wait and add one to the harvest; come back
  * when it is ripe. Away from the garden, a short line says how the plots are
  * doing.
@@ -196,7 +196,7 @@ const STAGE_LABEL: Record<string, [string, string]> = {
   elder: ["an elder", "老年"],
 };
 
-/** The gardener digs one more plot (G6), for coins, once the pet has reached that plot's stage. */
+/** The gardener digs one more plot, for coins, once the pet has reached that plot's stage. */
 function DigPlot({
   next,
   stage,

@@ -1,6 +1,6 @@
 /**
  * The proof page. Anyone can check a Lingxi pet without trusting us:
- *   1. read the pet straight from PetRegistry on X Layer, through the public RPCs (or the judge's own), never
+ *   1. read the pet straight from PetRegistry on X Layer, through the public RPCs (or the reader's own), never
  *      through our server unless every public endpoint fails, and then said so (see game/proofRpc.ts);
  *   2. download its brain's netlist from the TapeOut processor and run it in our
  *      open TAP-02 evaluator, side by side with the processor's own `step`;
@@ -42,7 +42,7 @@ import { zhText } from "../i18n/spaced";
 const note = (hosts: Set<string>) => (h: string, fallback: boolean) => hosts.add(fallback ? `${h} (fallback)` : h);
 
 export function VerifyApp() {
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("verify");
   const { lang, toggle } = useLang();
   const t = T[lang];
@@ -54,7 +54,7 @@ export function VerifyApp() {
   // only a full pass (hash, anchors, replay) is shown as a pass
   const [logPassed, setLogPassed] = useState(false);
   const [logResult, setLogResult] = useState<string | null>(null);
-  // the log runs from the pet's birth in the browser: neither a pass nor a failure (A66)
+  // the log runs from the pet's birth in the browser: neither a pass nor a failure
   const [logBirth, setLogBirth] = useState(false);
   const [logName, setLogName] = useState<string | null>(null);
   // the exhaustive check: every one of the 65,536 inputs at the pet's saved memory
@@ -122,7 +122,7 @@ export function VerifyApp() {
   };
 
   const onLog = async (file: File) => {
-    // a file that is not a log is said to be one, never a hash that does not match (A57)
+    // a file that is not a log is said to be one, never a hash that does not match
     const j = parseLog(await file.text());
     if (!j) {
       setLogPassed(false);
@@ -134,7 +134,7 @@ export function VerifyApp() {
 
   /**
    * Replays a log against the brains read from the chain (logReplay.ts) and says how it ended. Returns the stretches
-   * when all of it holds, "birth" when it runs from the pet's birth in the browser (A66), and null otherwise.
+   * when all of it holds, "birth" when it runs from the pet's birth in the browser, and null otherwise.
    */
   const replayLog = async (j: LogFile): Promise<Stretch[] | null | "birth"> => {
     if (!pet || !circuit || !deployment) return null;
@@ -188,10 +188,10 @@ export function VerifyApp() {
     return null;
   };
 
-  // Z1: the diary its owner published, checked here against the chain before a word of it is shown
+  // the diary its owner published, checked here against the chain before a word of it is shown
   const { diaryNow, retryDiary } = useDiaryCheck(pet, circuit, replayLog);
   const diaryState = diaryNow?.state ?? "none";
-  // a brain that is another line's starter, said so (A136)
+  // a brain that is another line's starter, said so
   const starterOf = pet
     ? otherStarter(
         pet.line,
@@ -200,7 +200,7 @@ export function VerifyApp() {
       )
     : null;
   const u = pet ? unpackState(pet.state, pet.brainBits) : null;
-  // a little one hatched by the Breeder and never saved: its state is only the memory the Breeder mixed (A33)
+  // a little one hatched by the Breeder and never saved: its state is only the memory the Breeder mixed
   const unsaved = !!pet && pet.day === 0 && (pet.parentA !== 0n || pet.parentB !== 0n);
   return (
     <main className="verify">
@@ -236,7 +236,7 @@ export function VerifyApp() {
           {"tooBig" in circuitError ? tooBigText(circuitError.tooBig.gates, circuitError.tooBig.max) : t.circuitUnread}
         </p>
       )}
-      {/* P3: while the pet is read, its card's place is held, so the sections below do not jump when it arrives */}
+      {/* while the pet is read, its card's place is held, so the sections below do not jump when it arrives */}
       {!pet && !err && deployment && (
         <section className="v-card v-card-wait" aria-busy="true" aria-label={t.brain}>
           <p className="v-note">{t.reading}</p>

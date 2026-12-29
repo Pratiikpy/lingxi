@@ -1,5 +1,5 @@
 /**
- * P6 (carried from P4): the phone's back button closes what is open before it leaves the game. Each open sheet or
+ * The phone's back button closes what is open before it leaves the game. Each open sheet or
  * dialog adds one entry to the browser's history; Back closes the one on top (and only that), the next Back the one
  * under it, and only with nothing open does Back leave the page, as it always did. Something closed in the page (its
  * close button, Escape) takes its own entry back quietly, so the history never fills with entries for closed things.
@@ -58,7 +58,7 @@ function listen(): void {
   if (listening || typeof window === "undefined") return;
   listening = true;
   // the landing is for the hashchange its own back fires: every link reader reads it during that event, and it is
-  // gone by the next task (four readers listen to one hashchange; one taking it left the others reading, P6)
+  // gone by the next task (four readers listen to one hashchange; one taking it left the others reading)
   window.addEventListener("hashchange", () => {
     if (landed !== null) setTimeout(() => (landed = null), 0);
   });
@@ -109,7 +109,7 @@ export function onBack(close: () => void): () => void {
 
 /**
  * Whether the address's `hash` is one our own back landed on: asked by every link reader during the hashchange that
- * back fires, so a link already handled is not read again because something closed (P6).
+ * back fires, so a link already handled is not read again because something closed.
  */
 export function isOwnLanding(hash: string): boolean {
   return landed !== null && landed === hash;

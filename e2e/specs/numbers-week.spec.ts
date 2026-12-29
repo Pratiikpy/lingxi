@@ -1,5 +1,5 @@
 /**
- * H10, the numbers page that is honest and alive, played on the fork. One player keeps their pet on X Layer for free
+ * The numbers page that is honest and alive, played on the fork. One player keeps their pet on X Layer for free
  * (Lingxi's relayer sends the hatch), another keeps theirs with their own wallet. The live numbers then count the week's
  * activity, tell the two keeps apart by who sent each hatch, and count the circuits taped out on Lingxi's processor; the
  * page shows them in both languages; and the independent recount, by its own path from this fork, agrees with every one.
@@ -40,7 +40,7 @@ async function firstLessonHandedIn(page: Page): Promise<void> {
   await page.locator(".stage").waitFor();
 }
 
-test("the numbers page counts the week, tells a free keep from an own-wallet keep, and the recount agrees (H10)", async ({
+test("the numbers page counts the week, tells a free keep from an own-wallet keep, and the recount agrees", async ({
   player,
   run,
 }) => {
@@ -105,7 +105,7 @@ test("the numbers page counts the week, tells a free keep from an own-wallet kee
 
   let after: Live = before;
   await test.step("the live numbers count both keeps apart, the week's hatches, and the circuits taped out", async () => {
-    // R100: other specs in this job keep pets on the same fork at the same time (save-day keeps two), so the numbers
+    // other specs in this job keep pets on the same fork at the same time (save-day keeps two), so the numbers
     // grow by theirs too: CI on 037926e counted 3 own-wallet keeps here, ours and theirs. This window shows both kinds
     // counted; the exact count is the recount's below, which reads the chain by its own path and must agree on every
     // total, so a keep put in the wrong kind, or counted twice, still fails there
@@ -123,10 +123,10 @@ test("the numbers page counts the week, tells a free keep from an own-wallet kee
       2,
     );
     expect(after.week!.hatchers, "two wallets hatched this week").toBeGreaterThanOrEqual(2);
-    // the week's count is the processor's own (C7): on a fork of mainnet it holds the real week's circuits too, so it
-    // grows by exactly the circuits taped out since the baseline, and is never below them (P3a). The processor's count
+    // the week's count is the processor's own: on a fork of mainnet it holds the real week's circuits too, so it
+    // grows by exactly the circuits taped out since the baseline, and is never below them. The processor's count
     // moves the moment a circuit is taped out and the walk a little after, so with other specs taping out on this fork
-    // too (R100) the two are read until the walk has caught up
+    // too the two are read until the walk has caught up
     await expect
       .poll(
         async () => {
@@ -157,7 +157,7 @@ test("the numbers page counts the week, tells a free keep from an own-wallet kee
     await expect(free.page.getByText("Kept by their owner's own wallet", { exact: true })).toBeVisible();
     await expect(free.page.getByText("Kept for them by Lingxi (free)", { exact: true })).toBeVisible();
     await expect(free.page.getByRole("heading", { name: "Circuits on Lingxi's processor" })).toBeVisible();
-    // C2: on the fork the players are the harness's wallets, not the team's: the page tells their activity apart
+    // on the fork the players are the harness's wallets, not the team's: the page tells their activity apart
     await expect(free.page.getByRole("heading", { name: "Whose activity this is" })).toBeVisible();
     await expect(free.page.getByText(/Players outside the team have hatched \d+ pets?/)).toBeVisible();
     await free.page.screenshot({ path: test.info().outputPath("numbers-week-en-light-phone.png"), fullPage: true });

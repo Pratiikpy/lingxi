@@ -1,5 +1,5 @@
 /**
- * A99: code reads as code in both languages. On a Chinese page the browser's generic monospace is a CJK serif, which
+ * code reads as code in both languages. On a Chinese page the browser's generic monospace is a CJK serif, which
  * draws straight quotes curly and spaces unevenly, so the agents page's calls looked wrong though they copied right.
  * Every code element uses the game's monospace stack (`--mono`), whose first faces are real monospace fonts.
  */
@@ -9,7 +9,7 @@ for (const look of [
   { lang: "zh", scheme: "dark", size: "phone" },
   { lang: "en", scheme: "light", size: "desktop" },
 ] as const) {
-  test(`the agents page's calls are set in a monospace face (${look.lang}, ${look.scheme}, ${look.size}) (A99)`, async ({
+  test(`the agents page's calls are set in a monospace face (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(120_000);

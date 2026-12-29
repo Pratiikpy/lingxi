@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): a week's close, one step at a time, each kept in the store the moment it
+ * Row V, the village pet: a week's close, one step at a time, each kept in the store the moment it
  * is done, so a crash or a restart resumes where it stopped and never repeats a step that spends:
  *
  *   1. freeze: the tally file and its hash, the winner, the lessons after it (store.freeze, once);

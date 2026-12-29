@@ -1,10 +1,10 @@
 /**
- * The season pass in the browser (plan 47 A4, BUILD-STATUS 403): the editions as SeasonPass on X Layer holds them, the
+ * The season pass in the browser: the editions as SeasonPass on X Layer holds them, the
  * seasons a wallet holds, buying a pass for this wallet or a friend's at the price on screen, and what the player's
  * wallets hold of the passes' pieces (read with the shop's pieces in chainDecor.ts, so the wardrobe, the home and the
  * courtyard follow the chain). Every refusal the contract would give is found before the wallet is asked to sign.
  *
- * Loaded only where the deployment has the pass and a season screen opens or the chain pieces are read (P3).
+ * Loaded only where the deployment has the pass and a season screen opens or the chain pieces are read.
  */
 import { create } from "zustand";
 import { type Address, isAddress } from "viem";
@@ -151,11 +151,11 @@ export async function buySeasonPass(
   return { tx, to: receiver, self };
 }
 
-/** How long a pass purchase X Layer has not confirmed yet is followed after the card has said so (HB8-18). */
+/** How long a pass purchase X Layer has not confirmed yet is followed after the card has said so. */
 const FOLLOW_MS = 10 * 60_000;
 
 /**
- * A pass purchase sent and not confirmed yet (StillPending, HB8-18), followed until X Layer confirms it: whether it was
+ * A pass purchase sent and not confirmed yet (StillPending), followed until X Layer confirms it: whether it was
  * bought. The passes `to` holds are read again either way, and the pieces asked for when it was this player's own.
  */
 export async function followPassPurchase(tx: string, to: string, self: boolean): Promise<boolean> {

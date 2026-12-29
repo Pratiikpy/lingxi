@@ -1,4 +1,4 @@
-/** The room's weather (D19: by the world's season, the one the home screen names). */
+/** The room's weather (by the world's season, the one the home screen names). */
 import { gameSeasonAt } from "@lingxi/game";
 
 export type Weather = "clear" | "rain" | "snow" | "petals" | "leaves";
@@ -9,7 +9,7 @@ export function weatherFor(date: Date): Weather {
   let h = day * 2654435761;
   h = (h ^ (h >>> 15)) >>> 0;
   const r = (h % 1000) / 1000;
-  // D19: the world's own season, the one the home screen names (Blossom Weeks spring, Lantern summer, Harvest autumn,
+  // the world's own season, the one the home screen names (Blossom Weeks spring, Lantern summer, Harvest autumn,
   // Frost winter), not the calendar's
   const season = gameSeasonAt(date.getTime());
   if (season === "winter") return r < 0.45 ? "snow" : "clear";

@@ -140,7 +140,7 @@ describe.skipIf(!RPC || !RELAY_KEY_FILE)("an owned instinct, proven on an X Laye
     }
     expect(spoke).toBeGreaterThan(0);
 
-    // A38: an owned circuit that runs more gates each beat than an instinct may is refused before anything is taped:
+    // an owned circuit that runs more gates each beat than an instinct may is refused before anything is taped:
     // a player tapes out, with their own wallet, a pet-shaped chain of NANDs and a pet-shaped circuit that REFs it
     // eight times (a player's own tape-out is always 16 in, 8 out)
     const leafEls = Array.from(

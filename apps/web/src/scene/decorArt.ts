@@ -1,6 +1,5 @@
 /**
- * How every home piece is drawn, by id: the game's own (@lingxi/world DECOR_BY_ID), a season pass's two (plan 47 A4,
- * drawn in @lingxi/art SEASON_DECOR) and a keepsake's frame for each day (A5, KEEPSAKE_FRAMES, its window filled with
+ * How every home piece is drawn, by id: the game's own (@lingxi/world DECOR_BY_ID), a season pass's two (drawn in @lingxi/art SEASON_DECOR) and a keepsake's frame for each day (KEEPSAKE_FRAMES, its window filled with
  * the portrait the chain drew). One lookup for the room's scene, the decorate bar and the season sheet, so a piece
  * looks the same wherever it appears.
  */

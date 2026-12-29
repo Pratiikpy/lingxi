@@ -1,5 +1,5 @@
 /**
- * A23: which listings on the OKB market (OutfitMarket V1, mainnet) a sale retired. V1 does not bump a seller's listing
+ * which listings on the OKB market (OutfitMarket V1, mainnet) a sale retired. V1 does not bump a seller's listing
  * nonce on a sale, so a listing beside one that sold, unbuyable once the seller's copies were gone, comes back at its old
  * price the moment the seller holds a copy again; OutfitMarketV2 bumps it on every sale. The contract cannot change, and
  * a sold-out V1 listing is deleted from storage, so this reads V1's own Listed and Sold events and applies V2's rule:
@@ -166,7 +166,7 @@ export function createListingWatch(opts: {
 }
 export type ListingWatch = ReturnType<typeof createListingWatch>;
 
-/** GET /api/market/retired: { ready, retired } for the OKB market's listings (A23). */
+/** GET /api/market/retired: { ready, retired } for the OKB market's listings. */
 export function withRetiredListings(app: Hono, watch: ListingWatch): Hono {
   app.get("/api/market/retired", (c) => c.json(watch.state()));
   return app;

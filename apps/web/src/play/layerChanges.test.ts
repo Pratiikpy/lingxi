@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB9-6: the notice lane and the hint ring look at the page again only when a sheet or dialog opens, closes or begins
+ * the notice lane and the hint ring look at the page again only when a sheet or dialog opens, closes or begins
  * sliding out, never for the game's other changes (a clock, a meter, a line of words), which made two forced layouts
  * in every frame the game drew anything and kept presses waiting.
  */
@@ -27,7 +27,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("which changes to the page are a layer's (HB9-6)", () => {
+describe("which changes to the page are a layer's", () => {
   it("ignores the game's own changes: a clock's digits, a meter, a new line of words", async () => {
     document.body.innerHTML = `<main class="stage"><p class="clock">09:12</p><div class="meter"></div></main>`;
     const changes = await changesOf(() => {

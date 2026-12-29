@@ -6,7 +6,7 @@
  * being live), A's part still arrives and the game starts on A without a reload; a fresh page then gets B. With A gone,
  * the part is missing, the page reloads itself once (boot/staleBuild.ts) and the game starts on B. Pages are sent with
  * Cache-Control no-cache. And while a release is built and made live, no page and no file a page names is ever
- * missing (A10). Every release is made in the run's scratch folder; the live site's releases are not touched.
+ * missing. Every release is made in the run's scratch folder; the live site's releases are not touched.
  */
 import { rmSync } from "node:fs";
 import { join } from "node:path";
@@ -115,7 +115,7 @@ for (const { kept, look } of [
     } finally {
       // the pages are closed before their site stops: a page left open on a stopped site still asks it for things (its
       // service worker's sw.js among them), and each refused request is a console error the run then counts against
-      // the page (CI 47993561929: "play.html: Failed to load resource: net::ERR_CONNECTION_REFUSED") (HB8-19)
+      // the page (CI 47993561929: "play.html: Failed to load resource: net::ERR_CONNECTION_REFUSED")
       await open?.ctx.close().catch(() => undefined);
       site.stop();
       rmSync(f.site, { recursive: true, force: true });
@@ -123,7 +123,7 @@ for (const { kept, look } of [
   });
 }
 
-test("a release in progress never takes a page or its files away (A10)", async ({ run }) => {
+test("a release in progress never takes a page or its files away", async ({ run }) => {
   test.setTimeout(360_000);
   const f = siteFolder(run, "release-poll");
   await buildSite(run, f.site, "A");

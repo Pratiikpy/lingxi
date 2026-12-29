@@ -1,5 +1,5 @@
 /**
- * How a spar ended (P7: out of Arena.tsx): the result, what it earned, and the check of the fight against X Layer.
+ * How a spar ended (out of Arena.tsx): the result, what it earned, and the check of the fight against X Layer.
  */
 /**
  * Friendly spars. Pick a partner, watch the fight round by round (every move is
@@ -264,7 +264,7 @@ export function Result({
       <div className="row">
         {!duel && (
           <button type="button" className="btn primary" onClick={onRematch}>
-            {/* after the daily, a rematch is a practice spar (a seed of its own, not counted): it says so (B7) */}
+            {/* after the daily, a rematch is a practice spar (a seed of its own, not counted): it says so */}
             {daily
               ? lang === "zh"
                 ? zhText`和${partner.name.zh}练习一场`
@@ -299,7 +299,7 @@ export function Result({
   );
 }
 
-/** A4 for a spar: re-run it with the brain read back from X Layer, and let the chain confirm every move. */
+/** For a spar: re-run it with the brain read back from X Layer, and let the chain confirm every move. */
 export function SparChainCheck({
   pet,
   partner,

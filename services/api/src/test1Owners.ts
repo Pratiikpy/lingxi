@@ -1,5 +1,5 @@
 /**
- * Who holds each TapeCode-Test1 (H9). The collection does not list tokens by owner, so a holder claiming the holder
+ * Who holds each TapeCode-Test1. The collection does not list tokens by owner, so a holder claiming the holder
  * pin would otherwise type their token's number. This index reads every token's owner from X Layer (a thousand to a
  * multicall: its 10,000 tokens in about ten calls), again every ten minutes, and answers which tokens a wallet holds in
  * one request. The answer is a hint: the game confirms each token on chain before offering it, and reads every owner

@@ -1,12 +1,12 @@
 /**
- * O18 (F10): the game's paid calls carry their own gas limit, estimated on the game's RPC with 30% headroom, so a
+ * the game's paid calls carry their own gas limit, estimated on the game's RPC with 30% headroom, so a
  * wallet's estimate made elsewhere cannot leave a purchase short of gas on chain.
  */
 import { describe, expect, it } from "vitest";
 import type { PublicClient } from "viem";
 import { GAS_HEADROOM_PERCENT, gasLimited, withHeadroom } from "../src/gas";
 
-describe("the game's own gas limit (O18)", () => {
+describe("the game's own gas limit", () => {
   it("is the estimate and its headroom, rounded up", () => {
     expect(GAS_HEADROOM_PERCENT).toBe(30n);
     expect(withHeadroom(145_489n)).toBe(189_136n);

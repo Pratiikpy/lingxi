@@ -1,5 +1,5 @@
 /**
- * HB3-8 (frame test, Half B batch 3): the game's language switch says it is Chinese (`lang="zh-CN"`), but the switches
+ * (frame test): the game's language switch says it is Chinese (`lang="zh-CN"`), but the switches
  * on the site's pages (the landing, the proof page, the info pages, the tree, the founders' wall, the numbers, the
  * agents' page, the handheld page) carried no `lang`, so a screen reader read 中文 with the English voice. This reads
  * every page of the web build and fails any 中文/EN switch whose button does not name the language of its own label.
@@ -36,7 +36,7 @@ function switches(): Array<{ file: string; tag: string }> {
   return found;
 }
 
-describe("the 中文/EN switches name the language of their label (HB3-8)", () => {
+describe("the 中文/EN switches name the language of their label", () => {
   const all = switches();
 
   it("finds the switches of the game and of every site page", () => {

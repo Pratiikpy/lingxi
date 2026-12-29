@@ -1,5 +1,5 @@
 /**
- * What a founder screen says went wrong (plan 47 A3): the contract's own refusal first (decoded by packages/chain's
+ * What a founder screen says went wrong: the contract's own refusal first (decoded by packages/chain's
  * `founderRefusal`), then the wallet's (none, the wrong network, a refused signature, too little OKB). Kept apart from
  * founders.ts so the words can be checked without the game.
  */
@@ -27,11 +27,11 @@ export type FounderProblem =
 export function founderProblem(e: unknown): FounderProblem {
   const refused = founderRefusal(e);
   if (refused) return refused;
-  // mined and turned down: its network fee was spent, so the screen must not say nothing changed (O18, A22)
+  // mined and turned down: its network fee was spent, so the screen must not say nothing changed
   if (e instanceof RevertedOnChain) return "revertedOnChain";
-  // cancelled in the wallet after it was signed: never bought, and said so (HB7-4)
+  // cancelled in the wallet after it was signed: never bought, and said so
   if (e instanceof CancelledInWallet) return "cancelledInWallet";
-  // sent and not confirmed yet: it may well have gone through, so never "nothing changed" (HB8-18)
+  // sent and not confirmed yet: it may well have gone through, so never "nothing changed"
   if (e instanceof StillPending) return "stillPending";
   const m = errorText(e);
   if (m === "noWallet" || m === "noAccount") return "noWallet";

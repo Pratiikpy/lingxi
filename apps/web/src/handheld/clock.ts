@@ -1,5 +1,5 @@
 /**
- * The browser handheld's clock (A6). It lives by the game's time, never the device's: a trip's log is checked against
+ * The browser handheld's clock. It lives by the game's time, never the device's: a trip's log is checked against
  * the game's clock when the pet comes home, and a phone whose own clock runs fast would otherwise write a log that
  * ends in the future. It starts from the clock state the game saved and asks the same server; it writes nothing.
  */

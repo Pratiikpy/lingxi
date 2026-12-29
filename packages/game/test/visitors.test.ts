@@ -20,7 +20,7 @@ describe("the visitor album", () => {
       const id = visitorOn(42, b).id;
       tally[id] = (tally[id] ?? 0) + 1;
     }
-    // with nothing known about the pet, those who come to anyone (G4 adds visitors who need something)
+    // with nothing known about the pet, those who come to anyone (the game adds visitors who need something)
     const anyone = VISITORS.filter((v) => !v.need);
     for (const v of anyone) expect(tally[v.id], v.id).toBeGreaterThan(0);
     const avg = (r: string) =>
@@ -47,7 +47,7 @@ describe("the visitor album", () => {
   });
 });
 
-describe("what visitors say about themselves is true (D11)", () => {
+describe("what visitors say about themselves is true", () => {
   it("Moonwalker comes only at the pet's own night, and its hint says so", async () => {
     const { VISITORS, visitorComes, visitorHint } = await import("../src/visitors");
     const moon = VISITORS.find((v) => v.id === "moonwalker")!;

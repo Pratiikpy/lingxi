@@ -1,5 +1,5 @@
 /**
- * Row M, the miner's lamp (BUILD-STATUS 400): GET /api/lamp/:wallet, a wallet's lifetime FAB mined with FabX's
+ * Row M, the miner's lamp: GET /api/lamp/:wallet, a wallet's lifetime FAB mined with FabX's
  * Proof-of-Design (the PoD contract's Claimed events on X Layer, indexed in podClaims.ts), its lamp level, its latest
  * claims and the block the index has read to. Open to any origin: every figure is a copy of events anyone can re-read.
  */

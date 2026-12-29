@@ -1,7 +1,7 @@
 /**
- * Going out (PRD W4, W5): a 20-minute walk that counts real steps where the
+ * Going out: a 20-minute walk that counts real steps where the
  * phone can, and trips that take the pet away for a few hours and bring back
- * things and recipes. In the map sheet, around the map (R33): a walk or trip under way, or one just over, above it, since
+ * things and recipes. In the map sheet, around the map: a walk or trip under way, or one just over, above it, since
  * that is what the player came back to; the walk and trips to start below it, so the map's own Outside and Indoors
  * switch is the first thing in the sheet and sits right above the map it switches.
  */

@@ -1,5 +1,5 @@
 /**
- * Finds lessons a pet can be taught to beat Behemoth (row B1), and writes src/behemothCounter.generated.ts. Behemoth's
+ * Finds lessons a pet can be taught to beat Behemoth, and writes src/behemothCounter.generated.ts. Behemoth's
  * moves are a fixed sequence from its CPU, so a pet can learn it; this proves one adult's worth of lessons on one egg
  * line does, by the same evolutionary search the designed partners' counters use (designer.ts), scored on seeds the
  * test never sees.

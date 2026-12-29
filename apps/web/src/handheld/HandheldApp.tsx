@@ -1,5 +1,5 @@
 /**
- * The browser handheld (plan 4.14): the firmware's own app, compiled to WebAssembly, on a drawn Cardputer. The
+ * The browser handheld: the firmware's own app, compiled to WebAssembly, on a drawn Cardputer. The
  * screen is the app's 240x135 framebuffer as it is; the keys are the Cardputer's. A pet the game sent arrives through
  * local storage, its trip is kept across reloads (the packet and the log replay to the same bits), and "Bring home"
  * hands the game the packet back. The game decides whether the pet comes home, by replaying the whole trip.
@@ -103,17 +103,17 @@ function CloseTab({ lang }: { lang: Lang }) {
 }
 
 export function HandheldApp() {
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("handheld");
   const lang = useLang((s) => s.lang) as Lang;
   const L = (en: string, zh: string) => (lang === "zh" ? zh : en);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hh = useRef<HH | null>(null);
   const [selfTest, setSelfTest] = useState<number | null>(null);
-  // the starters recorded in the firmware, compared with X Layer's own (startersOnChain.ts, A59)
+  // the starters recorded in the firmware, compared with X Layer's own (startersOnChain.ts)
   const onChain = useStartersOnChain();
   const [ready, setReady] = useState(false);
-  // P6: until the firmware has started and looked for a pet, the page cannot say none is aboard; it said so for half
+  // until the firmware has started and looked for a pet, the page cannot say none is aboard; it said so for half
   // a second on every open, a pet waiting to come aboard included
   const [started, setStarted] = useState(false);
   const prerenderedAboard = useContext(PrerenderAboard);
@@ -121,7 +121,7 @@ export function HandheldApp() {
   // kept in both languages, so a message shown before the language changes follows it
   const [problem, setProblem] = useState<Words | null>(null);
   const [sending, setSending] = useState(false);
-  // A7: sent to the game open in another tab, and what became of it there
+  // sent to the game open in another tab, and what became of it there
   const [sent, setSent] = useState<"no" | "toGame" | "home" | "refused">("no");
   // once the trip is sent the handheld stops: no more beats, keys or saves, so the log stays the one the game reads
   const stopped = useRef(false);
@@ -137,7 +137,7 @@ export function HandheldApp() {
     if (!raw) return;
     const kept = JSON.parse(raw) as { packet: string; log: string };
     const log = new Uint8Array(x.memory.buffer, x.hh_log(), x.hh_log_len()).slice();
-    // only the tab that runs the handheld writes its memory (P1)
+    // only the tab that runs the handheld writes its memory
     if (handheldIsMine()) localStorage.setItem(DEVICE_KEY, JSON.stringify({ packet: kept.packet, log: b64(log) }));
   }, []);
 
@@ -178,7 +178,7 @@ export function HandheldApp() {
     let ticker = 0;
     let frame = 0;
     void (async () => {
-      // the pet lives by the game's clock (A6): the handheld's first beat waits for it, as the game's does
+      // the pet lives by the game's clock: the handheld's first beat waits for it, as the game's does
       const [{ instance }] = await Promise.all([
         WebAssembly.instantiateStreaming(fetch(wasmUrl), {}).catch(async () =>
           WebAssembly.instantiate(await (await fetch(wasmUrl)).arrayBuffer(), {}),
@@ -267,7 +267,7 @@ export function HandheldApp() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // R34: Enter and Space on one of the page's own buttons or links reached by the keyboard (the language button,
+      // Enter and Space on one of the page's own buttons or links reached by the keyboard (the language button,
       // Bring home) work that control, as on any page. On the drawn keys, on a control last clicked with the mouse (so a
       // tap on the language button does not turn the next Space into another switch), and anywhere else, they are the
       // handheld's
@@ -298,7 +298,7 @@ export function HandheldApp() {
     }
     stopped.current = true;
     localStorage.setItem(RETURN_KEY, b64(new Uint8Array(x.memory.buffer, x.hh_out(), n).slice()));
-    // the game open in another tab brings the pet home from there; this tab stays the handheld and follows it (A7)
+    // the game open in another tab brings the pet home from there; this tab stays the handheld and follows it
     if (await gameIsOpen()) {
       setSending(false);
       setSent("toGame");
@@ -307,7 +307,7 @@ export function HandheldApp() {
     location.href = "play.html#handheld-home";
   };
 
-  // R34: the page's language button, as every page has. Z is the handheld's own language key and the page follows it,
+  // the page's language button, as every page has. Z is the handheld's own language key and the page follows it,
   // so the button presses Z while the handheld runs, keeping its screen and the page in one language; before it has
   // started, or once the trip is sent, it switches the page alone (the handheld takes the page's language as it starts)
   const switchLanguage = (e: MouseEvent<HTMLButtonElement>) => {
@@ -391,7 +391,7 @@ export function HandheldApp() {
 
 /**
  * What the handheld says under its screen: its self-test against the recorded starters and X Layer's, a problem, and
- * bringing the pet home to the game (A7), with what became of it there.
+ * bringing the pet home to the game, with what became of it there.
  */
 function StatusPanel({
   lang,

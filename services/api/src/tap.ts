@@ -1,5 +1,5 @@
 /**
- * Signed answers as TAP-13 defines them, and the delegation of TAP-11 §4 that names their signer (plan H7).
+ * Signed answers as TAP-13 defines them, and the delegation of TAP-11 §4 that names their signer.
  *
  *   canonicalJSON   TAP-11 §6: RFC 8785 with its five restrictions (no repeated or prototype member names, no
  *                   non-finite or negative-zero numbers, no integers past 2^53 - 1, no unpaired surrogates)

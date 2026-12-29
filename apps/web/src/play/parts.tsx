@@ -59,7 +59,7 @@ import { zhText } from "../i18n/spaced";
 import { answerPress } from "./pressed";
 
 /**
- * A rule as chips for the eye, and as one sentence for a screen reader (R8). The chips are apart on screen by their
+ * A rule as chips for the eye, and as one sentence for a screen reader. The chips are apart on screen by their
  * spacing alone, with no space between them in the page's text, so NVDA read a rule as "something scarythenexplore".
  * The sentence is what is read ("Instinct: something scary, then explore."); the chips are drawn and not read.
  * `lead`: what kind of rule it is, said first ("Instinct").
@@ -74,7 +74,7 @@ export function Chips({
   when: string[];
   then: string;
   want?: number;
-  /** the mood the rule sets, shown beside the behaviour (P30) */
+  /** the mood the rule sets, shown beside the behaviour */
   mood?: string;
   lead?: string;
 }) {
@@ -130,7 +130,7 @@ export function TopBar({
   const now = gameNow();
   const done = [daily.fed, daily.played, daily.cleaned, daily.petted];
   const n = done.filter(Boolean).length;
-  // R101, R104: the name sized to fit its two lines whole, or shortened with its whole name on the heading (fitName.ts),
+  // the name sized to fit its two lines whole, or shortened with its whole name on the heading (fitName.ts),
   // again whenever its box changes size (a phone turned, the daily marks filling in, the web font arriving)
   const nameBox = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -158,15 +158,15 @@ export function TopBar({
             {face}
             {petCount > 1 && <i className="pet-count">{petCount}</i>}
           </button>
-          {/* the level (plan 4.4), on the avatar: opens the skills; when XP is enough, a tap levels up */}
+          {/* the level, on the avatar: opens the skills; when XP is enough, a tap levels up */}
           <LevelBadge pet={pet} />
         </div>
         <div style={{ minWidth: 0 }}>
-          {/* P5: the room's one level-one heading is the pet's name, its title on screen too */}
+          {/* the room's one level-one heading is the pet's name, its title on screen too */}
           <h1 className="who-title" ref={nameBox}>
             <PetName name={pet.name} petId={recordOf(pet)?.petId} />
           </h1>
-          {/* R33: one rule for the line under the name: its stage and its day where both fit (landscape and wider), its
+          {/* one rule for the line under the name: its stage and its day where both fit (landscape and wider), its
               day alone on a phone held upright (360 and 390 alike; B9 found the full line cut off there). A screen
               reader always hears both, the words being its own rather than a label on a plain span */}
           <span className="who-line">
@@ -187,7 +187,7 @@ export function TopBar({
             <span>{kinshipNow(pet, beatOf(now))}</span>
           </div>
           <div className="daily" role="img" aria-label={t("daily.aria", { n })}>
-            {/* each mark is the care it stands for (B6): fed, played with, bathed, patted */}
+            {/* each mark is the care it stands for: fed, played with, bathed, patted */}
             {done.map((d, i) => (
               <i key={i} className={d ? "on" : ""}>
                 <Icon name={DAILY_ICONS[i]!} size={12} />
@@ -306,7 +306,7 @@ export function Actions({
   );
   return (
     <div className="actions">
-      {/* HB8-2: a pet in its long sleep from hunger is woken by a meal (or a pat): Feed is lit though it sleeps */}
+      {/* a pet in its long sleep from hunger is woken by a meal (or a pat): Feed is lit though it sleeps */}
       {btn("bowl", t("act.feed"), onFeed, m.food < 350 && (!pet.asleep || pet.hibernating), false, "feed")}
       {pet.sick
         ? btn("pill", t("act.medicine"), onMedicine, true, false, "medicine")
@@ -330,14 +330,14 @@ export function Actions({
 }
 
 /**
- * G10: the first screen says what there is to do today and how much has been collected (after Chipet's home page): how
+ * the first screen says what there is to do today and how much has been collected (after Chipet's home page): how
  * many of today's errands are done and the next one, and one count of visitors met, badges earned and home pieces
  * owned. Each opens where it lives.
  */
 function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollection: () => void }) {
   const { lang } = useLang();
   const zh = lang === "zh";
-  // HB3-4: today as the roll deals it, so home's first frame already shows the day's count and errand
+  // today as the roll deals it, so home's first frame already shows the day's count and errand
   const world = useWorld((s) => s.world);
   const opened = useReveal((s) => s.all);
   const rolled = useMemo(() => rolledWorld(world, opened), [world, opened]);
@@ -348,7 +348,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
   const statuses = useQuestStatuses();
   const offered = today?.offered ?? [];
   const done = today ? today.done.length : 0;
-  // D4: one whose count is reached waits to be handed in; it is named first, and said to be ready
+  // one whose count is reached waits to be handed in; it is named first, and said to be ready
   const open = offered.map((id) => QUESTLINE.find((q) => q.id === id)).filter((q) => q && !today!.done.includes(q.id));
   const ready = open.find((q) => statuses[q!.id] === "ready");
   const next = ready ?? open[0];
@@ -363,7 +363,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
   return (
     <div className="today-card">
       <button type="button" className="tcard-errands" onClick={() => (play("tap"), onToday())}>
-        {/* CR6: no count until the day's errands are dealt: it said 0/3 and then 0/2 once a closed part left a slot empty */}
+        {/* no count until the day's errands are dealt: it said 0/3 and then 0/2 once a closed part left a slot empty */}
         <b>
           {today
             ? zh
@@ -408,7 +408,7 @@ function TodayCard({ onToday, onCollection }: { onToday: () => void; onCollectio
 const WANT_ORDER = ["idle", "eat", "play", "sleep", "explore", "sulk", "cuddle", "share"] as const;
 
 /**
- * G9: what the pet chose today, replayed from its own log (the Rewind's record): how many of each choice and how many
+ * what the pet chose today, replayed from its own log (the Rewind's record): how many of each choice and how many
  * a lesson its owner taught made. Worked out again only every ten beats, so a live pet stays light.
  */
 function TodayChoices({ pet }: { pet: Pet }) {
@@ -424,7 +424,7 @@ function TodayChoices({ pet }: { pet: Pet }) {
     // the pet changes every beat; today's choices only need working out again every ten
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, pet.lessons, pet.bornAt]);
-  // HB3-4: the line holds its place before the first choice of the day, so the column never moves when it comes
+  // the line holds its place before the first choice of the day, so the column never moves when it comes
   if (!day.total)
     return (
       <p className="today-choices" aria-label={zh ? zhText`${pet.name}今天的选择` : `What ${pet.name} chose today`}>
@@ -432,7 +432,7 @@ function TodayChoices({ pet }: { pet: Pet }) {
         <span className="tc-none">{zh ? "还没有" : "nothing yet"}</span>
       </p>
     );
-  // D6: its rest is told in its habit's way (a shy pet hides away, a playful one bounces about)
+  // its rest is told in its habit's way (a shy pet hides away, a playful one bounces about)
   const habit = strongestHabit(pet.traits);
   const kinds = WANT_ORDER.map((k, i) => ({ k, i, n: day.counts[k] ?? 0 }))
     .filter((x) => x.n > 0)
@@ -455,22 +455,22 @@ function TodayChoices({ pet }: { pet: Pet }) {
   );
 }
 
-/** D2: today's village happening, a different one every day, with what to do about it. */
+/** today's village happening, a different one every day, with what to do about it. */
 function VillageLine({ pet }: { pet: Pet }) {
   const { lang } = useLang();
   const zh = lang === "zh";
   const stored = useWorld((s) => s.world);
-  // HB3-4: the day counted in the player's time zone from the first frame, as the roll will save it
+  // the day counted in the player's time zone from the first frame, as the roll will save it
   const all = useReveal((s) => s.all);
   const world = useMemo(() => rolledWorld(stored, all), [stored, all]);
   const at = gameNow();
-  // D9: the day's happening is in a room the map reaches (a shop, a lucky room, a resident's house), so it is told
+  // the day's happening is in a room the map reaches (a shop, a lucky room, a resident's house), so it is told
   // from the day the map opens, never pointing a new player at a lock
   if (!isOpen("map", pet, all, at)) return null;
   const h = happeningAt(world, at);
   const done = happeningUsed(world, at);
   const name = (i: number) => ITEM[i]?.name[zh ? "zh" : "en"] ?? "";
-  // D24: from 6 pm the village comes home: the gift waits at the door, the lucky find drifts home, the market halves
+  // from 6 pm the village comes home: the gift waits at the door, the lucky find drifts home, the market halves
   const evening = villageEvening(world, at);
   const door = giftAtDoor(world, at);
   const takeGift = () => {
@@ -521,7 +521,7 @@ function VillageLine({ pet }: { pet: Pet }) {
   );
 }
 
-/** G4: the world's season now and the next one, so there is always something on its way, never a countdown to miss. */
+/** the world's season now and the next one, so there is always something on its way, never a countdown to miss. */
 function SeasonLine() {
   const { lang } = useLang();
   const at = gameNow();
@@ -539,7 +539,7 @@ function SeasonLine() {
       </span>
     </>
   );
-  // with the season pass on X Layer (plan 47 A4) the line opens the season's sheet: what is free, then the pass
+  // with the season pass on X Layer the line opens the season's sheet: what is free, then the pass
   return (
     <p className={`season-line season-${season.id}`}>
       {passesOn() ? (
@@ -559,7 +559,7 @@ function SeasonLine() {
 }
 
 /**
- * G3: how much the pet is enjoying the attention. Care that answers a need fills it and teaches the pet something; once
+ * how much the pet is enjoying the attention. Care that answers a need fills it and teaches the pet something; once
  * it is full the pet has had plenty for now, and says so, so a player knows why more fussing teaches nothing.
  */
 function EnjoyBar({ pet }: { pet: Pet }) {
@@ -609,7 +609,7 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
       room.style.removeProperty("--think-h");
     };
   }, []);
-  // HB8-2: a pet in its long sleep from hunger does not think; the strip says why it sleeps and what wakes it
+  // a pet in its long sleep from hunger does not think; the strip says why it sleeps and what wakes it
   if (pet.hibernating)
     return (
       <div ref={stripRef} className="think hibernating" aria-live="off">
@@ -623,7 +623,7 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
     <div ref={stripRef} className={`think${taught ? " taught" : ""}`} aria-live="off">
       <em>{t(taught ? "try.mark" : "think.label")}</em>
       <Chips when={c.when} then={c.then} want={c.want} />
-      {/* where the deciding rule came from (G1) */}
+      {/* where the deciding rule came from */}
       <span className={`rule-tag tag-${kind}`}>{t(`rule.kind.${kind}` as Key)}</span>
     </div>
   );
@@ -631,14 +631,14 @@ export function ThinkStrip({ pet, taught = false }: { pet: Pet; taught?: boolean
 
 /** The pet's own words for what its circuit just decided; fades after a few seconds. */
 /**
- * The pet's words. They are shown in the room's notice lane (A15), at the top of the room and away from the pet, so a
- * tail pointing down would point at whatever happens to be under the lane (B4: on a desktop, the chimney); the pet's
+ * The pet's words. They are shown in the room's notice lane, at the top of the room and away from the pet, so a
+ * tail pointing down would point at whatever happens to be under the lane (on a desktop, the chimney); the pet's
  * own face beside the words says who is speaking instead.
  */
 export function VoiceBubble({ face }: { face?: ReactNode }) {
   const { line: said, lineLang, id, hush } = useVoice();
   const { lang } = useLang();
-  // a line said before the player switched language is not shown in the other one (P29)
+  // a line said before the player switched language is not shown in the other one
   const line = said && lineLang === lang ? said : null;
   useEffect(() => {
     if (!line) return;

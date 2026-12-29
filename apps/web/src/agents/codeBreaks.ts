@@ -1,5 +1,5 @@
 /**
- * R25: where a web address in a code sample may break when a narrow screen wraps it. An address breaks only where one
+ * where a web address in a code sample may break when a narrow screen wraps it. An address breaks only where one
  * may: after a slash (never inside or right after the scheme's "//"), and before "?" or "&", so a query's "?" or one of
  * its parameters never sits alone on a line. Text that is not an address keeps the browser's own rules.
  */

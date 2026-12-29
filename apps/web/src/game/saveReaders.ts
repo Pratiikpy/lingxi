@@ -1,5 +1,5 @@
 /**
- * What this build can read under each save key whose loss would cost the player most (P1 S2). A save that parses but
+ * What this build can read under each save key whose loss would cost the player most. A save that parses but
  * fails its reader is held at start like one that will not parse, so a store never starts empty and writes over it.
  * Pure, so the old-save tests read the same rules the game does.
  */
@@ -20,7 +20,7 @@ const versioned =
           ? "newer"
           : "unreadable";
 
-/** The pet letters save (H13), stamped `v`: its identity's keys must be there, or the letters cannot be read. */
+/** The pet letters save, stamped `v`: its identity's keys must be there, or the letters cannot be read. */
 const letters: SaveReader = (v) =>
   !isObject(v)
     ? "unreadable"

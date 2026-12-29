@@ -29,7 +29,7 @@ describe("wearables", () => {
   });
 
   it("every piece sits on every egg line, stage and adult form, inside the picture", () => {
-    // the builders' quest pieces too: the README counts them among the pieces drawn to fit (A110)
+    // the builders' quest pieces too: the README counts them among the pieces drawn to fit
     for (const w of [...WEARABLES, ...BUILDER_WEARABLES]) {
       for (const line of Object.keys(LINES) as Line[]) {
         const forms = [undefined, ...FORMS];

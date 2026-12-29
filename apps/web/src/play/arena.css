@@ -154,7 +154,7 @@
   gap: 4px;
   color: #2b2140;
 }
-/* B7: a long name ("Juniper the Trickster") wraps onto a second line rather than being cut off on a phone */
+/* a long name ("Juniper the Trickster") wraps onto a second line rather than being cut off on a phone */
 .sp-fighter .sp-bar b {
   font-family: var(--label);
   font-size: 14px;
@@ -231,7 +231,7 @@
   font-weight: 700;
   color: #c98a00;
 }
-/* the coach's swap: the lesson it would forget (B2) */
+/* the coach's swap: the lesson it would forget */
 .sp-swap-out {
   display: flex;
   flex-wrap: wrap;
@@ -326,7 +326,7 @@
   font-size: 12px;
   color: var(--ink-soft);
 }
-/* the other side's move and rule, set apart under one's own (G2) */
+/* the other side's move and rule, set apart under one's own */
 .sp-why .rw-other {
   margin-top: var(--s2);
   padding-top: var(--s2);
@@ -389,7 +389,7 @@
   max-height: 92dvh;
   overflow: auto;
 }
-/* R31: the daily card takes the theme's grounds and inks (tokens.css), so in the dark theme it is no bright island */
+/* the daily card takes the theme's grounds and inks (tokens.css), so in the dark theme it is no bright island */
 .sp-daily {
   color: var(--ink);
   display: grid;
@@ -475,7 +475,7 @@
   padding: var(--s3);
   border: 2px solid var(--line);
   border-radius: var(--r-md);
-  /* R31: as the daily card, the theme's own ground and inks */
+  /* as the daily card, the theme's own ground and inks */
   background: var(--ground-fly);
   color: var(--ink);
 }
@@ -569,7 +569,7 @@
   margin: 0 4px;
   color: var(--ink-soft);
 }
-/* R75: drawn 44 px tall: drawn 32 with a touch area round it, the rows beside it cut that area to 39 */
+/* drawn 44 px tall: drawn 32 with a touch area round it, the rows beside it cut that area to 39 */
 .sp-hint-btn {
   min-height: 44px;
   padding: 0 10px;
@@ -658,7 +658,7 @@
     grid-column: 1 / -1;
   }
 }
-/* R31: the TapeFly panel used to keep its light look in both themes (light tokens set on it), a bright island in the
+/* the TapeFly panel used to keep its light look in both themes (light tokens set on it), a bright island in the
    dark one; it now reads the theme's tokens like the cards around it, on its own ground (--ground-fly) */
 .sp-fly {
   min-width: 0;
@@ -690,7 +690,7 @@
   flex-wrap: wrap;
 }
 
-/* R2: Beat the Behemoth */
+/* Beat the Behemoth */
 .sp-behemoth {
   display: grid;
   grid-template-columns: 1fr auto;

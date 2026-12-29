@@ -1,7 +1,7 @@
 /**
- * HB2-4 (Half B batch 2, a11y on the fork with a founder made): the proof page's founder row linked the egg's purchase
+ * Seen in a11y on the fork with a founder made: the proof page's founder row linked the egg's purchase
  * and its use on the explorer as two 15 px lines one under the other, so a tap aimed at one landed on the other. Each
- * is now a 44 px touch target (R9).
+ * is now a 44 px touch target.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ function rulesFor(selector: string): string[] {
     .map((m) => m[2]!);
 }
 
-describe("the founder row's transaction links (HB2-4)", () => {
+describe("the founder row's transaction links", () => {
   it("gives each transaction link a 44 px touch target", () => {
     const d = rulesFor(".v-txlink").join(";");
     expect(d).toMatch(/min-height:\s*44px/);

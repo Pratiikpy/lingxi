@@ -1,5 +1,5 @@
 /**
- * A75: the relayer says how many tape-outs a request sent, so the sponsor's caps are charged for each. Offline: the
+ * the relayer says how many tape-outs a request sent, so the sponsor's caps are charged for each. Offline: the
  * relayer's chain client and wallet answer as X Layer would, and each tape-out mines a new circuit id.
  */
 import { mkdtempSync } from "node:fs";
@@ -55,7 +55,7 @@ function offlineRelayer() {
   return { relayer, sends };
 }
 
-describe("the relayer counts the tape-outs each request sends (A75)", () => {
+describe("the relayer counts the tape-outs each request sends", () => {
   const family = familyOf({ name: "A", line: "gentle", lessons: [] }, { name: "B", line: "bold", lessons: [] });
 
   it("a taught child sends its two halves and its glue: three; asked again, nothing", async () => {

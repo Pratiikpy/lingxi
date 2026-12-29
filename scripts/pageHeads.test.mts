@@ -1,5 +1,5 @@
 /**
- * R94: every page's header behaves the same. The "Lingxi · 灵犀" name in a page's header goes home (index.html) on every
+ * every page's header behaves the same. The "Lingxi · 灵犀" name in a page's header goes home (index.html) on every
  * page; the handheld and the proof page sent it to the game instead. And on the privacy and terms pages the header is
  * as wide as the reading column under it, so its language button lines up with the cards (it sat 88 px past them).
  */
@@ -15,7 +15,7 @@ const files = (dir: string): string[] =>
     return p.endsWith(".tsx") && !p.endsWith(".test.tsx") ? [p] : [];
   });
 
-describe("every page's header (R94)", () => {
+describe("every page's header", () => {
   const brands = files(src).flatMap((f) =>
     [
       ...readFileSync(f, "utf8").matchAll(

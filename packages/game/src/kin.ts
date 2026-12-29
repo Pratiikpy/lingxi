@@ -1,5 +1,5 @@
 /**
- * Family visits (PRD G3, after Tamagotchi Uni's "Paradise"): a pet's relatives
+ * Family visits: a pet's relatives
  * who live on the same device drop by its home now and then. Who is related is
  * read from the family records (a child keeps its parents' keys); who visits
  * when is fixed by the hour and the pets, so it is the same on every reload.

@@ -1,5 +1,5 @@
 /**
- * H5: the Pet tab opens on the pet. Its shops, friends and extras sit behind this one entry, mounted only once it is
+ * the Pet tab opens on the pet. Its shops, friends and extras sit behind this one entry, mounted only once it is
  * opened (so the tab is quick to open too), and it stays open on this device once a player has opened it.
  */
 

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 /**
- * HB4-4 (B1 batch 4, journey 32 at a phone size in a desktop browser, Chinese, slowed): a sheet locks the page behind it
- * (R69, `html:has(.sheet) { overflow: hidden }`), and where the page is taller than the window a desktop browser takes
+ * (journey 32 at a phone size in a desktop browser, Chinese, slowed): a sheet locks the page behind it
+ * (`html:has(.sheet) { overflow: hidden }`), and where the page is taller than the window a desktop browser takes
  * its scrollbar away while the sheet is up and gives it back when it closes: the whole home moved 16 px sideways each
  * time (layout shift 0.098 on closing, 0.106 on opening) and the room's chips folded into icons and out again. The page
  * keeps the scrollbar's room while it scrolls, so a sheet opening or closing moves nothing behind it.
  *
- * CI-3 (CI on e41f337c, e2e/specs/room-visitors.spec.ts at 390 by 932): the room was first kept on every page, scrolling
+ * Found by CI on e41f337c, e2e/specs/room-visitors.spec.ts at 390 by 932: the room was first kept on every page, scrolling
  * or not, so a page that does not scroll lost a scrollbar's width to a scrollbar it never had. The home's room drew a size
  * smaller (a scale of 3 rather than 4) and showed pixels 7 to 120 rather than its middle, unlike the same width with no
  * scrollbar. The room is kept only while the page scrolls.
@@ -54,7 +54,7 @@ afterEach(() => {
   document.documentElement.classList.remove(SCROLLS);
 });
 
-describe("a sheet opening or closing moves nothing behind it (HB4-4)", () => {
+describe("a sheet opening or closing moves nothing behind it", () => {
   it("keeps the scrollbar's room on the page, so locking it under a sheet changes no width", () => {
     expect(rulesFor("html:has(.sheet)").join(";"), "the page is still locked under a sheet (R69)").toMatch(
       /overflow:\s*hidden/,
@@ -76,7 +76,7 @@ describe("a sheet opening or closing moves nothing behind it (HB4-4)", () => {
   });
 });
 
-describe("a page that does not scroll keeps all its width (CI-3)", () => {
+describe("a page that does not scroll keeps all its width", () => {
   it("keeps no scrollbar room on every page whatever its height", () => {
     // a gutter on every page took a scrollbar's width from a page with no scrollbar to lose
     for (const rule of rulesFor("html")) expect(rule).not.toMatch(/scrollbar-gutter/);

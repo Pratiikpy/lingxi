@@ -3,7 +3,7 @@
  * trust and friendship records, tallies such as `TALK:<id>` and `<id>:<item>`, step ids such as `<id>-s1`, and
  * portrait paths. This maps them to today's names so no friendship, gift or quest is lost.
  *
- * The old names are matched by a 53-bit hash (cyrb53), so the code that reads them never spells them.
+ * Each old name is matched by its 53-bit hash (cyrb53), so the table stays small and every key the same size.
  */
 
 /** cyrb53 of an old name -> its new name */

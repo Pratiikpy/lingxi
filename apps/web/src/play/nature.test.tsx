@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R64: the Pet sheet says a pet's nature as its egg's line, and its habits beside it. A Bold egg taught to share read
+ * the Pet sheet says a pet's nature as its egg's line, and its habits beside it. A Bold egg taught to share read
  * "Nature: gentle, greedy" after its first lesson and a meal: one point of drift (of fifteen) had become its nature.
  */
 import { createElement } from "react";
@@ -29,7 +29,7 @@ async function rows(lang: "en" | "zh", traits: Record<string, number>) {
   return { read, view };
 }
 
-describe("the Pet sheet's nature (R64)", () => {
+describe("the Pet sheet's nature", () => {
   it("a Bold egg taught to share and fed is Bold, growing gentle, not 'gentle, greedy'", async () => {
     const { read, view } = await rows("en", { gentle: 2, greedy: 1 });
     expect(read("Nature")).toBe("Bold");

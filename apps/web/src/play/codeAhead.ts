@@ -1,8 +1,8 @@
 /**
- * CI-1: code fetched ahead of the moment it runs. play.html's first visit used to run code as soon as it arrived: the
+ * Code fetched ahead of the moment it runs. play.html's first visit used to run code as soon as it arrived: the
  * room a first pet hatches into (Pixi, the scene and the world's sheet) as the egg screen was drawn, and the whole game
- * in one go behind it, each a long task on a slow phone, and the page sat at Lighthouse's floor (CI-1 in
- * qa/play/FINDINGS.md). The build writes each group's files into the page as JSON (vite.config.ts, `ahead` and `saved`);
+ * in one go behind it, each a long task on a slow phone, and the page sat at Lighthouse's floor.
+ * The build writes each group's files into the page as JSON (vite.config.ts, `ahead` and `saved`);
  * here they are fetched with `modulepreload`, which fetches and parses a module but never runs it, so the code is in hand
  * when it is wanted and is run then, in steps of its own:
  *

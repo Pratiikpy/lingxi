@@ -157,7 +157,7 @@
   font-weight: 700;
   font-size: 11px;
 }
-/* pets kept safe for a newer Lingxi (P1) */
+/* pets kept safe for a newer Lingxi */
 .fam-kept {
   margin: 10px 0 0;
   padding: 10px 12px;
@@ -168,7 +168,7 @@
   line-height: 1.45;
 }
 
-/* who a breeding consent goes to, and the consents standing on X Layer (A63) */
+/* who a breeding consent goes to, and the consents standing on X Layer */
 .fam-consent-to {
   display: grid;
   gap: 6px;

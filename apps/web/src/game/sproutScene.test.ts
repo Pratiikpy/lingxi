@@ -61,7 +61,7 @@ describe("Sprout on the green", () => {
   });
 });
 
-describe("Sprout's words while it is cared for (P34)", () => {
+describe("Sprout's words while it is cared for", () => {
   it("eats when fed rather than asking for a snack, and still asks when no one feeds it", async () => {
     const { sproutNow } = await import("./sproutScene");
     const town = { lessons: [], today: { came: 3, fed: 1, petted: 1 }, cared: ["visit" as const] };

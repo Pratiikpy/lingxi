@@ -1,5 +1,5 @@
 /**
- * For AI agents (PRD F30, F31, M10): what the open API offers, a live call to
+ * For AI agents: what the open API offers, a live call to
  * try, the interface manifests, and the scoreboard of agent-raised against
  * human-raised pets.
  */
@@ -90,7 +90,7 @@ export function AgentsApp() {
   const [trying, setTrying] = useState(false);
   const [tryErr, setTryErr] = useState(false);
 
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("agents");
   useEffect(() => {
     fetch(`${V1}/api/v1/scoreboard`, { cache: "no-store" })

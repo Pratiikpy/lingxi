@@ -13,7 +13,7 @@ describe("wardrobe and art agree", () => {
       else expect(art!.set, id).toBe(p.set);
     }
     // and every piece art draws for players is one the game knows; the miner's lamp is drawn at run time at its glow
-    // (row M), so it is checked above through wearableOf and not counted among the fixed drawings
+    //, so it is checked above through wearableOf and not counted among the fixed drawings
     expect(WEARABLES.length).toBe(Object.values(PIECES).filter((p) => p.set !== "lane" && p.set !== "miner").length);
   });
 });

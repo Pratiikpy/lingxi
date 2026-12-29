@@ -1,5 +1,5 @@
 /**
- * R12 (P8): a dead RPC shows on the health report within a minute, on a real node. healthChain.test.ts shows the
+ * a dead RPC shows on the health report within a minute, on a real node. healthChain.test.ts shows the
  * report's words by handing it a head that fails under a stopped clock; here a real anvil fork is started, read
  * through the same reader the server uses (chainHead), and killed. The report must then say "unreachable", with the
  * reason, inside a minute of real time, the 30 s for which a report is cached included. Skipped unless FORK_RPC is set
@@ -35,7 +35,7 @@ describe.skipIf(!FORK)("a killed node, on the health report (R12)", () => {
     "the report says the chain is ok, the node is killed, and within a minute it says unreachable and why",
     async () => {
       const port = await freePort();
-      // this test's own folder: the node's spilled states (R86) and the report's data folder, removed after
+      // this test's own folder: the node's spilled states and the report's data folder, removed after
       const own = mkdtempSync(join(tmpdir(), "lingxi-health-fork-"));
       mkdirSync(join(own, "data"));
       const node = spawn(

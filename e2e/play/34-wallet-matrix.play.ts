@@ -1,6 +1,5 @@
 /**
- * Journey 34, the wallet matrix (Half B batch 7: rows W08 to W21 and X05 of tapeout/48-HALF-B-COVERAGE-MAP.md;
- * QA_MASTER_GUIDE Part 7, "failure paths"). Every paid flow of the founder eggs, the season pass and the keepsakes, the
+ * Journey 34, the wallet matrix. Every paid flow of the founder eggs, the season pass and the keepsakes, the
  * keep and the BEM shops, played with Rabby (a throwaway key, test accounts 5 and 6, funded only on the suite's fork)
  * in the wallet states a real player meets: the connection refused, a too-low balance, the wallet on another network,
  * a rejected transaction, the page closed after signing, the wallet locked, the account switched, a too-low gas limit
@@ -10,12 +9,11 @@
  *
  * Built on journeys 21, 32 and 33 and their helpers: every popup is photographed before it is pressed and the first
  * transaction of each action is checked (network, contract, selector, exact value) against what the game promised.
- * The game's own RPC goes through a small proxy here, so the node can be taken away from the game alone (W20) while
- * Rabby and the fork carry on. Rabby's own gas estimate on the fork is mainnet's (F10, F11, P47-5): the founder, pass
- * and keepsake calls now carry the game's own limit (O18) and are confirmed as Rabby proposes them, which is W17's
- * replay; the registry's checkpoint and the BEM calls are given a limit by hand, as a player can, and say so.
+ * The game's own RPC goes through a small proxy here, so the node can be taken away from the game alone while
+ * Rabby and the fork carry on. Rabby's own gas estimate on the fork is mainnet's: the founder, pass
+ * and keepsake calls now carry the game's own limit and are confirmed as Rabby proposes them; the registry's checkpoint and the BEM calls are given a limit by hand, as a player can, and say so.
  *
- * Evidence: qa/play/2026-12-05/halfb-batch7 (LINGXI_BATCH7_OUT), evidence.json beside the pictures.
+ * Evidence: qa/play/2026-12-05/wallet-matrix (LINGXI_BATCH7_OUT), evidence.json beside the pictures.
  */
 import { createServer, type Server } from "node:http";
 import { spawnSync } from "node:child_process";
@@ -68,7 +66,7 @@ import {
 import { test } from "./play";
 
 const OUT =
-  process.env.LINGXI_BATCH7_OUT ?? join(__dirname, "..", "..", "..", "qa", "play", "2026-12-05", "halfb-batch7");
+  process.env.LINGXI_BATCH7_OUT ?? join(__dirname, "..", "..", "..", "qa", "play", "2026-12-05", "wallet-matrix");
 const ME_ACC = testAccount(5);
 const ME = ME_ACC.address;
 const KEY = toHex(ME_ACC.getHdKey().privateKey!);
@@ -82,9 +80,9 @@ const OKB = 10n ** 18n;
 const EGG_PRICE = 10n ** 17n;
 const PASS_PRICE = 10n ** 17n;
 const KEEPSAKE_PRICE = 5n * 10n ** 16n;
-/** the limit set by hand where Rabby's mainnet estimate cannot see a fork-only pet or balance (F10, F11, P47-5) */
+/** the limit set by hand where Rabby's mainnet estimate cannot see a fork-only pet or balance */
 const HAND_GAS = 2_000_000n;
-/** W17: a limit far below what a pass purchase uses (about 310,000) */
+/** a limit far below what a pass purchase uses (about 310,000) */
 const LOW_GAS = 60_000n;
 const short = (a: string) => `${a.slice(0, 8)}...${a.slice(-6)}`.toLowerCase();
 
@@ -204,14 +202,14 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       functionName: "bem",
     })) as Address;
 
-    // the two Rabby accounts: plain wallets on the fork, 10 OKB each; BEM for the first only (W16 needs the second dry)
+    // the two Rabby accounts: plain wallets on the fork, 10 OKB each; BEM for the first only (the test needs the second dry)
     for (const a of [ME, ME2]) {
       await ps.pub.request({ method: "anvil_setCode" as never, params: [a, "0x"] as never });
       await ps.pub.request({ method: "anvil_setBalance" as never, params: [a, toHex(10n * OKB)] as never });
     }
     await giveToken(ps.pub, bem, ME, 1_000n * 10n ** 8n);
 
-    // the game's RPC: the fork through a proxy the journey can take away (W20)
+    // the game's RPC: the fork through a proxy the journey can take away
     const proxyPort = await freePort();
     proxy = createServer((req, res) => {
       res.setHeader("access-control-allow-origin", "*");
@@ -380,7 +378,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
     decide: "confirm" | "reject";
     /** a gas limit set in Rabby before confirming (a player's own setting) */
     gas?: bigint;
-    /** closes this game page the moment the transaction is confirmed (W18) */
+    /** closes this game page the moment the transaction is confirmed */
     closeAfter?: Page;
     /** how long to wait for the first popup */
     wait?: number;
@@ -460,7 +458,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
         }
         if (want.value > 0n) {
           check(text, `${label}: Rabby shows exactly ${formatEther(want.value)} OKB leaving`).toMatch(
-            // "- 0.1 OKB" when Rabby's mainnet simulation runs; "Send token 0.1 OKB" when it cannot (F11, P47-5)
+            // "- 0.1 OKB" when Rabby's mainnet simulation runs; "Send token 0.1 OKB" when it cannot
             new RegExp(`(-|支付\\s*OKB|Send token)\\s*${formatEther(want.value).replace(".", "\\.")}0*\\s*OKB`),
           );
           check(all, `${label}: the raw value is ${toHex(want.value)}`).toContain(toHex(want.value).slice(2));
@@ -508,7 +506,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   const watch = (p: Page, tag: string) => {
     p.on("console", (m) => {
       if (m.type() !== "error") return;
-      // the node taken away on purpose (W20): its failed reads are the test's doing
+      // the node taken away on purpose: its failed reads are the test's doing
       if (proxyDown && /Failed to load resource|ERR_EMPTY_RESPONSE|fetch/i.test(m.text())) return;
       evidence.errors.push(`${tag} ${p.url()}: ${m.text().slice(0, 240)}`);
     });
@@ -585,7 +583,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
     });
 
   // =================================================================================================================
-  test("founder eggs: refused connection (W09), too little OKB (W15), wrong network (W08), the game's gas (W17/O18), a rejected hatch and the page closed after signing (X05, W18)", async () => {
+  test("founder eggs: refused connection, too little OKB, wrong network, the game's gas, a rejected hatch and the page closed after signing", async () => {
     test.setTimeout(40 * 60_000);
     const page = await open(gameA, "A", "hatch");
     const card = page.locator(".founder-card");
@@ -593,7 +591,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
     await shot(page, "w09-01-card");
     const buy = card.locator(".founder-buy .btn.primary");
 
-    await test.step("W09: the connection refused in Rabby", async () => {
+    await test.step("the connection refused in Rabby", async () => {
       const n0 = await nonce();
       await buy.click();
       await walletAsks("w09-02-connect", null, { decide: "reject" });
@@ -607,11 +605,11 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(await nonce(), "nothing was sent").toBe(n0);
     });
 
-    await test.step("W15: too little OKB for an egg (0.05 OKB held)", async () => {
+    await test.step("too little OKB for an egg (0.05 OKB held)", async () => {
       await setOkb(ME, 5n * 10n ** 16n);
       const [n0, b0] = [await nonce(), await okbOf()];
       await buy.click();
-      // the retry of W09: the connection is accepted this time
+      // the retry: the connection is accepted this time
       const asked = await walletAsks("w15-01-founder", null, { decide: "confirm", wait: 30_000 });
       note("W09", `retry: Rabby asked ${asked.length} time(s) (${asked.map((s) => s.slice(0, 60)).join(" | ")})`);
       await check(card.locator(".founder-note")).toBeVisible({ timeout: 60_000 });
@@ -624,7 +622,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       await setOkb(ME, 10n * OKB);
     });
 
-    await test.step("W08: the wallet on Ethereum, Buy pressed: the game moves it to X Layer, no reload", async () => {
+    await test.step("the wallet on Ethereum, Buy pressed: the game moves it to X Layer, no reload", async () => {
       await page.evaluate(() => ((window as unknown as { __b7: number }).__b7 = 7));
       const switched = page.evaluate(async () => {
         const w = window as unknown as { ethereum: { request: (a: unknown) => Promise<unknown> } };
@@ -648,7 +646,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       const n0 = await nonce();
       const from = (await ps.pub.getBlockNumber()) + 1n;
       await buy.click();
-      // W17 replay of O18: confirmed as Rabby proposes it, with no limit set by hand
+      // confirmed as Rabby proposes it, with no limit set by hand
       await walletAsks(
         "w08-03-buy",
         { to: founders.eggs, abi: founderEggsAbi as Abi, fn: "buy", value: EGG_PRICE },
@@ -681,7 +679,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       );
     });
 
-    await test.step("X05: the hatch from egg #1 turned down in Rabby", async () => {
+    await test.step("the hatch from egg #1 turned down in Rabby", async () => {
       const n0 = await nonce();
       await page.locator(".founder-choice").click();
       await page.locator("#pet-name").fill("");
@@ -706,7 +704,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(await nonce()).toBe(n0);
     });
 
-    await test.step("W18: the hatch from egg #1 signed, the page closed before the receipt; found on the next visit", async () => {
+    await test.step("the hatch from egg #1 signed, the page closed before the receipt; found on the next visit", async () => {
       await dismiss(page);
       await sheet(page, "me");
       const row = page.locator(".founder-row").first();
@@ -759,11 +757,11 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("a second device: egg #2 bought with the page closed (W18), the keep and the crown turned down (X05), the crown with the page closed (W18)", async () => {
+  test("a second device: egg #2 bought with the page closed, the keep and the crown turned down, the crown with the page closed", async () => {
     test.setTimeout(40 * 60_000);
     let page = await open(gameB, "B", "hatch");
     const card = page.locator(".founder-card");
-    await test.step("W18: egg #2 bought, the page closed before the receipt", async () => {
+    await test.step("egg #2 bought, the page closed before the receipt", async () => {
       await setAutomine(false);
       const from = (await ps.pub.getBlockNumber()) + 1n;
       try {
@@ -803,7 +801,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       }
     });
 
-    await test.step("X05: the keep turned down, then kept", async () => {
+    await test.step("the keep turned down, then kept", async () => {
       await hatchPlain(page, "Ember");
       await sheet(page, "me");
       const keep = page.locator(".chainpanel.onchain [data-hint=keep]").last();
@@ -836,7 +834,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       note("X05", "keep: retry after the rejection kept the pet");
     });
 
-    await test.step("X05: the crown turned down; W18: the crown signed and the page closed", async () => {
+    await test.step("the crown turned down; the crown signed and the page closed", async () => {
       const crown = () => page.locator(".founder-row", { hasText: "founder's mark" });
       await crown().scrollIntoViewIfNeeded();
       await shot(page, "x05-14-crown-row");
@@ -893,7 +891,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("the season pass: too little OKB (W15), the page closed (W18), the wallet locked (W11), a low gas limit (W17), sped up and cancelled (W19), the node gone (W20)", async () => {
+  test("the season pass: too little OKB, the page closed, the wallet locked, a low gas limit, sped up and cancelled, the node gone", async () => {
     test.setTimeout(60 * 60_000);
     let page = await home(gameA, "A3", "Momo");
     const openSeason = async (p: Page) => {
@@ -918,7 +916,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
     };
     const want = { to: ps.pass, abi: seasonPassAbi as Abi, fn: "buy", value: PASS_PRICE };
 
-    await test.step("W15: too little OKB for a pass", async () => {
+    await test.step("too little OKB for a pass", async () => {
       await setOkb(ME, 5n * 10n ** 16n);
       const n0 = await nonce();
       await card.locator(".pass-buy .btn.primary").click();
@@ -932,7 +930,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       await setOkb(ME, 10n * OKB);
     });
 
-    await test.step("W18: the pass for me signed, the page closed before the receipt", async () => {
+    await test.step("the pass for me signed, the page closed before the receipt", async () => {
       await setAutomine(false);
       const from = (await ps.pub.getBlockNumber()) + 1n;
       try {
@@ -958,7 +956,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(text).toContain("Your wallet holds this pass");
     });
 
-    await test.step("W11: Rabby locked, Buy pressed: unlocked in the popup, the purchase made once", async () => {
+    await test.step("Rabby locked, Buy pressed: unlocked in the popup, the purchase made once", async () => {
       const lockPage = await lockRabby(ctx, rabbyId);
       await shot(lockPage, "w11-01-locked");
       await lockPage.close();
@@ -985,7 +983,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(txs.filter((t) => t.call === "buy")).toHaveLength(1);
     });
 
-    await test.step("W17: a gas limit set too low in Rabby: mined, out of gas, the words say a fee was spent", async () => {
+    await test.step("a gas limit set too low in Rabby: mined, out of gas, the words say a fee was spent", async () => {
       const [b0, n0] = [await okbOf(), await nonce()];
       const from = (await ps.pub.getBlockNumber()) + 1n;
       await gift(card, FRIENDS[1]!);
@@ -1086,7 +1084,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       return { byRabby: false, original: pending.hash, replacement: hash };
     };
 
-    await test.step("W19: a purchase sped up: the game follows the replacing transaction", async () => {
+    await test.step("a purchase sped up: the game follows the replacing transaction", async () => {
       const from = (await ps.pub.getBlockNumber()) + 1n;
       await setAutomine(false);
       try {
@@ -1112,7 +1110,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(said).toContain("on its way");
     });
 
-    await test.step("W19: a purchase cancelled: never shown as bought", async () => {
+    await test.step("a purchase cancelled: never shown as bought", async () => {
       const from = (await ps.pub.getBlockNumber()) + 1n;
       await setAutomine(false);
       try {
@@ -1145,7 +1143,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check((held as readonly boolean[]).some(Boolean)).toBe(false);
     });
 
-    await test.step("W20: the node gone between signing and the receipt: pending stays pending, then completes", async () => {
+    await test.step("the node gone between signing and the receipt: pending stays pending, then completes", async () => {
       const from = (await ps.pub.getBlockNumber()) + 1n;
       await setAutomine(false);
       let saidDown = "";
@@ -1176,7 +1174,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("the account switched mid-session (W10) and a wallet with no BEM (W16)", async () => {
+  test("the account switched mid-session and a wallet with no BEM", async () => {
     test.setTimeout(30 * 60_000);
     const page = await home(gameA, "A5", "Momo");
     await sheet(page, "me");
@@ -1241,7 +1239,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       note("W10", `after the press: pass card "${(await passShop.innerText()).replace(/\s+/g, " ").slice(0, 260)}"`);
     } else note("W10", "after the switch the pass card offers no purchase for me");
 
-    await test.step("W16: the item shop and Extras with no BEM", async () => {
+    await test.step("the item shop and Extras with no BEM", async () => {
       const n0 = await nonce(ME2);
       const lamp = await reach(page, ".itemshop-card:has-text('Star lamp')");
       await lamp.locator(".btn.primary").click();
@@ -1278,7 +1276,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("the item shop and Extras: the approve turned down, the purchase turned down after an approve (X05), the allowance left (W21), the price paid (W14)", async () => {
+  test("the item shop and Extras: the approve turned down, the purchase turned down after an approve, the allowance left, the price paid", async () => {
     test.setTimeout(30 * 60_000);
     const page = await home(gameA, "A6", "Momo");
     await sheet(page, "me");
@@ -1373,7 +1371,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("the keepsake: the save turned down (X05), too little OKB (W15), the keepsake turned down (X05), made with the page closed (W18)", async () => {
+  test("the keepsake: the save turned down, too little OKB, the keepsake turned down, made with the page closed", async () => {
     test.setTimeout(40 * 60_000);
     let page = await home(gameB, "B4", "Ember");
     await moveClock(ps.pub, 31);
@@ -1421,7 +1419,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       await page.locator(".fam-modal .btn.primary").click();
     };
 
-    await test.step("W15: 0.04 OKB held for a 0.05 OKB keepsake", async () => {
+    await test.step("0.04 OKB held for a 0.05 OKB keepsake", async () => {
       await setOkb(ME, 4n * 10n ** 16n);
       const n1 = await nonce();
       await go();
@@ -1435,7 +1433,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       await setOkb(ME, 10n * OKB);
     });
 
-    await test.step("X05: the keepsake turned down", async () => {
+    await test.step("the keepsake turned down", async () => {
       const n1 = await nonce();
       await go();
       await walletAsks(
@@ -1451,7 +1449,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
       check(await nonce()).toBe(n1);
     });
 
-    await test.step("W18: the keepsake signed, the page closed before the receipt", async () => {
+    await test.step("the keepsake signed, the page closed before the receipt", async () => {
       await setAutomine(false);
       const from = (await ps.pub.getBlockNumber()) + 1n;
       try {
@@ -1486,7 +1484,7 @@ test.describe("journey 34: the wallet matrix with Rabby", () => {
   });
 
   // =================================================================================================================
-  test("two wallet extensions at once (W12): which one the game asks", async ({ run }) => {
+  test("two wallet extensions at once: which one the game asks", async ({ run }) => {
     test.setTimeout(15 * 60_000);
     const OKX_EXT = process.env.LINGXI_OKX_EXT;
     test.skip(!OKX_EXT, "LINGXI_OKX_EXT names the unpacked OKX Wallet extension");

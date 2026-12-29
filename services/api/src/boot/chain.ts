@@ -1,11 +1,11 @@
 /**
- * The chain the server reads (P7: out of server.ts's boot).
+ * The chain the server reads (out of server.ts's boot).
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -34,7 +34,7 @@ export { type SeasonProver, withSeason, type Sponsoring, withSponsor } from "../
 export { withHistory, withPackets, withTree, withDiaries } from "../routes/chainReads";
 
 /**
- * The deployment the game runs on, read once, and the client that reads X Layer on a visitor's behalf (A52); every
+ * The deployment the game runs on, read once, and the client that reads X Layer on a visitor's behalf; every
  * contract address and start block not set by hand is filled in from the deployment record.
  */
 export function readChain({ rpcMain }: { rpcMain: string }) {
@@ -52,7 +52,7 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
   } catch (e) {
     process.stderr.write(`no chain reads: ${(e as Error).message}\n`);
   }
-  // A52: what the server reads on a visitor's behalf (adoption papers, the tree's names and colours, the numbers, a
+  // what the server reads on a visitor's behalf (adoption papers, the tree's names and colours, the numbers, a
   // room's name colours, the agent API) goes to X Layer's official host the jobs do not read from, falling back to the
   // jobs' node only when that fails, so visitors can never get the jobs' node to throttle us; on any other node (a
   // fork) both are that node
@@ -60,7 +60,7 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
   const visitorUrls = officialHosts.includes(rpcMain)
     ? [...officialHosts.filter((u) => u !== rpcMain), rpcMain]
     : [rpcMain];
-  // the jobs' node, when it is the fallback, is on a budget (A81): a busy minute of visitors never lands on it whole
+  // the jobs' node, when it is the fallback, is on a budget: a busy minute of visitors never lands on it whole
   const jobsNode = createPublicClient({ transport: http(rpcMain, { timeout: 10_000 }) });
   const visitorTransports = visitorUrls.map((u) =>
     officialHosts.includes(rpcMain) && u === rpcMain
@@ -89,7 +89,7 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
       LINGXI_ITEM_SHOP: d.itemShop,
       LINGXI_ADOPTION: d.adoptionCentre,
       LINGXI_EXTRAS: d.extras,
-      // the founder eggs (plan 47, A3): absent until deployed; the record gains them with their deploy block
+      // the founder eggs: absent until deployed; the record gains them with their deploy block
       LINGXI_FOUNDERS_FROM: (d as FounderDeployment).founderEggsBlock,
     };
     for (const [key, value] of Object.entries(fromRecord))
@@ -98,12 +98,12 @@ export function readChain({ rpcMain }: { rpcMain: string }) {
   return { chainCtx, visitorPub };
 }
 
-/** The keepsakes reader for homes (plan 47, A5), or nothing before the keepsakes are in the deployment record. */
+/** The keepsakes reader for homes, or nothing before the keepsakes are in the deployment record. */
 const keepsakesReader = (pub: PublicClient, keepsakes: `0x${string}` | undefined): Pick<HomeChain, "keepsakes"> =>
   keepsakes ? { keepsakes: (ids) => keepsakeFacts(pub, keepsakes, ids) } : {};
 
 /**
- * Homes (plan 4.9): what visitors see is what the home's linked wallets hold on X Layer.
+ * Homes: what visitors see is what the home's linked wallets hold on X Layer.
  */
 export function homeChainOf({
   chainCtx,
@@ -112,10 +112,10 @@ export function homeChainOf({
   chainCtx: { pub: PublicClient; deployment: Deployment } | undefined;
   visitorPub: PublicClient;
 }) {
-  // homes (plan 4.9): what visitors see is what the home's linked wallets hold on X Layer
+  // homes: what visitors see is what the home's linked wallets hold on X Layer
   const homeChain: HomeChain | undefined = chainCtx && {
     roomPacks: async (wallets) => (await packsHeld(visitorPub, chainCtx.deployment, wallets)).room,
-    // the item shop's pieces and the season passes' (plan 47, A4), each in one read
+    // the item shop's pieces and the season passes', each in one read
     piecesHeld: async (wallets) => {
       const [shop, season] = await Promise.all([
         piecesHeld(visitorPub, chainCtx.deployment, wallets),
@@ -137,14 +137,14 @@ export function homeChainOf({
         args: [id],
       })) as `0x${string}`,
     nameColour: async (id) => (await nameColours(visitorPub, chainCtx.deployment, [id]))[id.toString()] ?? 0,
-    // a founder's number (plan 47, A3), from FounderEggs itself; none before it is deployed
+    // a founder's number, from FounderEggs itself; none before it is deployed
     ...((chainCtx.deployment as FounderDeployment).founderEggs
       ? {
           founderNumber: async (id: bigint) =>
             (await founderNumbers(visitorPub, chainCtx.deployment, [id]))[id.toString()] ?? 0,
         }
       : {}),
-    // who holds a keepsake and its day (plan 47, A5): a visitor sees a frame only when the chain says so
+    // who holds a keepsake and its day: a visitor sees a frame only when the chain says so
     ...keepsakesReader(visitorPub, (chainCtx.deployment as KeepsakeDeployment).keepsakes),
   };
   return { homeChain };

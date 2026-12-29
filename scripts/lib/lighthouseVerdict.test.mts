@@ -1,5 +1,5 @@
 /**
- * R19: how a page's Lighthouse runs are judged. One run a page let one slow sample fail a push (handheld.html scored 76
+ * how a page's Lighthouse runs are judged. One run a page let one slow sample fail a push (handheld.html scored 76
  * once, largest paint 6,952 ms, between runs of 99 and 100). Lighthouse's own advice is the median of several runs:
  * a page that passes its first run passes; one that does not is run twice more and judged by the median of the three,
  * and every run is shown, so a page that is really slow fails and one that was slow once is seen to have been.
@@ -10,7 +10,7 @@ import { type Run, moreRunsWanted, verdict } from "./lighthouseVerdict.mts";
 const run = (score: number, largest = 900, shift = 0): Run => ({ score, shift, first: 800, largest, blocking: 50 });
 const LIMITS = { floor: 85, maxShift: 0.1 };
 
-describe("judging a page's Lighthouse runs (R19)", () => {
+describe("judging a page's Lighthouse runs", () => {
   it("a first run that passes is the verdict; one that does not asks for two more", () => {
     expect(moreRunsWanted([run(99)], LIMITS)).toBe(0);
     expect(moreRunsWanted([run(76, 6952)], LIMITS)).toBe(2);

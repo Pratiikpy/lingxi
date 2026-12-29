@@ -1,5 +1,5 @@
 /**
- * A11: a lesson in words is checked against the pet's whole mind, with the game's own rule (`checkMindLesson`): the
+ * a lesson in words is checked against the pet's whole mind, with the game's own rule (`checkMindLesson`): the
  * slots its stage, skills and quest 65 give it, its gate budget, a child's two halves, an owned instinct's memory. The
  * server and the game give the same answer for the same pet and lesson; a pet already full is told so before any model
  * is asked.
@@ -45,7 +45,7 @@ const OUTSIDE: OutsideInstinct = {
 
 /**
  * Distinct lessons, as many as asked: Pet School's, then variants of them that answer the same moment another way, so
- * they share its logic and stay within an elder's lesson budget (D3), as a careful teacher's would.
+ * they share its logic and stay within an elder's lesson budget, as a careful teacher's would.
  */
 const lessons = (n: number): Rule[] => {
   const school = PET_SCHOOL.map((l) => l.rule);
@@ -116,7 +116,7 @@ const MINDS: Array<{ name: string; stage: Stage; spec: MindSpec }> = [
   { name: "a pet with instincts", stage: "child", spec: { line: "bold", lessons: [], instincts: 5 } },
 ];
 
-describe("the server checks a lesson as the game does (A11)", () => {
+describe("the server checks a lesson as the game does", () => {
   for (const { name, stage, spec } of MINDS) {
     it(`gives the game's answer for ${name}`, () => {
       for (const candidate of [NEW, ...spec.lessons.slice(0, 1)]) {
@@ -160,7 +160,7 @@ function serverWithModel(rule: Rule) {
   return { teach, asked: () => asked };
 }
 
-describe("POST /api/teach with the pet's whole mind (A11)", () => {
+describe("POST /api/teach with the pet's whole mind", () => {
   const base = { words: "be glad when a friend comes by", name: "Mochi", line: "curious", stage: "elder" };
 
   it("teaches an elder holding thirteen lessons, its skills and quest slot giving it room for a fourteenth", async () => {

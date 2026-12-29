@@ -25,7 +25,7 @@
   font-size: 11px;
   color: var(--ink-soft);
 }
-/* R35: the whole line is the box's target, 44 px tall at least (a one-line label was 25), as the spar's cheer line is */
+/* the whole line is the box's target, 44 px tall at least (a one-line label was 25), as the spar's cheer line is */
 .gift-check {
   display: flex;
   align-items: center;

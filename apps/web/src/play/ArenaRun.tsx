@@ -1,5 +1,5 @@
 /**
- * Arena runs (PRD A1, A2): your pet leads a line of up to four companions.
+ * Arena runs: your pet leads a line of up to four companions.
  * Between battles you buy, roll, freeze, sell and reorder; each battle is a team
  * spar where every unit's own brain circuit picks its move every round. Win 10
  * trophies before losing 5 hearts.
@@ -79,7 +79,7 @@ const PALETTE: Record<CompanionDef["look"]["palette"], Palette> = {
   peach: PEACH,
   night: NIGHT,
 };
-/** the spar's own words for each move (B7) */
+/** the spar's own words for each move */
 const MOVE: Record<Move, [string, string]> = MOVE_WORDS;
 const PET_HP = 100;
 /** every pet fights at the same level in the arena: lessons and line-up decide, not age, and a claimed age gains nothing */
@@ -318,7 +318,7 @@ export function RunView({ pet, onClose }: { pet: Pet; onClose: () => void }) {
     if (!rival) theirs = foe.map((id, i) => companionUnit(id, i, edge));
     const mine = [petUnit(pet), ...before.team.map((id, i) => companionUnit(id, i))];
     const result = teamSpar(mine, theirs, battleSeed(before));
-    // CR5: the fight counts the moment it is decided, before it is played out: leaving or reloading during the
+    // the fight counts the moment it is decided, before it is played out: leaving or reloading during the
     // replay no longer undoes a lost fight (or loses a won run's prize)
     settleFight(before, result.winner);
     setFinding(false);

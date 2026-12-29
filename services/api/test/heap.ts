@@ -1,5 +1,5 @@
 /**
- * P10: what a structure holds, for the tests that bound a store's memory. A full collection is reached the way a test
+ * what a structure holds, for the tests that bound a store's memory. A full collection is reached the way a test
  * may (the flag set now, the function taken from a fresh context), and the event loop is let turn between collections,
  * so what waits on a finalizer is not counted as kept. The structure measured must still be held when the second
  * reading is taken: `held` returns it, and the caller keeps using it after.

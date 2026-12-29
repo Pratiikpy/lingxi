@@ -1,5 +1,5 @@
 /**
- * The room's short-lived particles (P7: out of RoomScene): hearts, sparks and notes that rise from the pet, crumbs that
+ * The room's short-lived particles (out of RoomScene): hearts, sparks and notes that rise from the pet, crumbs that
  * fall as it eats, Zzz while it sleeps, a visitor's emote. Each fades out and is gone.
  */
 import { type Container, Sprite } from "pixi.js";

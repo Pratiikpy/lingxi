@@ -1,5 +1,5 @@
 /**
- * A143: a socket that stops reading is closed once too much waits for it, rather than hold everything sent to it in the
+ * a socket that stops reading is closed once too much waits for it, rather than hold everything sent to it in the
  * server's memory until its pong is missed; and no second card is queued behind one still waiting.
  */
 import { EventEmitter } from "node:events";

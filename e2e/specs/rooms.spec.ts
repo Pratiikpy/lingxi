@@ -88,7 +88,7 @@ test("an impostor is refused, and proposals are checked on X Layer (en, light, p
   await page.locator(".fam-modal").waitFor({ timeout: 10_000 });
   await settled(page);
   const honest = await page.locator(".fam-modal").innerText();
-  // the wallet that owns pet #1 on X Layer, in full, whoever is asking in the room (A63)
+  // the wallet that owns pet #1 on X Layer, in full, whoever is asking in the room
   expect(honest, "an honest proposal says whom the consent is for").toContain(
     "It goes to the wallet that owns pet #1 on X Layer, whoever is asking in this room",
   );

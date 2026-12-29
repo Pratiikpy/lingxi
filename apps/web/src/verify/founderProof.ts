@@ -1,10 +1,10 @@
 /**
- * What the proof page shows of a founder (plan 47 A3): its number, read from FounderEggs; the transaction that bought
+ * What the proof page shows of a founder: its number, read from FounderEggs; the transaction that bought
  * its egg and the one that used it; and whether the colours its
  * on-chain picture is drawn in are the colours the game draws it in (its line's dawn palette for a founder, its line's
  * everyday palette otherwise), alongside the page's pixel-for-pixel check of the drawing itself.
  *
- * P47-9: the two transactions were found by scanning FounderEggs' events from its deploy block to the latest, and X
+ * the two transactions were found by scanning FounderEggs' events from its deploy block to the latest, and X
  * Layer's public RPCs refuse an eth_getLogs over more than 100 blocks, so after the first hundred blocks both always
  * read "not found". Lingxi's server indexes each founder with its transactions; the page takes those only as pointers,
  * reads each transaction's receipt from X Layer itself, and accepts it only when the receipt holds FounderEggs' own

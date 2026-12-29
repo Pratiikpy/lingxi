@@ -153,7 +153,7 @@ describe("champion keepsakes", () => {
     expect(JSON.stringify(v)).not.toMatch(/"pets"|"from"|203\.0\.113/);
   });
 
-  it("with standings fought off the request thread, a view says pending until they are fought, and no keepsake is chosen from them (A38)", async () => {
+  it("with standings fought off the request thread, a view says pending until they are fought, and no keepsake is chosen from them", async () => {
     let t = T;
     const go: Array<() => void> = [];
     const runner = createStandingsRunner({

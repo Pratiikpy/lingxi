@@ -1,4 +1,4 @@
-/** The diary hash worker (A114, A145): published diaries' hash chains, one after another, off the server's request thread. */
+/** The diary hash worker: published diaries' hash chains, one after another, off the server's request thread. */
 import { parentPort } from "node:worker_threads";
 import { ZERO_HASH, chainAll } from "@lingxi/game";
 

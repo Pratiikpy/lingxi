@@ -1,8 +1,8 @@
 /**
- * On-chain decor (plan 4.6): which shop pieces and keepsakes the player's wallets hold on X Layer, read again on
+ * On-chain decor: which shop pieces and keepsakes the player's wallets hold on X Layer, read again on
  * start and after every purchase or claim, and given to the home so they can be placed. A piece sold or sent away
  * leaves the home the next time this is read. Where the deployment has them, the season passes' pieces and courtyards
- * (plan 47 A4) and the growing-up keepsakes' frames and lock (A5) are read with them, their code fetched only then.
+ * and the growing-up keepsakes' frames and lock are read with them, their code fetched only then.
  */
 
 import { piecesHeld } from "@lingxi/chain";
@@ -58,7 +58,7 @@ async function passPieces(wallets: `0x${string}`[]): Promise<{ pieces: string[];
 // a pass bought or a keepsake made asks for the pieces to be read again (passesHere.ts)
 onPiecesAsked((wallet) => void syncChainPieces(wallet));
 
-// a friend's home arriving with keepsake frames: their portraits are drawn from the chain by token id (plan 47 A5)
+// a friend's home arriving with keepsake frames: their portraits are drawn from the chain by token id
 useLive.subscribe((s, before) => {
   if (s.homeDecor === before.homeDecor || !KEEPSAKES_BUILT || !keepsakesOn()) return;
   const ids = framedKeepsakes(s.homeDecor);
@@ -81,7 +81,7 @@ export async function syncChainPieces(extra?: string | null): Promise<string[] |
     ]);
     const all = [...held, ...more.pieces];
     const w = useWorld.getState().world;
-    // decorations for the home (plan 4.6), limited outfits for the wardrobe (plan 4.9), and the courtyard (plan 47)
+    // decorations for the home, limited outfits for the wardrobe, and the courtyard
     let next = syncChainWear(syncChainDecor(w, all), all);
     if (more.seasons) next = syncYard(next, more.seasons);
     if (next !== w) useWorld.getState().setWorld(next);

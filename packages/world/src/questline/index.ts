@@ -1,5 +1,5 @@
 /**
- * The quest line (plan 4.2, 36-QUEST-LINE.md): 80 story quests in 12 arcs and 15 dailies, with the checks that
+ * The quest line: 80 story quests in 12 arcs and 15 dailies, with the checks that
  * keep the sheet honest. Every check here runs in the tests and before the web build (scripts/check-sheets.ts).
  */
 
@@ -16,7 +16,7 @@ import { ARC_11_12 } from "./arc11-12";
 import { DAILIES as EVERYDAY, WEEKLY_GIFT } from "./dailies";
 import { REQUESTS } from "./requests";
 
-/** The daily pool: the everyday dailies and the residents' requests (G4). */
+/** The daily pool: the everyday dailies and the residents' requests. */
 const DAILIES = [...EVERYDAY, ...REQUESTS];
 import type { FriendSheet, Unlock } from "../friendship";
 import { GOAL_METRICS, type GoalDef, TIER_PCTS } from "../goals";
@@ -62,7 +62,7 @@ const PORTRAITS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
 const LANE_SET = new Set<string>(LANE);
 
 /**
- * The longest line the quest dialog holds in three lines on a 360-pixel phone (G8, measured in the game 2026-11-21,
+ * The longest line the quest dialog holds in three lines on a 360-pixel phone (measured in the game 2026-11-21,
  * every line in both languages): English up to 101 characters fit (lines of 92 to 116 wrapped to four and were trimmed);
  * Chinese characters are 15 pixels each, about 20 to a line. Wrapping goes by words, so this is a guard, not a proof.
  */
@@ -148,7 +148,7 @@ export function goalErrors(defs: readonly GoalDef[]): string[] {
     const at = `goal ${g.id}`;
     if (ids.has(g.id)) out.push(`${at}: the id is used twice`);
     ids.add(g.id);
-    // a later round (G4) adds its number: g1-2 is the second round of g1
+    // a later round adds its number: g1-2 is the second round of g1
     if (!/^g[0-9]{1,3}(-[0-9]{1,3})?$/.test(g.id))
       out.push(`${at}: ids are g and a number, and a round's number after a dash`);
     if (!g.title.en || !g.title.zh || !g.unit.en || !g.unit.zh)
@@ -187,7 +187,7 @@ export function goalErrors(defs: readonly GoalDef[]): string[] {
   return out;
 }
 
-/** Problems with the friends (plan 4.3): all fourteen, six levels each with something opened, a branch at 3, and every word, face, item and reward real. */
+/** Problems with the friends: all fourteen, six levels each with something opened, a branch at 3, and every word, face, item and reward real. */
 export function friendErrors(defs: readonly FriendSheet[]): string[] {
   const out: string[] = [];
   const want = [...CHARACTERS.map((c) => c.id), ...LANE].sort();

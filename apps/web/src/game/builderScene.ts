@@ -1,6 +1,6 @@
 /**
  * The room residents as the scene draws them, and which of them the player has met: kept apart from their card
- * (play/Builders.tsx) so that drawing a resident in the room does not load the card's chain reads with the game (P3).
+ * (play/Builders.tsx) so that drawing a resident in the room does not load the card's chain reads with the game.
  */
 import { create } from "zustand";
 import { MARS, MINT, type Outfit, type Palette, SILICON, SKY, SUNNY } from "@lingxi/art";
@@ -25,7 +25,7 @@ export function builderOutfit(b: BuilderPet, ms: number): Outfit {
 
 /** The resident of a room as the scene draws it. */
 export function builderInScene(b: BuilderPet, lang: "en" | "zh", saidAt: number) {
-  // its line and mood come from its own circuit (plan 4.11)
+  // its line and mood come from its own circuit
   const now = builderNow(b, gameNow(), new Date(gameNow()).getHours(), useBuilders.getState().met.includes(b.id));
   return {
     id: `builder:${b.id}`,

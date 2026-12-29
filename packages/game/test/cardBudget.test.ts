@@ -1,5 +1,5 @@
 /**
- * A26: one card budget for every road a card travels. The fullest pet a player can raise, with an instinct at the
+ * one card budget for every road a card travels. The fullest pet a player can raise, with an instinct at the
  * largest size the game lets it learn, fits every limit: the card, the duel link's code, and the child relay's card
  * (which carries no instinct).
  */
@@ -51,7 +51,7 @@ const duelCode = (card: string) =>
     at: 1_800_000_000_000,
   } as never);
 
-describe("a pet's card fits every road it travels (A26)", () => {
+describe("a pet's card fits every road it travels", () => {
   it("the fullest pet's own part stays under the base budget, so the child relay can carry it", () => {
     expect(petCard(fullest as never).length).toBeLessThanOrEqual(CARD_BASE_MAX);
   });

@@ -1,5 +1,5 @@
 /**
- * Look-alike pet names on chain (A16). PetLook lets a few characters that draw as nothing into a name, so "Mochi" plus
+ * Look-alike pet names on chain. PetLook lets a few characters that draw as nothing into a name, so "Mochi" plus
  * U+061C can be registered beside "Mochi". Given every pet's current name, this lists each name that carries such a
  * character, shown with U+FFFD in their place, with the pets whose names it would pass for (compared as PetLook
  * compares names: byte for byte after ASCII lower-casing). The owner's `releaseName` frees one.

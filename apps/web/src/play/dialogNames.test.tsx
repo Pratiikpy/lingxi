@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R93: a dialog that covers the game has a name, so a screen reader says what it is about when it opens. Five of the
+ * a dialog that covers the game has a name, so a screen reader says what it is about when it opens. Five of the
  * game's one-sentence message dialogs (a damaged gift, spar or sitting link, a family that cannot form) and the save
  * overlay had none; each is now named by its sentence, or by its heading. Drawn here from a damaged gift link, in both
  * languages: the dialog's accessible name is the message the player reads.
@@ -22,7 +22,7 @@ const nameOf = (el: Element): string =>
     .join(" ")
     .trim();
 
-describe("a message dialog is named by its message (R93)", () => {
+describe("a message dialog is named by its message", () => {
   for (const [lang, said] of [
     ["en", "This gift's link is damaged and can't be opened."],
     ["zh", "这份礼物的链接坏了，打不开。"],

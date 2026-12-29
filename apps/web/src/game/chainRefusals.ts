@@ -1,5 +1,5 @@
 /**
- * X Layer's refusals said in words a player can act on (P7: out of chain.ts): the registry's custom errors and the
+ * X Layer's refusals said in words a player can act on (out of chain.ts): the registry's custom errors and the
  * Breeder's, read from the revert wherever viem put it.
  */
 import {
@@ -13,10 +13,10 @@ import {
 } from "@lingxi/chain";
 import { firstLine } from "./errorText";
 
-/** The wallet's own "no" (EIP-1193 code 4001 and the words wallets use for it): said as nothing signed (HB7-3). */
+/** The wallet's own "no" (EIP-1193 code 4001 and the words wallets use for it): said as nothing signed. */
 export const REJECTED = /User rejected|User denied|rejected the request|denied transaction/i;
 
-/** The registry's refusals the chain panel explains, by the contract's own error name (A19). */
+/** The registry's refusals the chain panel explains, by the contract's own error name. */
 export const REGISTRY_REFUSALS: Record<string, string> = {
   DayNotAfter: "alreadySaved",
   NotKeeper: "notKeeping",
@@ -31,18 +31,18 @@ export const REGISTRY_REFUSALS: Record<string, string> = {
 export function chainReason(e: unknown): string {
   if (refusesTokens(e)) return "cannotReceive";
   if (e instanceof LineMismatchError) return "notThisPet";
-  // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged (A22)
+  // sent, mined and turned down: its network fee was spent, so the panel must not say nothing was charged
   if (e instanceof RevertedOnChain) return "revertedOnChain";
-  // sent and still not confirmed after it was followed: it may yet go through, so never "nothing changed" (HB8-18)
+  // sent and still not confirmed after it was followed: it may yet go through, so never "nothing changed"
   if (e instanceof StillPending) return "sentStill";
-  // a founder egg's own refusal (plan 47 A3): the founder screens say it in their words (founderWords.ts)
+  // a founder egg's own refusal: the founder screens say it in their words (founderWords.ts)
   const founder = founderRefusal(e);
   if (founder) return `founder.${founder}`;
   const refused = revertName(e, petRegistryAbi);
   return (refused && REGISTRY_REFUSALS[refused]) || firstLine(e);
 }
 
-/** The Breeder's refusals the Family screen explains, by the contract's own error name (A19). */
+/** The Breeder's refusals the Family screen explains, by the contract's own error name. */
 export const BREED_REFUSALS: Record<string, string> = {
   NotAdult: "notAdultOnChain",
   TooSoon: "tooSoon",

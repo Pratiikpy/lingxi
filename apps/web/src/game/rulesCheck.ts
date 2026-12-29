@@ -1,5 +1,5 @@
 /**
- * The start-up self-check (plan 4.11): on every load the page compiles each game rule it runs and compares it with
+ * The start-up self-check: on every load the page compiles each game rule it runs and compares it with
  * the circuit taped out on X Layer. The result is shown as a mark (all match), a warning (one differs or has no
  * circuit) or nothing claimed (X Layer could not be read).
  */

@@ -1,5 +1,5 @@
 /**
- * A23: the game never shows or buys an OKB-market (OutfitMarket V1) listing that a sale retired. V1 does not retire a
+ * the game never shows or buys an OKB-market (OutfitMarket V1) listing that a sale retired. V1 does not retire a
  * seller's other listings when one sells, so such a listing comes back at its old price once the seller holds a copy
  * again, and the chain would sell it. The server watches V1's events and says which listings V2's rule would have
  * retired (`/api/market/retired`); without that answer the game shows no V1 listing to buy.

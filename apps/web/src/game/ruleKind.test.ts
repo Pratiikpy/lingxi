@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * G1: why it did that. The rule that won is named for where it came from: the player's own lesson, a parent's lesson,
+ * why it did that. The rule that won is named for where it came from: the player's own lesson, a parent's lesson,
  * an instinct switched on at hatching, a skill, or the line it was born with.
  */
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ const lesson: Rule = { when: { event: [2] }, then: { want: 7, mood: 3 } };
 const pet = { line: "gentle", lessons: [lesson], instincts: 1, growth: undefined, family: undefined } as unknown as Pet;
 const program = composeProgram("gentle", [lesson], 1);
 
-describe("where the deciding rule came from (G1)", () => {
+describe("where the deciding rule came from", () => {
   it("names a taught lesson, an instinct, the line's own rules and its default", () => {
     expect(ruleKindOf(pet, program, 0)).toBe("taught");
     const inst = program.rules.findIndex((r) => JSON.stringify(r.when) === JSON.stringify(INSTINCT_RULES.brave.when));

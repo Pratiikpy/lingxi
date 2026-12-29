@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-3: a daily handed in today looked like an open one in the quest book (no mark, its reward chip still offered).
+ * a daily handed in today looked like an open one in the quest book (no mark, its reward chip still offered).
  * It is marked done: a check, "Handed in", and no reward chip, in both languages.
  */
 import { act, createElement } from "react";
@@ -11,7 +11,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("a daily handed in today, in the quest book (HB8-3)", () => {
+describe("a daily handed in today, in the quest book", () => {
   it("is marked done with a check and 'Handed in', and offers no reward; an open one still shows its reward", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

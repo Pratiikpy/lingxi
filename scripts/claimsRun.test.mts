@@ -1,5 +1,5 @@
 /**
- * The claims checker checks what each row claims (A56), held by tests now (A87): a test row runs its test and fails
+ * The claims checker checks what each row claims, held by tests now: a test row runs its test and fails
  * when the test does, not when the file merely exists; a judge row passes only on the step it names, and a judge run
  * that stopped fails every judge row.
  */
@@ -15,7 +15,7 @@ const deps = (over: Partial<RunDeps> = {}): RunDeps => ({
   ...over,
 });
 
-describe("a test row runs its test (A56)", () => {
+describe("a test row runs its test", () => {
   it("fails when the test fails, though the file exists", () => {
     const failing = deps({ spawn: () => ({ status: 1, stdout: "Tests  1 failed | 2 passed (3)" }) });
     expect(runTest("apps/web/src/game/x.test.ts", failing)).toEqual({
@@ -41,7 +41,7 @@ describe("a test row runs its test (A56)", () => {
   });
 });
 
-describe("a judge row passes only on its own step (A56)", () => {
+describe("a judge row passes only on its own step", () => {
   const steps = [
     { ok: true, what: "pet #1's saved memory replays" },
     { ok: false, what: "holder gift snapshot block" },

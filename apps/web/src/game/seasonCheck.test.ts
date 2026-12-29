@@ -1,4 +1,4 @@
-/** A84: the season's recompute is fought in a worker, never on the page's main thread. */
+/** the season's recompute is fought in a worker, never on the page's main thread. */
 import { describe, expect, it } from "vitest";
 import { petCard, seasonStandings, standingsDigest, type SeasonEntry } from "@lingxi/game";
 import { refight, type WorkerLike } from "./seasonCheck";
@@ -17,7 +17,7 @@ const entry = (i: number): SeasonEntry => ({
 const job = { week: "2026-W47", entries: [0, 1, 2, 3].map(entry) };
 const expected = standingsDigest(seasonStandings(job.week, job.entries));
 
-describe("recomputing the season (A84)", () => {
+describe("recomputing the season", () => {
   it("hands the week and its entries to a worker, and gives back the worker's fingerprint", async () => {
     const posted: unknown[] = [];
     let ended = false;

@@ -1,5 +1,5 @@
 /**
- * HB3-2, HB3-3: an open sheet's height follows what it holds, and it changed in one frame when that changed: the spar
+ * an open sheet's height follows what it holds, and it changed in one frame when that changed: the spar
  * sheet snapped from half height to almost full as the fight's result appeared (the ring jumped up 320 px), and a sheet
  * whose panel arrived late jumped to full height. Now the sheet moves from the height it had to the one it takes in one
  * animated move. The sheet's own layout is untouched: the move is a height held for its few frames, then let go.

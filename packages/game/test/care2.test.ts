@@ -8,7 +8,7 @@ const H = 3_600_000;
 const T0 = Date.UTC(2026, 10, 15, 8);
 
 describe("care: sickness, mistakes, kinship, levels", () => {
-  it("falls ill after real neglect (G5: days, not hours), can't play while ill, and medicine cures it", () => {
+  it("falls ill after real neglect (days, not hours), can't play while ill, and medicine cures it", () => {
     let pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain });
     pet = catchUp(pet, T0 + 8 * 24 * H, brain);
     expect(pet.sick).toBe(true);
@@ -48,7 +48,7 @@ describe("care: sickness, mistakes, kinship, levels", () => {
     expect(levelOf(75).level).toBe(3);
     let pet = createPet({ name: "M", line: "gentle", now: T0, tzOffsetMin: 0, brain });
     pet = care(pet, { kind: "pet" }, T0, brain).pet;
-    // G5: sick only after days alone
+    // sick only after days alone
     pet = catchUp(pet, T0 + 8 * 24 * H, brain);
     const u = unpackState(packState(pet, "baby"), brain.nState);
     expect(u.sick).toBe(true);

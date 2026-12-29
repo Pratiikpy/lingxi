@@ -1,5 +1,5 @@
 /**
- * What drifts through the room (P7: out of RoomScene): motes in the light by day, fireflies at night, and today's
+ * What drifts through the room (out of RoomScene): motes in the light by day, fireflies at night, and today's
  * weather when the room is outdoors (rain, snow, petals or leaves). None with reduced motion.
  */
 import { type Container, Sprite } from "pixi.js";

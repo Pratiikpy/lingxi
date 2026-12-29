@@ -1,5 +1,5 @@
 /**
- * H4: who may have a pet kept on X Layer for them, before anything is sent. Every refusal is free: no slot is held
+ * who may have a pet kept on X Layer for them, before anything is sent. Every refusal is free: no slot is held
  * after it, and nothing reaches the relayer.
  */
 import { mkdtempSync } from "node:fs";
@@ -30,7 +30,7 @@ const asked = async (
   return { ...request, signature, key };
 };
 
-describe("who may have a pet kept for them (H4)", () => {
+describe("who may have a pet kept for them", () => {
   it("lets a fresh device key through once, and holds its slot until the outcome is written", async () => {
     const g = gate();
     const body = await asked();
@@ -94,7 +94,7 @@ describe("who may have a pet kept for them (H4)", () => {
     expect(await take("198.51.100.3"), "the day's five are used").toBe("budget");
   });
 
-  // B9: the day's budget is OKB really spent, not a count of pets
+  // the day's budget is OKB really spent, not a count of pets
   it("stops for the day when the OKB spent, with the most a request on its way may cost, would pass the budget", async () => {
     const SET_ASIDE = 80_000_000_000_000n;
     const g = gate({ okbPerDayWei: 3n * SET_ASIDE, perDay: 100 });
@@ -120,7 +120,7 @@ describe("who may have a pet kept for them (H4)", () => {
     });
   });
 
-  it("records each pet's cost, adds a later grant's cost to it, and counts a pet from before B9 at the most", async () => {
+  it("records each pet's cost, adds a later grant's cost to it, and counts a pet from an earlier version at the most", async () => {
     const f = file();
     const g = gate({ file: f });
     const key = privateKeyToAccount(generatePrivateKey());

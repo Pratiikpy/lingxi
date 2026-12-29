@@ -1,5 +1,5 @@
 /**
- * P8: the game reports its own uncaught errors to /api/errors, so real players' bugs are seen without anyone writing
+ * the game reports its own uncaught errors to /api/errors, so real players' bugs are seen without anyone writing
  * in. A report is its message, its place and the build, nothing else: an address, a key, an email or a long number in
  * the message is scrubbed before it is kept, each client is rate-limited, every field is capped, and the latest show
  * on /api/health.
@@ -16,7 +16,7 @@ const post = (app: Hono, body: unknown, ip = "203.0.113.7") =>
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 
-describe("scrub (P8)", () => {
+describe("scrub", () => {
   it("removes what could name a player: addresses, keys and hashes, emails, long numbers", () => {
     const s = scrub(
       "not owner 0x1111111111111111111111111111111111111111 key 0xabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd mail me@example.com id 12345678901",
@@ -34,7 +34,7 @@ describe("scrub (P8)", () => {
   });
 });
 
-describe("POST /api/errors (P8)", () => {
+describe("POST /api/errors", () => {
   it("keeps a report, scrubbed, and shows it among the latest", async () => {
     const log = createErrorLog();
     const app = withErrors(new Hono(), log);

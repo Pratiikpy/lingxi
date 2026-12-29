@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 /**
- * P47-2 (journey 33, a keepsake made with Rabby on a fork, recorded frame by frame): after the player paid 0.05 OKB the
+ * Seen in journey 33, a keepsake made with Rabby on a fork, recorded frame by frame: after the player paid 0.05 OKB the
  * keepsake's page opened as "Reading the page from X Layer" for 4.5 s, then the card jumped from 217 px to 516 px tall
  * as the page arrived. The page is now read while the confirm still says "Making…", so it opens drawn; and wherever a
  * page must still be read (seen again later), its place is kept at the page's own size, so nothing jumps.
  *
- * P47-3 (the same run): the page carries the name X Layer holds for the pet, and a pet whose name was never claimed
+ * Seen on the same run: the page carries the name X Layer holds for the pet, and a pet whose name was never claimed
  * there got a paid page reading "Lingxi #4" though the confirm spoke of "Bao". The confirm now says so before paying.
  */
 import { act, createElement } from "react";
@@ -76,7 +76,7 @@ async function mount() {
   return { host, root, KeepsakeChainRow, KeepsakePage };
 }
 
-describe("a keepsake's page (P47-2)", () => {
+describe("a keepsake's page", () => {
   it("opens drawn after a keepsake is made: its page is read before the confirm closes", async () => {
     const { root, KeepsakeChainRow } = await mount();
     await act(async () => root.render(createElement(KeepsakeChainRow, { pet })));
@@ -106,7 +106,7 @@ describe("a keepsake's page (P47-2)", () => {
   });
 });
 
-describe("the keepsake confirm and the pet's name on X Layer (P47-3)", () => {
+describe("the keepsake confirm and the pet's name on X Layer", () => {
   const openConfirm = async () => {
     const { root, KeepsakeChainRow } = await mount();
     await act(async () => root.render(createElement(KeepsakeChainRow, { pet })));

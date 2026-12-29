@@ -22,10 +22,10 @@ const STAGE_RANK: Record<string, number> = { baby: 1, child: 2, teen: 3, adult: 
 
 /**
  * What a care counts for: quest and daily tallies, badges, today's care marks. The same whether the care was given
- * at home or on the handheld (plan 4.14), so care given anywhere counts once.
+ * at home or on the handheld, so care given anywhere counts once.
  */
 export function countCare(kind: Care["kind"], wasAsleep: boolean, r: CareResult): void {
-  // the tally counts what care actually did (plan 4.1), by the rules the simulator counts by too (G11)
+  // the tally counts what care actually did, by the rules the simulator counts by too
   const counted = careTally(kind, wasAsleep, r);
   noteTallies(counted);
   if (counted.some(([, index]) => index === "pet") && takeComfort()) noteEvent("comforted");
@@ -224,7 +224,7 @@ function persist(): void {
   }
 }
 
-/** Saves the active pet (or adds the first one). A pet not kept on chain keeps the last thirty days of its log (A148). */
+/** Saves the active pet (or adds the first one). A pet not kept on chain keeps the last thirty days of its log. */
 function save(given: Pet | null): void {
   if (!given) return;
   // never while it stays with a sitter or is away: its homecoming is checked against the log it left with
@@ -258,11 +258,11 @@ interface GameState {
   switchTo: (index: number) => void;
   /** a newborn joins the family and comes on screen */
   adopt: (child: Pet) => boolean;
-  /** a little one adopted from the adoption centre joins the roster (plan 4.8) */
+  /** a little one adopted from the adoption centre joins the roster */
   welcome: (p: Pet) => boolean;
   /** replace the active pet after something outside the store changed it (walking, breeding) */
   replace: (p: Pet) => void;
-  /** change one pet, wherever it is in the roster (its log restarted when its hatch lands, A66) */
+  /** change one pet, wherever it is in the roster (its log restarted when its hatch lands) */
   rework: (bornAt: number, f: (p: Pet) => Pet) => void;
   /** a friend's pet comes to stay (pet-sitting): added to the roster without counting as a new pet of yours */
   guest: (p: Pet) => boolean;
@@ -278,11 +278,11 @@ interface GameState {
   tick: () => void;
   /** the last absence long enough to tell about, until the player has seen it */
   away: Away | null;
-  /** the pet's own choices made while the player was away, last return (G8) */
+  /** the pet's own choices made while the player was away, last return */
   chose: Chose | null;
-  /** G1: the living room's last event while watched (1 a friend, 2 a toy, 3 a noise) and performance.now() it came */
+  /** the living room's last event while watched (1 a friend, 2 a toy, 3 a noise) and performance.now() it came */
   roomEvent: { event: number; at: number } | null;
-  /** B4: the light bulb after a lesson that answers an event: that event, staged in the beats after `from` */
+  /** the light bulb after a lesson that answers an event: that event, staged in the beats after `from` */
   lightBulb: { event: number; from: number } | null;
   clearAway: () => void;
   wakeUp: () => void;
@@ -290,12 +290,12 @@ interface GameState {
   /** add a lesson; returns why not when refused */
   /** teach a lesson; it goes on top (asked first) unless placed at the bottom */
   learn: (rule: Rule, at?: "top" | "bottom") => { ok: true } | { ok: false; reason: string; detail: string };
-  /** G4: the active pet, an elder, passes one of its lessons to one of its own children (by roster index) */
+  /** the active pet, an elder, passes one of its lessons to one of its own children (by roster index) */
   mentor: (childIndex: number, lessonIndex: number) => { ok: true } | { ok: false; reason: string; detail: string };
-  /** a full pet learns a lesson in place of one it knows (H5): all or nothing, so a refusal changes nothing */
+  /** a full pet learns a lesson in place of one it knows: all or nothing, so a refusal changes nothing */
   swapLesson: (index: number, rule: Rule) => { ok: true } | { ok: false; reason: string; detail: string };
   arrange: (index: number, move: "up" | "down" | "forget") => void;
-  /** X1: teach an owned circuit as an everyday instinct (ownership is checked by the caller), or forget it */
+  /** teach an owned circuit as an everyday instinct (ownership is checked by the caller), or forget it */
   teachInstinct: (
     o: OutsideInstinct,
   ) =>
@@ -303,7 +303,7 @@ interface GameState {
     | { ok: false; reason: "notYours" | "badCircuit" | "tooBig" | "tooLong" }
     | { ok: false; reason: "tooManyGates"; gates: number };
   forgetInstinct: () => void;
-  /** levels and skills (plan 4.4): spend XP for a level and a point, take a skill, or forget them all */
+  /** levels and skills: spend XP for a level and a point, take a skill, or forget them all */
   levelUp: () => { ok: true; level: number } | { ok: false; reason: "xp" | "max" };
   learnSkill: (id: number) => { ok: true } | { ok: false; reason: UpgradeRefusal };
   respec: () => void;
@@ -311,7 +311,7 @@ interface GameState {
 
 const todayKey = () => new Date(gameNow()).toDateString();
 const freshDaily = (): Daily => ({ day: todayKey(), fed: false, played: false, cleaned: false, petted: false });
-/** Today's four care marks in the header, kept so a reload does not wipe them (B6). */
+/** Today's four care marks in the header, kept so a reload does not wipe them. */
 const CARE_KEY = "lingxi.care.v1";
 const isDaily = (v: unknown): v is Daily =>
   !!v &&
@@ -330,8 +330,8 @@ function loadDaily(): Daily {
 const saveDaily = (d: Daily): void => void saveWrite(CARE_KEY, JSON.stringify(d));
 
 /**
- * Who hears that the pet was cleaned, with how dirty it was before: the world's garden takes the compost (C4). The world
- * listens rather than being imported here, so the store does not reach back into the world that reads it (P7: a cycle).
+ * Who hears that the pet was cleaned, with how dirty it was before: the world's garden takes the compost. The world
+ * listens rather than being imported here, so the store does not reach back into the world that reads it (a cycle).
  */
 const cleanedListeners = new Set<(cleanBefore: number) => void>();
 export function onCleaned(listen: (cleanBefore: number) => void): () => void {
@@ -346,13 +346,13 @@ const AWAY_STORY_BEATS = 60;
  * Bring a pet up to now after time away: every missed minute runs through its
  * brain, with the small surprises of an absence (see @lingxi/game away.ts).
  */
-/** A pet lives by the time zone of the device it is on, as it is now: travel, and its mornings travel with it (P1 S6). */
+/** A pet lives by the time zone of the device it is on, as it is now: travel, and its mornings travel with it. */
 function zoned(p: Pet): Pet {
   const tz = -new Date(gameNow()).getTimezoneOffset();
   return p.tzOffsetMin === tz ? p : { ...p, tzOffsetMin: tz };
 }
 
-/** What a pet chose of its own accord, awake, while the player was away: want → beats (G8). */
+/** What a pet chose of its own accord, awake, while the player was away: want → beats. */
 export interface Chose {
   id: number;
   petKey: string;
@@ -366,7 +366,7 @@ function returnTo(p: Pet): { pet: Pet; away: Away | null; chose: Chose | null } 
   const now = gameNow();
   const from = p.beat;
   const seed = awaySeed(p);
-  // the pet's own choices while away count as its choices while watched do (G8)
+  // the pet's own choices while away count as its choices while watched do
   const wants: Record<string, number> = {};
   const pet = settleForm(
     catchUp(
@@ -476,7 +476,7 @@ export const useGame = create<GameState>((set, get) => ({
   daily: loadDaily(),
   hatch: (line, name, instincts = 0) => {
     const pet = createPet({
-      // a character that shows as nothing is taken out: the name stays what the player can see (A16)
+      // a character that shows as nothing is taken out: the name stays what the player can see
       name: takeVisible(stripHidden(name).trim(), NAME_MAX) || "Mochi",
       line,
       now: gameNow(),
@@ -484,7 +484,7 @@ export const useGame = create<GameState>((set, get) => ({
       brain: brainFor(line, [], instincts),
       instincts,
     });
-    // its first thought, so the room and the circuit show a real decision before the first minute ends (B5)
+    // its first thought, so the room and the circuit show a real decision before the first minute ends
     const thinking = firstThought(pet, gameNow(), brainOf(pet));
     save(thinking);
     useBadges.getState().note("pets");
@@ -498,7 +498,7 @@ export const useGame = create<GameState>((set, get) => ({
     const cleanBefore = Math.floor(pet.meters.clean / 60);
     const r = care(pet, c, gameNow(), brainOf(pet));
     save(r.pet);
-    // cleaning up after a messy pet leaves compost for the garden (C4)
+    // cleaning up after a messy pet leaves compost for the garden
     if (c.kind === "clean" && r.note === "cleaned") for (const f of cleanedListeners) f(cleanBefore);
     countCare(c.kind, pet.asleep, r);
     set({
@@ -517,8 +517,8 @@ export const useGame = create<GameState>((set, get) => ({
     if (!pet || pet.away) return;
     // a tab left hidden for a while comes back like any return, surprises included
     if (beatOf(gameNow()) - pet.beat > 10) return get().wakeUp();
-    // a living room while you watch (G1): a friend, a toy or a noise now and then, the same input words the chain logs
-    // right after a lesson that answers an event, that event is staged (B4); the word is logged like any other beat
+    // a living room while you watch: a friend, a toy or a noise now and then, the same input words the chain logs
+    // right after a lesson that answers an event, that event is staged; the word is logged like any other beat
     const staged = stagedEvent(get().lightBulb, beatOf(gameNow()));
     const next = settleForm(
       liveBeat(zoned(pet), gameNow(), brainOf(pet), staged ?? watchEvent(awaySeed(pet), beatOf(gameNow()))),
@@ -561,7 +561,7 @@ export const useGame = create<GameState>((set, get) => ({
     // one live beat with "talk" on the pins, so the new mind answers at once
     const after = care(r.pet, { kind: "talk" }, gameNow(), brainOf(r.pet)).pet;
     save(after);
-    // the light-bulb moment (B4): a lesson that answers a friend, a toy or a noise has it arrive in the next beats
+    // the light-bulb moment: a lesson that answers a friend, a toy or a noise has it arrive in the next beats
     const trigger = lessonTrigger(rule);
     set({
       pet: after,
@@ -622,9 +622,9 @@ export const useGame = create<GameState>((set, get) => ({
     const { pet } = get();
     if (!pet) return { ok: false, reason: "badCircuit" };
     if (pet.away || pet.sitting) return { ok: false, reason: "notYours" };
-    // a circuit its card could not carry would leave friends, seasons and duels reading an old card (A26)
+    // a circuit its card could not carry would leave friends, seasons and duels reading an old card
     if (!instinctFits(o.parts)) return { ok: false, reason: "tooLong" };
-    // a circuit too big to run each beat, counted before it is compiled (A38): every friend who meets the pet runs it too
+    // a circuit too big to run each beat, counted before it is compiled: every friend who meets the pet runs it too
     const gates = instinctGates(o);
     if (gates !== null && gates > INSTINCT_MAX_GATES) return { ok: false, reason: "tooManyGates", gates };
     const inst = instinctBrain(o);

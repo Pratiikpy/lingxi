@@ -1,5 +1,5 @@
 /**
- * Row M, the miner's lamp (BUILD-STATUS 400): FabX's PoD claims indexed from X Layer and served at /api/lamp/:wallet.
+ * Row M, the miner's lamp: FabX's PoD claims indexed from X Layer and served at /api/lamp/:wallet.
  * The index reads through LINGXI_LOGS_RPC (the TapeOut ecosystem's node by default; "" for the game's node only) and
  * keeps its place in LINGXI_POD_CLAIMS_STORE, a copy of events anyone can re-read on X Layer.
  */

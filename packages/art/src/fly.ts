@@ -1,5 +1,5 @@
 /**
- * A fruit fly, for brains brought in from TapeFly's brawl (PRD A1b). Drawn
+ * A fruit fly, for brains brought in from TapeFly's brawl. Drawn
  * front-on in the same pixel roles as the pets: red compound eyes, a plum body,
  * and pale wings veined with circuit traces.
  */

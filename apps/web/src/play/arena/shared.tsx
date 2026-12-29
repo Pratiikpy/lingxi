@@ -1,5 +1,5 @@
 /**
- * What the arena's parts share (P7: out of Arena.tsx): the language, the moves' names, the colours, a pet's picture,
+ * What the arena's parts share (out of Arena.tsx): the language, the moves' names, the colours, a pet's picture,
  * why a coach's note says what it says, and the few constants the panels read.
  */
 /**
@@ -31,7 +31,7 @@ export type Lang = "en" | "zh";
 export const MOVE_NAMES: Record<Move, [string, string]> = MOVE_WORDS;
 
 /** A pet sprite cropped to what is drawn, so small pets are not lost in empty canvas. */
-/** A partner's own colouring, when it has one (B7). */
+/** A partner's own colouring, when it has one. */
 export const COLOURS = { lilac: LILAC, mint: MINT, peach: PEACH } as const;
 
 export const coloursOf = (p: Partner): Palette | undefined => (p.colours ? COLOURS[p.colours] : undefined);

@@ -1,5 +1,5 @@
 /**
- * R4: fetches the contracts' two libraries, pinned as git submodules (OpenZeppelin Contracts v5.4.0 at c64a1ed and
+ * fetches the contracts' two libraries, pinned as git submodules (OpenZeppelin Contracts v5.4.0 at c64a1ed and
  * forge-std at 15b2df9), and checks their files out with LF line endings on every system. The compiler records a hash
  * of each source file in a contract's metadata, so a Windows checkout with CRLF endings would build different bytes
  * from the contracts deployed on X Layer; with LF it builds the same, metadata included.

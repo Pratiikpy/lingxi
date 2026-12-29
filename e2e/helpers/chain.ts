@@ -110,7 +110,7 @@ export async function forkOf(run: Run): Promise<Fork> {
   const rpc = (method: string, params: unknown[]) => pub.request({ method: method as never, params: params as never });
   const plain = async (who: Address) => {
     if (((await pub.getCode({ address: who })) ?? "0x") === "0x") return;
-    // HB6-3: on the busy PC the fork has taken more than the client's minute to make an account plain; the same write
+    // on the busy PC the fork has taken more than the client's minute to make an account plain; the same write
     // made again is the same write, so it is asked up to three times
     for (let i = 1; ; i++) {
       try {
@@ -301,7 +301,7 @@ export async function keepOnChain(page: Page): Promise<ChainRecord> {
       { timeout: 180_000 },
     );
   } catch (e) {
-    // P7a: a keep that never lands says what the page showed when the wait ran out, not only that it ran out
+    // a keep that never lands says what the page showed when the wait ran out, not only that it ran out
     throw new Error(`the pet was never kept: ${await keepState(page)}`, { cause: e });
   }
   const record = await chainRecord(page);

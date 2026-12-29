@@ -1,5 +1,5 @@
 /**
- * Garden art (PRD W2, C4): compost, seed packets, the new crops and the four
+ * Garden art: compost, seed packets, the new crops and the four
  * growth stages of a plot. 24×24 like the item sprites, drawn in Lingxi's own
  * plum outline. A seed packet is one drawing recoloured per crop.
  */
@@ -136,7 +136,7 @@ export const PEPPER: Sprite24 = {
 };
 
 /**
- * Red eggs (红鸡蛋), the free gift of a pet's 满月 (its 30th day, plan 47 A5): two hard-boiled eggs dyed red in a
+ * Red eggs (红鸡蛋), the free gift of a pet's 满月 (its 30th day): two hard-boiled eggs dyed red in a
  * little bowl, as a family hands them round when a baby is a month old.
  */
 export const RED_EGG: Sprite24 = {

@@ -1,5 +1,5 @@
 /**
- * The pet's events reach the player's tally (plan 4.1) through here: the game store, the chain store and the
+ * The pet's events reach the player's tally through here: the game store, the chain store and the
  * spar and gift screens call `noteTally`, and the world store, which owns the tally, takes them. Events noted before
  * the world store exists wait in order, so nothing is lost at start-up. `total: false` records a finer key of an
  * event already counted (CARE:feed-morning beside CARE:feed), so the type's total is not counted twice.
@@ -18,7 +18,7 @@ export function noteTally(type: string, index: number | string = 0, n = 1, opts:
   else waiting.push([type, index, n, opts]);
 }
 
-/** The entries the shared tally rules return (@lingxi/game tallyRules.ts, G11), each noted as one count. */
+/** The entries the shared tally rules return (@lingxi/game tallyRules.ts), each noted as one count. */
 export const noteTallies = (entries: readonly TallyEntry[]): void => {
   for (const [type, index, n, total] of entries) noteTally(type, index, n, total ? {} : { total: false });
 };

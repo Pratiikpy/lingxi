@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Row T, the circuit toy (BUILD-STATUS 398), rendered: a flip asks X Layer once, its answer is marked honestly (agrees,
+ * Row T, the circuit toy, rendered: a flip asks X Layer once, its answer is marked honestly (agrees,
  * slow, no answer with a retry, through Lingxi's server), a brain that is not on X Layer is said to be so and is never
  * asked, a disagreement is reported, and offline nothing is asked. In both languages.
  */
@@ -96,7 +96,7 @@ describe("the circuit toy", () => {
     expect(mark()).toContain("X Layer is slow; still asking");
   });
 
-  it("holds the room for the longest answer while X Layer is still being asked (T16-2)", async () => {
+  it("holds the room for the longest answer while X Layer is still being asked", async () => {
     await draw(STARTER, () => new Promise(() => undefined));
     await advance(450);
     const slot = host.querySelector(".toy-chain-slot");
@@ -152,7 +152,7 @@ describe("the circuit toy", () => {
     expect(mark()).toContain("You are offline");
   });
 
-  it("Starving and Exhausted change what a hatched pet does: it eats, then it sleeps (N4)", async () => {
+  it("Starving and Exhausted change what a hatched pet does: it eats, then it sleeps", async () => {
     await draw(STARTER, agree);
     await advance(450);
     expect(host.textContent).not.toMatch(/would eat|would sleep/);

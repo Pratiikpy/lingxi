@@ -42,7 +42,7 @@ export const MAX_HP = 100;
 export const MAX_STAMINA = 10;
 /** What a practice spar won pays, and the first win against each partner on top; how long the arena shows a round. */
 export const SPAR_WIN_COINS = 5;
-/** G6: 20 (was 25), so even a first-win spree on the busiest early day stays under the daily coin cap */
+/** 20 (was 25), so even a first-win spree on the busiest early day stays under the daily coin cap */
 export const SPAR_FIRST_WIN_COINS = 20;
 export const SPAR_ROUND_MS = 950;
 /** The arena shows the first round after this long. */
@@ -72,10 +72,10 @@ export interface Fighter {
   memory: readonly number[];
   /** small stat edges from growth: 0..3 */
   level: number;
-  /** what its Spar skills bring (plan 4.4); absent = none, and the fight is exactly as before skills */
+  /** what its Spar skills bring; absent = none, and the fight is exactly as before skills */
   mods?: FighterMods;
   /**
-   * D14: a bonus readied from the bag for this one spar, at face value (health added to its full health, power to every
+   * a bonus readied from the bag for this one spar, at face value (health added to its full health, power to every
    * hit), in versions whose rules say so (LX-SPAR/4 on); earlier versions fold it into `mods`, as they did then
    */
   boost?: { hp: number; power: number };
@@ -122,7 +122,7 @@ export interface SparResult {
   winner: 0 | 1 | -1;
   /** a fingerprint of the whole fight, for sharing and checking */
   digest: string;
-  /** D14: each side's full health (more than MAX_HP with skills or a bag item), so a health bar is drawn to its own scale */
+  /** each side's full health (more than MAX_HP with skills or a bag item), so a health bar is drawn to its own scale */
   maxHp?: [number, number];
 }
 

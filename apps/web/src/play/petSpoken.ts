@@ -1,5 +1,5 @@
 /**
- * P5: the pet in words, for a player who cannot see the room: its name, its stage, what its circuit has it doing now
+ * the pet in words, for a player who cannot see the room: its name, its stage, what its circuit has it doing now
  * and what it needs. The pet button carries it as its description; a quiet live region reads out a change.
  */
 import type { Pet } from "@lingxi/game";

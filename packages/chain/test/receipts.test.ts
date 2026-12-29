@@ -45,7 +45,7 @@ describe("ids read from what was mined, never from a simulation", () => {
     expect(() => circuitIdFrom(receipt([mint(OTHER, ZERO, ME, 42n)]), PROC, ME)).toThrow(/no circuit/);
     expect(() => circuitIdFrom(receipt([mint(PROC, ZERO, OTHER, 42n)]), PROC, ME)).toThrow(/no circuit/);
     expect(() => circuitIdFrom(receipt([mint(PROC, OTHER, ME, 42n)]), PROC, ME)).toThrow(/no circuit/);
-    // mined and turned down: the typed error, so a screen can say its fee was spent (A22)
+    // mined and turned down: the typed error, so a screen can say its fee was spent
     expect(() => circuitIdFrom(receipt([mint(PROC, ZERO, ME, 42n)], "reverted"), PROC, ME)).toThrow(RevertedOnChain);
   });
 

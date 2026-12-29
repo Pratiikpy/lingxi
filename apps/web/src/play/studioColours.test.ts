@@ -1,11 +1,11 @@
 /**
- * R40: the studio's colours are named by colour words in the player's language, never by hex codes: each swatch by its
+ * the studio's colours are named by colour words in the player's language, never by hex codes: each swatch by its
  * own name, a colour of the player's own by the nearest name.
  */
 import { describe, expect, it } from "vitest";
 import { SWATCHES, colourWords, inkLabel, nameOf, wellLabel } from "./studioColours";
 
-describe("the studio's colour names (R40)", () => {
+describe("the studio's colour names", () => {
   it("names every swatch by its own name, in both languages, and no two alike", () => {
     for (const s of SWATCHES) {
       expect(nameOf(s.hex), s.hex).toEqual({ colour: s, exact: true });

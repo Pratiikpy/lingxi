@@ -1,9 +1,9 @@
 /**
- * R99, R103: a press the first visit's handover splits lands exactly once, in a real browser. The handover swaps the
+ * a press the first visit's handover splits lands exactly once, in a real browser. The handover swaps the
  * hatch screen for the full game's whenever React commits it (FirstVisit.tsx), so a press can begin on the old screen's
- * control and end on the new one's. A mouse's press and a Space press then did nothing (R99); the watcher finishes them.
+ * control and end on the new one's. A mouse's press and a Space press then did nothing; the watcher finishes them.
  * A touch the browser finishes itself, clicking the control under the finger when the tap ends, so the watcher must add
- * nothing there: it did, and a split tap acted twice (R103). The fake DOM of the unit tests makes no click of its own for
+ * nothing there: it did, and a split tap acted twice. The fake DOM of the unit tests makes no click of its own for
  * a tap, so this is played in Chromium, with the screen swapped between the press and its release.
  */
 import { expect, test } from "@playwright/test";
@@ -93,7 +93,7 @@ const cases: Array<{ name: string; touch: boolean; press: Press; want: string[] 
 ];
 
 for (const c of cases)
-  test(`${c.name} (R99, R103)`, async ({ browser }) => {
+  test(`${c.name} (R103)`, async ({ browser }) => {
     const context = await browser.newContext(
       c.touch ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : {},
     );

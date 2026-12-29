@@ -1,5 +1,5 @@
 /**
- * The season pass and the growing-up keepsakes as the server reads them (plan 47, A4 and A5): which of a pass's pieces a
+ * The season pass and the growing-up keepsakes as the server reads them: which of a pass's pieces a
  * home's wallets hold, which courtyard a visitor is shown, and how many keepsakes were made for each day. Everything is
  * read from X Layer; before a contract is in the deployment record, every reader answers as if nothing were held.
  */
@@ -23,7 +23,7 @@ import { DECOR_BY_ID } from "@lingxi/world";
 export const SEASON_HOME_PIECES: ReadonlySet<string> = new Set(SEASON_DECOR.map((d) => d.id));
 
 /**
- * The keepsakes' frames (packages/art season.ts, plan 47 A5): placed at home like any piece, shown to visitors only with
+ * The keepsakes' frames (packages/art season.ts): placed at home like any piece, shown to visitors only with
  * a keepsake the chain vouches for (homes.ts `visible`).
  */
 export const KEEPSAKE_FRAME_PIECES: ReadonlySet<string> = new Set(KEEPSAKE_FRAMES.map((f) => f.id));

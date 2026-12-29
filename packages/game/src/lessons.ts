@@ -27,7 +27,7 @@ import type { Pet } from "./sim";
 export const MAX_GATES = 500;
 
 /** How many lessons a pet can hold at each stage; capacity grows as it grows. */
-/** D7: a baby holds two, the school's first and one of its owner's own, so teaching is there from the first minutes */
+/** a baby holds two, the school's first and one of its owner's own, so teaching is there from the first minutes */
 export const LESSON_CAPACITY: Record<Exclude<Stage, "egg">, number> = {
   baby: 2,
   child: 2,
@@ -60,7 +60,7 @@ export const instinctsOf = (bits = 0): Instinct[] => INSTINCTS.filter((_, i) => 
 export const cleanInstincts = (v: unknown): number =>
   Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 15 ? (v as number) : 0;
 
-/** What the pet's skills add to its mind (plan 4.4): capstone rules, below its lessons and instincts. */
+/** What the pet's skills add to its mind: capstone rules, below its lessons and instincts. */
 export interface MindExtra {
   rules?: readonly Rule[];
 }
@@ -106,7 +106,7 @@ export function checkLesson(
   }
   const gates = gateCount(compileProgram(program));
   if (gates > MAX_GATES) return { ok: false, reason: "tooBig", detail: `${gates} gates; the limit is ${MAX_GATES}` };
-  // G7: what the lessons add to the starter circuit, against the stage's taught budget (no skills here)
+  // what the lessons add to the starter circuit, against the stage's taught budget (no skills here)
   const taught = gates - gateCount(compileProgram(composeProgram(line, [], instincts)));
   if (taught > TAUGHT_BUDGET[stage])
     return { ok: false, reason: "tooBig", detail: `${taught} taught gates; a ${stage} holds ${TAUGHT_BUDGET[stage]}` };
@@ -133,7 +133,7 @@ export const PET_SCHOOL: readonly SchoolLesson[] = [
   },
   {
     id: "brave",
-    // B7: the words say what the rule does, come to you (a cuddle), not "be brave"
+    // the words say what the rule does, come to you (a cuddle), not "be brave"
     say: { en: "Come to me when something scary happens and I'm here", zh: "我在的时候，遇到可怕的事就来找我" },
     rule: { label: "brave with you near", when: { event: [3], owner: [1] }, then: { want: 6, mood: 1, nudge: 1 } },
   },

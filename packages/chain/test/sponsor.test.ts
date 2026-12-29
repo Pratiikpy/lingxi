@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { signSponsorRequest, sponsorMessage, sponsorSigner } from "../src/sponsor";
 
-describe("a sponsored hatch request (H4)", () => {
+describe("a sponsored hatch request", () => {
   it("is signed by the device key it names, and the signature names that key back", async () => {
     const key = privateKeyToAccount(generatePrivateKey());
     const { request, signature } = await signSponsorRequest(key, { line: "gentle", state: "123", at: 1_000 });

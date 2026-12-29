@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): the server's store of the week. Proposals Monday to Friday, votes
+ * Row V, the village pet: the server's store of the week. Proposals Monday to Friday, votes
  * Saturday and Sunday until 20:00 Beijing time, then closed; a voter key votes only once the server has known it two
  * days; three new keys per address a day; one vote per key a week and one verified vote per pet; two proposals per key
  * a week and forty open at once; everything survives a restart.

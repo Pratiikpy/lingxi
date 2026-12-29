@@ -1,5 +1,5 @@
 /**
- * HB4-8 (X05, Half B batch 4, journey 37 with Rabby on the fork): a red packet turned down in the wallet read "Didn't
+ * (X05journey 37 with Rabby on the fork): a red packet turned down in the wallet read "Didn't
  * send: User rejected the request." (the wallet's own English, in Chinese too). Turned down, it is said as every paid
  * screen says it, in the player's language; and since the packet's USDT may have been allowed a step before, that the
  * allowance stays for the next packet. Anything else keeps its first line, as before.

@@ -1,4 +1,4 @@
-/** A63: every breeding consent on X Layer, read from the breeders' events, so a pet's sheet can list and withdraw them. */
+/** every breeding consent on X Layer, read from the breeders' events, so a pet's sheet can list and withdraw them. */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,7 +53,7 @@ function strictNode(head: number, logs: FakeLog[]) {
   return { client: client as unknown as PublicClient, asked };
 }
 
-describe("the breeding consent index (A63)", () => {
+describe("the breeding consent index", () => {
   it("reads both breeders in windows of at most 100 blocks and lists the partners whose latest event allowed them", async () => {
     const { client, asked } = strictNode(1_480, [
       consent(V2, 7, W, true, 1_010),

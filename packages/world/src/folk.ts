@@ -1,5 +1,5 @@
 /**
- * How each resident greets you (plan 4.11): their mood and which line they choose, decided by a small circuit per
+ * How each resident greets you: their mood and which line they choose, decided by a small circuit per
  * resident from what is true right now. The circuit reads:
  *
  *   bits 0-1  time of day (0 night, 1 morning, 2 day, 3 evening; the pet's own clock buckets)

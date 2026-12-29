@@ -1,5 +1,5 @@
 /**
- * Every founder screen's words for what did not happen (plan 47 A3, done check 7), in the game's plain voice, each
+ * Every founder screen's words for what did not happen, in the game's plain voice, each
  * saying what changed (nothing, unless it says otherwise) and what to do next. One table, so a refusal reads the same on
  * the egg screen, in the shop and on the Pet page.
  */

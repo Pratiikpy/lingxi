@@ -1,5 +1,5 @@
 /**
- * An independent recount of the live-numbers page (plan 4.10). It reads the same contracts by a different path
+ * An independent recount of the live-numbers page. It reads the same contracts by a different path
  * from the API (its own log walk, its own decoding, its own sums) and compares every number with /api/numbers.
  * Exits non-zero on any difference. Run it against the live site:
  *
@@ -87,7 +87,7 @@ const T = {
   burned: topic("Burned(address,uint256)"),
   bought: topic("Bought(address,uint8,uint256,uint256)"),
   feeChanged: topic("FeeChanged(uint16,address)"),
-  // who made each design and who listed each copy (C2): read from the indexed topics, the same in both markets
+  // who made each design and who listed each copy: read from the indexed topics, the same in both markets
   created: topic("Created(uint256,address,uint8,uint96,uint32,uint16,string)"),
   listedV1: topic("Listed(uint256,address,uint256,uint32,uint96)"),
   listedV2: topic("Listed(uint256,address,uint256,uint32,uint96,uint64,address)"),
@@ -228,14 +228,14 @@ async function countPets(
   return { reg, bredIds, before };
 }
 
-/** The last 7 days and who kept each pet (H10). */
+/** The last 7 days and who kept each pet. */
 async function countWeek(
   live: LiveNumbers,
   check: (what: string, mine: string | number, theirs: string | number) => void,
   reg: Awaited<ReturnType<typeof logsOf>>,
   bredIds: Set<string>,
 ): Promise<{ timeOfBlock: (hex: string) => Promise<number> }> {
-  // the last 7 days and who kept each pet (H10), from the same logs, each block's own time and each hatch's own sender
+  // the last 7 days and who kept each pet, from the same logs, each block's own time and each hatch's own sender
   const blockTime = new Map<string, number>();
   const timeOfBlock = async (hex: string) => {
     const known = blockTime.get(hex);
@@ -285,14 +285,14 @@ async function countWeek(
   return { timeOfBlock };
 }
 
-/** Circuits Lingxi has taped out (H10), walked mint by mint and held to the processor's own count. */
+/** Circuits Lingxi has taped out, walked mint by mint and held to the processor's own count. */
 async function countCircuits(
   live: LiveNumbers,
   check: (what: string, mine: string | number, theirs: string | number) => void,
   before: number,
   timeOfBlock: (hex: string) => Promise<number>,
 ): Promise<void> {
-  // circuits Lingxi has taped out (H10): the processor's mints, walked by this script, and its own count
+  // circuits Lingxi has taped out: the processor's mints, walked by this script, and its own count
   const from = live.circuits?.fromBlock ?? d.processorBlock;
   if (live.circuits && from) {
     let minted = 0;
@@ -303,7 +303,7 @@ async function countCircuits(
       if ((await timeOfBlock(l.blockNumber)) >= (live.week?.since ?? 0)) recent++;
     }
     check("circuits minted on the processor (Transfer events from nobody)", minted, live.circuits.minted);
-    // the week's circuits, by this script's own reads of the processor's ids (P3a): nextId at the walk's end less nextId
+    // the week's circuits, by this script's own reads of the processor's ids: nextId at the walk's end less nextId
     // just before the week's first block, found by block time. The walk can count the week itself only when it starts
     // at or before the week (a recount from a later block, as on a fork, does not), and where it can, the two must agree
     const since = live.week?.since ?? 0;
@@ -349,13 +349,13 @@ async function countCircuits(
   }
 }
 
-/** Sales in each market, and the team's wallets (C2). */
+/** Sales in each market, and the team's wallets. */
 async function countSales(
   live: LiveNumbers,
   check: (what: string, mine: string | number, theirs: string | number) => void,
 ): Promise<{ team: Set<string> }> {
   // sales, each market up to the block the page has read it to
-  // the team's wallets (C2): those the page names, and those in the server's private file on this machine
+  // the team's wallets: those the page names, and those in the server's private file on this machine
   const teamFile = arg("team-file", "../../services/api/data/team.json") ?? "../../services/api/data/team.json";
   const privateTeam = (() => {
     try {
@@ -390,7 +390,7 @@ async function countSales(
     let copies = 0;
     let paid = 0n;
     // the OKB market pays each sale's fee to its treasury with no fee event: its terms at its first block, read from
-    // the chain there, then each FeeChanged in order (H8)
+    // the chain there, then each FeeChanged in order
     const earning = address === d.outfitMarket;
     let fee = earning
       ? BigInt(
@@ -499,7 +499,7 @@ async function countSales(
   return { team };
 }
 
-/** The team's share of the pet figures (C2). */
+/** The team's share of the pet figures. */
 async function countTeamShare(
   live: LiveNumbers,
   check: (what: string, mine: string | number, theirs: string | number) => void,
@@ -508,7 +508,7 @@ async function countTeamShare(
   timeOfBlock: (hex: string) => Promise<number>,
   team: Set<string>,
 ): Promise<void> {
-  // the team's share of the pet figures (C2), from the registry's own logs: each pet's owner from its Hatched event
+  // the team's share of the pet figures, from the registry's own logs: each pet's owner from its Hatched event
   if (live.pets.byTeam && live.week?.byTeam) {
     const owner = new Map<string, string>();
     for (const l of reg) if (l.topics[0] === T.hatched) owner.set(idOf(l, 1), topicAddr(l.topics[2]));

@@ -150,7 +150,7 @@ describe("the agent API", () => {
   });
 });
 
-describe("agents in the season: their own share, and one address cannot fill it (A41)", () => {
+describe("agents in the season: their own share, and one address cannot fill it", () => {
   const adopt = async (call: ReturnType<typeof setup>["call"], ip: string, agent: string, name = "Bit") =>
     (await (
       await call("/api/v1/agents/adopt", { method: "POST", ip, body: { agent, name, line: "bold" } })
@@ -198,7 +198,7 @@ describe("agents in the season: their own share, and one address cannot fill it 
     expect(seasons.view(seasons.weeks().at(-1)!)!.entries.filter((e) => e.agent)).toHaveLength(16);
   });
 
-  it("an agent pet nobody has cared for in 30 days goes home, however often it is read, and its place counts again (A83)", async () => {
+  it("an agent pet nobody has cared for in 30 days goes home, however often it is read, and its place counts again", async () => {
     const { call, tick } = setup();
     const tokens: string[] = [];
     for (let i = 0; i < 5; i++) tokens.push((await adopt(call, "203.0.113.9", `agent ${i}`)).token!);
@@ -216,7 +216,7 @@ describe("agents in the season: their own share, and one address cannot fill it 
     );
   });
 
-  it("one IPv6 /48 raises four addresses' worth of agent pets, not 65,536 addresses' worth (A83)", async () => {
+  it("one IPv6 /48 raises four addresses' worth of agent pets, not 65,536 addresses' worth", async () => {
     const { call } = setup();
     let raised = 0;
     for (let i = 0; i < 40; i++) if ((await adopt(call, `2001:db8:7:${i.toString(16)}::1`, `agent ${i}`)).ok) raised++;
@@ -225,7 +225,7 @@ describe("agents in the season: their own share, and one address cannot fill it 
   });
 });
 
-describe("a pet on X Layer, as the agent API gives it (A95)", () => {
+describe("a pet on X Layer, as the agent API gives it", () => {
   it("gives the picture PetLook draws on chain, as its index promises", async () => {
     const image = "data:image/svg+xml;base64,PHN2Zy8+";
     const uri = `data:application/json;base64,${Buffer.from(JSON.stringify({ name: "Lingxi #1", image })).toString("base64")}`;
@@ -265,7 +265,7 @@ describe("a pet on X Layer, as the agent API gives it (A95)", () => {
     const index = (await (await app.request("/api/v1")).json()) as { endpoints: Record<string, string> };
     expect(index.endpoints["GET /api/v1/pets/:id"]).toMatch(/picture as the registry draws it on chain/);
     expect(index.endpoints["GET /api/v1/pets/:id"]).toMatch(/founder number \(founder: a number, or null/);
-    // C6: the index names the signed door, its manifest and the tool server, not only the plain routes
+    // the index names the signed door, its manifest and the tool server, not only the plain routes
     expect(index.endpoints["POST /api/v1/:method"]).toMatch(/signed \(TAP-13\)/);
     expect(index.endpoints["GET /.well-known/tapeapi.json"]).toMatch(/manifest \(TAP-11\)/);
     expect(index.endpoints["POST /mcp"]).toMatch(/MCP/);
@@ -286,7 +286,7 @@ describe("the agents API index says what holds (A101)", () => {
   });
 });
 
-describe("a pet's founder number, as agents read it (plan 47, A3)", () => {
+describe("a pet's founder number, as agents read it", () => {
   const EGGS = "0x00000000000000000000000000000000000e6650";
   const pet = {
     processor: "0xf70d324Da8C1C4Cb0dE3FF147E53E7E9db543c4e",

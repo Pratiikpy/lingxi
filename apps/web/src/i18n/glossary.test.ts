@@ -1,5 +1,5 @@
 /**
- * P6: no shown text uses a word the glossary rules out (glossary.ts). Every page, the game, the world's characters
+ * no shown text uses a word the glossary rules out (glossary.ts). Every page, the game, the world's characters
  * and the static pages are read; a hit names the file, the line and the word to use instead.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -30,7 +30,7 @@ const texts = SOURCES.flatMap(files).map((f) => ({
   lines: readFileSync(f, "utf8").split("\n"),
 }));
 
-describe("the glossary (P6)", () => {
+describe("the glossary", () => {
   it("reads the game's text", () => {
     expect(texts.length).toBeGreaterThan(100);
   });

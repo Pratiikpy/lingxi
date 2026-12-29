@@ -1,5 +1,5 @@
 /**
- * How a route refuses a value that cannot name anything (HB1-7): one answer everywhere, 400 with `reason: "invalid"`
+ * How a route refuses a value that cannot name anything: one answer everywhere, 400 with `reason: "invalid"`
  * and words saying what was wrong. Pet number 0 named three different things across routes (a week of no consents, an
  * unknown pet, a bad request), and an invented season week was answered as an open, empty week.
  */

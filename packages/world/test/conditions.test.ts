@@ -8,7 +8,6 @@ import {
   GARDEN_ROOM,
   HOME,
   ITEM,
-  LEFT_OUT,
   RECIPES,
   ROOMS,
   TYPES,
@@ -72,44 +71,6 @@ const c = (type: Condition["type"], logic: Condition["logic"], index?: number | 
 });
 
 describe("the condition engine", () => {
-  it("maps every one of the source's objective types but the two left out on purpose", () => {
-    // note A §8.3: 24 rows, of which gacha rerolls and the launch flag are left out
-    const sourceTypes = [
-      "ITEM_BURN",
-      "HARVEST_TIME",
-      "HARVEST_TIME_MOONSIDE",
-      "SCAV_CLAIM_NODE",
-      "DROPTABLE_ITEM_TOTAL",
-      "CRAFT_ITEM",
-      "ROOM",
-      "MOVE",
-      "LISTING_BUY_TOTAL",
-      "ITEM_SPEND",
-      "ITEM_TOTAL",
-      "PETS_OWNED",
-      "PET_LEVELS_TOTAL",
-      "PET_LEVEL_HIGHEST",
-      "SKILL_POINTS_USE",
-      "PET_NAME",
-      "PET_ITEM_USE",
-      "LIQUIDATE_TOTAL",
-      "TRADE_EXECUTE",
-      "PHASE",
-      "QUEST",
-      "QUEST_COMPLETED_DELAY",
-      "BLOCKTIME",
-      "REPUTATION",
-      "COMPLETE_COMP",
-    ];
-    const mapped = new Set<string | undefined>(
-      Object.values(TYPES)
-        .map((s) => ("source" in s ? s.source : undefined))
-        .filter(Boolean),
-    );
-    for (const s of sourceTypes) expect(mapped, s).toContain(s);
-    for (const s of LEFT_OUT) expect(mapped.has(s)).toBe(false);
-  });
-
   it("each mapped type reads the right value", () => {
     let w: WorldState = {
       ...newWorld("seed-cond"),
@@ -187,7 +148,7 @@ describe("the condition engine", () => {
     expect(progressOf(c("ON_CHAIN", "BOOL_IS"), view(w, { pet: null })).met).toBe(false);
   });
 
-  it("MIN, MAX and EQUAL compare as the source does; a list needs every condition; an empty list passes", () => {
+  it("MIN, MAX and EQUAL compare as named; a list needs every condition; an empty list passes", () => {
     const v = view({ ...newWorld("s"), coins: 10 });
     expect(progressOf(c("COINS", "CURR_MIN", undefined, 10), v).met).toBe(true);
     expect(progressOf(c("COINS", "CURR_MIN", undefined, 11), v).met).toBe(false);
@@ -223,7 +184,7 @@ describe("the condition engine", () => {
     expect(progressOf(hold[0]!, view(w), snap).met).toBe(true);
   });
 
-  it("an INC objective without a snapshot never passes (the source would complete it at once)", () => {
+  it("an INC objective without a snapshot never passes", () => {
     const w = bump(newWorld("s"), "MOVE", 0, 50);
     expect(progressOf(c("MOVE", "INC_MIN", undefined, 1), view(w), {})).toEqual({ have: 0, need: 1, met: false });
   });

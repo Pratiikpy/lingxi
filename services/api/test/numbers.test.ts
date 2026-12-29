@@ -95,7 +95,7 @@ const TEAM = "0x00000000000000000000000000000000000000f6";
 const ALICE = "0x0000000000000000000000000000000000000a1c";
 const BOB = "0x0000000000000000000000000000000000000b0b";
 
-/** C2: designs, listings and sales on the OKB market, by the team, by a creator buying their own, and by players. */
+/** designs, listings and sales on the OKB market, by the team, by a creator buying their own, and by players. */
 function whoChain() {
   const logs = [
     { block: 1_001, eventName: "Created", args: { id: 1n, creator: TEAM } },
@@ -124,7 +124,7 @@ function whoChain() {
   } as unknown as PublicClient;
 }
 
-describe("the team's own activity, told apart (C2)", () => {
+describe("the team's own activity, told apart", () => {
   it("splits every sale into the team's, a creator's or seller's own, and players', and counts distinct player buyers", async () => {
     const s = createSalesCounter({
       rpc: "",
@@ -148,7 +148,7 @@ describe("the team's own activity, told apart (C2)", () => {
 });
 
 describe("live numbers", () => {
-  it("counts what the OKB market paid the project: each sale's fee at the rate in force, only while the treasury is the project's (H8)", async () => {
+  it("counts what the OKB market paid the project: each sale's fee at the rate in force, only while the treasury is the project's", async () => {
     const store = join(mkdtempSync(join(tmpdir(), "earn-")), "sales.json");
     const s = createSalesCounter({
       rpc: "",
@@ -258,7 +258,7 @@ describe("live numbers", () => {
       nextPetId: 12,
       indexedTo: 2_140,
     });
-    // the item shop's whole price is burned and counts in the total (plan 4.6), and so do the paid extras (plan 4.9)
+    // the item shop's whole price is burned and counts in the total, and so do the paid extras
     expect(n.burned).toEqual({
       market: "4200000",
       breeding: "10000000",
@@ -275,7 +275,7 @@ describe("live numbers", () => {
     expect(n.contracts.marketBem).toEqual({ address: BEM, url: `https://x/address/${BEM}` });
   });
 
-  it("serves the project's earnings beside the burns, with the rate and the wallet they go to (H8)", async () => {
+  it("serves the project's earnings beside the burns, with the rate and the wallet they go to", async () => {
     const { client } = fakeChain(2_150);
     const sales = createSalesCounter({
       rpc: "",
@@ -315,7 +315,7 @@ describe("live numbers", () => {
     expect(none.earned).toBeNull();
   });
 
-  it("serves the week's activity, who kept the pets, and the circuits taped out (H10)", async () => {
+  it("serves the week's activity, who kept the pets, and the circuits taped out", async () => {
     const { client } = fakeChain(2_150);
     const PROC = "0x00000000000000000000000000000000000000f9" as const;
     const withNext = {
@@ -365,7 +365,7 @@ describe("live numbers", () => {
     });
     expect(n.contracts.processor).toEqual({ address: PROC, url: `https://x/address/${PROC}` });
 
-    // C2: the team's wallets, its share of the pets, and whether the free keep is on, served beside the figures
+    // the team's wallets, its share of the pets, and whether the free keep is on, served beside the figures
     const told = await readNumbers(
       {
         pub: withNext,
@@ -411,7 +411,7 @@ describe("live numbers", () => {
     expect(behind.week?.circuits).toBeNull();
     expect(behind.circuits?.total).toBe(23);
 
-    // C7: with the processor's own count to ask, the week's figure never waits on the walk
+    // with the processor's own count to ask, the week's figure never waits on the walk
     const told7 = await readNumbers(
       {
         pub: withNext,
@@ -453,7 +453,7 @@ describe("live numbers", () => {
     expect(failing.circuits?.last7d).toBeNull();
   });
 
-  it("serves the founder eggs' counts from FounderEggs itself, and null before it exists (plan 47, A3)", async () => {
+  it("serves the founder eggs' counts from FounderEggs itself, and null before it exists", async () => {
     const EGGS = "0x00000000000000000000000000000000000e6650" as const;
     const { client } = fakeChain(2_150);
     const counted: Record<string, bigint> = {
@@ -531,7 +531,7 @@ describe("live numbers", () => {
   });
 });
 
-describe("the numbers are refreshed once at a time, whoever asks (A52)", () => {
+describe("the numbers are refreshed once at a time, whoever asks", () => {
   it("requests arriving during a refresh share it", async () => {
     const { client } = fakeChain(1_300);
     let reads = 0;
@@ -550,7 +550,7 @@ describe("the numbers are refreshed once at a time, whoever asks (A52)", () => {
   });
 });
 
-describe("the numbers answer at once, kept fresh behind the page (R74)", () => {
+describe("the numbers answer at once, kept fresh behind the page", () => {
   /**
    * The chain's slow read, held open until the test lets it go: a cold visit used to wait for a whole read of the chain
    * (8.4 s on the live site) because the numbers were read only when someone asked and kept for a minute.

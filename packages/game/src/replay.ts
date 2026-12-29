@@ -1,5 +1,5 @@
 /**
- * Rewind (PRD F11): scrub back through the pet's day and see, moment by moment,
+ * Rewind: scrub back through the pet's day and see, moment by moment,
  * what it sensed, which rule of its own circuit fired, what it decided and what it
  * remembered. Nothing is reconstructed by guesswork: the logged input words are
  * replayed through the brain the pet had at the time, from the very start of the
@@ -93,7 +93,7 @@ export function rewind(
     // an owned instinct keeps its memory after the pet's own
     const inst = mind.outside ? instinctBrain(mind.outside) : null;
     const nState = own + (inst?.nState ?? 0);
-    // the log starts where the pet's memory was then: all zeros at birth, or what it was when it was kept (A66)
+    // the log starts where the pet's memory was then: all zeros at birth, or what it was when it was kept
     if (!mem || mem.length !== nState)
       mem = !mem && pet.logStart?.length === nState ? pet.logStart.slice() : new Array(nState).fill(0);
     const fast = programs.map((p) => fastBrain(compileProgram(p)));
@@ -162,10 +162,10 @@ export function momentsOf(frames: readonly Frame[]): number[] {
 export type MomentKey = keyof typeof WANT;
 const WANT_KEY = Object.fromEntries(Object.entries(WANT).map(([k, v]) => [v, k])) as Record<number, MomentKey>;
 
-/** The pet's own line about a moment, in its voice: its strongest habit's when it has one (G9). */
+/** The pet's own line about a moment, in its voice: its strongest habit's when it has one. */
 export function momentText(f: Frame, lang: "en" | "zh", habit: Trait | null = null, moment?: number): string {
   const key = WANT_KEY[f.want] ?? "idle";
-  // D6: one of the habit's two lines, picked by the moment, so several moments do not repeat one sentence
+  // one of the habit's two lines, picked by the moment, so several moments do not repeat one sentence
   // (`moment`: the line's place in a list being told, so the same choice twice in a row reads two ways)
   if (habit) return habitLine(habit, key, lang, moment ?? f.index ?? (f.at === null ? 0 : Math.floor(f.at / 60_000)));
   const en: Record<MomentKey, string> = {
@@ -192,11 +192,11 @@ export function momentText(f: Frame, lang: "en" | "zh", habit: Trait | null = nu
 }
 
 /**
- * A moment told for the diary and the away story (G1): one a taught lesson decided is told as the lesson's doing, so
+ * A moment told for the diary and the away story: one a taught lesson decided is told as the lesson's doing, so
  * the player reads what their teaching made the pet do; any other is the pet's own line.
  */
 /**
- * D18: a list of moments told in one card, with no sentence said twice: each choice has its habit's two lines and the
+ * a list of moments told in one card, with no sentence said twice: each choice has its habit's two lines and the
  * plain line to say it with (a pet with no habit, the plain line only); once those are used, the moment is told without
  * the pet's words (null), so the card never repeats itself however long the absence was.
  */
@@ -230,7 +230,7 @@ export function tellMoment(f: Frame, lang: "en" | "zh", habit: Trait | null = nu
 }
 
 /**
- * What the pet chose today (G9): each change of mind since `fromMs` in its replayed log, by kind, and how many a
+ * What the pet chose today: each change of mind since `fromMs` in its replayed log, by kind, and how many a
  * taught lesson made. The same replay the Rewind shows, so it is the circuit's own record.
  */
 export function dayChoices(frames: readonly Frame[], fromMs: number): DayChoices {

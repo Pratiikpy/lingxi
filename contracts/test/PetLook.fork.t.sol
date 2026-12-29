@@ -6,6 +6,8 @@ import {VmSafe} from "forge-std/Vm.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {PetLook} from "../src/PetLook.sol";
 import {PetRegistry} from "../src/PetRegistry.sol";
+import {FounderEggs} from "../src/FounderEggs.sol";
+import {FounderLook} from "../src/FounderLook.sol";
 import {LookText} from "./PetLook.t.sol";
 
 /// The deployed PetLook on a fork of X Layer (addresses from packages/chain/deployments/xlayer.json): its code is
@@ -16,6 +18,8 @@ contract PetLookForkTest is Test {
 
     PetLook constant LOOK = PetLook(0x0642A802967260714D4EfeC05feF701b17D31b75);
     PetRegistry constant REGISTRY = PetRegistry(0x103d7252eB6b2fec22B3F65A6BB605945F280E99);
+    FounderEggs constant EGGS = FounderEggs(0x29d608470c8893DA8B1982757a5110604F556116);
+    FounderLook constant FOUNDER_LOOK = FounderLook(0x60e788cb8CaE5aDd24a813f8e014a204196e3BEB);
     address constant DEPLOYER = 0xA551feD6f2Ab35d509A71B74D5E9F38742E0aaD8;
 
     function setUp() public {
@@ -32,12 +36,15 @@ contract PetLookForkTest is Test {
     }
 
     /// Since the founder eggs (2026-12-05) the registry draws through FounderLook, which draws every pet without a
-    /// founder number exactly as this PetLook does: the registry's picture of each pet is PetLook's, byte for byte.
+    /// founder number exactly as this PetLook does, byte for byte, and a founder in its dawn colours.
     function test_theRegistryDrawsThroughThisDeployment() public view {
-        assertEq(address(REGISTRY.renderer()), 0x60e788cb8CaE5aDd24a813f8e014a204196e3BEB);
+        assertEq(address(REGISTRY.renderer()), address(FOUNDER_LOOK));
         assertEq(address(LOOK.registry()), address(REGISTRY));
         assertEq(LOOK.owner(), DEPLOYER);
-        for (uint256 id = 1; id < REGISTRY.nextPetId(); ++id) assertEq(REGISTRY.tokenURI(id), LOOK.tokenURI(id));
+        for (uint256 id = 1; id < REGISTRY.nextPetId(); ++id) {
+            bool same = keccak256(bytes(REGISTRY.tokenURI(id))) == keccak256(bytes(LOOK.tokenURI(id)));
+            assertEq(same, EGGS.numberOf(id) == 0);
+        }
     }
 
     /// No live palette carries the alpha (254) that _style writes as ".:0".
@@ -57,12 +64,14 @@ contract PetLookForkTest is Test {
         for (uint256 id = 1; id < next; ++id) {
             PetRegistry.Pet memory p = REGISTRY.pet(id);
             string memory uri = REGISTRY.tokenURI(id);
-            assertEq(uri, LOOK.tokenURI(id));
+            uint256 founder = EGGS.numberOf(id);
+            if (founder == 0) assertEq(uri, LOOK.tokenURI(id));
             string memory json = string(LookText.decode64(string(bytes(uri).after_("data:application/json;base64,"))));
             string memory name = LOOK.nameOf(id);
             assertEq(vm.parseJsonString(json, ".name"), bytes(name).length != 0 ? name : string.concat("Lingxi #", Strings.toString(id)));
             bytes memory img = bytes(vm.parseJsonString(json, ".image"));
-            assertEq(string(LookText.decode64(string(img.after_("data:image/svg+xml;base64,")))), LOOK.svgOf(p.state));
+            assertEq(string(LookText.decode64(string(img.after_("data:image/svg+xml;base64,")))), founder == 0 ? LOOK.svgOf(p.state) : string(FOUNDER_LOOK.founderSvgOf(p.state)));
+            if (founder != 0) assertEq(vm.parseJsonUint(json, ".attributes[6].value"), founder);
             assertEq(vm.parseJsonUint(json, ".attributes[1].value"), p.day);
             assertEq(vm.parseJsonUint(json, ".attributes[2].value"), (p.state >> 220) & 63);
             assertEq(vm.parseJsonUint(json, ".attributes[3].value"), (p.state >> 226) & 255);

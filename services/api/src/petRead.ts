@@ -1,6 +1,6 @@
 /**
  * Reading one pet from X Layer for the open API (GET /api/v1/pets/:id and the MCP tool read_pet), fast and bounded
- * (HB1-2).
+ *.
  *
  * Fast: every read the answer needs goes out at once, not one after another, and what the chain has settled for good is
  * kept and never read again. Two facts are write-once on chain: a pet's founder number (FounderEggs `_record` writes it
@@ -120,9 +120,9 @@ export function createPetReader(
       readPet(pub, deployment, petId),
       // the pet is answered without its name and picture when the registry's metadata cannot be read
       readMetadata(pub, deployment, petId),
-      // its founder number on FounderEggs (plan 47, A3): an unread number is no number
+      // its founder number on FounderEggs: an unread number is no number
       founderOf(id, s),
-      // its growing-up keepsakes (plan 47, A5): null before they are deployed, or when they cannot be read
+      // its growing-up keepsakes: null before they are deployed, or when they cannot be read
       keepsakesAt ? keepsakesOf(keepsakesAt, id, s) : Promise.resolve(null),
     ]);
     if (pet.status === "rejected") {

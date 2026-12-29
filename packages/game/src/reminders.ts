@@ -17,7 +17,7 @@ export interface Need {
 
 /**
  * Visible-unit levels (0..1000) at which a need is worth a reminder: the floor where a pet's needs wait for its owner
- * (G5). A pet left alone sits there for four days before anything worse can happen, so a reminder at the floor comes
+ *. A pet left alone sits there for four days before anything worse can happen, so a reminder at the floor comes
  * long before a care mistake, and never nags above it.
  */
 export const NEED_AT = { hungry: NEED_FLOOR, bored: NEED_FLOOR, dirty: NEED_FLOOR } as const;

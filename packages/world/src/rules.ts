@@ -1,5 +1,5 @@
 /**
- * The world's rules as circuits (plan 4.11). Each is taped out on Lingxi's processor; the game reads its answers
+ * The world's rules as circuits. Each is taped out on Lingxi's processor; the game reads its answers
  * from the compiled circuit (`ruleFromCircuit`), and the page checks on start that every circuit it compiles is the
  * one stored on X Layer.
  */

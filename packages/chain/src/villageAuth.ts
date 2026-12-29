@@ -1,5 +1,5 @@
 /**
- * Row V, the village pet (BUILD-STATUS 399): who proposed and who voted. A request is signed (EIP-191) by the player's
+ * Row V, the village pet: who proposed and who voted. A request is signed (EIP-191) by the player's
  * voter key, an EVM key made in the browser with no funds, over the exact text @lingxi/game's villageMessage builds:
  * the act, the week, the payload's hash, a nonce and the time. A vote for a pet kept on X Layer may also carry its
  * keeper's signature over the same text; the server then reads PetRegistry.isKeeper to mark the vote verified. The

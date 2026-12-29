@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { codePieces } from "./codeBreaks";
 
 /**
- * A code sample (R25): each of its lines is drawn as one, and a line too long for the screen wraps with its later rows
+ * A code sample: each of its lines is drawn as one, and a line too long for the screen wraps with its later rows
  * set in, so a wrapped row is never read as a line of its own. An address in it breaks only after a slash or before
  * "?" and "&" (codeBreaks.ts): each piece between those places is kept whole, and a <wbr> marks each place, so a copy
  * of the sample is exactly its text.

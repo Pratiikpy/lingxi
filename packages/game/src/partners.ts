@@ -18,7 +18,7 @@ export interface Partner {
   name: { en: string; zh: string };
   /** drawn as a fruit fly: a brain brought in from TapeFly's brawl */
   look?: "fly" | "behemoth";
-  /** its own colouring, so a partner of the same line and stage as the player's egg does not look like it (B7) */
+  /** its own colouring, so a partner of the same line and stage as the player's egg does not look like it */
   colours?: "lilac" | "mint" | "peach";
   line: "gentle" | "bold" | "curious";
   stage: "baby" | "child" | "teen" | "adult";
@@ -28,7 +28,7 @@ export interface Partner {
   program: Program;
   /**
    * The brain it fought with before LX-SPAR/3, when that differs, so a fight already fought in an earlier version
-   * replays exactly (B3b). Use `partnerProgram` rather than reading either directly.
+   * replays exactly. Use `partnerProgram` rather than reading either directly.
    */
   programBefore3?: Program;
   /** a friend's pet that was born of two parents fights with both halves of its mind */
@@ -44,7 +44,7 @@ export interface Partner {
 const P = (rules: unknown[], otherwise: { want: number; mood: number }) =>
   validateProgram({ version: "LX-PET/1", memory: [], rules, otherwise });
 
-/** A partner's brain for a fight version: its earlier brain in fights before LX-SPAR/3, when it has one (B3b). */
+/** A partner's brain for a fight version: its earlier brain in fights before LX-SPAR/3, when it has one. */
 export const partnerProgram = (p: Pick<Partner, "program" | "programBefore3">, version: SparVersion): Program =>
   p.programBefore3 && (version === "LX-SPAR/1" || version === "LX-SPAR/2") ? p.programBefore3 : p.program;
 
@@ -98,7 +98,7 @@ export const PARTNERS: readonly Partner[] = [
       [
         { when: { clean: [0, 1] }, then: { want: 2, mood: 3 } },
         { when: { action: [2] }, then: { want: 4, mood: 2 } },
-        // charms you in the opening rounds; the fight sends the phase as time 1 for rounds 1-3 (B3b)
+        // charms you in the opening rounds; the fight sends the phase as time 1 for rounds 1-3
         { when: { time: [1] }, then: { want: 6, mood: 2 } },
         { when: { energy: [0, 1] }, then: { want: 3, mood: 1 } },
         { when: { hunger: [3] }, then: { want: 1, mood: 1 } },

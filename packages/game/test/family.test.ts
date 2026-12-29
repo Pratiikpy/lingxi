@@ -91,7 +91,7 @@ describe("families", () => {
     const [a, b] = halvesOf(family, r.pet.lessons);
     expect(a.rules[0]).toEqual(share);
     expect(b.rules[0]).toEqual(share);
-    // D7: a baby child holds two; with a second taught, a third is refused as full
+    // a baby child holds two; with a second taught, a third is refused as full
     const two = [...r.pet.lessons, napper];
     expect(checkMindLesson({ line: "gentle", lessons: r.pet.lessons, family }, "baby", napper)).not.toMatchObject({
       reason: "full",
@@ -122,7 +122,7 @@ describe("families", () => {
   });
 });
 
-describe("a parent's capstone rules pass into its half of the child (fix found in plan 4.8)", () => {
+describe("a parent's capstone rules pass into its half of the child", () => {
   // the child's on-chain brain REFs each parent's real circuit, so each half must be exactly that parent's brain
   const rule = (ids: number[]) => ({ level: 30, points: 0, skills: Object.fromEntries(ids.map((id) => [id, 1])) });
   it("each half compiles to the parent's own brain, capstones included", async () => {
@@ -168,7 +168,7 @@ describe("a child of a parent with capstones can still learn", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("a child inherits each parent's whole mind, as its circuit on chain does (A27)", () => {
+  it("a child inherits each parent's whole mind, as its circuit on chain does", () => {
     const thirteen = Array.from({ length: 13 }, (_, i) => ({
       when: { event: [i % 4], hunger: [i % 3] },
       then: { want: (i % 5) + 1, mood: i % 4 },
@@ -188,7 +188,7 @@ describe("a child of a parent with capstones can still learn", () => {
     expect(back?.family?.parents[0].lessons).toHaveLength(13);
   });
 
-  it("says how much room a newborn has to learn: none while its parents' minds fill its halves (A27)", () => {
+  it("says how much room a newborn has to learn: none while its parents' minds fill its halves", () => {
     const many = Array.from({ length: 8 }, (_, i) => ({
       when: { event: [i % 4], hunger: [i % 3] },
       then: { want: (i % 5) + 1, mood: i % 4 },
@@ -205,7 +205,7 @@ describe("a child of a parent with capstones can still learn", () => {
   });
 });
 
-describe("a card in its own shape (A77)", () => {
+describe("a card in its own shape", () => {
   it("keeps a real card's meaning and drops every field the game does not know, at every level", () => {
     const family = familyOf(
       { name: "Mochi", line: "gentle", lessons: [brave] },

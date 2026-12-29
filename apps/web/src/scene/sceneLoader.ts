@@ -1,5 +1,5 @@
 /**
- * The room scene's code (Pixi and the scene, kept out of the game's start-up), fetched once and remembered (F7). The egg
+ * The room scene's code (Pixi and the scene, kept out of the game's start-up), fetched once and remembered. The egg
  * screen fetches it while the player chooses; the room then draws the scene at once, with no turn of its loading
  * placeholder in between, because the code is already in hand.
  */

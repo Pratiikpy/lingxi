@@ -1,4 +1,4 @@
-/** A82: what became of a hatch or a birth is "unknown" only when the chain says so, never when it could not be read. */
+/** what became of a hatch or a birth is "unknown" only when the chain says so, never when it could not be read. */
 import { describe, expect, it } from "vitest";
 import { TransactionNotFoundError, TransactionReceiptNotFoundError, type PublicClient } from "viem";
 import { birthOutcome } from "../src/breeding";
@@ -41,7 +41,7 @@ const receiptOnly = {
   },
 } as unknown as PublicClient;
 
-describe("a sent transaction's outcome (A82)", () => {
+describe("a sent transaction's outcome", () => {
   it("a node that fails to answer is not a transaction that was never sent", async () => {
     await expect(hatchOutcome(down, d, TX, owner)).rejects.toThrow();
     await expect(birthOutcome(down, TX)).rejects.toThrow();

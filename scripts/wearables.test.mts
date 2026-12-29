@@ -1,4 +1,4 @@
-/** A126: the README's count of pieces to wear is the player's wardrobe, and every piece in it is drawn. */
+/** the README's count of pieces to wear is the player's wardrobe, and every piece in it is drawn. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

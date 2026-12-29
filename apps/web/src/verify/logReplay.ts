@@ -1,5 +1,5 @@
 /**
- * Replaying a pet's log against X Layer (P7: out of VerifyApp, with the chain passed in so every outcome can be
+ * Replaying a pet's log against X Layer (out of VerifyApp, with the chain passed in so every outcome can be
  * tested). The log's words must hash to the log hash the pet keeps on chain; every brain it names is anchored to the
  * pet's own Hatched and BrainChanged events (the indexer only says which transactions to read); the replay starts from
  * the memory in its Hatched event and must end at the memory the pet saved. The outcome is returned as what happened;
@@ -23,7 +23,7 @@ export interface Stretch {
 
 export type LogOutcome =
   | { kind: "ok"; stretches: Stretch[]; beats: number; hatchTx: Hex; changes: number }
-  /** the log runs from the pet's birth in the browser, before it was kept (A66) */
+  /** the log runs from the pet's birth in the browser, before it was kept */
   | { kind: "birth"; beats: number }
   | { kind: "badHash" }
   | { kind: "noHints" }
@@ -33,7 +33,7 @@ export type LogOutcome =
   | { kind: "notLog" }
   | { kind: "unread" };
 
-/** A file read as a log, or null when it is not one: said as such, never as a hash that does not match (A57). */
+/** A file read as a log, or null when it is not one: said as such, never as a hash that does not match. */
 export function parseLog(text: string): LogFile | null {
   let j: unknown;
   try {
@@ -114,7 +114,7 @@ export async function replayLogOnChain(
       unpackState(anchored.startState, pet.brainBits).brain;
     const saved = unpackState(pet.state, pet.brainBits).brain;
     if (end.join("") !== saved.join("")) {
-      // a pet kept after living in the browser, before its log started at the kept state: said as what it is (A66)
+      // a pet kept after living in the browser, before its log started at the kept state: said as what it is
       const fromBirth = replayed((m) => new Array(m).fill(0));
       if (fromBirth && fromBirth.join("") === saved.join("")) return { kind: "birth", beats: words.length };
       return { kind: "badState" };
@@ -127,8 +127,8 @@ export async function replayLogOnChain(
       changes: anchored.anchors.length - 1,
     };
   } catch (e) {
-    // a brain past any pet's mind is said as such (A38), a log that names no real circuit is not a log, and any other
-    // failure came from reading X Layer: none of them is a hash that does not match (A57)
+    // a brain past any pet's mind is said as such, a log that names no real circuit is not a log, and any other
+    // failure came from reading X Layer: none of them is a hash that does not match
     return e instanceof BrainTooBigError
       ? { kind: "tooBig", gates: e.gates, max: e.max }
       : e instanceof SyntaxError

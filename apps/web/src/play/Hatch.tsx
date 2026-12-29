@@ -12,8 +12,8 @@ import { useFounderMarks } from "../game/founderMarks";
 import { deferredPanel } from "./Lazy";
 import { prefersLessMotion } from "./bringIntoView";
 
-// founder eggs (plan 47 A3): the sale card and the confirm screen arrive only for a deployment that has the eggs, and
-// only when the egg screen is drawn (P3); the first screen's prerender, against a deployment without them, has neither
+// founder eggs: the sale card and the confirm screen arrive only for a deployment that has the eggs, and
+// only when the egg screen is drawn; the first screen's prerender, against a deployment without them, has neither
 const foundersHere = () => !!(deployment as { founderEggs?: string } | undefined)?.founderEggs;
 const FounderEggCard = deferredPanel(() => import("./founders/FounderEggCard").then((x) => x.FounderEggCard), {
   warm: false,
@@ -43,9 +43,9 @@ import { WalletChoiceHost } from "./WalletChoiceHost";
 const LINES: readonly StarterLine[] = ["gentle", "bold", "curious"];
 
 /**
- * CI-1b: the longest the hatched pet waits on its last frame for the room to be ready (Pixi up, the home's pictures on
+ * The longest the hatched pet waits on its last frame for the room to be ready (Pixi up, the home's pictures on
  * the GPU) after the crack's frames have run. On a slow phone whose first press was Hatch itself, the room's code now
- * runs only after that press (CI-1), and the room came up without the pet for 437 ms (the transitions suite, slowed
+ * runs only after that press, and the room came up without the pet for 437 ms (the transitions suite, slowed
  * look); a room not ready by then draws its own picture until its first frame, as it always could.
  */
 export const ROOM_WAIT_MAX_MS = 4000;
@@ -56,9 +56,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   // the choices live in a store of their own (hatchDraft.ts), so a first visit's hand-over to the full game keeps them
   const { line, draw, typed, cracking, instincts, fromEgg, asking, update } = useHatchDraft();
   const setLine = (l: StarterLine) => update({ line: l });
-  // the suggested name is read from the chosen egg's own circuit (PRD F14); once the player types, it is theirs
+  // the suggested name is read from the chosen egg's own circuit; once the player types, it is theirs
   const setCracking = (k: number) => update({ cracking: k });
-  // TG2: the name comes with the egg, so switching an instinct on never renames the pet under the player's eyes (it
+  // the name comes with the egg, so switching an instinct on never renames the pet under the player's eyes (it
   // did: the button said "Hatch Numibo" and a pet called Sukes hatched); Shuffle or another egg gives a new one
   const eggCircuit = useMemo(() => netlistBytes(compileProgram(composeProgram(line, [], 0))), [line]);
   const suggested = useMemo(() => nameFromBrain(eggCircuit, draw), [eggCircuit, draw]);
@@ -72,14 +72,14 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
   const test1 = useHoldings((h) => h.held?.test1 === true);
   // the fourth choice: an unused founder egg the wallet checked here holds, as X Layer last said (founders.ts)
   const walletEgg = useFounderMarks((s) => (foundersHere() ? s.walletEgg : null));
-  // F15: whether the egg is to hatch from a founder egg, and its confirm screen, live in the draft too, so a first visit's
+  // whether the egg is to hatch from a founder egg, and its confirm screen, live in the draft too, so a first visit's
   // hand-over to the full game keeps them (it fell back to an ordinary egg, and an open confirm screen vanished)
   const setFromEgg = (on: boolean) => update({ fromEgg: on });
   const setAsking = (on: boolean) => update({ asking: on });
   const founderEgg = fromEgg && walletEgg ? walletEgg : null;
   // the pet that cracks out wears its line's dawn colours when it hatches from a founder egg
   const founderHatch = founderEgg ?? 0;
-  // the egg's shape and crack frames are the same for every line (only the palette differs), so they are drawn once (P3)
+  // the egg's shape and crack frames are the same for every line (only the palette differs), so they are drawn once
   const shape = useMemo(
     () => ({ idle: drawEgg("coral", 0), cracks: [0, 1, 2, 3].map((k) => drawEgg("coral", 0, k)) }),
     [],
@@ -88,7 +88,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     () =>
       LINES.map((l) => ({
         l,
-        // X2: a TapeCode Test1 holder's eggs come in a gilded shell (cosmetic only)
+        // a TapeCode Test1 holder's eggs come in a gilded shell (cosmetic only)
         pal: test1
           ? { ...SHELL, ...GILDED, x: paletteOf(l).m, X: paletteOf(l).d }
           : { ...SHELL, x: paletteOf(l).m, X: paletteOf(l).d },
@@ -100,7 +100,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     update({ typed: null, draw: useHatchDraft.getState().draw + 1 });
     play("tap");
   };
-  // CI-1b: the room's warm-up, started by the first press (or by Hatch itself), and when it is done
+  // The room's warm-up, started by the first press (or by Hatch itself), and when it is done
   const room = useRef<{ start: () => void; ready: Promise<void> } | null>(null);
   const hatch = () => {
     // a founder egg is used only after the confirm screen says it cannot be undone
@@ -141,7 +141,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
       k += 1;
       if (k > 4) {
         clearInterval(id);
-        // CI-1b: the pet stays on its last frame until the room can draw it at once (F7), for at most ROOM_WAIT_MAX_MS
+        // The pet stays on its last frame until the room can draw it at once, for at most ROOM_WAIT_MAX_MS
         let waited: ReturnType<typeof setTimeout> | undefined;
         void Promise.race([ready, new Promise<void>((r) => (waited = setTimeout(r, ROOM_WAIT_MAX_MS)))]).then(() => {
           clearTimeout(waited);
@@ -151,16 +151,16 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     }, 420);
   };
   const chosen = eggs.find((e) => e.l === line)!;
-  // R8: the Hatch button goes with the form; the focus goes to the egg as it cracks, not back to the page
+  // the Hatch button goes with the form; the focus goes to the egg as it cracks, not back to the page
   const stage = useRef<HTMLDivElement>(null);
   const isCracking = cracking >= 0;
   useEffect(() => {
     if (isCracking) stage.current?.focus({ preventScroll: true });
   }, [isCracking]);
-  // Z2: while the player picks an egg, the room it hatches into is fetched (the scene's code and the home's picture),
+  // while the player picks an egg, the room it hatches into is fetched (the scene's code and the home's picture),
   // so the first home screen is drawn at once rather than as an empty box
   useEffect(() => {
-    // F7b: Pixi is started (warmRoom) at the player's first press or key, never as the screen first draws.
+    // Pixi is started (warmRoom) at the player's first press or key, never as the screen first draws.
     // Started on arrival it compiled its shaders and drew off screen in the page's first seconds: on CI's Lighthouse run
     // play.html fell from above its floor of 85 to 67 (largest paint 6.6 s, 400 ms blocked). A tap on an egg, a letter
     // of the name or the Hatch button itself all come before the crack, which still gives the room its head start.
@@ -169,10 +169,10 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
     const on = ["pointerdown", "keydown"] as const;
     for (const k of on) window.addEventListener(k, pressed, { once: true, passive: true });
     let gone = false;
-    // HB5-9: the press is answered first (its frame painted), then the room's work starts; started in the press's own
+    // the press is answered first (its frame painted), then the room's work starts; started in the press's own
     // task, when that press was Hatch itself, it held the press's answer 72 to 144 ms (the transitions suite, Event Timing)
     const afterFrame = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-    // CI-1: the code is fetched now but run only after the first press (codeAhead.ts): run as the screen was drawn, Pixi
+    // The code is fetched now but run only after the first press (codeAhead.ts): run as the screen was drawn, Pixi
     // and the world's sheet were two long tasks of play.html's first second on a slow phone
     fetchAhead("room");
     // a warm-up only: if it fails, the room fetches its own code when it is drawn, as it always did
@@ -188,7 +188,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
         }
         // the code ran in its own task; Pixi starts in the next
         await afterFrame();
-        // F7: Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
+        // Pixi started and the home's pictures put on the GPU now, so the room draws the new pet at once
         if (!gone) await scene.warmRoom(pictures);
       })
       // a warm-up only: if it fails, the pictures load when the room is drawn
@@ -200,9 +200,9 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
       for (const k of on) window.removeEventListener(k, pressed);
     };
   }, []);
-  // R58: drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back
+  // drawn again by the full game after a first visit's handover, the screen puts the keyboard's place back
   const screen = useRef<HTMLElement>(null);
-  // R77: in the same task the screen is drawn in (a layout effect), not after the paint: a key pressed in between went
+  // in the same task the screen is drawn in (a layout effect), not after the paint: a key pressed in between went
   // to the page, and its click was lost
   useLayoutEffect(() => void restoreFocus(screen.current), []);
   return (
@@ -213,7 +213,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
       </div>
       {cracking >= 0 ? (
         <div className="hatch-stage" aria-live="polite" tabIndex={-1} ref={stage}>
-          {/* R8: said when the focus arrives here, so the crack is not silence followed by "document" */}
+          {/* said when the focus arrives here, so the crack is not silence followed by "document" */}
           <span className="sr-only">{t("hatch.cracking", { name })}</span>
           {cracking < 4 ? (
             <div key="egg" className="hatch-shake">
@@ -296,7 +296,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
                 spellCheck={false}
                 aria-describedby="pet-name-note pet-name-count"
               />
-              {/* CR7: the limit is shown, so a long name is not cut short without a word */}
+              {/* the limit is shown, so a long name is not cut short without a word */}
               <span className="name-count small" id="pet-name-count" aria-live="polite">
                 {visibleLength(name)}/{NAME_MAX}
               </span>
@@ -305,7 +305,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
               </button>
             </div>
           </div>
-          {/* R32: the next step is always in view: the bar stays at the foot of the screen while the choices above it
+          {/* the next step is always in view: the bar stays at the foot of the screen while the choices above it
               scroll, and comes to rest in its own place after the name; it names the pet it will hatch */}
           <div className="hatch-bar">
             <button type="button" className="hatch-go" onClick={hatch} disabled={!name.trim()}>
@@ -324,7 +324,7 @@ export function Hatch({ onHatch }: { onHatch: (line: StarterLine, name: string, 
           {/* polish 5: the founder egg's sale card comes after the name and the Hatch button, so the first minute is pick,
               name, hatch, with nothing to buy in between */}
           {foundersHere() && <FounderEggCard where="hatch" onUse={() => setFromEgg(true)} />}
-          {/* F5: the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card
+          {/* the fourth choice comes after the sale card, never above it: a purchase that brings it in left the card
               (and its "the egg is yours" note) where the player was looking, instead of pushing it 271 px down */}
           {walletEgg !== null && (
             <button

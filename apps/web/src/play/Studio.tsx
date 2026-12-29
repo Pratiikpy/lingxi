@@ -1,5 +1,5 @@
 /**
- * The design studio (PRD S3): draw an outfit piece on a small pixel grid, see it
+ * The design studio: draw an outfit piece on a small pixel grid, see it
  * on the pet as you draw, keep it and wear it, and publish it to the fashion
  * market, where others can buy copies and the creator earns on every sale.
  */
@@ -63,11 +63,11 @@ export function StudioPanel({ pet }: { pet: Pet }) {
   const width = slot === "face" ? DESIGN_FACE_MAX_W : DESIGN_MAX_W;
   const [cells, setCells] = useState(() => empty(DESIGN_MAX_W, DESIGN_MAX_H));
   const [colours, setColours] = useState(["#2b2140", "#e8604a", "#ffc83d"]);
-  // the ink chosen (1 to 3), kept while erasing, so a colour picked then goes back to it (R40)
+  // the ink chosen (1 to 3), kept while erasing, so a colour picked then goes back to it
   const [pen, setPen] = useState(1);
   const [erasing, setErasing] = useState(false);
   const ink = erasing ? 0 : pen;
-  /** R40: a colour picked (a swatch or the well) goes on the chosen ink and draws with it, as in most drawing tools:
+  /** a colour picked (a swatch or the well) goes on the chosen ink and draws with it, as in most drawing tools:
    *  while erasing, picking a colour used to do nothing; now Erase ends and the ink chosen before it takes the colour */
   const colourPen = (c: string) => {
     setColours((cs) => cs.map((x, i) => (i === pen - 1 ? c : x)));
@@ -79,7 +79,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
   const [supply, setSupply] = useState("100");
   const [royalty, setRoyalty] = useState("5");
   const [busy, setBusy] = useState(false);
-  // a creator chooses the coin (H8): BEM, whose 3% is burned, or OKB on the first market, whose 3% goes to the project
+  // a creator chooses the coin: BEM, whose 3% is burned, or OKB on the first market, whose 3% goes to the project
   const markets = deployment ? marketsOf(deployment) : [];
   const [coin, setCoin] = useState<"bem" | "okb">(markets.some((m) => m.v === 2) ? "bem" : "okb");
   // each coin starts at its own price: 0.1 OKB is far more than 0.1 BEM, so a price nobody typed follows the coin
@@ -205,7 +205,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
       );
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "market"))) {
         setNote(
           errorText(e) === "noWallet"
@@ -275,7 +275,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
             label={pet.name}
           />
         </div>
-        {/* R36: the three inks, Erase and Clear; an ink is given its colour from the swatches below, or a colour of
+        {/* the three inks, Erase and Clear; an ink is given its colour from the swatches below, or a colour of
             the player's own (a small well on each ink's corner used to do that, too small to tap and lying over it) */}
         <div className="studio-inks" role="radiogroup" aria-label={L("Colour", "颜色")}>
           {[1, 2, 3].map((k) => (
@@ -303,7 +303,7 @@ export function StudioPanel({ pet }: { pet: Pet }) {
           </button>
         </div>
         <div className="studio-swatches">
-          {/* R40: each named by its colour in the player's language (a screen reader read out the hex codes) */}
+          {/* each named by its colour in the player's language (a screen reader read out the hex codes) */}
           {SWATCHES.map((c) => (
             <button
               key={c.hex}

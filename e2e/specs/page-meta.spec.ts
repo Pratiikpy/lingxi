@@ -1,5 +1,5 @@
 /**
- * A111: every page says its language, title and description in the reader's language. Verify and the handheld kept
+ * every page says its language, title and description in the reader's language. Verify and the handheld kept
  * `lang="en"` and English titles in Chinese, and every page's description stayed English.
  */
 import { PAGE_META, type Page } from "../../apps/web/src/i18n/pageMeta";
@@ -13,7 +13,7 @@ const PAGES: Array<[Page, string]> = [
   ["numbers", "/numbers.html"],
   ["tree", "/tree.html"],
   ["agents", "/agents.html"],
-  // S12: the founders' wall (plan 47 A3)
+  // the founders' wall
   ["founders", "/founders.html"],
 ];
 

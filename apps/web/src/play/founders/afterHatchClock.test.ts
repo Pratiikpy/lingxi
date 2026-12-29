@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * HB4-11: a pet hatched from a founder egg is found by its birth time, which is the game's clock (the server's), while the
+ * a pet hatched from a founder egg is found by its birth time, which is the game's clock (the server's), while the
  * egg screen took the moment of the press from the device's own clock. On a device whose clock ran more than a minute
  * ahead of the server's, the newborn was never found: the egg stayed unused, no hatch was sent, and the note said the
- * founder keep had failed. Seen in journey 35 (W33), whose game clock is the fork's latest block, minutes behind the PC's.
+ * founder keep had failed. Seen in journey 35, whose game clock is the fork's latest block, minutes behind the PC's.
  */
 import { create } from "zustand";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +35,7 @@ afterEach(async () => {
   useFounderMarks.setState({ byPet: {}, task: null });
 });
 
-describe("a founder hatch on a device whose clock is ahead of the game's (HB4-11)", () => {
+describe("a founder hatch on a device whose clock is ahead of the game's", () => {
   it("finds the newborn on the game's clock and keeps it from the egg", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "Date"], now: pressedAt + 1_000 });
     const { keepNewbornAsFounder } = await import("./afterHatch");

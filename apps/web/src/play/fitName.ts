@@ -1,15 +1,15 @@
 /**
- * R101, R104: the pet's name in the room's header, sized so it is never cut while a smaller size would hold it.
+ * the pet's name in the room's header, sized so it is never cut while a smaller size would hold it.
  *
  * On a phone the name shares one line with the daily marks and three round buttons, so its box is narrow (about 56 px
- * at 390), and it may take two lines. R75 let a long name take two lines, breaking anywhere, which also cut one-word
+ * at 390), and it may take two lines. An earlier fix let a long name take two lines, breaking anywhere, which also cut one-word
  * names ("Numibo" drawn "Numib" over "o"); R101 stepped the size down until the longest word fit, but asked only about
  * width, so a name needing three lines was still cut ("Ana Bo Cy Di" at 360), a Chinese name never shrank (it breaks
  * between any two characters, so it is never too wide), and a cut name's hidden third line showed its top over the day
  * line (the name's 4 px of padding, which keeps its letters' tails, is where that line begins).
  *
  * Now the name steps down from its own size (the stylesheet's: 18 px on a phone, 20 on a desktop) until it fits in its
- * two lines without a word cut, as small as WHOLE_MIN_PX (P7); when no size keeps its words whole, it is drawn at the
+ * two lines without a word cut, as small as WHOLE_MIN_PX; when no size keeps its words whole, it is drawn at the
  * floor and words may break; and only a name too long for two lines even
  * then is shortened, with "…", to what two lines hold, its whole name given to screen readers on the heading. There is
  * never a third line, so nothing of one shows.
@@ -18,7 +18,7 @@
 /** The smallest the name is drawn at: a heading still read at a glance. */
 export const NAME_MIN_PX = 14;
 /**
- * P7: how small a name may go to stay whole before a word is broken. A one-word name of nine or ten letters needs
+ * how small a name may go to stay whole before a word is broken. A one-word name of nine or ten letters needs
  * 10 to 11 px in a phone's 56 px box; broken at 14 px it read "Mom" over "o". Below this a word is broken as before.
  */
 export const WHOLE_MIN_PX = 11;
@@ -70,7 +70,7 @@ export function fitName(el: HTMLElement, heading: HTMLElement | null, min = NAME
   if (!Number.isFinite(base) || el.clientWidth === 0) return;
   const fitsBox = () => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1;
   // words whole while the size steps down: to the heading's floor, and further, to WHOLE_MIN_PX, before any word
-  // is broken (P7)
+  // is broken
   el.style.overflowWrap = "normal";
   const fitsAt = (s: number) => {
     el.style.fontSize = `${s}px`;

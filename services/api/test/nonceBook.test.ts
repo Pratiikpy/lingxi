@@ -1,5 +1,5 @@
 /**
- * P10: the relay's nonce book keeps each nonce it has seen for its window (relayGate.ts), up to 100,000 at once. Each was
+ * the relay's nonce book keeps each nonce it has seen for its window (relayGate.ts), up to 100,000 at once. Each was
  * kept under its whole text, the signer and the nonce joined, 445 bytes a nonce; it is now kept under an 8-byte digest of
  * that text. It still says a nonce seen before is used, a new one is fresh, and a full book is full until its oldest
  * entries' windows pass.
@@ -10,7 +10,7 @@ import { bytesEach } from "./heap";
 
 const signer = "0x00000000000000000000000000000000000000ab";
 
-describe("the relay's nonce book (P10)", () => {
+describe("the relay's nonce book", () => {
   it("refuses a nonce seen in its window, takes a new one, and is full at its cap until a window passes", () => {
     const book = createNonceBook(3);
     expect(book.use(`${signer}:${"1".repeat(32)}`, 2_000, 1_000)).toBe(true);

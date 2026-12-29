@@ -1,5 +1,5 @@
 /**
- * The wardrobe (PRD S4, W6, M3): outfits are cosmetic only, never stats. Pieces
+ * The wardrobe: outfits are cosmetic only, never stats. Pieces
  * are sewn at the workbench from things found on walks and in the garden, a few
  * are sold at the Corner Shop, and the champion's laurel comes only from
  * winning a weekly season. Each pet wears its own outfit; a full set of one
@@ -20,7 +20,7 @@ export const PIECES: Readonly<Record<string, { slot: WearSlot; set: string }>> =
   crown: { slot: "head", set: "royal" },
   bow: { slot: "head", set: "picnic" },
   laurel: { slot: "head", set: "champion" },
-  // row M: the miner's lamp, given to a wallet that has mined FAB; its glow follows the wallet's mining
+  // the miner's lamp, given to a wallet that has mined FAB; its glow follows the wallet's mining
   lamp: { slot: "head", set: "miner" },
   glasses: { slot: "face", set: "scholar" },
   shades: { slot: "face", set: "royal" },
@@ -29,7 +29,7 @@ export const PIECES: Readonly<Record<string, { slot: WearSlot; set: string }>> =
   flag: { slot: "held", set: "winter" },
   lantern: { slot: "held", set: "royal" },
   sunflower: { slot: "held", set: "scholar" },
-  // keepsakes from the story quests (plan 4.2): only given, never sold or sewn
+  // keepsakes from the story quests: only given, never sold or sewn
   charm: { slot: "head", set: "story" },
   ribbon: { slot: "head", set: "story" },
   ranger: { slot: "head", set: "story" },
@@ -45,13 +45,13 @@ export const PIECES: Readonly<Record<string, { slot: WearSlot; set: string }>> =
   "b:telescope": { slot: "held", set: "lane" },
   "b:hardhat": { slot: "head", set: "lane" },
   "b:handheld": { slot: "held", set: "lane" },
-  // limited outfits on X Layer (plan 4.9): held in a wallet, bought for BEM at the item shop, never sewn or sold for coins
+  // limited outfits on X Layer: held in a wallet, bought for BEM at the item shop, never sewn or sold for coins
   "nand-crown": { slot: "head", set: "drop" },
   "probe-visor": { slot: "face", set: "drop" },
   "wafer-wand": { slot: "held", set: "drop" },
 };
 
-/** The limited outfits (plan 4.9): item kinds on the BEM market, made only by the item shop, a fixed number each. */
+/** The limited outfits: item kinds on the BEM market, made only by the item shop, a fixed number each. */
 export const CHAIN_WEAR: ReadonlyArray<{ id: string; supply: number }> = [
   { id: "nand-crown", supply: 300 },
   { id: "probe-visor", supply: 300 },
@@ -60,8 +60,8 @@ export const CHAIN_WEAR: ReadonlyArray<{ id: string; supply: number }> = [
 const CHAIN_WEAR_IDS = new Set(CHAIN_WEAR.map((p) => p.id));
 
 /**
- * Pieces that come with a season pass (plan 47 A4), drawn in @lingxi/art season.ts: an outfit set of three for each
- * season, whose set titles the art names (SEASON_SETS); and the 长命锁 that goes with a pet's 百日 keepsake (A5). Each
+ * Pieces that come with a season pass, drawn in @lingxi/art season.ts: an outfit set of three for each
+ * season, whose set titles the art names (SEASON_SETS); and the 长命锁 that goes with a pet's 百日 keepsake. Each
  * is held on X Layer (the passes' pieces as item copies on the BEM market, the lock by holding the keepsake), worn
  * while a wallet holds it, and never sewn, sold for coins or counted among the wardrobe's own pieces (PIECES).
  */
@@ -85,7 +85,7 @@ export const PASS_PIECES: Readonly<Record<string, { slot: WearSlot; set: string 
 export const pieceOf = (id: string): { slot: WearSlot; set: string } | undefined =>
   Object.hasOwn(PIECES, id) ? PIECES[id] : Object.hasOwn(PASS_PIECES, id) ? PASS_PIECES[id] : undefined;
 
-/** A piece held on X Layer: a limited outfit (plan 4.9), a season pass's piece or the keepsakes' lock (plan 47). */
+/** A piece held on X Layer: a limited outfit, a season pass's piece or the keepsakes' lock. */
 export const isChainWear = (id: string): boolean => CHAIN_WEAR_IDS.has(id) || Object.hasOwn(PASS_PIECES, id);
 
 /**
@@ -306,7 +306,7 @@ export function wear(w: WorldState, petKey: string, slot: WearSlot, id: string |
   return { ok: true, world: { ...w, wardrobe: { ...wd, worn: { ...wd.worn, [petKey]: current } } } };
 }
 
-/** The miner's lamp, given once to a player whose wallet has mined FAB with FabX (row M). */
+/** The miner's lamp, given once to a player whose wallet has mined FAB with FabX. */
 export function giveLamp(w: WorldState): WorldState {
   const wd = wardrobe(w);
   return wd.owned.includes("lamp") ? w : { ...w, wardrobe: { ...wd, owned: [...wd.owned, "lamp"] } };
@@ -324,7 +324,7 @@ const slotsOf = (set: string): Set<WearSlot> =>
 
 /**
  * The set an outfit completes: the outfit is wholly one theme, a piece of it in every slot that theme has and nothing
- * else worn. A theme with no piece for a slot leaves that slot empty (P6: asking for a piece in all three slots meant
+ * else worn. A theme with no piece for a slot leaves that slot empty (asking for a piece in all three slots meant
  * Winter walk and Scholar, two pieces each, could never give their titles).
  */
 export function setOf(outfit: Outfit): string | null {

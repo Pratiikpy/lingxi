@@ -1,7 +1,7 @@
 /**
- * A10: the site's releases, from the release command's side (the server's is services/api/src/releases.ts). A release is
+ * the site's releases, from the release command's side (the server's is services/api/src/releases.ts). A release is
  * checked before it goes live, goes live by replacing the pointer, can be rolled back the same way, and is let go
- * fourteen days after it stopped being live, which is how long a page left open may still ask for its files (A4).
+ * fourteen days after it stopped being live, which is how long a page left open may still ask for its files.
  */
 
 import {

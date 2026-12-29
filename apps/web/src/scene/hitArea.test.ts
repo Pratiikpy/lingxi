@@ -1,5 +1,5 @@
 /**
- * A25: a sprite in the room answers a tap only on its drawn pixels, with one room pixel of allowance for a finger, so a
+ * a sprite in the room answers a tap only on its drawn pixels, with one room pixel of allowance for a finger, so a
  * tap on the player's pet's transparent margin reaches the friend standing behind it.
  */
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,7 @@ const mask: Mask = {
 /** Anchored at its feet's middle, as the room's pets are: local x runs -3..3, y -4..0. */
 const anchor = { x: 0.5, y: 1 };
 
-describe("a tap on a sprite's body (A25)", () => {
+describe("a tap on a sprite's body", () => {
   it("answers on a drawn pixel", () => {
     expect(hitsBody(mask, anchor, -0.5, -2.5)).toBe(true); // pixel (2, 1)
   });

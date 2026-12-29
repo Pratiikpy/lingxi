@@ -1,9 +1,9 @@
 /**
- * A diary's hash chain off the request thread (A114). Checking a published diary folds every beat into keccak-256, and
+ * A diary's hash chain off the request thread. Checking a published diary folds every beat into keccak-256, and
  * a diary at the send limit takes most of a second of that on whichever thread runs it. The hashes run one at a time
  * in one long-lived worker (A145: a fresh worker for each cost about 0.4 s of start-up), each with a time budget past
  * which that worker is ended and the next hash starts a new one. A few wait, each network in one place at a time
- * (A145), so one network's junk cannot fill the line; past that a publish is answered "busy" so the owner tries again,
+ *, so one network's junk cannot fill the line; past that a publish is answered "busy" so the owner tries again,
  * never kept unchecked.
  */
 import { Worker } from "node:worker_threads";
@@ -79,7 +79,7 @@ export function createLogHasher(
   const queue: Array<{ network: string; go: () => void }> = [];
   const hasher = async (words: readonly number[], who = "unknown") => {
     if (running >= atOnce) {
-      // a network waits in one place at a time (A145)
+      // a network waits in one place at a time
       const network = prefixOf(who) ?? who;
       if (queue.length >= room || queue.some((q) => q.network === network)) return null;
       await new Promise<void>((go) => queue.push({ network, go }));

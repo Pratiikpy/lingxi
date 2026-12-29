@@ -1,5 +1,5 @@
 /**
- * In-game mail for events and updates (PRD S7). Letters to every player ship
+ * In-game mail for events and updates. Letters to every player ship
  * with the server in mail/letters.json; each may carry a one-time gift that the
  * player's game adds to the bag. Letters without a valid shape are left out
  * rather than stopping the server.
@@ -16,9 +16,9 @@ export const Letter = z.object({
   subject: z.object({ en: z.string().min(1).max(120), zh: z.string().min(1).max(120) }),
   body: Text,
   gift: z.object({ item: z.number().int().positive(), n: z.number().int().min(1).max(20) }).optional(),
-  /** a letter every newcomer should find unread, however long ago it was sent (the welcome, G8) */
+  /** a letter every newcomer should find unread, however long ago it was sent (the welcome) */
   greets: z.boolean().optional(),
-  /** about something only the web version's server offers (seasons): the on-chain copy leaves it out (H11) */
+  /** about something only the web version's server offers (seasons): the on-chain copy leaves it out */
   needsServer: z.boolean().optional(),
 });
 export type Letter = z.infer<typeof Letter>;

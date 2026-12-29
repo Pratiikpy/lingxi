@@ -1,6 +1,6 @@
 /**
- * The wording fixes the audits asked for (A43 to A47, A55, A58), each held by a check that fails on the old, false
- * sentence and wants the true one, so a fix undone is caught like any other (A87).
+ * The wording rules, each held by a check that fails on the old, false
+ * sentence and wants the true one, so a fix undone is caught like any other.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,13 +8,13 @@ import { describe, expect, it } from "vitest";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\u00a0/g, " ");
-/** every string the game shows, in both languages (P7 split strings.ts by language) */
+/** every string the game shows, in both languages */
 const gameStrings = () => read("apps/web/src/i18n/strings.en.ts") + read("apps/web/src/i18n/strings.zh.ts");
 
-describe("the wording the audits corrected stays corrected (A87)", () => {
-  it("A43: a pet's mind is taped out on X Layer once it is kept there, not before", () => {
+describe("the wording the audits corrected stays corrected", () => {
+  it("a pet's mind is taped out on X Layer once it is kept there, not before", () => {
     expect(read("README.md")).not.toMatch(/Every pet's mind is a TapeOut circuit/);
-    // the proof page's words live in verifyText.ts since P7 split the page
+    // the proof page's words live in verifyText.ts; they were split from the page
     for (const page of ["apps/web/src/verify/verifyText.ts", "apps/web/src/agents/AgentsApp.tsx"]) {
       expect(read(page), page).not.toMatch(/mind is a TapeOut circuit on X Layer/);
       expect(read(page), page).toMatch(/keeps it (on X Layer|there)/);
@@ -22,7 +22,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(read("README.md")).toMatch(/once its owner keeps it on X Layer, that circuit is taped/);
   });
 
-  it("R51: the terms say where a BEM payment goes as the fee table does, not that all of it is burned", () => {
+  it("the terms say where a BEM payment goes as the fee table does, not that all of it is burned", () => {
     const terms = read("apps/web/src/info/InfoApp.tsx");
     expect(terms).not.toMatch(/BEM spent on outfits is burned/);
     expect(terms).not.toMatch(/用来买服装的 BEM 会被销毁/);
@@ -34,39 +34,39 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(read("README.md")).toMatch(/3% burned · 10% to the other parent's owner · the rest to the breeder/);
   });
 
-  it("A44: letters between homes are said to be closed, as they are", () => {
+  it("letters between homes are said to be closed, as they are", () => {
     expect(read("README.md")).not.toMatch(/TapeSend letters between homes and the Telegram Mini App/);
     expect(read("README.md")).toMatch(/letters between homes stay closed/);
   });
 
-  it("A45: Builders' Lane is five tribute pets, of which only Behemoth runs a community circuit", () => {
+  it("Builders' Lane is five tribute pets, of which only Behemoth runs a community circuit", () => {
     expect(read("README.md")).not.toMatch(/circuits from the TapeOut community/);
     expect(read("README.md")).toMatch(/five tribute pets/);
   });
 
-  it("A46: Lingxi takes no share of BEM payments; it does not claim no contract holds a balance", () => {
+  it("Lingxi takes no share of BEM payments; it does not claim no contract holds a balance", () => {
     expect(read("README.md")).not.toMatch(/Lingxi keeps no BEM/);
     expect(read("README.md")).not.toMatch(/no contract ever holds a balance to steal/);
     expect(read("README.md")).toMatch(/takes no share of any BEM payment/);
   });
 
-  it("A47: ownership is two-step where it is, and the README does not say everywhere", () => {
+  it("ownership is two-step where it is, and the README does not say everywhere", () => {
     expect(read("README.md")).not.toMatch(/Ownership is two-step everywhere/);
     expect(read("README.md")).toMatch(/handed over in two steps/);
   });
 
-  it("A55: the on-page note says the log hash chains every input since hatching", () => {
+  it("the on-page note says the log hash chains every input since hatching", () => {
     const note = read("apps/web/src/OnChainNote.tsx");
     expect(note).not.toMatch(/every thought since the last save/);
     expect(note).toMatch(/chained over every input/);
   });
 
-  it("A90: letters between homes are said to be closed for the real reason, and never promised to open by themselves", () => {
+  it("letters between homes are said to be closed for the real reason, and never promised to open by themselves", () => {
     const home = read("apps/web/src/play/Home.tsx");
     expect(home).not.toMatch(/They open here as soon as it does/);
     expect(home).not.toMatch(/一旦接受，这里就会开放/);
     expect(home).not.toMatch(/Letters between homes are coming next/);
-    // H13 shipped pets' letters over TapeRelay, so no state says they are still planned (H13c)
+    // Pets' letters go over TapeRelay, so no state says they are still planned
     expect(home).not.toMatch(/planned over TapeRelay|计划改走 TapeRelay/);
     expect(
       home.match(/Pets' letters travel over TapeRelay instead/g)?.length,
@@ -78,7 +78,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(read("README.md")).not.toMatch(/planned over TapeRelay/);
   });
 
-  it("A91: the proof page says it asks Sourcify through Lingxi's server, which keeps answers, not live each time", () => {
+  it("the proof page says it asks Sourcify through Lingxi's server, which keeps answers, not live each time", () => {
     const table = read("apps/web/src/verify/ContractTable.tsx");
     expect(read("README.md")).not.toMatch(/asks Sourcify live each time it opens/);
     expect(read("README.md")).toMatch(/through Lingxi's server, which keeps each answer for up to ten minutes/);
@@ -87,7 +87,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(table).not.toMatch(/This column asks Sourcify each time the page opens\$\{VIA_SERVER/);
   });
 
-  it("A92: what holds only for pets kept on X Layer is said of those pets, not of every pet", () => {
+  it("what holds only for pets kept on X Layer is said of those pets, not of every pet", () => {
     const readme = read("README.md");
     expect(readme).not.toMatch(/every move can be checked against the brain on X Layer/);
     expect(readme).not.toMatch(/Every pet ever hatched or bred appears on the tree of life/);
@@ -98,7 +98,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(strings).toMatch(/every thought between them once you publish its diary/);
   });
 
-  it("A95: smaller wordings say what holds", () => {
+  it("smaller wordings say what holds", () => {
     const agents = read("apps/web/src/agents/AgentsApp.tsx");
     expect(agents).not.toMatch(/the rest are kept for players|其余留给玩家/);
     expect(agents).toMatch(/may take at most 16 of the week's 64 places; players may fill all 64/);
@@ -215,7 +215,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(quest).toMatch(/a page with my saved day on it/);
   });
 
-  it("A88: the README says what pet #1's home address is, not only that it is pet #1's", () => {
+  it("the README says what pet #1's home address is, not only that it is pet #1's", () => {
     const row =
       read("README.md")
         .split("\n")
@@ -226,7 +226,7 @@ describe("the wording the audits corrected stays corrected (A87)", () => {
     expect(row).toMatch(/on-chain copy of the site/);
   });
 
-  it("A58: the holder gift is a snapshot for BEM and FAB, not a live balance", () => {
+  it("the holder gift is a snapshot for BEM and FAB, not a live balance", () => {
     expect(read("apps/web/src/verify/ContractTable.tsx")).not.toMatch(/checked against balances/);
     expect(read("apps/web/src/verify/ContractTable.tsx")).toMatch(/by a snapshot at a fixed block/);
     expect(read("README.md")).not.toMatch(/Holder outfit for BEM, FAB, Rig and TapeCode-Test1 holders/);

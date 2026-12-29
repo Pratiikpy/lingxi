@@ -1,5 +1,5 @@
 /**
- * Deploys the founder eggs (plan 47, A3; BUILD-STATUS section 402): FounderEggs, then FounderLook, the four dawn
+ * Deploys the founder eggs: FounderEggs, then FounderLook, the four dawn
  * palettes from the art package, the egg contract pointed at its picture, and finally the pet registry pointed at
  * FounderLook. Before the registry is switched, every pet already on chain is read through FounderLook and must
  * come back byte for byte as PetLook gives it; after, the registry itself is read the same way. Every step prints
@@ -10,7 +10,7 @@
  *   tsx scripts/deploy-founders.ts --deployment <json> --opens <ISO time> --rpc <local fork> --dry
  *
  * `--dry` rehearses on a local fork of X Layer: no key is read, the registry's owner is impersonated, and nothing is
- * recorded. Only a real run writes the addresses and blocks into the deployment file. The sale's terms are plan 47's:
+ * recorded. Only a real run writes the addresses and blocks into the deployment file. The sale's terms:
  * 419 eggs, 19 kept back, 2 per wallet, 0.1 OKB, holders for the first 24 hours, closing 14 days after `--opens`.
  */
 
@@ -40,7 +40,7 @@ import { petRegistryAbi } from "../src/registryAbi";
 import { xLayer } from "../src/tapeout";
 import { assertLocal } from "./lib/forkFund";
 
-/** Plan 47's terms (A2, D2–D4, D7). */
+/** The terms of the sale. */
 export const FOUNDER_TERMS = {
   supply: 419n,
   reserve: 19n,

@@ -26,7 +26,7 @@ const PLAYERS = 4;
 export const RELAYER = PLAYERS - 1;
 /** The port journey 21 serves its own game on (a wallet extension's page, with no built-in key): one of the suite's pages. */
 export const RABBY_GAME_PORT = 5260;
-/** The village pet's signer on the fork (row V): a test wallet of its own, past the players'. */
+/** The village pet's signer on the fork: a test wallet of its own, past the players'. */
 export const VILLAGE_SIGNER = PLAYERS;
 const OKB_EACH = 100n * 10n ** 18n;
 const BEM_EACH = 10_000n * 10n ** 18n;
@@ -43,7 +43,7 @@ export interface Run {
   fork: { rpc: string; block: number };
   api: string;
   players: Player[];
-  /** the village pet (row V): its book on the fork, its signer, and the file that shifts the village's clock */
+  /** the village pet: its book on the fork, its signer, and the file that shifts the village's clock */
   village: { book: Address; signer: Address; clockFile: string };
   /** every process this run started, to stop after */
   procs: Array<Pick<Started, "name" | "pid" | "log">>;
@@ -120,7 +120,7 @@ export async function startRun(): Promise<Run> {
       await giveToken(pub, bem, a, BEM_EACH);
     }
 
-    // the village pet (row V): its signer is funded like a player, and VillageBook is deployed by the same script that
+    // the village pet: its signer is funded like a player, and VillageBook is deployed by the same script that
     // deploys it on X Layer, so the journey closes a week through the real contract and the real tape-out
     const signer = testAccount(VILLAGE_SIGNER).address;
     if (((await pub.getCode({ address: signer })) ?? "0x") !== "0x")
@@ -161,13 +161,13 @@ export async function startRun(): Promise<Run> {
     // the server, with every store in the scratch folder and its indexes starting at the fork
     const apiPort = await freePort();
     const api = `http://127.0.0.1:${apiPort}`;
-    // a game for each of the first three wallets (P9: adoption needs a third player, with a wallet of its own); the
+    // a game for each of the first three wallets (adoption needs a third player, with a wallet of its own); the
     // fourth is the relayer's
     const webPorts = await Promise.all(addresses.slice(0, 3).map(() => freePort()));
     const origins = [...webPorts, RABBY_GAME_PORT].map((p) => `http://localhost:${p}`);
     const s = (f: string) => join(dir, "stores", f);
     mkdirSync(s("diaries"), { recursive: true });
-    // a stand-in for Sourcify, so no spec depends on Sourcify being up (A71)
+    // a stand-in for Sourcify, so no spec depends on Sourcify being up
     const sourcifyPort = await freePort();
     keep(
       start("sourcify", node, [join(ROOT, "e2e/harness/sourcify-standin.mjs"), String(sourcifyPort)], {
@@ -216,7 +216,7 @@ export async function startRun(): Promise<Run> {
           ["LINGXI_STANDINGS_FILE", "standings.json"],
           ["LINGXI_RELAY_QUOTA_FILE", "relay-quota.json"],
           ["LINGXI_SPONSOR_STORE", "sponsored.json"],
-          // P3a: the OKB market's listings and the processors' references, once written into the repo's own data folder
+          // the OKB market's listings and the processors' references, once written into the repo's own data folder
           ["LINGXI_MARKET_V1_STORE", "market-v1.json"],
           ["LINGXI_REFS_STORE", "refs.json"],
         ].map(([k, f]) => [k, s(f!)]),
@@ -233,24 +233,24 @@ export async function startRun(): Promise<Run> {
     serverEnv.LINGXI_RELAYER_KEY_FILE = s("relayer.env");
     // the village: its store, its signer, and a clock a journey may move forward (a local node's only), checked often
     serverEnv.LINGXI_VILLAGE_STORE = s("village.json");
-    // row M: the PoD claims index reads FabX's real claims from X Layer (through the ecosystem's node) into this run
+    // the PoD claims index reads FabX's real claims from X Layer (through the ecosystem's node) into this run
     serverEnv.LINGXI_POD_CLAIMS_STORE = s("pod-claims.json");
     serverEnv.LINGXI_VILLAGE_KEY_FILE = villageKey;
     serverEnv.LINGXI_VILLAGE_CLOCK_FILE = clockFile;
     serverEnv.LINGXI_VILLAGE_CLOSE_EVERY_MS = "2000";
     delete serverEnv.LINGXI_TAPERELAY_KEY_FILE;
-    // keeping a pet with no wallet (H4) is switched on here, on the fork, so its screens are played before it is on for
-    // real players (B9); its own limits stay as they are: one free pet per network a day, every spec on 127.0.0.1
+    // keeping a pet with no wallet is switched on here, on the fork, so its screens are played before it is on for
+    // real players; its own limits stay as they are: one free pet per network a day, every spec on 127.0.0.1
     serverEnv.LINGXI_SPONSOR = "on";
     // one server serves every spec of a run, and every pet on the fork is new: Lingxi's own hourly sponsorship and its
-    // newcomers' share would run out partway through the suite. Those limits are proven by the API's own tests (A40);
+    // newcomers' share would run out partway through the suite. Those limits are proven by the API's own tests;
     // here every spec's tape-out is sponsored
     serverEnv.LINGXI_RELAY_PER_HOUR = "1000";
     serverEnv.LINGXI_RELAY_NEWCOMER_SHARE = "1";
     // no model: the secrets file has a default path on this machine, so it is pointed at one that does not exist,
     // and a spec never spends on a paid model or depends on its answer
     serverEnv.LINGXI_SECRETS = join(dir, "no-secrets.env");
-    // the key that codes players' addresses (P6a) is the suite's own: its default sits beside the live server's stores
+    // the key that codes players' addresses is the suite's own: its default sits beside the live server's stores
     serverEnv.LINGXI_IP_KEY_FILE = join(dir, "ip-key");
     const server = keep(
       start("server", node, [tsx, "src/server.ts"], {
@@ -275,7 +275,7 @@ export async function startRun(): Promise<Run> {
       300_000,
       server.log,
     );
-    // P3a: and so does every other background reading (who holds each Test1, the processors' references, the markets): on
+    // and so does every other background reading (who holds each Test1, the processors' references, the markets): on
     // a fork each first pass fetches thousands of storage slots from X Layer one by one, and a player's transaction waits
     // behind them, so the first spec of a run timed out on CI. Specs start once every job has finished a first pass
     let slow: string[] = [];
@@ -378,7 +378,7 @@ export async function stopRun(run: Pick<Run, "procs" | "dir">): Promise<void> {
     if (p.name === "anvil") await stopSaving(p);
     else stop(p);
   }
-  // the chain states anvil spilled are no log: they go once it has stopped (R86)
+  // the chain states anvil spilled are no log: they go once it has stopped
   removeAnvilStates(run.dir);
   // the logs and stores stay for a look; the dev servers' bundled dependencies (most of a run's size) do not
   for (const name of readdirSync(run.dir))

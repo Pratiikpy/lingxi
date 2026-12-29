@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * C5: the circuit catalogue page (circuits.html, which uses none of the game's code) asks X Layer one request at
+ * the circuit catalogue page (circuits.html, which uses none of the game's code) asks X Layer one request at
  * a time. A public node turns away requests that pile up; pressing every circuit's check at once used to send them all
  * together, and every check said X Layer could not be reached. Here the page's own script runs against a node that
  * refuses any request arriving while another is in flight.
@@ -43,7 +43,7 @@ function load(language = "en"): { refused: number } {
   return seen;
 }
 
-describe("the circuit catalogue page asks X Layer one request at a time (C5)", () => {
+describe("the circuit catalogue page asks X Layer one request at a time", () => {
   it("every check pressed at once gets its answer; none is turned away", async () => {
     const seen = load();
     const checks = () =>
@@ -66,7 +66,7 @@ describe("the circuit catalogue page asks X Layer one request at a time (C5)", (
   }, 60_000);
 });
 
-describe("the circuit cards' fold-out shows that it opens (R68)", () => {
+describe("the circuit cards' fold-out shows that it opens", () => {
   it("'What each bit means' keeps its open marker: the page's stylesheet keeps a summary a list item", () => {
     const css = readFileSync(join(web, "src", "static", "circuits.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const summaries = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -77,7 +77,7 @@ describe("the circuit cards' fold-out shows that it opens (R68)", () => {
   });
 });
 
-describe("the circuits page in Chinese reads in Chinese (R75)", () => {
+describe("the circuits page in Chinese reads in Chinese", () => {
   /** Waits for the page's catalogue, presses a card's run, and gives the card's answer once it has come. */
   async function run(card: Element): Promise<string> {
     const out = card.querySelector("p[aria-live]");

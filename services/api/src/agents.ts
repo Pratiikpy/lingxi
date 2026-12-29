@@ -1,16 +1,16 @@
 /**
- * Pets raised by AI agents (PRD M10, F30). An agent adopts a pet over HTTP and
+ * Pets raised by AI agents. An agent adopts a pet over HTTP and
  * gets a secret token; it then cares for and teaches the pet through the same
  * game rules a player's browser runs (@lingxi/game sim.ts and lessons.ts), on
  * the server's clock. Only a hash of each token is kept. An agent-raised pet can
  * enter the weekly season, where it is marked as raised by an agent, which is
  * what the public scoreboard compares.
  *
- * An agent's pet keeps no input log (P10). A pet's log takes a word a minute it thinks, and serves its proofs on X Layer,
+ * An agent's pet keeps no input log. A pet's log takes a word a minute it thinks, and serves its proofs on X Layer,
  * its diary and Rewind; an agent's pet is never kept on chain, and no route serves its log (the agent API shows its
  * state, and its season entry carries its card). Kept, it grew 14.3 KB a pet each day an agent cared for it, without
  * end: 70 MB a day at the cap of 5,000 pets. It is started afresh at the pet's present memory each time the pet is
- * caught up, cared for or taught, as a guest pet's log is cut past its bound (A148).
+ * caught up, cared for or taught, as a guest pet's log is cut past its bound.
  */
 
 import { CODE, codeOf, heldOverCoded, recoded, scrubAsides } from "./pseudonym";
@@ -41,9 +41,9 @@ import { basename, dirname } from "node:path";
 
 const MAX_PETS = 5_000;
 const MAX_PER_AGENT = 5;
-/** Agent pets one address may raise at once, whatever agent names it uses (A41). */
+/** Agent pets one address may raise at once, whatever agent names it uses. */
 export const MAX_PER_ADDRESS = 5;
-/** An agent pet nobody has looked at or cared for this long goes home, freeing its place (A41). */
+/** An agent pet nobody has looked at or cared for this long goes home, freeing its place. */
 export const AGENT_IDLE_MS = 30 * 86_400_000;
 const LINES = new Set<StarterLine>(["gentle", "bold", "curious"]);
 export const AGENT_CARE = ["feed", "play", "clean", "pet", "medicine", "lightsOff", "wake", "talk"] as const;
@@ -53,7 +53,7 @@ interface Kept {
   agent: string;
   pet: Pet;
   created: number;
-  /** the code of the address that adopted it (never the address, P6a), for the per-address cap */
+  /** the code of the address that adopted it (never the address), for the per-address cap */
   from?: string;
   /** the code of that address's IPv6 /48, when it has one */
   net?: string;
@@ -94,7 +94,7 @@ const brainOf = (p: Pet) =>
   });
 
 /**
- * An agent's pet has no skills screen: it levels up by itself as its XP allows (plan 4.4), and its points wait. Its input
+ * An agent's pet has no skills screen: it levels up by itself as its XP allows, and its points wait. Its input
  * log is started afresh at its present memory: nothing reads an agent's pet's log (see above).
  */
 function grown(p0: Pet): Pet {
@@ -154,7 +154,7 @@ export interface AgentStore {
 
 export function createAgentStore(file?: string, now: () => number = Date.now): AgentStore {
   const pets = new Map<string, Kept>();
-  /** a pet kept before addresses were coded held its adopter's address: it is coded on load (P6a) */
+  /** a pet kept before addresses were coded held its adopter's address: it is coded on load */
   let raw = false;
   if (file && hasStore(file)) {
     try {
@@ -204,7 +204,7 @@ export function createAgentStore(file?: string, now: () => number = Date.now): A
   };
   /**
    * the pet brought up to the present before anything is read or done; only care (`keep`) keeps it from going home, so
-   * a crowd of pets is not held by reading them (A83)
+   * a crowd of pets is not held by reading them
    */
   const current = (token: string, keep = false): [string, Kept] | null => {
     if (typeof token !== "string" || !/^[0-9a-f]{48}$/.test(token)) return null;
@@ -233,7 +233,7 @@ export function createAgentStore(file?: string, now: () => number = Date.now): A
       if (pets.size >= MAX_PETS) return { ok: false, reason: "full" };
       if ([...pets.values()].filter((k) => k.agent === agent).length >= MAX_PER_AGENT)
         return { ok: false, reason: "tooMany", detail: `an agent may raise at most ${MAX_PER_AGENT} pets` };
-      // an IPv6 /48 raises four addresses' worth (A83)
+      // an IPv6 /48 raises four addresses' worth
       const who = from ? codeOf(from) : null;
       if (
         who &&

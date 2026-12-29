@@ -1,5 +1,5 @@
 /**
- * R75: the landing hero's light words drawn over the scene (the name, the links, "See how it thinks") read on bright
+ * the landing hero's light words drawn over the scene (the name, the links, "See how it thinks") read on bright
  * foliage at every size and hour: each carries a plum outline a pixel wide on every side, not a drop alone, which left
  * them white on pale leaves at dusk.
  */
@@ -11,7 +11,7 @@ const css = readFileSync(join(import.meta.dirname, "landing.css"), "utf8").repla
 const declarations = (selector: string) =>
   [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].find((m) => m[1]!.trim() === selector)?.[2] ?? "";
 
-describe("the hero's light words read over the art (R75)", () => {
+describe("the hero's light words read over the art", () => {
   it("the outline is a pixel on every side, in the brand's plum", () => {
     const outline = /--over-art:([^;]+);/.exec(declarations(".l-hero"))?.[1] ?? "";
     for (const [x, y] of [
@@ -30,7 +30,7 @@ describe("the hero's light words read over the art (R75)", () => {
       expect(declarations(selector), selector).toMatch(/text-shadow:\s*var\(--over-art\)/);
   });
 
-  it("the outline is two pixels wide, and the title carries one too (Prateek, 2026-11-29)", () => {
+  it("the outline is two pixels wide, and the title carries one too", () => {
     const outline = /--over-art:([^;]+);/.exec(declarations(".l-hero"))?.[1]?.replace(/\s+/g, " ") ?? "";
     for (const ring of ["-2px 0 0 #2b2140", "2px 0 0 #2b2140", "0 -2px 0 #2b2140", "0 2px 0 #2b2140"])
       expect(outline, ring).toContain(ring);

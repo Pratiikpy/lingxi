@@ -90,11 +90,11 @@ export function fakeXLayer(o: { contracts: Record<string, FakeContract>; balance
     down: false,
     /** node URLs that do not answer (the others still do) */
     silent: new Set<string>(),
-    /** transactions are mined, but the node has not told of them yet: their receipts read as null (A30) */
+    /** transactions are mined, but the node has not told of them yet: their receipts read as null */
     holdReceipts: false,
-    /** a slow node: each receipt is answered this long after it is asked for (R18) */
+    /** a slow node: each receipt is answered this long after it is asked for */
     receiptDelayMs: 0,
-    /** receipts asked for and not yet answered, now and at the most (R18) */
+    /** receipts asked for and not yet answered, now and at the most */
     receiptsOut: 0,
     receiptsOutMost: 0,
   };
@@ -267,7 +267,7 @@ export function fakeXLayer(o: { contracts: Record<string, FakeContract>; balance
         return node.holdReceipts ? null : (receipts.get(params[0] as string) ?? null);
       }
       case "eth_getTransactionByHash": {
-        // a transaction the node knows; while receipts are held it reads as still waiting for a block (A30)
+        // a transaction the node knows; while receipts are held it reads as still waiting for a block
         const hash = params[0] as Hex;
         const t = sentTxs.get(hash);
         if (!t) return null;

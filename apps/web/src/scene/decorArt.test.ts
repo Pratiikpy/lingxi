@@ -1,4 +1,4 @@
-/** Plan 47 A4, A5: every home piece the passes and keepsakes give is drawn, and held on X Layer. */
+/** Every home piece the passes and keepsakes give is drawn, and held on X Layer. */
 import { describe, expect, it } from "vitest";
 import { SEASON_DECOR, SEASON_WEARABLES } from "@lingxi/art";
 import { DECOR_BY_ID, PASS_DECOR, PASS_PIECES } from "@lingxi/world";

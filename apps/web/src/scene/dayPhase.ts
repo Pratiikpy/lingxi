@@ -1,6 +1,6 @@
 /**
  * Day, evening or night, from the game's clock: the one reading the room, the mini-games and anything else drawn in
- * the world share (P6: the catch game showed the room's day picture at night).
+ * the world share (the catch game showed the room's day picture at night).
  */
 import { timeOfDay } from "@lingxi/brain";
 import { now } from "../game/gameClock";

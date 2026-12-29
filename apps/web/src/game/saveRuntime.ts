@@ -68,7 +68,7 @@ const writer = createWriter({
   storage,
   now: () => Date.now(),
   ...(locks ? { locks } : {}),
-  // another tab writing the lease stamp reaches this one at once, hidden or not (A70)
+  // another tab writing the lease stamp reaches this one at once, hidden or not
   ...(browserStorageWatch ? { watch: browserStorageWatch } : {}),
   onChange: (w) => useSaveState.setState({ role: w ? "writer" : "elsewhere" }),
 });
@@ -76,7 +76,7 @@ const writer = createWriter({
 export const saves = createSaveStore({ storage, now: () => Date.now(), isWriter: () => writer.isWriter(), onEvent });
 
 // without Web Locks a page gives its lease up as it goes, so its own reload plays at once, and takes it back if the
-// browser restores it from the back-forward cache (A8)
+// browser restores it from the back-forward cache
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => writer.leave());
   window.addEventListener("pageshow", (e) => {

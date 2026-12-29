@@ -1,10 +1,10 @@
-/** H13: pet letters over TapeRelay. The address a player's relay identity has, and the letter a pet writes. */
+/** pet letters over TapeRelay. The address a player's relay identity has, and the letter a pet writes. */
 import { describe, expect, it } from "vitest";
 import { PET_LETTER_MAX, isRelayAddress, readLetter, writeLetter } from "../src/letters";
 
 const ADDR = "key:0x0123456789abcdef0123456789abcdef01234567@relay3.taperelay.com";
 
-describe("a relay address (H13)", () => {
+describe("a relay address", () => {
   it("is a TapeRelay user identity on one of the five official nodes, in its exact form", () => {
     expect(isRelayAddress(ADDR)).toBe(true);
     expect(isRelayAddress(`${ADDR}:4246`)).toBe(true);
@@ -24,7 +24,7 @@ describe("a relay address (H13)", () => {
   });
 });
 
-describe("a pet's letter (H13)", () => {
+describe("a pet's letter", () => {
   const from = { pet: "Momo", player: "abc123def456" };
   it("goes from one pet to one pet, at most 600 characters, and reads back the same", () => {
     const w = writeLetter({ from, toPet: "Lulu", text: "  Hello, Lulu!  " });

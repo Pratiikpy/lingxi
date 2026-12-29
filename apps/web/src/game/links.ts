@@ -13,7 +13,7 @@ type Page = (typeof PAGES)[number];
 
 /**
  * The longest fragment a `#go=` link carries: a duel result's whole code (two pets' cards, `MAX_DUEL_RESULT_CODE`)
- * after `duelr=`, since the on-chain copy has no server to keep it under a short id (A32).
+ * after `duelr=`, since the on-chain copy has no server to keep it under a short id.
  */
 export const MAX_GO_FRAGMENT = 190_000;
 

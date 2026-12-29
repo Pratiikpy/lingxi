@@ -41,7 +41,7 @@ jobs:
             body=$(curl -fsS --max-time 20 "$URL" || true)
             if printf '%s' "$body" | grep -q '"ok":true'; then
               echo "up=yes" >> "$GITHUB_OUTPUT"
-              # R45: up but unable to save (a store write failed, or the data disk is nearly full)
+              # up but unable to save (a store write failed, or the data disk is nearly full)
               if printf '%s' "$body" | grep -q '"store":false'; then echo "store=no" >> "$GITHUB_OUTPUT"; else echo "store=yes" >> "$GITHUB_OUTPUT"; fi
               exit 0
             fi
@@ -50,7 +50,7 @@ jobs:
           echo "up=no" >> "$GITHUB_OUTPUT"
 
       - name: Open or close the storage issue
-        # R45: the site answers but cannot save; told to the owner at once, closed when it can again, and never a
+        # the site answers but cannot save; told to the owner at once, closed when it can again, and never a
         # failed run (only the site being down fails one, which the downtime step reads)
         if: steps.ask.outputs.up == 'yes'
         run: |

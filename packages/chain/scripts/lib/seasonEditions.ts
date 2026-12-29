@@ -1,6 +1,5 @@
 /**
- * What each season's pass contains on chain, and which seasons the deployed SeasonPass still lacks (plan 47 A4,
- * BUILD-STATUS 403). Pure, so the deploy scripts and their tests share one answer.
+ * What each season's pass contains on chain, and which seasons the deployed SeasonPass still lacks. Pure, so the deploy scripts and their tests share one answer.
  *
  * A season's edition is five item kinds on the BEM market in the contract's order: head, face, held, then the two
  * home pieces, by the art package's ids (packages/art/src/season.ts). The deployment record keeps each added season's
@@ -11,7 +10,7 @@ import { type Address, parseEther } from "viem";
 import { SEASON_DECOR, SEASON_SET_OF, SEASON_WEARABLES } from "@lingxi/art";
 import { PASS_SEASONS, type PassSeason } from "../../src/seasonPass";
 
-/** Plan 47's terms (A2, D5, D7). */
+/** The terms of the sale. */
 export const PASS_TERMS = {
   price: parseEther("0.1"),
   /** copies each item kind may ever have, and the pass's grant: the market's own ceiling */

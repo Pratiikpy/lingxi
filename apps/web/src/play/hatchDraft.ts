@@ -1,5 +1,5 @@
 /**
- * What the player has chosen on the hatch screen so far (P3): the egg, the name drawn or typed, the instincts, and
+ * What the player has chosen on the hatch screen so far: the egg, the name drawn or typed, the instincts, and
  * whether the egg is cracking. It lives outside the screen so a first visit's standalone hatch screen (FirstVisit.tsx)
  * can hand over to the full game, which mounts the same screen again, without losing a choice. Whoever receives the
  * hatched pet clears it once the pet exists, so the next egg starts fresh.

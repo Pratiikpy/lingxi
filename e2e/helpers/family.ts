@@ -1,5 +1,5 @@
 /**
- * Two players' pets made a family on X Layer (A31; out of birth-on-chain.spec.ts so the adoption spec, P9, plays the
+ * Two players' pets made a family on X Layer (out of birth-on-chain.spec.ts so the adoption spec plays the
  * same road): hatched, grown and bonded in their saves, each kept on chain by its own wallet, one proposing from the
  * room and the other's game showing the proposal checked on X Layer.
  */

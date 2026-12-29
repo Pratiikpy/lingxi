@@ -61,7 +61,7 @@ const claimed = (id: number, block: number, index: number, who = `0xA${index}`):
   args: { id: BigInt(id), claimer: who, amount: 100n, index, sealInput: 7, sealOutput: 1 },
 });
 
-describe("the red packet claims index (A1)", () => {
+describe("the red packet claims index", () => {
   it("reads to the head in windows of at most 100 blocks and lists each packet's claims in order", async () => {
     const { client, asked } = strictNode(1_950, [
       created(1, 1_010, 2_000_000_000),
@@ -158,7 +158,7 @@ describe("the red packet claims index (A1)", () => {
   });
 });
 
-describe("every log read stays within the public nodes' 100-block limit (A1)", () => {
+describe("every log read stays within the public nodes' 100-block limit", () => {
   it("the history indexer, the goals ledger and the sales counter each catch up 1,000 blocks without a refusal", async () => {
     const histories = strictNode(2_000);
     await createIndexer({ rpc: "", registry: ADDR, fromBlock: 1_000, client: histories.client, paceMs: 0 }).catchUp();
@@ -188,7 +188,7 @@ describe("every log read stays within the public nodes' 100-block limit (A1)", (
   });
 });
 
-describe("the claims route (A1)", () => {
+describe("the claims route", () => {
   it("answers a packet's claims with the block they are read to, and says when a packet is not known yet", async () => {
     const { Hono } = await import("hono");
     const { withPackets } = await import("../src/server");

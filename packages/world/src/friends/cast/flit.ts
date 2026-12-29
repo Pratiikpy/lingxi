@@ -1,4 +1,4 @@
-/** Flit as a friend (plan 4.3; P7: out of friends/residents.ts): what they love, like and turn down, what they
+/** Flit as a friend (out of friends/residents.ts): what they love, like and turn down, what they
  * say to a gift, and the seven steps of the friendship. */
 import type { FriendSheet } from "../../friendship";
 import { T, friend, say, topic } from "../helpers";

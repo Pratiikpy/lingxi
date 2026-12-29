@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P3: the scene asks for the pet's texture every frame; a frame already made is served from the cache without drawing
+ * the scene asks for the pet's texture every frame; a frame already made is served from the cache without drawing
  * the pet's polygons again (drawing first and looking in the cache after cost the main thread every frame).
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ beforeAll(() => {
   })) as never;
 });
 
-describe("pet and cat textures (P3)", () => {
+describe("pet and cat textures", () => {
   it("draw a frame once, however many times the scene asks for it", async () => {
     const { petTexture, catTexture } = await import("./textures");
     const frame = {

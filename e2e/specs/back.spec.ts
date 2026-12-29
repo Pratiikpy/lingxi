@@ -1,5 +1,5 @@
 /**
- * P6 (carried from P4): the phone's back button closes what is open before it leaves the game. A sheet open from the
+ * The phone's back button closes what is open before it leaves the game. A sheet open from the
  * tab bar closes on Back and the player is still in the game, with the pet; a sheet opened from another closes first,
  * then the one beneath; with nothing open, Back leaves to the page the player came from; a sheet closed in the page
  * leaves no entry behind for Back to stumble on.

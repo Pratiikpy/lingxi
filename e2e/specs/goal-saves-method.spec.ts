@@ -1,5 +1,5 @@
 /**
- * A64: the saves goal says how it is counted, the daily cap included: a wallet's saves count for at most as many pets
+ * the saves goal says how it is counted, the daily cap included: a wallet's saves count for at most as many pets
  * as a player keeps each day, so hatching more free pets moves nothing. The numbers page shows it in both languages.
  */
 import { expect, test } from "../fixtures";

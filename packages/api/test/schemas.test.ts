@@ -102,13 +102,13 @@ describe("POST /api/teach", () => {
     for (const stage of ["baby", "child", "teen", "adult", "elder"]) accepts(TeachBody, { ...body, stage });
     refuses(TeachBody, { ...body, stage: "egg" });
   });
-  it(`takes as many lessons as any pet can hold, ${MAX_LESSONS}, and no more (A11)`, () => {
+  it(`takes as many lessons as any pet can hold, ${MAX_LESSONS}, and no more`, () => {
     const lesson = { when: { hunger: [1] }, then: { want: 1, mood: 0 } };
     accepts(TeachBody, { ...body, lessons: range(MAX_LESSONS).map(() => lesson) });
     refuses(TeachBody, { ...body, lessons: range(MAX_LESSONS + 1).map(() => lesson) });
     expect(MAX_LESSONS).toBe(14);
   });
-  it("takes the pet's card, as the game shares it, and the quest slots the player has (A11)", () => {
+  it("takes the pet's card, as the game shares it, and the quest slots the player has", () => {
     accepts(TeachBody, { ...body, card: JSON.stringify({ lessons: [] }), slots: 0 });
     accepts(TeachBody, { ...body, card: text(CARD_MAX), slots: QUEST_SLOTS_MAX });
     refuses(TeachBody, { ...body, card: text(CARD_MAX + 1) });

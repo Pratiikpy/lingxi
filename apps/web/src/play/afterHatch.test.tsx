@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * R8: after hatching, the focus comes to the pet. NVDA said only "document" once the Hatch button had gone with its
+ * after hatching, the focus comes to the pet. NVDA said only "document" once the Hatch button had gone with its
  * screen; with the focus on the pet's button its next words are the pet: "Pat Kiko, button, Kiko, baby: ...".
  */
 import { act, createElement } from "react";
@@ -10,7 +10,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("the moment after hatching (R8)", () => {
+describe("the moment after hatching", () => {
   it("the pet's button takes the focus in the first room after a hatching, and only then", async () => {
     await visit({ at: Date.UTC(2026, 10, 26, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

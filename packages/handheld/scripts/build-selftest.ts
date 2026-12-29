@@ -14,7 +14,7 @@ import { STARTERS, compileProgram, fastBrain, netlistBytes } from "@lingxi/brain
 import { ZERO_HASH, chainAll } from "@lingxi/game";
 import { RECORDED_STARTERS } from "../src/recorded";
 
-// keccak-256 of each starter's netlist on X Layer, shared with the browser handheld that confirms them live (A59)
+// keccak-256 of each starter's netlist on X Layer, shared with the browser handheld that confirms them live
 const ON_CHAIN = RECORDED_STARTERS;
 
 const hex = (b: Uint8Array) => `0x${Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("")}`;

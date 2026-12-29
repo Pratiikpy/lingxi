@@ -1,4 +1,4 @@
-/** A78: no unlimited multi-megabyte GETs. Cards kept small, the season served from one text per change, heavy reads limited. */
+/** no unlimited multi-megabyte GETs. Cards kept small, the season served from one text per change, heavy reads limited. */
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { canonicalCard, petCard, weekOf } from "@lingxi/game";
@@ -18,7 +18,7 @@ const pet = (name: string, card: string) => ({
   story: { days: 1, lessons: 1, nature: [] },
 });
 
-describe("cards kept small, the season served from one text (A78)", () => {
+describe("cards kept small, the season served from one text", () => {
   it("a padded card entered in the season or the arena is kept in its own shape", () => {
     const season = createSeasonStore(undefined, () => T);
     expect(season.enter(pet("Mochi", padded), "device-0001")).toMatchObject({ ok: true });
@@ -42,14 +42,14 @@ describe("cards kept small, the season served from one text (A78)", () => {
   });
 });
 
-describe("heavy reads are limited per caller (A78)", () => {
+describe("heavy reads are limited per caller", () => {
   const paths: Array<[string, string, string]> = [
     ["/api/season/current", "season", "/api/season/:week"],
     ["/api/pets/7/log", "diary log", "/api/pets/:id/log"],
     ["/api/duels/AAAAAAAAAAAAAAAA", "duel link", "/api/duels/:id"],
     ["/api/tree", "tree", "/api/tree"],
     ["/api/v1/agents/me", "agent's pet", "/api/v1/agents/me"],
-    // A119: a sitting pack and its homecoming (up to 1.2 MB), and a pet's papers (up to 600 KB)
+    // a sitting pack and its homecoming (up to 1.2 MB), and a pet's papers (up to 600 KB)
     ["/api/sit/0123456789abcdef01234567", "sitting pack", "/api/sit/:code"],
     ["/api/papers/42", "pet's papers", "/api/papers/:petId"],
   ];

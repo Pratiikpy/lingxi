@@ -1,5 +1,5 @@
 /**
- * R42: a release of the server is made from a commit. `pnpm server:release` built the server from the working tree,
+ * a release of the server is made from a commit. `pnpm server:release` built the server from the working tree,
  * so a release made while other work was under way put that work's uncommitted edits on the live server (2026-11-27:
  * health said commit d1e7e0a, dirty). Run first in the release: it refuses, as the site's release does, when a tracked
  * file differs from the commit, unless `--allow-dirty` asks for a rehearsal. Untracked files are not the release's

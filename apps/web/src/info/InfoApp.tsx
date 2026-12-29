@@ -1,6 +1,6 @@
 /**
- * P6: the pages a finished product has: privacy and terms, each with a contact, in English and Chinese. Every
- * statement on the privacy page is what the code does (BUILD-STATUS section 326 lists where each was read from); when
+ * the pages a finished product has: privacy and terms, each with a contact, in English and Chinese. Every
+ * statement on the privacy page is what the code does; when
  * the code changes what it keeps, this page changes with it.
  */
 import { useLang } from "../i18n";
@@ -187,7 +187,7 @@ const TERMS: Section[] = [
   CONTACT,
 ];
 
-/** When each page's words last changed: each page its own (R51 changed the terms on 27 November, not the privacy page). */
+/** When each page's words last changed: each page its own (the terms changed on 27 November, not the privacy page). */
 const CHANGED: Record<Kind, [string, string]> = {
   privacy: ["Last changed 26 November 2026", "最后更新：2026 年 11 月 26 日"],
   terms: ["Last changed 27 November 2026", "最后更新：2026 年 11 月 27 日"],

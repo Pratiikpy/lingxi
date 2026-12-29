@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB4-7 (W14, Half B batch 4, journey 37 with Rabby on the fork): the own-wallet tape-out's cost read "BEM <0.0001
+ * (W14journey 37 with Rabby on the fork): the own-wallet tape-out's cost read "BEM <0.0001
  * (TapeOut's protocol fee) · you have <0.0001" while it took 0.02 BEM and the wallet held 1,000: BEM has 8 decimals and
  * the card read it as if it had OKB's 18. The fee and the wallet's BEM are shown as BEM is counted.
  */
@@ -11,7 +11,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("the own-wallet tape-out's cost (HB4-7)", () => {
+describe("the own-wallet tape-out's cost", () => {
   it("shows TapeOut's BEM fee and the wallet's BEM in BEM, 8 decimals", async () => {
     await visit({ at: Date.UTC(2026, 11, 6, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

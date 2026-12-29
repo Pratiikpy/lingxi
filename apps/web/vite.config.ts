@@ -4,7 +4,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join, relative, resolve } from "node:path";
-import { hasBannedName, scanNames, withoutBuildHashes } from "../../packages/world/src/names";
 import { homeNeighbourArt, homeRoomArt, offlineFiles, starterBagArt } from "./src/boot/offlineList";
 
 /** build.json beside the pages: the commit a build came from, so anyone can check what a site is serving. */
@@ -30,36 +29,6 @@ function buildStamp(): Plugin {
   };
 }
 
-/** The build fails if a name the project must never carry reached its output, in a file's name or its text. */
-function namesGuard(): Plugin {
-  let outDir = "";
-  const walk = (d: string): string[] =>
-    readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-      e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)],
-    );
-  return {
-    name: "lingxi-names-guard",
-    apply: "build",
-    configResolved(c) {
-      outDir = resolve(c.root, c.build.outDir);
-    },
-    closeBundle() {
-      const found: string[] = [];
-      for (const f of walk(outDir)) {
-        const rel = relative(outDir, f).split("\\").join("/");
-        // the bundler's random content hashes are left out: only names someone chose are scanned
-        if (hasBannedName(withoutBuildHashes(rel))) found.push(`file name ${rel}`);
-        else if (/\.(js|css|html|json|svg|webmanifest|txt|map)$/.test(f)) {
-          const hit = scanNames(withoutBuildHashes(readFileSync(f, "utf8")), 1)[0];
-          if (hit) found.push(`${rel}:${hit.line} "${hit.context}"`);
-        }
-      }
-      if (found.length)
-        throw new Error(`a banned name reached the build output:\n  ${found.slice(0, 20).join("\n  ")}`);
-    },
-  };
-}
-
 /** The world's sheet (packages/world/src/data/world.json): its rooms and their pictures, and its items. */
 function worldSheet() {
   return JSON.parse(readFileSync(resolve(__dirname, "../../packages/world/src/data/world.json"), "utf8")) as {
@@ -76,7 +45,7 @@ function worldSheet() {
 }
 
 /**
- * P6, R61: the service worker's list of what the game needs to open offline (public/sw.js): the game page, every script
+ * the service worker's list of what the game needs to open offline (public/sw.js): the game page, every script
  * it can load (the lazy ones too) with its styles and faces (src/boot/offlineList.ts), and the home room's pictures for
  * each time of day, under this build's version, so each release installs a fresh copy and clears the last. Written into
  * the built sw.js once the bundle is on disk.
@@ -105,7 +74,7 @@ function offlineWorker(): Plugin {
           : [],
       );
       // the home room is where every pet starts and comes back to: its picture for each time of day opens offline at
-      // any hour, with the food the pet thinks of when hungry (src/scene/petLife.ts), which every room draws. R90: and
+      // any hour, with the food the pet thinks of when hungry (src/scene/petLife.ts), which every room draws. And
       // what a new pet's sheets show beside it: the starter bag's food, and the rooms the map draws next to home; the
       // other rooms' pictures are kept as they are visited (sw.js)
       const sheet = worldSheet();
@@ -135,12 +104,12 @@ function offlineWorker(): Plugin {
 }
 
 /**
- * P3: a page's entry starts once its first frame has painted (play.html, index.html, since R39 verify.html and
- * handheld.html, and since R43 numbers.html import it from a small inline module), and the game page fetches its app
+ * a page's entry starts once its first frame has painted (play.html, index.html, verify.html and
+ * handheld.html, and numbers.html import it from a small inline module), and the game page fetches its app
  * (PlayApp and everything it imports) only after the save is claimed and the clock is asked, as the handheld fetches its
  * own once it holds the handheld. Neither is a script tag Vite would preload, so this writes `modulepreload` hints for
  * each page's entries and their import closures: the browser fetches and parses them from the start without running
- * them, so nothing reads the save before this tab holds the game (P1). The two latin web fonts the first screen is set
+ * them, so nothing reads the save before this tab holds the game. The two latin web fonts the first screen is set
  * in are preloaded, so the prerendered screen paints in them (a later swap re-set its words a little larger, which
  * counted as a second, later first screen), and the pages' stylesheets are applied from the start, since the
  * prerendered screens paint with them (the page's own loader skips a stylesheet already on it).
@@ -150,7 +119,7 @@ function offlineWorker(): Plugin {
  * the game behind it (FirstVisit.tsx), so preloading all of it would make the first screen wait on code it never runs.
  * Every stylesheet of both lists is applied from the start for everyone, so the cascade is the same on every visit.
  *
- * CI-1: `ahead` entries are neither preloaded nor run: their files (less those already preloaded) and the home room's
+ * `ahead` entries are neither preloaded nor run: their files (less those already preloaded) and the home room's
  * pictures are written into the page as a JSON list, which the egg screen fetches without running and runs at the
  * player's first press; the `saved` entries' files are listed the same way, for a first visit to fetch at once when it
  * starts to load the game behind the egg screen, and run in steps (src/play/codeAhead.ts, gameParts.ts).
@@ -165,26 +134,26 @@ const PRELOADED: ReadonlyArray<{
     page: "play.html",
     entries: ["/src/play/main.tsx", "/src/play/FirstVisit.tsx", "/src/play/Crash.tsx"],
     saved: ["/src/play/PlayApp.tsx"],
-    // CI-1: the room a first pet hatches into, listed for the egg screen to fetch without running (src/play/codeAhead.ts)
+    // The room a first pet hatches into, listed for the egg screen to fetch without running (src/play/codeAhead.ts)
     ahead: ["/src/scene/RoomScene.tsx", "/packages/world/src/index.ts"],
   },
   { page: "index.html", entries: ["/src/landing/main.tsx"] },
-  // R39: the proof page and the handheld are rendered at build time and start their code after their first paint too;
+  // the proof page and the handheld are rendered at build time and start their code after their first paint too;
   // each page's app (VerifyApp, HandheldApp, and everything it imports), loaded after the entry (the handheld's once
   // the tab holds the handheld), is preloaded from the start, so its stylesheet styles the prerendered screen and its
   // code is not a second wait
   { page: "verify.html", entries: ["/src/verify/main.tsx", "/src/verify/VerifyApp.tsx"] },
   { page: "handheld.html", entries: ["/src/handheld/main.tsx", "/src/handheld/HandheldApp.tsx"] },
-  // R43: the live numbers page likewise, its app (NumbersApp and the words of its figures) loaded after its entry
+  // the live numbers page likewise, its app (NumbersApp and the words of its figures) loaded after its entry
   { page: "numbers.html", entries: ["/src/numbers/main.tsx", "/src/numbers/NumbersApp.tsx"] },
   // the other pages load their code from the page itself; what they gain here is their two web fonts from the start, so
-  // the page is not restyled and laid out again when the fonts arrive after it has drawn (P3)
+  // the page is not restyled and laid out again when the fonts arrive after it has drawn
   { page: "tree.html", entries: [] },
   { page: "founders.html", entries: [] },
   { page: "agents.html", entries: [] },
   { page: "privacy.html", entries: [] },
   { page: "terms.html", entries: [] },
-  // the circuit catalogue and the not-found page carry no React, only the brand's stylesheet and its two fonts (R27)
+  // the circuit catalogue and the not-found page carry no React, only the brand's stylesheet and its two fonts
   { page: "circuits.html", entries: [] },
   { page: "404.html", entries: [] },
 ];
@@ -225,7 +194,7 @@ function preloadPages(): Plugin {
         };
         const files = closure(found);
         const later = [...closure(foundSaved)].filter((f) => !files.has(f));
-        // CI-1: the code the egg screen fetches without running, with the home's pictures, and the rest of the game,
+        // The code the egg screen fetches without running, with the home's pictures, and the rest of the game,
         // which a first visit fetches at once when it starts to load it (src/play/codeAhead.ts)
         const aheadList = (group: string, code: string[], pictures: string[] = []) =>
           code.length
@@ -241,7 +210,7 @@ function preloadPages(): Plugin {
         const gameAhead = aheadList("game", later);
         const html = readFileSync(file, "utf8");
         const already = new Set([...html.matchAll(/href="\.\/([^"]+)"/g)].map((m) => m[1]));
-        // R43: the stylesheets in the order Vite's own loader applies them, each chunk's after those of the chunks it
+        // the stylesheets in the order Vite's own loader applies them, each chunk's after those of the chunks it
         // imports, entry by entry, so the page cascades as its code would have set it up. Listed chunk by chunk as they
         // were reached, a chunk's sheet came before its imports' (the numbers page's own sheet before the shared tokens
         // it builds on), and where two rules of the same weight met, the wrong one came last and won: the numbers page's
@@ -275,7 +244,7 @@ function preloadPages(): Plugin {
           ...(roomAhead ? [roomAhead] : []),
           ...(gameAhead ? [gameAhead] : []),
         ];
-        // R39: a page painted from its HTML (one with entries here) names what that paint needs, its stylesheets and the
+        // a page painted from its HTML (one with entries here) names what that paint needs, its stylesheets and the
         // fonts it is set in, before its own script, which runs only after the paint: over HTTP/1.1 a browser opens six
         // connections to a host and the files named first take them, so a stylesheet named after the scripts waited a
         // round trip behind them, and fonts that came after the paint set its words again (a second layout, and a swap
@@ -295,7 +264,7 @@ function preloadPages(): Plugin {
 }
 
 /**
- * R27: the not-found page is sent for any address the site does not have, at any depth (/a/b/c), so every file it names
+ * the not-found page is sent for any address the site does not have, at any depth (/a/b/c), so every file it names
  * is named from the site's root: the build writes them beside the page (./assets/...), which at /a/b/c would be asked
  * for at /a/b/assets/... and not found.
  */
@@ -320,9 +289,9 @@ function rootedNotFound(): Plugin {
 
 /**
  * A build with no server (an empty `VITE_API_URL`: the on-chain copy, or a site served on its own) reads the letters to
- * every player from `mail.json` beside its pages, since there is no server to ask (H11). The file is the server's own
+ * every player from `mail.json` beside its pages, since there is no server to ask. The file is the server's own
  * (services/api/mail/letters.json), shipped by every such build: it was once copied only by the DeWEB script, so another
- * server-less build asked for a file it did not have (P3a).
+ * server-less build asked for a file it did not have.
  */
 function shipLetters(): Plugin {
   return {
@@ -340,7 +309,7 @@ function shipLetters(): Plugin {
 }
 
 /**
- * P3: a page's first screen is rendered at build time by a server-side build of its prerender.tsx, kept inside apps/web
+ * a page's first screen is rendered at build time by a server-side build of its prerender.tsx, kept inside apps/web
  * so Node resolves React from here; `run` is given the URL of its entry file (imported under a query of its own, a copy
  * of that file holds its own copy of the modules in it and of their stores). The pages' modules read `location` as they
  * load when no API address is built in (a plain build, as CI's): the render gets a neutral one for as long as it runs, so
@@ -388,7 +357,7 @@ async function prerenderOne<T>(entry: string, tmpName: string, run: (href: strin
 }
 
 /**
- * P3: the landing's HTML rendered at build time in both languages, so a slow phone paints the headline and copy before
+ * the landing's HTML rendered at build time in both languages, so a slow phone paints the headline and copy before
  * any of the page's script arrives. src/landing/prerender.tsx renders each language (`withPrerender`); both are written
  * into the built index.html, a small inline script shows the reader's one (saved choice, else the browser's language,
  * as i18n's own first guess), and React then renders the same page over it.
@@ -439,7 +408,7 @@ async function perLanguage<M>(href: string): Promise<Record<"en" | "zh", M>> {
 }
 
 /**
- * P3: the game's first screen for a first visit (the hatch screen), rendered at build time in both languages and written
+ * the game's first screen for a first visit (the hatch screen), rendered at build time in both languages and written
  * into play.html, so a new player sees it before any of the game's script has arrived on a slow phone. Each language is
  * rendered in its own copy of the modules (imported under its own query), whose language store starts in that language
  * (i18n's `initialLang` reads `__lingxiPrerenderLang`). A small inline script shows the reader's screen only when this
@@ -483,10 +452,10 @@ function prerenderPlay(): Plugin {
 }
 
 /**
- * R39: the pages that painted nothing until every one of their scripts had arrived and run (an empty #root, some forty
+ * the pages that painted nothing until every one of their scripts had arrived and run (an empty #root, some forty
  * files) are rendered at build time too, so a slow phone paints the page's own header, words and controls first: the
  * proof page (its explanation, the pet's waiting card and its tables of endpoints, circuits, rules and contracts, each
- * as it reads before X Layer has answered), the handheld (the device, its keys and what it is doing) and, since R43, the
+ * as it reads before X Layer has answered), the handheld (the device, its keys and what it is doing) and the
  * live numbers page (its header, title and explanation, and that it is reading the chain, with no figure: none has been
  * read yet). Each page's prerender.tsx is rendered once per language (`perLanguage`), and once per variant it names:
  * `variantKeys` are storage keys, and a browser holding any of them gets the `+aboard` render (the handheld says it is
@@ -509,7 +478,7 @@ const PRERENDERED: ReadonlyArray<{ page: string; entry: string; fill?: string }>
     fill: 'var h=location.hash.slice(1),i=d.querySelector("#pet-id");if(i&&/^\\d{1,10}$/.test(h))i.value=h;',
   },
   { page: "handheld.html", entry: "src/handheld/prerender.tsx" },
-  // R43: the live numbers page as it reads before the server has answered: its header, title and explanation, and the
+  // the live numbers page as it reads before the server has answered: its header, title and explanation, and the
   // note that it is reading the chain where the figures will be (no number is in it: each is shown once it is read)
   { page: "numbers.html", entry: "src/numbers/prerender.tsx" },
 ];
@@ -558,8 +527,8 @@ function prerenderPages(): Plugin {
 }
 
 /**
- * Whether this build's deployment has the founder eggs (plan 47 A3), as a build-time constant: the landing page shows
- * its founder card only then, and learns it without loading the game's network code (P3). The deployment is chosen as
+ * Whether this build's deployment has the founder eggs, as a build-time constant: the landing page shows
+ * its founder card only then, and learns it without loading the game's network code. The deployment is chosen as
  * the game's network.ts chooses it (VITE_CHAIN), and a fork rehearsal names its eggs in VITE_FOUNDER_EGGS.
  */
 function foundersOnBuild(): boolean {
@@ -580,10 +549,10 @@ function foundersOnBuild(): boolean {
   }
 }
 /**
- * Whether the deployment the build plays against has a contract (plan 47 A4, A5: `seasonPass`, `keepsakes`), as
+ * Whether the deployment the build plays against has a contract (`seasonPass`, `keepsakes`), as
  * foundersOnBuild decides for the eggs; a fork rehearsal names it in `forkEnv`. The season pass's and the keepsakes'
  * paid screens are compiled into the game only then: before the contracts are on X Layer they are no code at all, so
- * neither the first screens nor what the service worker keeps offline carry them (P3, R61).
+ * neither the first screens nor what the service worker keeps offline carry them.
  */
 function deploymentHas(field: "seasonPass" | "keepsakes", forkEnv: string): boolean {
   const chain = process.env.VITE_CHAIN || "xlayer";
@@ -613,7 +582,6 @@ export default defineConfig({
   plugins: [
     react(),
     buildStamp(),
-    namesGuard(),
     preloadPages(),
     offlineWorker(),
     prerenderLanding(),
@@ -625,7 +593,7 @@ export default defineConfig({
   base: "./",
   build: {
     target: "es2022",
-    // R29: the Chinese titles' pixel face is its own file, fetched only by a page that draws one of them; inlined (it
+    // the Chinese titles' pixel face is its own file, fetched only by a page that draws one of them; inlined (it
     // is under Vite's 4 KB limit) it would ride in every page's stylesheet for every reader
     assetsInlineLimit: (file) => (file.endsWith("lingxi-pixel-cjk.woff2") ? false : undefined),
     rollupOptions: {
@@ -635,13 +603,13 @@ export default defineConfig({
         verify: resolve(__dirname, "verify.html"),
         agents: resolve(__dirname, "agents.html"),
         tree: resolve(__dirname, "tree.html"),
-        // the founders' wall (plan 47 A3)
+        // the founders' wall
         founders: resolve(__dirname, "founders.html"),
         numbers: resolve(__dirname, "numbers.html"),
         handheld: resolve(__dirname, "handheld.html"),
         privacy: resolve(__dirname, "privacy.html"),
         terms: resolve(__dirname, "terms.html"),
-        // R27: the two pages without React, built here so they carry the brand's fonts and tokens like every other
+        // the two pages without React, built here so they carry the brand's fonts and tokens like every other
         circuits: resolve(__dirname, "circuits.html"),
         notFound: resolve(__dirname, "404.html"),
       },

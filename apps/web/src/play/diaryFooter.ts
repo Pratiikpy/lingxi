@@ -1,5 +1,5 @@
 /**
- * The line drawn at the foot of a shared diary image (A92). Only a pet kept on X Layer has its mind taped out there and
+ * The line drawn at the foot of a shared diary image. Only a pet kept on X Layer has its mind taped out there and
  * its saved days on chain to check; what holds for every pet is that its mind is a circuit you can read.
  */
 export function diaryFooter(kept: boolean, lang: "en" | "zh"): string {

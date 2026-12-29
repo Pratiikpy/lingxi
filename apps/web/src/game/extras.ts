@@ -1,5 +1,5 @@
 /**
- * Paid extras (plan 4.9) in the browser: the room and look packs the player's wallets hold, read from X Layer on
+ * Paid extras in the browser: the room and look packs the player's wallets hold, read from X Layer on
  * start and after a purchase; the name colours of pets the game shows; and linking a wallet to the player's home so
  * visitors see what it holds (a signature, never a transaction).
  */

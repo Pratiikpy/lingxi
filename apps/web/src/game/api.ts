@@ -11,7 +11,7 @@ export type TeachResponse =
   | { ok: false; reason: string; reply?: { en: string; zh: string }; detail?: string };
 
 /**
- * Whether teaching in words is on offer, and if not, why (H11): the on-chain copy has no server (it is not offline, and
+ * Whether teaching in words is on offer, and if not, why: the on-chain copy has no server (it is not offline, and
  * says so), a device with no connection is offline, and a server that does not answer is told from one that has teaching
  * switched off.
  */
@@ -108,7 +108,7 @@ export async function relayChild(signed: RelayEnvelopeOf<"child">): Promise<Rela
   }
 }
 
-/** X1: tape out the circuit that puts an owned instinct beside the pet's own brain. */
+/** tape out the circuit that puts an owned instinct beside the pet's own brain. */
 export async function relayInstinct(signed: RelayEnvelopeOf<"instinct">): Promise<RelayResponse> {
   if (!BASE) return { ok: false, reason: "offline" };
   try {

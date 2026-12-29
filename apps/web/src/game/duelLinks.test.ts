@@ -1,5 +1,5 @@
 /**
- * A32: what a duel link carries. With the live server, a short token (`s.<id>`, the id being the start of the code's
+ * what a duel link carries. With the live server, a short token (`s.<id>`, the id being the start of the code's
  * SHA-256); without it, the code itself. A token is resolved only to a code that hashes back to it.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -19,7 +19,7 @@ const answering = (body: unknown, ok = true) =>
   (async () => ({ ok, json: async () => body })) as unknown as typeof fetch;
 const down = (async () => Promise.reject(new TypeError("Failed to fetch"))) as unknown as typeof fetch;
 
-describe("what a duel link carries (A32)", () => {
+describe("what a duel link carries", () => {
   it("is a short token when the server keeps the code", async () => {
     const id = await duelLinkId(code);
     const token = await linkToken(code, answering({ ok: true, id }));
@@ -44,7 +44,7 @@ describe("what a duel link carries (A32)", () => {
   });
 });
 
-describe("a whole duel result through the on-chain copy's landing page (A32)", () => {
+describe("a whole duel result through the on-chain copy's landing page", () => {
   it("is followed to the game, however long two full cards make it", () => {
     expect(MAX_GO_FRAGMENT).toBeGreaterThanOrEqual("duelr=".length + MAX_DUEL_RESULT_CODE);
     const replace = vi.fn();

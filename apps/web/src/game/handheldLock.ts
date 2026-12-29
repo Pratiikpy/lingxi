@@ -1,5 +1,5 @@
 /**
- * The browser handheld runs in one tab at a time (P1), with its own lock beside the game's: the handheld keeps its own
+ * The browser handheld runs in one tab at a time, with its own lock beside the game's: the handheld keeps its own
  * memory in storage (handheldKeys.ts DEVICE_KEY), and two handheld tabs would write over each other's. The game and the
  * handheld still hand the pet across in two tabs, as designed.
  */
@@ -25,7 +25,7 @@ const writer = createWriter({
   },
 });
 
-// without Web Locks the handheld gives its lease up as the page goes, and takes it back from the back-forward cache (A8)
+// without Web Locks the handheld gives its lease up as the page goes, and takes it back from the back-forward cache
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => writer.leave());
   window.addEventListener("pageshow", (e) => {
@@ -53,7 +53,7 @@ export const onHandheldLost = (fn: () => void): void => {
   lost = fn;
 };
 
-/** Whether the game is open in another tab of this browser (A7): that tab brings a returned pet home by itself. */
+/** Whether the game is open in another tab of this browser: that tab brings a returned pet home by itself. */
 export const gameIsOpen = (): Promise<boolean> =>
   heldElsewhere({
     storage,

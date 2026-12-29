@@ -1,5 +1,5 @@
 /**
- * A19: the contract's own reason for refusing a call, wherever it sits in the error. viem puts a decoded custom error
+ * the contract's own reason for refusing a call, wherever it sits in the error. viem puts a decoded custom error
  * on a later line of its message ('The contract function "breed" reverted.' comes first), so reading the first line
  * loses it; a wallet that does not decode errors may pass back only the error's 4-byte selector. This reads the name
  * from viem's decoded error first, then from anywhere in the text: the whole message, the causes, and any revert data.

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB3-7 (frame test, Half B batch 3): on the proof page, after "Reading this pet from X Layer..." the facts list dropped
+ * (frame test): on the proof page, after "Reading this pet from X Layer..." the facts list dropped
  * 64 to 85 px when the pet's picture came, because its waiting place held the picture alone and the caption beside it
  * (its name, the note and whether the picture matches) is taller on a phone. The waiting place holds the caption's lines
  * too, laid out unseen.
@@ -48,7 +48,7 @@ const facts = (meta: { name: string; image?: string; same?: boolean } | undefine
   return box;
 };
 
-describe("the proof page's picture while it is read (HB3-7)", () => {
+describe("the proof page's picture while it is read", () => {
   it("holds the caption's lines as well as the picture, so the facts below do not drop when it comes", () => {
     const wait = facts(undefined).querySelector(".v-picture-wait");
     expect(wait).not.toBeNull();

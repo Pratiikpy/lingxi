@@ -1,5 +1,5 @@
 /**
- * The tree of life (PRD Z6): every Lingxi pet ever hatched or bred on X Layer,
+ * The tree of life: every Lingxi pet ever hatched or bred on X Layer,
  * as one family. Founders first, then each pair with the little ones they
  * raised; any pet can be looked up for its generation, its ancestors and the
  * owners credited down the generations.
@@ -37,7 +37,7 @@ interface Node {
   at: number;
   name?: string;
   colour?: number;
-  /** its founder number (plan 47 A3), as the server read it from FounderEggs */
+  /** its founder number, as the server read it from FounderEggs */
   founder?: number;
   generation: number;
   ancestors: string[];
@@ -51,7 +51,7 @@ interface TreeData {
   generations: number;
 }
 
-/** A pet on the tree; `founder` is the server's vouched founder number (plan 47 A3). */
+/** A pet on the tree; `founder` is the server's vouched founder number. */
 function PetArt({ line, generation, founder }: { line: number; generation: number; founder?: number }) {
   const l = LINES[line] ?? "gentle";
   const { canvas, crop } = useMemo(() => {
@@ -67,7 +67,7 @@ function PetArt({ line, generation, founder }: { line: number; generation: numbe
 
 /**
  * The chosen pet's heading: its name, then its number; a pet with no name on X Layer is called by its number alone, said
- * once (HB2-5: it read "#4 #4").
+ * once (it read "#4 #4").
  */
 export function ChosenTitle({ name, id, colour }: { name: string; id: string; colour?: number }) {
   return (
@@ -83,7 +83,7 @@ export function ChosenTitle({ name, id, colour }: { name: string; id: string; co
   );
 }
 
-/** A chip's small line: its number when a name stands above it, and its keeper; the number never said twice (HB2-5). */
+/** A chip's small line: its number when a name stands above it, and its keeper; the number never said twice. */
 export function chipLine(n: Pick<Node, "id" | "name" | "owner">): string {
   return [n.name ? `#${n.id}` : "", n.owner ? short(n.owner) : ""].filter(Boolean).join(" · ");
 }
@@ -112,19 +112,19 @@ export function TreeApp() {
   const [err, setErr] = useState(!API);
   const [query, setQuery] = useState(() => location.hash.replace("#", ""));
   const [picked, setPicked] = useState<string | null>(() => location.hash.replace("#", "") || null);
-  // R33: each Try again reads the tree now, and the page says it is reading meanwhile
+  // each Try again reads the tree now, and the page says it is reading meanwhile
   const [tries, setTries] = useState(0);
   const tryAgain = () => {
     setErr(false);
     setTries((n) => n + 1);
   };
 
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("tree");
   useEffect(() => {
     if (!API) return;
     readJson<TreeData & { ok: boolean }>(`${API}/api/tree`)
-      // P3: the family's cards render in a transition, in short slices, so the page answers while they draw
+      // the family's cards render in a transition, in short slices, so the page answers while they draw
       .then((j) => startTransition(() => (j.ok ? setData(j) : setErr(true))))
       // a failed read, or one with no answer in time (readJson gives up), is said as such below
       .catch(() => setErr(true));
@@ -391,7 +391,7 @@ export function TreeApp() {
   );
 }
 
-/** A founder's mark beside its name (plan 47 A3): its number, in the dawn shell's rose. */
+/** A founder's mark beside its name: its number, in the dawn shell's rose. */
 function FounderTag({ n }: { n: number }) {
   const lang = useLang((s) => s.lang);
   return <span className="tl-founder">{lang === "zh" ? zhText`创始 #${n}` : `Founder #${n}`}</span>;

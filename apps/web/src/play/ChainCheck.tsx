@@ -1,5 +1,5 @@
 /**
- * Check a fight on X Layer (PRD A4). Shown only for a pet that lives on chain:
+ * Check a fight on X Layer. Shown only for a pet that lives on chain:
  * reads its brain circuit back from the chain, re-runs the fight with it, and
  * asks PetRegistry.replayStep what that circuit answers in every round.
  */

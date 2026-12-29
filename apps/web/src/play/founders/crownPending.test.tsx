@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-18, the founder's mark: a crown sent and not confirmed yet was told as "That didn't go through. Nothing changed;
+ * The founder's mark: a crown sent and not confirmed yet was told as "That didn't go through. Nothing changed;
  * try again in a moment", and the button to give the mark came back, the same failure the founder card showed for eggs
  * that were bought (the fork, 2 of 7 setups). It is now said to be on its way, the button stays off while it is
  * followed, and the pet's number is said once X Layer confirms it.
@@ -39,7 +39,7 @@ afterEach(() => {
 const pet = { name: "Dawn", line: "gentle", bornAt: Date.UTC(2026, 11, 5) } as never;
 const record = { petId: "4", owner: "0xa", device: false, founder: 0 } as never;
 
-describe("the founder's mark sent and not confirmed yet (HB8-18)", () => {
+describe("the founder's mark sent and not confirmed yet", () => {
   it("is said to be on its way, offers no second press, and says the number once X Layer confirms it", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({

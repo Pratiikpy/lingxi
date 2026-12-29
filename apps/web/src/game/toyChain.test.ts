@@ -1,5 +1,5 @@
 /**
- * Row T (BUILD-STATUS 398): which brain on X Layer the circuit toy may honestly compare with, and how it asks.
+ * Row T: which brain on X Layer the circuit toy may honestly compare with, and how it asks.
  * A kept pet whose saved brain is its brain now is asked through PetRegistry.replayStep; a pet still on its plain
  * starter brain (and the landing's pet) is asked as that starter circuit on the processor; any other brain lives only
  * in the browser, and the toy says so rather than compare it with a different circuit.

@@ -27,7 +27,7 @@ const post = async (a: Hono, id: string, body: unknown) => {
   return { status: r.status, body: (await r.json()) as Record<string, unknown> };
 };
 
-describe("adoption papers mailbox (plan 4.8)", () => {
+describe("adoption papers mailbox", () => {
   it("keeps papers signed by the owner who has the pet on offer, and hands them back", async () => {
     const a = app();
     const signature = await owner.signMessage({ message: papersMessage("7", papers) });
@@ -61,7 +61,7 @@ describe("adoption papers mailbox (plan 4.8)", () => {
   });
 });
 
-describe("adoption papers are limited per address before any chain read (A52)", () => {
+describe("adoption papers are limited per address before any chain read", () => {
   it("an address past its posts for the hour is told busy, with no read of X Layer", async () => {
     let reads = 0;
     const chain = { ownerOf: async () => (reads++, owner.address), sellerOf: async () => owner.address };
@@ -75,7 +75,7 @@ describe("adoption papers are limited per address before any chain read (A52)", 
   });
 });
 
-describe("the papers store writes safely (A64), one pet at a time, and makes room (A83)", () => {
+describe("the papers store writes safely, one pet at a time, and makes room", () => {
   it("a write that fails part way leaves the papers already kept whole, and later writes go through", async () => {
     const { mkdtempSync, mkdirSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
@@ -119,7 +119,7 @@ describe("the papers store writes safely (A64), one pet at a time, and makes roo
   });
 });
 
-describe("a papers signature that does not check (HB1-8)", () => {
+describe("a papers signature that does not check", () => {
   it("is 401 badSignature, as on the relay and village routes, and keeps nothing", async () => {
     const a = app();
     // well-shaped bytes that are no signature at all: r and s above the curve's order, so no signer can be recovered

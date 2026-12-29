@@ -1,5 +1,5 @@
 /**
- * P7: the work the game keeps running in the background while it is open, out of PlayApp so each piece reads as its
+ * the work the game keeps running in the background while it is open, out of PlayApp so each piece reads as its
  * own: the letters' inbox, the panels' code warmed in idle moments, dialogs keeping the keyboard's focus, the clock,
  * what the wallets hold on chain, the pet's voice, reminders, auto-save, the mail, and the home's decorations shared
  * with visitors. Each reads what it needs from the stores; none holds state of the game screen.
@@ -26,15 +26,15 @@ import { installModalFocus } from "../modalFocus";
 import { followWalletAccount } from "../../game/walletAccount";
 
 export function useGameServices(): void {
-  // pet letters (H13): friends' addresses from the room, and the inbox read while the game is open
+  // pet letters: friends' addresses from the room, and the inbox read while the game is open
   useEffect(() => watchLetters(), []);
-  // P3: the panels' code arrives in idle moments once the game is up, so a tap opens them at once
+  // the panels' code arrives in idle moments once the game is up, so a tap opens them at once
   useEffect(() => {
-    // HB5-7: the lesson library's shelf is read in the warm-up too, so Pet School opens on it with no waiting card
+    // the lesson library's shelf is read in the warm-up too, so Pet School opens on it with no waiting card
     if (libraryAvailable()) warmLater(listLessons);
     return warmDeferred();
   }, []);
-  // P5: every dialog keeps the keyboard's focus while it is open, and gives it back when it closes
+  // every dialog keeps the keyboard's focus while it is open, and gives it back when it closes
   useEffect(() => installModalFocus(), []);
   useEffect(followClock, []);
 
@@ -64,7 +64,7 @@ export function useGameServices(): void {
       );
   }, [placedDecor, yard, chosen]);
 
-  // on-chain decorations and limited outfits the wallets hold (plans 4.6, 4.9): read on start, so a piece sold
+  // on-chain decorations and limited outfits the wallets hold (4.9): read on start, so a piece sold
   // elsewhere leaves the home; then the extras packs and the name colours of the pets on this device
   useEffect(() => {
     void syncChainPieces();
@@ -75,11 +75,11 @@ export function useGameServices(): void {
         .pets.map((p) => recordOf(p)?.petId ?? "")
         .filter(Boolean),
     );
-    // each kept pet's founder number, read from FounderEggs on every load (plan 47 A3); the code comes only where the
+    // each kept pet's founder number, read from FounderEggs on every load; the code comes only where the
     // deployment has the eggs
     if ((deployment as { founderEggs?: string } | undefined)?.founderEggs)
       void import("../../game/founders").then((m) => m.refreshOwnNumbers()).catch(() => undefined);
-    // the cards follow the account the player picks in the wallet (HB7-5)
+    // the cards follow the account the player picks in the wallet
     followWalletAccount();
   }, []);
 

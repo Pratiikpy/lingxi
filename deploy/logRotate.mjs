@@ -1,5 +1,5 @@
 /**
- * Rotates the logs pm2 writes on this PC (P8; run by the watchdog). A log past `maxBytes` is copied, compressed, to
+ * Rotates the logs pm2 writes on this PC (run by the watchdog). A log past `maxBytes` is copied, compressed, to
  * `<name>.<UTC stamp>.gz` beside it, and the live file is emptied in place: pm2 holds it open and appends, so the next
  * line lands at the start of the emptied file and nothing has to restart. Only the newest `keep` copies of each log are
  * kept. Files that are not `.log` are never touched.

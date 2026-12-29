@@ -1,5 +1,5 @@
 /**
- * The item shop (plan 4.6, 4.9): things that live on X Layer. Four decorations and three limited outfits are sold for
+ * The item shop (4.9): things that live on X Layer. Four decorations and three limited outfits are sold for
  * BEM, the whole price burned; four decorations are keepsakes for wallets that helped finish a community goal,
  * claimed with a voucher our server signs. Pieces held can be placed at home or worn, and resold on the BEM market.
  * Cosmetic only.
@@ -130,7 +130,7 @@ export function ItemShopPanel() {
       setNote(msg);
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "shop", () => read()))) {
         play("error");
         const m = errorText(e);
@@ -355,7 +355,7 @@ export function ItemShopPanel() {
 }
 
 /**
- * R66: a community goal's keepsake. The server signs its voucher only for a finished goal and a wallet that helped
+ * a community goal's keepsake. The server signs its voucher only for a finished goal and a wallet that helped
  * (services/api/src/voucher.ts), so Claim waits for the goal, read from X Layer through the goals' report, and says
  * why it waits; it never sends the player into a wallet for a claim that cannot be signed.
  */
@@ -505,7 +505,7 @@ export function ShopCard({
             type="button"
             className="btn primary"
             disabled={busy !== null}
-            // a11y R8 (HB8-11): each row's Buy says what it buys, so the shelf is not a list of alike "Buy"s
+            // each row's Buy says what it buys, so the shelf is not a list of alike "Buy"s
             aria-label={L(`Buy ${name}`, zhText`购买${name}`)}
             onClick={() => onBuy(it)}
           >

@@ -47,7 +47,7 @@ describe("the wardrobe", () => {
       for (const x of r.ins) expect(ITEM[x.item]).toBeTruthy();
       expect(r.kind === "outfit" ? PIECES[r.id] : DECOR_BY_ID[r.id]).toBeTruthy();
     }
-    // every piece can be sewn, except the champion's laurel, the miner's lamp (earned by mining, row M), the keepsakes
+    // every piece can be sewn, except the champion's laurel, the miner's lamp (earned by mining), the keepsakes
     // the story quests give, and the limited pieces held on chain
     for (const [id, p] of Object.entries(PIECES))
       if (id !== "laurel" && p.set !== "miner" && p.set !== "story" && p.set !== "lane" && p.set !== "drop")

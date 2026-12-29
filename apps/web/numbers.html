@@ -30,7 +30,7 @@
   <body>
     <div id="root"></div>
     <script type="module">
-      // R43: the first screen (the page's header, title, explanation and its note that it is reading the chain, rendered
+      // The first screen (the page's header, title, explanation and its note that it is reading the chain, rendered
       // by the build into #root) is painted before the page's code runs, so on a slow phone that paint never waits behind
       // script download or parsing. The code starts once the browser reports the page's largest paint (or, where it
       // reports no such thing, its first contentful paint, then two frames); a tab opened in the background, which

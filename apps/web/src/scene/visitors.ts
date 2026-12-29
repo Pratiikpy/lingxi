@@ -1,5 +1,5 @@
 /**
- * Other players' pets in the room (P7: out of RoomScene): each stands on its lane within what shows, wanders a little,
+ * Other players' pets in the room (out of RoomScene): each stands on its lane within what shows, wanders a little,
  * wears its own look, shows its mood and emotes, and carries its name and its words in screen space so text stays
  * crisp. A resident keeps to the spot the room gives it. Pets that have left are taken away.
  */
@@ -40,7 +40,7 @@ export function createVisitors(ctx: {
     bubbleBg: Graphics;
     x: number;
     target: number;
-    /** where in the whole room it means to stand: its lane, or a step from it as it wanders (A69) */
+    /** where in the whole room it means to stand: its lane, or a step from it as it wanders */
     lane: number;
     lastEmote: number;
   }
@@ -90,7 +90,7 @@ export function createVisitors(ctx: {
         visitors.set(o.id, v);
       }
       // a resident keeps to its spot, visitors wander near their lane; every pet stands within what shows, which moves
-      // when the view is resized (A69)
+      // when the view is resized
       if (!o.look && !p.reduceMotion && Math.random() < 0.004)
         v.lane = Math.max(WANDER.min, Math.min(WANDER.max, laneOf(o.id) + (Math.random() * 24 - 12)));
       v.target =
@@ -140,7 +140,7 @@ export function createVisitors(ctx: {
       const cx = headPt.x;
       // keep the name and the speech bubble inside the room, whatever side the pet stands on
       const viewW = el.clientWidth;
-      // a coloured name (plan 4.9) on its cream outline uses the colour's light-theme value
+      // a coloured name on its cream outline uses the colour's light-theme value
       const fill = (o.colour && NAME_COLOUR_BY_ID[o.colour]?.light) || "#2B2140";
       if (v.tag.style.fill !== fill) v.tag.style.fill = fill;
       const tagW = v.tag.width;

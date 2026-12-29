@@ -1,5 +1,5 @@
 /**
- * The visitor album (PRD M9): every travelling pet who came by while you were
+ * The visitor album: every travelling pet who came by while you were
  * away, with how often and when first; those not met yet are silhouettes.
  */
 
@@ -89,7 +89,7 @@ export const useAlbum = create<AlbumStore>((set, get) => ({
   },
 }));
 
-/** The words for a visitor's hint, in the player's language (G4). */
+/** The words for a visitor's hint, in the player's language. */
 export function useHintNames(lang: "en" | "zh") {
   const t = useT();
   return {

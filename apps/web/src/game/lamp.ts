@@ -1,5 +1,5 @@
 /**
- * Row M, the miner's lamp (BUILD-STATUS 400), client side: a wallet's lifetime FAB mined with FabX, as Lingxi's server
+ * Row M, the miner's lamp, client side: a wallet's lifetime FAB mined with FabX, as Lingxi's server
  * reads it from the PoD contract's Claimed events on X Layer (/api/lamp/:wallet). The reading is kept in the save with
  * the wallet and the block it was read to, read again once a day, and sets the lamp's glow everywhere the pet is drawn.
  * Nothing is signed: only the wallet's address is used. The on-chain copy reads the live site's index.

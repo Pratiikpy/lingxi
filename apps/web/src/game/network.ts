@@ -1,5 +1,5 @@
 /**
- * The network the game plays on, kept apart from the rest of chain.ts (P3): which deployment, which RPCs, the read client
+ * The network the game plays on, kept apart from the rest of chain.ts: which deployment, which RPCs, the read client
  * and the wallet's address. Screens that only read X Layer (the hatch screen's holder note among them) import this alone,
  * so they do not pull the whole game store in behind them; chain.ts re-exports all of it.
  */
@@ -23,11 +23,11 @@ const DEPLOYMENTS: Record<string, Deployment | undefined> = {
   // the condition is a build-time constant, so a production build drops the rehearsal file entirely
   rehearsal: import.meta.env.VITE_CHAIN === "rehearsal" ? (rehearsalDeployment as unknown as Deployment) : undefined,
 };
-// the play harness deploys its own VillageBook on its fork (row V) and names it here; a test build's constant, so a
+// the play harness deploys its own VillageBook on its fork and names it here; a test build's constant, so a
 // production build has no such override
 const villageOnFork =
   import.meta.env.VITE_CHAIN === "rehearsal" ? (import.meta.env.VITE_VILLAGE_BOOK as string | undefined) : undefined;
-// the founder eggs (plan 47 A3) deployed by a fork spec or a local rehearsal and named here: a test build's constants,
+// the founder eggs deployed by a fork spec or a local rehearsal and named here: a test build's constants,
 // so a production build reads them only from the deployment record
 const foundersOnFork =
   import.meta.env.VITE_CHAIN === "rehearsal" || import.meta.env.VITE_CHAIN === "local"
@@ -50,7 +50,7 @@ const withFounders: Deployment | undefined =
         ...(foundersOnFork.block ? { founderEggsBlock: Number(foundersOnFork.block) } : {}),
       } as Deployment)
     : withVillage;
-// the season pass and the keepsakes (plan 47 A4, A5) deployed by a fork spec and named here, as the founder eggs are: a
+// the season pass and the keepsakes deployed by a fork spec and named here, as the founder eggs are: a
 // test build's constants, so a production build reads them only from the deployment record
 const passesOnFork =
   import.meta.env.VITE_CHAIN === "rehearsal" || import.meta.env.VITE_CHAIN === "local"
@@ -99,23 +99,23 @@ export const rpcs: string[] = (import.meta.env.VITE_RPC as string | undefined)
     : [deployment?.rpc ?? "https://xlayerrpc.okx.com"];
 export const rpc = rpcs[0] ?? "https://xlayerrpc.okx.com";
 export const chain = { ...xLayer, rpcUrls: { default: { http: rpcs } } };
-// P3: the client is built, and viem's client half loaded, the first time the game reads X Layer (chainClient.ts)
+// the client is built, and viem's client half loaded, the first time the game reads X Layer (chainClient.ts)
 export const publicClient: PublicClient = lazyPublicClient(
   ({ createPublicClient, fallback, http }) =>
     createPublicClient({ chain, transport: fallback(rpcs.map((u) => http(u))) }) as PublicClient,
 );
 
-/** The wallet in use, without asking the player (HB7-8: game/wallets.ts chooses among several). */
+/** The wallet in use, without asking the player (game/wallets.ts chooses among several). */
 export const injected = walletNow;
 
 /**
- * The wallet's address, for a check that only reads (C3): it asks for the accounts and nothing else, so the wallet shows
+ * The wallet's address, for a check that only reads: it asks for the accounts and nothing else, so the wallet shows
  * no network switch and nothing to sign. Anything that sends a transaction uses connectWallet.
  */
 export async function walletAddress(): Promise<Hex> {
   const devKey = import.meta.env.DEV ? (import.meta.env.VITE_DEV_KEY as Hex | undefined) : undefined;
   if (devKey) return (await viem()).privateKeyToAccount(devKey).address;
-  // HB7-8: with two wallets the player is asked which, once
+  // with two wallets the player is asked which, once
   const provider = await chooseWallet();
   if (!provider) {
     // the offer to carry the pets to a browser with a wallet lives with the rest of the moving code (move.ts)

@@ -1,5 +1,5 @@
 /**
- * Player-made outfits (PRD S3) on this device and on the fashion market.
+ * Player-made outfits on this device and on the fashion market.
  * Designs drawn here are kept locally and can be worn at once ("u:" ids);
  * designs on the markets are read from the chain and can be worn by a wallet
  * that holds a copy ("c:" ids on the first market, paid in OKB; "c2:" ids on
@@ -119,7 +119,7 @@ function register(local: LocalDesign[], market: OutfitDesign[]) {
   registerWearables(ws);
 }
 
-// the season passes' pieces and the keepsakes' lock (plan 47 A4, A5) are drawn wherever a pet wears them, so they are
+// the season passes' pieces and the keepsakes' lock are drawn wherever a pet wears them, so they are
 // known to the renderer from the start; who may wear them is the wardrobe's rule (held on X Layer)
 registerWearables([...SEASON_WEARABLES, ...KEEPSAKE_WEARABLES]);
 
@@ -185,7 +185,7 @@ export const useDesigns = create<DesignsStore>((set, get) => {
           }),
         );
         const market = parts.flatMap((p) => p.designs);
-        // an OKB-market listing a sale retired is never shown, and none is when the server cannot say (A23)
+        // an OKB-market listing a sale retired is never shown, and none is when the server cannot say
         const retired = markets.some((m) => m.v === 1) ? await retiredOkbListings() : null;
         const listings = shownListings(
           parts.flatMap((p) => p.open),

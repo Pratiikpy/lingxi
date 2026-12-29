@@ -1,5 +1,5 @@
 /**
- * A23 on a fork of X Layer mainnet: the OKB market (OutfitMarket V1) itself sells a listing that came back, and the
+ * On a fork of X Layer mainnet: the OKB market (OutfitMarket V1) itself sells a listing that came back, and the
  * server's watch names it. Alice holds one copy and lists it twice; Bob buys the dear listing; Alice buys another copy
  * for herself; the forgotten cheap listing is live on chain again, and the watch says a sale retired it.
  */

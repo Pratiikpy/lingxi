@@ -1,5 +1,5 @@
 /**
- * P3: the landing's drawn scenes below the fold (the stages a pet grows through, two friends sharing a room, pets
+ * the landing's drawn scenes below the fold (the stages a pet grows through, two friends sharing a room, pets
  * dressed in whole sets), in a module of their own: they need only the pixel art, so loading them as they come near
  * brings none of the game.
  */

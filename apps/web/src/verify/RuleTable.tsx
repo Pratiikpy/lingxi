@@ -1,5 +1,5 @@
 /**
- * The game's rules as circuits (plan 4.11): every rule the game runs, its circuit id on the processor, its size, what
+ * The game's rules as circuits: every rule the game runs, its circuit id on the processor, its size, what
  * it decides, and whether the rule compiled in this browser is the circuit stored on X Layer.
  */
 
@@ -36,7 +36,7 @@ export function RuleTable({ lang }: { lang: "en" | "zh" }) {
         </p>
       ) : (
         <div className="v-table-wrap" tabIndex={0} role="region" aria-labelledby="rules-h">
-          {/* P5: a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}
+          {/* a table wider than the screen scrolls; the keyboard reaches it, named by its heading */}
           <table>
             <thead>
               <tr>

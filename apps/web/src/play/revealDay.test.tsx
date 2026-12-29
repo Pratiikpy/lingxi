@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * P8: the growth chart named day 8 for the grown-up form whatever happened, but time spent with a need at zero does not
- * count toward growing up (G5), so a pet left hungry was still a teen on day 8 with nothing to say why. The chart names
+ * the growth chart named day 8 for the grown-up form whatever happened, but time spent with a need at zero does not
+ * count toward growing up, so a pet left hungry was still a teen on day 8 with nothing to say why. The chart names
  * the day it will really grow up and says why it moved.
  */
 import { act, createElement } from "react";
@@ -47,7 +47,7 @@ async function chart(stalledBeats: number): Promise<string> {
   return text;
 }
 
-describe("the day the grown-up form is revealed (P8)", () => {
+describe("the day the grown-up form is revealed", () => {
   it("is day 8 for a pet whose needs never hit zero", async () => {
     const text = await chart(0);
     expect(text).toContain("Revealed when it grows up, on day 8.");

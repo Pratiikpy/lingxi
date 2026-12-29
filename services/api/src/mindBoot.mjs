@@ -1,4 +1,4 @@
-// The mind check's worker entry (A62), in plain JavaScript for the reason standingsBoot.mjs gives: it registers tsx in
+// The mind check's worker entry, in plain JavaScript for the reason standingsBoot.mjs gives: it registers tsx in
 // this thread, then runs the check.
 import { register } from "tsx/esm/api";
 

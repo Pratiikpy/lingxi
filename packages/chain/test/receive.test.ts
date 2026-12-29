@@ -1,5 +1,5 @@
 /**
- * A13: a wallet whose address runs code that refuses tokens (an EIP-7702 delegation to a contract with no receiver)
+ * a wallet whose address runs code that refuses tokens (an EIP-7702 delegation to a contract with no receiver)
  * cannot be sent a pet or an item; the simulation that runs before any wallet prompt says so, and the game must
  * recognise it, from viem's decoded error or from the raw selector a wallet passes back.
  */
@@ -10,7 +10,7 @@ import { petRegistryAbi } from "../src/registryAbi";
 
 const SOMEONE = "0x00000000000000000000000000000000000000aa";
 
-describe("a wallet that cannot receive tokens (A13)", () => {
+describe("a wallet that cannot receive tokens", () => {
   it("is recognised in viem's decoded revert of a pet's mint, wrapped as a simulation wraps it", () => {
     const data = encodeErrorResult({ abi: petRegistryAbi, errorName: "ERC721InvalidReceiver", args: [SOMEONE] });
     const revert = new ContractFunctionRevertedError({ abi: petRegistryAbi, data, functionName: "hatch" });

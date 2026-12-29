@@ -1,5 +1,5 @@
 /**
- * The brain's gate budget as something the player can see (PRD F6). A brain has
+ * The brain's gate budget as something the player can see. A brain has
  * at most its gate budget of NAND gates (500, more with Mind skills; TapeOut cost and on-chain step gas), and the
  * compiler shares any logic two rules have in common, so a lesson that reuses
  * what the pet already checks costs fewer gates than it would on its own.
@@ -24,7 +24,7 @@ export interface BrainSize {
   /** the whole circuit, against the on-chain limit */
   gates: number;
   max: number;
-  /** G7: what its lessons add, against what its stage and Mind skills allow */
+  /** what its lessons add, against what its stage and Mind skills allow */
   taught: number;
   taughtMax: number;
 }
@@ -47,7 +47,7 @@ export interface LessonCost {
   saved: number;
   /** the brain's size after the lesson */
   total: number;
-  /** G7: the taught gates after the lesson, and the stage's taught budget */
+  /** the taught gates after the lesson, and the stage's taught budget */
   taught: number;
   taughtMax: number;
   fits: boolean;
@@ -73,7 +73,7 @@ export function lessonCost(spec: MindSpec, candidate: Rule, stage: Exclude<Stage
 }
 
 /**
- * G7: the lessons a pet could forget to make room for this one (index into its lessons), the ones that leave the
+ * the lessons a pet could forget to make room for this one (index into its lessons), the ones that leave the
  * candidate fitting both budgets; empty when forgetting one lesson is not enough.
  */
 export function roomMakers(spec: MindSpec, candidate: Rule, stage: Exclude<Stage, "egg">): number[] {

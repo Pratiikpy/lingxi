@@ -23,7 +23,7 @@ export interface HereOne {
 /**
  * The room's bar: who is here, a wave or a heart for everyone, and a line to say. The count opens a list of who is
  * here, each name opening that pet's card: the way to a visitor however crowded or narrow the room is, and the only one
- * for a keyboard or a screen reader, which cannot tap the room's picture (A69).
+ * for a keyboard or a screen reader, which cannot tap the room's picture.
  */
 export function SocialBar({ here, onPick }: { here: HereOne[]; onPick: (id: string) => void }) {
   const { lang } = useLang();

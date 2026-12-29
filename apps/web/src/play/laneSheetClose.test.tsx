@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
- * HB9-2: a sheet closed with a quest's toast showing above it slid out for 0.42 s still on the page, and only when the
+ * a sheet closed with a quest's toast showing above it slid out for 0.42 s still on the page, and only when the
  * slide ended did the notice lane leave its place over the sheet for the room's top: the toast on screen jumped up and
- * sideways half a second after the press, with nothing pressed (the transitions suite, T06's hand-in). The lane now
+ * sideways half a second after the press, with nothing pressed (the transitions suite: the hand-in). The lane now
  * leaves a closing sheet at once, with the press that closed it.
  */
 import { act, createElement } from "react";
@@ -31,7 +31,7 @@ const settle = () =>
     for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
   });
 
-describe("the notice lane as a sheet closes (HB9-2)", () => {
+describe("the notice lane as a sheet closes", () => {
   it("goes back to the room with the press, while the sheet is still sliding out", async () => {
     await visit({ at: Date.UTC(2026, 11, 8, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

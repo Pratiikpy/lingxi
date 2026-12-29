@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * C2: the numbers page says whose activity its figures are. While every pet and sale is the team's own, it says so
+ * the numbers page says whose activity its figures are. While every pet and sale is the team's own, it says so
  * plainly; once players come, each figure shows the team's share apart; earnings from the team's own test purchases are
  * never called income; and the free keep says it is switched off while it is.
  */
@@ -98,7 +98,7 @@ async function open(body: unknown, lang: "en" | "zh" = "en", village?: { now: un
   return { text: () => host.textContent ?? "", close: () => act(() => root.unmount()) };
 }
 
-describe("whose activity the numbers are (C2)", () => {
+describe("whose activity the numbers are", () => {
   it("says plainly that every figure is the team's own testing while it is, and names the team's wallets", async () => {
     const p = await open(numbers());
     expect(p.text()).toMatch(
@@ -139,7 +139,7 @@ describe("whose activity the numbers are (C2)", () => {
   });
 });
 
-describe("when the numbers cannot be read (R33)", () => {
+describe("when the numbers cannot be read", () => {
   /** A server that answers 503, never answers (until aborted), or answers with the numbers, as `mode` says now. */
   type Server = { mode: "down" | "silent" | "up"; answer?: () => void };
   async function openWith(server: Server, lang: "en" | "zh" = "en") {
@@ -204,7 +204,7 @@ describe("when the numbers cannot be read (R33)", () => {
   });
 });
 
-describe("the village pet's figures (row V)", () => {
+describe("the village pet's figures", () => {
   it("this week's proposals and votes and the last closed weeks, once read; none shown until then", async () => {
     const plain = await open(numbers());
     expect(plain.text()).not.toContain("The village pet");

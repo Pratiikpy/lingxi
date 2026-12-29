@@ -11,7 +11,7 @@ export function RemindersPanel({ pet }: { pet: Pet }) {
   const lang = useLang((s) => s.lang) as "en" | "zh";
   const { on, busy, error, enable, disable } = useReminders();
   const can = support();
-  // TG3: inside Telegram the reminders come from the bot, and a refusal is Telegram's, not the browser's
+  // inside Telegram the reminders come from the bot, and a refusal is Telegram's, not the browser's
   const tg = inTelegram();
   if (can === "noServer") return null;
   return (

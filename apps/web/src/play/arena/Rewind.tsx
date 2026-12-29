@@ -1,5 +1,5 @@
 /**
- * A spar replayed (P7: out of Arena.tsx): each exchange in words, what the pet chose and what it made, and the
+ * A spar replayed (out of Arena.tsx): each exchange in words, what the pet chose and what it made, and the
  * replay's result.
  */
 /**
@@ -93,7 +93,7 @@ export function exchangeLine(e: Exchange, names: [string, string], lang: Lang): 
   }
 }
 
-/** F11 for spars, both sides (G2): scrub the rounds and see which rule of each brain picked each move, and what came of it. */
+/** The rewind for spars, both sides: scrub the rounds and see which rule of each brain picked each move, and what came of it. */
 export function FightRewind({
   pet,
   result,

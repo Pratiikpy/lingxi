@@ -116,7 +116,7 @@ describe("arena runs", () => {
   });
 });
 
-describe("arena runs stay fair on the spar's rules (B3c)", () => {
+describe("arena runs stay fair on the spar's rules", () => {
   it(
     "a player who buys whatever fits each round wins between a fifth and a half of its runs, as under LX-TEAM/1",
     () => {

@@ -298,11 +298,11 @@ function buildStores(dir: string, caps: Caps, clock: { now: () => number }) {
     library: createLibrary(f("library.json"), { max: caps.library.max, perSharer: caps.library.perSharer }),
     agents: createAgentStore(f("agents.json"), () => clock.now()),
     papers: createPapersStore(f("adoption-papers.json"), caps.papers),
-    // a waiting move's save in a file of its own (P10), here in the run's own folder
+    // a waiting move's save in a file of its own, here in the run's own folder
     move: createMoveStore(Date.now, f("moves")),
     duels: createDuelStore(f("duels"), caps.duels),
     diaries: createDiaryStore(f("diaries"), { totalBytes: caps.diaries.totalBytes }),
-    // reminders: each subscription a file of its own, as the server keeps them (P10); what is sent goes nowhere
+    // reminders: each subscription a file of its own, as the server keeps them; what is sent goes nowhere
     push: createPusher({
       publicKey: "B".repeat(87),
       privateKey: "p".repeat(43),

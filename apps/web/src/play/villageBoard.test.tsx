@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Row V (BUILD-STATUS 399), the village board rendered: reading, a board that cannot be read (with a retry), the
+ * Row V, the village board rendered: reading, a board that cannot be read (with a retry), the
  * on-chain copy with no server; Monday to Friday the rule builder, a look at the lesson and the proposal sent; on the
  * weekend a vote, a new voter told when its vote counts, a vote marked verified only for a pet kept on X Layer, a
  * refusal said in the player's words; Sprout's lessons and the closed weeks with their proofs. In both languages.
@@ -120,7 +120,7 @@ async function click(text: string) {
 describe("the village board", () => {
   it("proposals week: builds a lesson, shows it, sends it, and says when voting opens", async () => {
     await draw();
-    // B3: the week by its days, and what it is for
+    // the week by its days, and what it is for
     expect(host.textContent).toMatch(/This week · 7 Dec to 1[23] Dec/);
     expect(host.querySelector(".village-week .eyebrow")?.getAttribute("title")).toBe("2026-W50");
     expect(host.textContent).toContain("Each week the town votes on one lesson for Sprout");
@@ -130,7 +130,7 @@ describe("the village board", () => {
     await click("Propose a lesson for Sprout (2 left this week)");
     await click("Look at it");
     expect(host.textContent).toContain("Teach Sprout:");
-    // P30: the lesson shows the mood it sets too, seen and read aloud, so a voter sees the whole lesson
+    // the lesson shows the mood it sets too, seen and read aloud, so a voter sees the whole lesson
     expect(host.querySelector(".chip.mood")?.textContent).toBeTruthy();
     expect(host.querySelector(".sr-only")?.textContent).toMatch(/then [a-z ]+, (grumpy|calm|happy|excited)\./);
     await click("Propose to the village");
@@ -139,11 +139,11 @@ describe("the village board", () => {
     expect(host.textContent).toContain("Proposed. Voting opens on Saturday.");
   });
 
-  it("turning a condition's last choice off keeps its row, so another can be picked in it (P32)", async () => {
+  it("turning a condition's last choice off keeps its row, so another can be picked in it", async () => {
     await draw();
     await click("Propose a lesson for Sprout (2 left this week)");
     const row = () => host.querySelector('.builder [role="group"]');
-    expect(row()?.getAttribute("aria-label"), "the row is named for a person, not by its key (P33)").toBe("event");
+    expect(row()?.getAttribute("aria-label"), "the row is named for a person, not by its key").toBe("event");
     await click("toy near");
     expect(row(), "the row stays when its last choice is off").not.toBeNull();
     await click("something scary");
@@ -153,7 +153,7 @@ describe("the village board", () => {
     expect(village.sent[0]).toMatchObject({ rule: { when: { event: [3] } } });
   });
 
-  it("in Chinese a condition row is named in Chinese (P33)", async () => {
+  it("in Chinese a condition row is named in Chinese", async () => {
     await draw("zh");
     await click("给小苗提一条课");
     expect(host.querySelector('.builder [role="group"]')?.getAttribute("aria-label")).toBe("事件");

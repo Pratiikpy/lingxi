@@ -14,7 +14,7 @@ import {
   startWalk,
 } from "../src";
 
-/** Explore skills (plan 4.4): the world applies the numbers the game builds from a pet's skills. */
+/** Explore skills: the world applies the numbers the game builds from a pet's skills. */
 const mods = (m: Partial<ExploreMods>): ExploreMods => ({ ...NO_EXPLORE_MODS, ...m });
 const T = Date.UTC(2026, 10, 20, 0, 0, 0);
 
@@ -41,7 +41,7 @@ describe("Explore skills in the world's rules", () => {
     expect(r.ok && r.coins).toBe(5);
   });
 
-  it("Wanderer and Rich Finds (G6): the first entry each day into a room may pick something up, long after every room is seen", () => {
+  it("Wanderer and Rich Finds: the first entry each day into a room may pick something up, long after every room is seen", () => {
     const D = 24 * 3_600_000;
     // a well-travelled pet: every room already seen, so first visits pay nothing more
     const base = { ...newWorld("wander"), visited: Object.keys(ROOMS).map(Number) };

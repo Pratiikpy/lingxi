@@ -1,5 +1,5 @@
 /**
- * A player tapes out their pet's brain with their own wallet (PRD F34): the cost
+ * A player tapes out their pet's brain with their own wallet: the cost
  * first, in both currencies it takes, against what the wallet holds; then the
  * steps (approve the protocol fee, mint the gates still missing, tape out); then
  * a read-back that the circuit on chain is byte for byte the one compiled here.

@@ -1,6 +1,5 @@
 /**
- * Journey 33, the season pass and the growing-up keepsakes with a real wallet (BUILD-STATUS 403 done check 9, 404 done
- * check 8; QA_MASTER_GUIDE Parts 7 and 10), as journey 32 does it for the founder eggs. SeasonPass and Keepsakes are
+ * Journey 33, the season pass and the growing-up keepsakes with a real wallet, as journey 32 does it for the founder eggs. SeasonPass and Keepsakes are
  * deployed on the suite's fork by their own scripts (helpers/passes.ts, `--dry`), a server is started against that
  * deployment, and the game is served twice without a built-in key, as a player gets it: once with the server (the
  * pass, the courtyard) and once without one, so its clock is X Layer's latest block and moving the fork's clock moves
@@ -84,7 +83,7 @@ const PASS_PRICE = 10n ** 17n;
 const KEEPSAKE_PRICE = 5n * 10n ** 16n;
 const SEASONS = ["blossom", "lantern", "harvest", "frost"] as const;
 /**
- * Gas limits set in Rabby (FINDINGS F10: on a fork Rabby estimates against mainnet, where these contracts and this pet
+ * Gas limits set in Rabby (on a fork Rabby estimates against mainnet, where these contracts and this pet
  * do not exist). The fork measured SeasonPass.buy 319,235 and Keepsakes.make 200,429; a checkpoint of a fork-only pet
  * is given room. The keep (a hatch) is estimated fine on mainnet and is left to Rabby, as in journey 32.
  */
@@ -120,7 +119,7 @@ const save = () =>
   );
 
 // the evidence is the journey's own (popups, chain reads, frames, pictures): Playwright's trace of a run whose wallet
-// browser it did not launch failed at the end, after every step had passed, writing a truncated zip (run 5, P47-8)
+// browser it did not launch failed at the end, after every step had passed, writing a truncated zip (run 5)
 test.use({ trace: "off" });
 
 test.describe("journey 33: the season pass and the keepsakes with a real wallet", () => {
@@ -529,7 +528,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
       await test.step("the pieces in the wardrobe and on the Decorate shelf, and the courtyard", async () => {
         await page.keyboard.press("Escape");
         await page.waitForTimeout(600);
-        // plan 47 B1 (T15): the season sheet opened from the home's season line and closed by its own button
+        // the season sheet opened from the home's season line and closed by its own button
         {
           const done = await record(page, "season-sheet-open-close", PIP);
           await page.locator(".season-open").click();
@@ -686,7 +685,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
       });
 
       await test.step("before paying, the confirm says the page will not carry Bao's name; the name claimed on X Layer", async () => {
-        // the page carries the name X Layer holds (PetLook), and Bao's was never claimed there (P47-3)
+        // the page carries the name X Layer holds (PetLook), and Bao's was never claimed there
         const row = page2.locator(".ks-row").last();
         const make = row.locator(".ks-day.is-ready .btn.primary");
         await make.scrollIntoViewIfNeeded();
@@ -798,7 +797,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
         await page2.locator(".ks-page-card .btn.primary").click();
         await expect(row).toContainText(W(`See keepsake #${ks}`, `看纪念 #${ks}`));
         await shot(page2, "40-keepsake-row-made");
-        // plan 47 B1 (T15): the keepsake's page opened from the row and closed again
+        // the keepsake's page opened from the row and closed again
         const seen = await record(page2, "keepsake-page-open-close", BAO);
         await row.locator(".ks-day.is-made .btn").first().click();
         await page2.locator("img.ks-page").waitFor({ timeout: 120_000 });
@@ -829,7 +828,7 @@ test.describe("journey 33: the season pass and the keepsakes with a real wallet"
           await dress(page2, l);
           await sheet(page2, "me");
           const row = page2.locator(".ks-row").last();
-          // the row is drawn again as the wallet's keepsakes are read (HB4-5): its newest copy is scrolled to
+          // the row is drawn again as the wallet's keepsakes are read: its newest copy is scrolled to
           await row.locator(".ks-day.is-made .btn").first().waitFor({ timeout: 120_000 });
           await expect(async () => row.scrollIntoViewIfNeeded({ timeout: 2_000 })).toPass({ timeout: 30_000 });
           await page2.waitForTimeout(600);

@@ -1,6 +1,6 @@
 /**
- * R86: a run's anvil spills its chain states into the run's own folder, and the run removes them once anvil has stopped
- * (e2e/harness/anvilState.ts). R78 listed ~/.foundry/anvil/tmp around anvil's start instead, and missed: anvil makes its
+ * a run's anvil spills its chain states into the run's own folder, and the run removes them once anvil has stopped
+ * (e2e/harness/anvilState.ts). An earlier version listed ~/.foundry/anvil/tmp around anvil's start instead, and missed: anvil makes its
  * folder only when it first spills. Here a real anvil is made to spill, so the test proves what R78's did not.
  */
 import { spawn, spawnSync } from "node:child_process";
@@ -43,7 +43,7 @@ const files = (dir: string): number =>
       )
     : 0;
 
-describe("a fork run keeps anvil's states in its own folder, and removes them (R86)", () => {
+describe("a fork run keeps anvil's states in its own folder, and removes them", () => {
   it("the fork's anvil is told to spill into the run's folder", () => {
     const run = join(scratch, "run-a");
     const args = forkArgs({ rpc: "https://rpc.example", block: 1 } as never, 8545, anvilStatesDir(run));

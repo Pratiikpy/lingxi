@@ -1,5 +1,5 @@
 /**
- * A34: the daily challenge's block, found once by the server and served same-origin. The browser no longer searches the
+ * the daily challenge's block, found once by the server and served same-origin. The browser no longer searches the
  * public nodes itself (a node's rate-limit reply drops its CORS headers and shows as blocked requests in the console).
  */
 import { mkdtempSync, rmSync } from "node:fs";
@@ -37,7 +37,7 @@ const NOW = Date.UTC(2026, 10, 19, 14, 0);
 const TODAY = dayIndex(NOW);
 const MIDNIGHT = (TODAY * DAY_MS) / 1000;
 
-describe("today's challenge block, found by the server (A34)", () => {
+describe("today's challenge block, found by the server", () => {
   it("finds the first block at or after the day's midnight UTC, once, and keeps it", async () => {
     const c = chain(MIDNIGHT - 3 * 86_400, NOW / 1000);
     const daily = createDailyBlocks(c.reader, { now: () => NOW });

@@ -1,5 +1,5 @@
 /**
- * The ways to teach (P7: out of Teach.tsx): the school's levels, saying it in words, building it by hand, the
+ * The ways to teach (out of Teach.tsx): the school's levels, saying it in words, building it by hand, the
  * library of others' lessons, and a mentor.
  */
 /**
@@ -31,7 +31,7 @@ import { bringIntoView } from "../bringIntoView";
 import { zhText } from "../../i18n/spaced";
 import { answerPress } from "../pressed";
 
-/** Pet School as eight levels with three goals each, scored by running the pet's own brain (PRD F8). */
+/** Pet School as eight levels with three goals each, scored by running the pet's own brain. */
 export function SchoolLevels({
   pet,
   canLearn,
@@ -46,7 +46,7 @@ export function SchoolLevels({
   const spec = useSpec(pet);
   const report = useMemo(() => schoolReport(spec), [spec]);
   const total = report.reduce((n, r) => n + r.stars, 0);
-  // B3: the next locked level shows what comes after; the ones past it fold into one row, so a new pet's Mind tab is not
+  // the next locked level shows what comes after; the ones past it fold into one row, so a new pet's Mind tab is not
   // a screen of grey locked cards between its first lesson and the other ways to teach
   const [all, setAll] = useState(false);
   const firstShut = report.findIndex((_, i) => !levelOpen(report, i));
@@ -164,7 +164,7 @@ export function Words({ pet, onPropose }: { pet: Pet; onPropose: (rule: Rule, re
           {t("teach.ask")}
         </button>
       </div>
-      {/* CR7: the limit is shown once the words come near it, rather than cut short silently */}
+      {/* the limit is shown once the words come near it, rather than cut short silently */}
       {words.length >= WORDS_MAX - 40 && (
         <p className="small words-count" aria-live="polite">
           {words.length}/{WORDS_MAX}
@@ -185,7 +185,7 @@ export const WORDS_MAX = 240;
 
 export const BUILD_FIELDS = ["hunger", "joy", "energy", "clean", "time", "action", "event", "owner"] as const;
 
-/** The rule builder: a pet's lesson in the Teach panel, the village pet's proposal on the green (row V). */
+/** The rule builder: a pet's lesson in the Teach panel, the village pet's proposal on the green. */
 export function Builder({
   name,
   onPropose,
@@ -201,7 +201,7 @@ export function Builder({
   const [conds, setConds] = useState<Record<string, number[]>>({ event: [2] });
   const [want, setWant] = useState(2);
   const [mood, setMood] = useState(3);
-  // P32: a row keeps its place when its last value is turned off, so the player can pick another in it; a row with no
+  // a row keeps its place when its last value is turned off, so the player can pick another in it; a row with no
   // value is simply not part of the rule
   const toggle = (f: string, v: number) =>
     setConds((c) => {
@@ -292,7 +292,7 @@ export function Builder({
 export function Library({ pet, onPropose }: { pet: Pet; onPropose: (l: LibraryLesson) => void }) {
   const t = useT();
   const { lang } = useLang();
-  // the shelf the warm-up read, if any (HB5-7): drawn at once, read again behind it
+  // the shelf the warm-up read, if any: drawn at once, read again behind it
   const [lessons, setLessons] = useState<LibraryLesson[] | null>(shelfRead);
   const [reported, setReported] = useState<string[]>([]);
   useEffect(() => {
@@ -353,7 +353,7 @@ export function Library({ pet, onPropose }: { pet: Pet; onPropose: (l: LibraryLe
 const BOOKS = DECOR_BY_ID.books;
 
 /**
- * R75: the library's empty shelf, as a state of its own: what the shelf is for, how a lesson gets onto it (built here
+ * the library's empty shelf, as a state of its own: what the shelf is for, how a lesson gets onto it (built here
  * or said in words, then shared), and a way to start, which opens the rule builder. It was the resident cat asleep in
  * the same dashed box as the notice under it, telling the player to teach in words, which is often what is resting.
  */
@@ -386,7 +386,7 @@ function LibraryEmpty() {
 }
 
 /**
- * Elders mentor (G4): an elder passes one of its lessons to one of its own children. Shown only to an elder that has a
+ * Elders mentor: an elder passes one of its lessons to one of its own children. Shown only to an elder that has a
  * child on this device; the child learns it as any lesson, within its own slots and budget.
  */
 export function Mentor({ pet }: { pet: Pet }) {

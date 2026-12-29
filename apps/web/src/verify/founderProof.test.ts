@@ -1,5 +1,5 @@
 /**
- * Plan 47 A3, done check 3 on the proof page: a pet's on-chain picture is checked for its colours as well as its
+ * A pet's on-chain picture is checked for its colours as well as its
  * pixels, against the palette the game draws it in (its line's dawn colours for a founder).
  */
 import { describe, expect, it } from "vitest";

@@ -1,5 +1,5 @@
 /**
- * A23: which OKB-market (OutfitMarket V1) listings a sale retired. V1 does not bump a seller's nonce on a sale, so a
+ * which OKB-market (OutfitMarket V1) listings a sale retired. V1 does not bump a seller's nonce on a sale, so a
  * listing beside one that sold comes back once the seller holds a copy again; the watch applies V2's rule from V1's
  * own events: a sale retires every other listing of that design by that seller made before it.
  */
@@ -24,7 +24,7 @@ const sold = (listingId: number, block: number, logIndex = 0) => ({
   logIndex,
 });
 
-describe("listings a V1 sale retired (A23)", () => {
+describe("listings a V1 sale retired", () => {
   it("a sale retires the seller's earlier listings of that design, and only those", () => {
     const events = [
       listed(1, ALICE, 5, 10), // cheap, forgotten

@@ -1,8 +1,8 @@
-/** R8: a row's button is named by what it does and what to, the button's own words first. */
+/** a row's button is named by what it does and what to, the button's own words first. */
 import { describe, expect, it } from "vitest";
 import { rowAct, ruleSpoken } from "./rowAct";
 
-describe("a row's button, named for a screen reader (R8)", () => {
+describe("a row's button, named for a screen reader", () => {
   it("says the action and the thing, in the language's own punctuation", () => {
     expect(rowAct("Feed", "Rice ball", "en")).toBe("Feed: Rice ball");
     expect(rowAct("喂食", "饭团", "zh")).toBe("喂食：饭团");

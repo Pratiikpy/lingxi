@@ -1,6 +1,6 @@
 /**
  * Talking to a character: their lines type out in a bubble, then the player picks a topic. Their quests live here
- * too (plan 4.2): an errand they want to give ("!"), one ready to take back ("✓"), and, for an errand that asks
+ * too: an errand they want to give ("!"), one ready to take back ("✓"), and, for an errand that asks
  * for something, a button to hand it over.
  */
 
@@ -87,7 +87,7 @@ export function Talk({
     const u = sheet?.steps.find((s) => s.unlock.kind === "visit")?.unlock;
     return u?.kind === "visit" ? u.lines : null;
   }, [sheet]);
-  // the greeting is chosen by the resident's own circuit (plan 4.11)
+  // the greeting is chosen by the resident's own circuit
   const [queue, setQueue] = useState<Line[]>(() =>
     visiting && visitLines ? asLines(visitLines) : greetingFor(who.id, who.greeting),
   );
@@ -139,7 +139,7 @@ export function Talk({
   useEffect(() => {
     noteTallies(talkTally(who.id));
   }, [who.id]);
-  // D2: on a gift day, the resident whose day it is hands over a little something (talkHooks.ts)
+  // on a gift day, the resident whose day it is hands over a little something (talkHooks.ts)
   const villageGift = useVillageGift(who.id);
   const text = line ? line[lang] : "";
 

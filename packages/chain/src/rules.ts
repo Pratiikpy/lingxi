@@ -1,5 +1,5 @@
 /**
- * Every game rule taped out as a circuit (plan 4.11), and the start-up check that each one the page compiles is
+ * Every game rule taped out as a circuit, and the start-up check that each one the page compiles is
  * byte for byte the netlist stored on Lingxi's processor on X Layer.
  */
 
@@ -47,7 +47,7 @@ export async function checkRules(
   return Promise.all(
     rules.map(async (rule): Promise<RuleCheck> => {
       const rec = records[rule.name];
-      // P3: each rule is compiled once, in a task of its own, so a page checking all of them keeps answering meanwhile
+      // each rule is compiled once, in a task of its own, so a page checking all of them keeps answering meanwhile
       await nextTask();
       const netlist = ruleNetlist(rule);
       const gates = gateCount(netlist);

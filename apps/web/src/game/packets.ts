@@ -42,7 +42,7 @@ import { followSent, sentTx } from "./sent";
 
 const SENT_KEY = "lingxi.packets.sent.v1";
 /**
- * Packets whose money may have gone to X Layer before their link was made (A42): the link's one-time key is kept here
+ * Packets whose money may have gone to X Layer before their link was made: the link's one-time key is kept here
  * before the wallet is asked, so a receipt that comes late, or a tab closed while waiting, never loses the only key that
  * opens the packet. Each is matched to its packet (by its transaction, or by the key itself among the packets made
  * since) and moved to the sent list with its link; one refused on chain, or never found, is let go.
@@ -50,7 +50,7 @@ const SENT_KEY = "lingxi.packets.sent.v1";
 const PENDING_KEY = "lingxi.packets.pending.v1";
 /**
  * A kept key no packet on X Layer carries after this long, whose transaction X Layer has never told of, was never sent
- * (the wallet dropped it, or it never left). A transaction X Layer knows is waited for however long it takes (R55).
+ * (the wallet dropped it, or it never left). A transaction X Layer knows is waited for however long it takes.
  */
 const PENDING_FORGET_MS = 24 * 3_600_000;
 /** How many packets made since a key was kept are looked through for it. */
@@ -117,7 +117,7 @@ export interface PendingPacket {
   at: number;
   /** the transaction the wallet sent it in, once known */
   tx?: Hex;
-  /** that transaction's nonce, once X Layer has told of it: a block with this nonce taken by another ends its hope (R55) */
+  /** that transaction's nonce, once X Layer has told of it: a block with this nonce taken by another ends its hope */
   nonce?: number;
 }
 
@@ -143,7 +143,7 @@ function loadSent(): SentPacket[] {
 
 interface PacketStore {
   sent: SentPacket[];
-  /** packets sent and not yet matched to their link (A42) */
+  /** packets sent and not yet matched to their link */
   pending: PendingPacket[];
   busy: string | null;
   /** a wallet's or node's words, or `packetPending` (sent, still being confirmed) or `packetFailed` (refused on chain) */
@@ -200,9 +200,9 @@ export const usePackets = create<PacketStore>((set, get) => {
     return link;
   };
   /**
-   * R55: whether a kept key's transaction can still reach a block. One X Layer knows and has not put in a block can, and
+   * whether a kept key's transaction can still reach a block. One X Layer knows and has not put in a block can, and
    * its nonce is kept; one it does not know cannot once a block holds another transaction of the sender's with that
-   * nonce. One it has never told of is let go after PENDING_FORGET_MS, as before (A82: only on X Layer's answer).
+   * nonce. One it has never told of is let go after PENDING_FORGET_MS, as before (only on X Layer's answer).
    */
   const mayStillBeMined = async (p: PendingPacket, hash: Hex): Promise<boolean> => {
     const tx = await publicClient
@@ -235,7 +235,7 @@ export const usePackets = create<PacketStore>((set, get) => {
   };
   /**
    * the packet a kept key opens, among those made since it was kept; null only when the chain answered for every one of
-   * them and none carries it (A82): a packet that could not be read throws, so the key is kept and asked again
+   * them and none carries it: a packet that could not be read throws, so the key is kept and asked again
    */
   const byKey = async (p: PendingPacket): Promise<bigint | null> => {
     const end = await nextPacketId(publicClient, deployment!);
@@ -256,7 +256,7 @@ export const usePackets = create<PacketStore>((set, get) => {
       if (!deployment?.redPacket) return;
       for (const p of get().pending) {
         try {
-          // no receipt yet is an answer; a node that fails to answer throws, and the key is asked about again (A82)
+          // no receipt yet is an answer; a node that fails to answer throws, and the key is asked about again
           const receipt = p.tx
             ? await publicClient
                 .getTransactionReceipt({ hash: p.tx })
@@ -301,13 +301,13 @@ export const usePackets = create<PacketStore>((set, get) => {
       let asked = false;
       try {
         const wallet = await connectWallet();
-        // the packet's own key, with viem's key half loaded only now (P3)
+        // the packet's own key, with viem's key half loaded only now
         const { generatePrivateKey, privateKeyToAccount } = await viem();
         const pk = generatePrivateKey();
         const keyAddress = privateKeyToAccount(pk).address;
         const total = parseUnits(o.amount, USDT_DECIMALS);
         // the key is kept before any money can move (a full storage refuses the packet here, before anything is sent):
-        // a packet whose link was never made can still be found by it (A42)
+        // a packet whose link was never made can still be found by it
         const draft: PendingPacket = {
           key: pk.slice(2),
           keyAddress,
@@ -401,7 +401,7 @@ export const usePackets = create<PacketStore>((set, get) => {
         // the reveal's own receipt carries the share it drew: whether it was the best is bit 5 of the seal's answer
         return { ok: true, amount: r.amount, best: !!r.claim && ((r.claim.sealOutput >> 5) & 1) === 1, claim: r.claim };
       } catch (e) {
-        // HB8-18: a claim or reveal sent and not confirmed yet is followed (the screen still says it is under way), never
+        // a claim or reveal sent and not confirmed yet is followed (the screen still says it is under way), never
         // told as not opened; once it lands, opening the link again picks it up, and nothing is claimed twice
         const sent = sentTx(e);
         if (sent) {
@@ -449,7 +449,7 @@ export const usePackets = create<PacketStore>((set, get) => {
         due = await owedOf(publicClient, deployment, BigInt(id), w.account!.address).catch(() => null);
         return (await collectPacket(publicClient, w, deployment, BigInt(id))).amount;
       } catch (e) {
-        // HB8-18: sent and not confirmed yet: followed, and counted once it lands, never left as collected nothing
+        // sent and not confirmed yet: followed, and counted once it lands, never left as collected nothing
         const sent = sentTx(e);
         if (!sent) return null;
         const mined = await followSent(sent, "red packet");
@@ -465,7 +465,7 @@ export const usePackets = create<PacketStore>((set, get) => {
         set({ busy: null });
         return true;
       } catch (e) {
-        // HB8-18: sent and not confirmed yet: followed while the refund is still under way, never told as failed
+        // sent and not confirmed yet: followed while the refund is still under way, never told as failed
         const sent = sentTx(e);
         if (sent) {
           const mined = await followSent(sent, "red packet");
@@ -480,7 +480,7 @@ export const usePackets = create<PacketStore>((set, get) => {
 });
 
 /**
- * Who opened a packet so far (A1). The contract keeps only events, and the public nodes read at most 100 blocks a time,
+ * Who opened a packet so far. The contract keeps only events, and the public nodes read at most 100 blocks a time,
  * so the list comes from the game server's index of them; the on-chain copy, which has no server, has the contract's
  * own counts only. `asOf` is the block the index has read to.
  */

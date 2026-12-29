@@ -1,5 +1,5 @@
 /**
- * The adoption centre (plan 4.8). A breeder can offer a little one they hatched while it is still young; anyone
+ * The adoption centre. A breeder can offer a little one they hatched while it is still young; anyone
  * can adopt one for BEM. Every offer's papers are checked against X Layer in this browser before it can be paid
  * for. The waiting card shows on the breeder's side while the little one is at the centre.
  */
@@ -48,7 +48,7 @@ function Little({ line, ageDays }: { line: Pet["line"]; ageDays: number }) {
   return <Sprite canvas={art.canvas} palette={paletteOf(line)} scale={3} crop={art.crop} />;
 }
 
-/** Why the centre would not take an offer, in words (P9: the reasons were shown as bare words such as "moved"). */
+/** Why the centre would not take an offer, in words (the reasons were shown as bare words such as "moved"). */
 const OFFER_REFUSED: Record<string, [string, string]> = {
   notYours: ["This pet is not held by the wallet you are using.", "这只宠物不在你现在用的钱包里。"],
   notBred: ["Only a little one born from two parents can be offered.", "只有两只宠物生下的小宝宝才能送去领养。"],
@@ -94,7 +94,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("0.5");
-  // P9: only a pet that has never changed hands may be offered (the centre refuses any other)
+  // only a pet that has never changed hands may be offered (the centre refuses any other)
   const [unmoved, setUnmoved] = useState<boolean | null>(null);
 
   const unreadable = () => {
@@ -144,7 +144,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
       setNote(await fn());
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "adoption"))) {
         play("error");
         const m = errorText(e);
@@ -318,7 +318,7 @@ export function AdoptionPanel({ pet }: { pet: Pet }) {
         </ul>
       )}
       {note && (
-        // HB6-6: the answer is written under the grid, below the card whose Adopt was pressed and out of sight in the
+        // the answer is written under the grid, below the card whose Adopt was pressed and out of sight in the
         // sheet; each new answer is brought into view
         <p className="small" role="status" key={note} ref={(el) => el?.scrollIntoView?.({ block: "nearest" })}>
           {note}
@@ -403,7 +403,7 @@ export function CentreCard({ pet }: { pet: Pet }) {
               await withdrawFromCentre(pet);
               play("success");
             } catch (e) {
-              // HB8-18: sent and not confirmed yet: said so and followed while the button stays busy
+              // sent and not confirmed yet: said so and followed while the button stays busy
               if (!(await whileSent(e, setNote, lang, "adoption", () => check()))) play("error");
             }
             setBusy(false);

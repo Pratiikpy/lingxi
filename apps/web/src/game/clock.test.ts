@@ -39,7 +39,7 @@ function device(o: { deviceAhead?: number; online?: boolean; saved?: unknown } =
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-describe("the game's clock (P1 S6)", () => {
+describe("the game's clock", () => {
   it("is real time once the server answers, whatever the device clock says", async () => {
     const d = device({ deviceAhead: -DAY });
     expect(await d.clock.sync()).toBe(true);
@@ -131,7 +131,7 @@ describe("the game's clock (P1 S6)", () => {
   });
 });
 
-describe("a day only moves forward (P1 S6)", () => {
+describe("a day only moves forward", () => {
   it("keeps the latest day already used when the clock goes back, so its allowance is not handed out again", () => {
     expect(dayAtLeast("Wed Nov 18 2026", "Thu Nov 19 2026")).toBe("Thu Nov 19 2026");
     expect(dayAtLeast("Fri Nov 20 2026", "Thu Nov 19 2026")).toBe("Fri Nov 20 2026");
@@ -140,7 +140,7 @@ describe("a day only moves forward (P1 S6)", () => {
     expect(dayAtLeast("Wed Nov 18 2026", null)).toBe("Wed Nov 18 2026");
   });
 
-  it("keeps apart the moment the server vouched for: a record pushed ahead or a device jump offline does not move it (HB8-5)", async () => {
+  it("keeps apart the moment the server vouched for: a record pushed ahead or a device jump offline does not move it", async () => {
     const d = device();
     expect(d.clock.confirmedAt()).toBe(0);
     expect(await d.clock.sync()).toBe(true);

@@ -111,7 +111,7 @@ describe("shared home decorations", () => {
   });
 });
 
-describe("a home's pieces, packed in memory (P10)", () => {
+describe("a home's pieces, packed in memory", () => {
   const room = () => DECOR.slice(0, ROOM_MAX).map((d, i) => ({ id: d.id, x: 6 + i * 4, y: 34 + i * 3 }));
   const secret = (i: number) => (i + 1).toString(16).padStart(32, "0");
 

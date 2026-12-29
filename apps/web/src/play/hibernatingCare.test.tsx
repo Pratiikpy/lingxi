@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-2: a pet in its long sleep from hunger is woken by a meal or a pat (packages/game sim.ts `care`), so Feed is lit
+ * a pet in its long sleep from hunger is woken by a meal or a pat (packages/game sim.ts `care`), so Feed is lit
  * for it, as Medicine is for an ill one, and the room's strip says why it sleeps and what wakes it.
  */
 import { act, createElement } from "react";
@@ -48,7 +48,7 @@ async function drawn(pet: Pet, lang: "en" | "zh") {
   };
 }
 
-describe("a pet in its long sleep from hunger (HB8-2)", () => {
+describe("a pet in its long sleep from hunger", () => {
   it("lights Feed beside Medicine, and the strip says its food ran out and a meal or a pat wakes it", async () => {
     await visit({ at: Date.UTC(2026, 10, 23, 9) });
     const { useGame } = await import("../game/store");

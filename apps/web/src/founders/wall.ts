@@ -95,7 +95,7 @@ export const momentOf = (sec: number, lang: "en" | "zh"): string =>
   });
 
 /**
- * The page's line on the sale, for each phase (HB1-5: on the holders' day it read "On sale until Dec 19", as if anyone
+ * The page's line on the sale, for each phase (on the holders' day it read "On sale until Dec 19", as if anyone
  * could buy). Null once the sale has closed.
  */
 export function saleLine(sale: SaleView, lang: "en" | "zh"): string | null {

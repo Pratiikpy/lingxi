@@ -1,5 +1,5 @@
 /**
- * A66: a pet played in the browser before it is kept. The hatch records its state at that moment, so the log the chain
+ * a pet played in the browser before it is kept. The hatch records its state at that moment, so the log the chain
  * checks must start there: restartLog cuts the log at the hatch's moment, re-chains its hash from zero, moves the
  * stretches and beat marks to the new start, and keeps the memory there for Rewind.
  */
@@ -49,7 +49,7 @@ function replayFrom(p: Pet, start: number[]): number[] {
   return Array.from(st);
 }
 
-describe("a pet's log restarts where its hatch was taken (A66)", () => {
+describe("a pet's log restarts where its hatch was taken", () => {
   it("keeps only the moments after the hatch's state, chained from zero, and they replay from the kept memory to the pet's own", () => {
     const { pet, snapshot } = playedThenKept();
     expect(snapshot.n).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 /**
- * How the claims checker runs a row's evidence (A56), apart from the checker so it can be tested (A87). Everything
+ * How the claims checker runs a row's evidence, apart from the checker so it can be tested. Everything
  * that touches the machine (files, processes) comes in `RunDeps`.
  */
 import { posix } from "node:path";

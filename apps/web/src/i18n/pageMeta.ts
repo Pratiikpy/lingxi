@@ -1,5 +1,5 @@
 /**
- * Each page's language, title and description, in both languages, from one list (A111). The HTML files carry the
+ * Each page's language, title and description, in both languages, from one list. The HTML files carry the
  * English as written here, for crawlers and link previews that do not run the page; once the page runs, `usePageMeta`
  * sets `<html lang>`, the title and the description to the reader's language, and keeps them in step when it changes.
  */

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * P8: the game reports its own uncaught errors to its server. Only errors from the game's own scripts (not a
+ * the game reports its own uncaught errors to its server. Only errors from the game's own scripts (not a
  * browser extension's), each distinct error once, at most five a visit; and with no server, as the on-chain copy is
  * built, nothing is sent.
  */
@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the game reports its own errors (P8)", () => {
+describe("the game reports its own errors", () => {
   it("sends an error from its own script: its message, where, and the build", () => {
     const r = listen("https://lingxi.example");
     stops.push(r.stop);
@@ -46,7 +46,7 @@ describe("the game reports its own errors (P8)", () => {
     ]);
   });
 
-  it("the browser's ResizeObserver note is not an error and takes none of the visit's reports (HB9-11)", () => {
+  it("the browser's ResizeObserver note is not an error and takes none of the visit's reports", () => {
     const r = listen("https://lingxi.example");
     stops.push(r.stop);
     raise("ResizeObserver loop completed with undelivered notifications.", `${location.origin}/play.html`);

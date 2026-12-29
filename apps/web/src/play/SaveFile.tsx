@@ -1,5 +1,5 @@
 /**
- * The save file (P1 S5): download the whole game, keys included, locked with a passphrase; restore it in this or
+ * The save file: download the whole game, keys included, locked with a passphrase; restore it in this or
  * another browser. A file is opened and checked, and its pets shown, before it replaces anything; a restore can be
  * undone right after, and a device key it replaces is kept (move.ts).
  */

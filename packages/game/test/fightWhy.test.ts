@@ -1,5 +1,5 @@
 /**
- * G2 item 7: the replay explains itself. The other side's rule comes from a mind built the way its brain was, so its
+ * The replay explains itself. The other side's rule comes from a mind built the way its brain was, so its
  * rewind agrees with every move it made; the exchanges are read from the round.
  */
 import { describe, expect, it } from "vitest";
@@ -27,7 +27,7 @@ function agrees(result: SparResult, wants: number[], startStamina = 10) {
   });
 }
 
-describe("the other side's rule (G2)", () => {
+describe("the other side's rule", () => {
   it("a sparring partner's rewound rule agrees with every move it made", () => {
     for (const p of PARTNERS) {
       const result = spar2(fighterFrom("me", STARTERS.bold, 1), fighterOfPartner(p), 1009);
@@ -69,7 +69,7 @@ describe("the other side's rule (G2)", () => {
   });
 });
 
-describe("what the fight's rules did (G2)", () => {
+describe("what the fight's rules did", () => {
   const only = (want: string) =>
     fighterFrom(
       want,

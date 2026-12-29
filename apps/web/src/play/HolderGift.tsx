@@ -1,5 +1,5 @@
 /**
- * The holder pin (plan 4.12): a free outfit for holders of TapeCode-Test1, a TapeOut Rig, or BEM or FAB at the
+ * The holder pin: a free outfit for holders of TapeCode-Test1, a TapeOut Rig, or BEM or FAB at the
  * snapshot block. The wallet is read first, so the screen says which way it can claim before anything is signed;
  * a Test1 holder types their token's number (the collection cannot list tokens by owner) and it is checked on
  * chain. The snapshot file is used only when its rebuilt root equals the gift contract's.
@@ -122,7 +122,7 @@ export function HolderGiftPanel({ pet, wallet }: { pet: Pet; wallet: string }) {
       );
       play("success");
     } catch (e) {
-      // HB8-18: sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
+      // sent and not confirmed yet: said so and followed while this stays busy, never "didn't go through"
       if (!(await whileSent(e, setNote, lang === "zh" ? "zh" : "en", "gift"))) {
         play("error");
         setNote(L(`That didn't go through: ${firstLine(e)}`, zhText`没有成功：${firstLine(e)}`));

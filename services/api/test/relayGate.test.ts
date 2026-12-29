@@ -32,7 +32,7 @@ describe("who may ask the relayer to tape out a brain", () => {
     });
   });
 
-  it("a keeper the chain cannot be read for is told to try again, never that the pet is not theirs (P7)", async () => {
+  it("a keeper the chain cannot be read for is told to try again, never that the pet is not theirs", async () => {
     const req = await signRelay(owner, "brain", "7", body, NOW);
     const nonces = createNonceBook();
     const down = {
@@ -127,7 +127,7 @@ describe("how much one pet, one keeper and everyone together may ask for", () =>
   });
 });
 
-describe("sponsored tape-outs go first to pets with standing, and cannot be raced (A40)", () => {
+describe("sponsored tape-outs go first to pets with standing, and cannot be raced", () => {
   it("takes the slot before the work: a burst of requests never passes a cap", () => {
     const q = new RelayQuota({ perPetPerDay: 6, perSignerPerDay: 12, perHour: 12 });
     // twenty asks land together, before any tape-out has finished
@@ -272,7 +272,7 @@ describe("what the relayer itself holds back", () => {
     expect(relayer.usage(now)).toMatchObject({ today: 2, lastHour: 2 });
   });
 
-  it("refuses a tape-out whose transistor fee its BEM cannot pay, before anything is sent (A40)", async () => {
+  it("refuses a tape-out whose transistor fee its BEM cannot pay, before anything is sent", async () => {
     const relayer = relayerWith({ reserveWei: 0n });
     vi.spyOn(relayer, "balance").mockResolvedValue(OKB);
     // this processor takes its 0.01 BEM fee in BEM, once per kind of transistor minted (mainnet, 2026-11-20)
@@ -287,7 +287,7 @@ describe("what the relayer itself holds back", () => {
   });
 });
 
-describe("a request is charged for every tape-out it can send (A75)", () => {
+describe("a request is charged for every tape-out it can send", () => {
   it("takes several slots at once against every cap, and gives back those not used", () => {
     const q = new RelayQuota({
       perPetPerDay: 6,

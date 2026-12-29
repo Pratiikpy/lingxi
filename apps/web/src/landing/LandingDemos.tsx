@@ -1,5 +1,5 @@
 /**
- * P3: the landing's three living demos (the mind thinking, a lesson becoming a rule, a spar), loaded only when one
+ * the landing's three living demos (the mind thinking, a lesson becoming a rule, a spar), loaded only when one
  * comes near the screen: they bring the game, the circuit view and the fight, which the first screen does not need.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -21,7 +21,7 @@ import "../play/play.css";
 import { zhText } from "../i18n/spaced";
 
 /**
- * The Mind section (row T, BUILD-STATUS 398): the circuit toy on the gentle egg's brain. A visitor flips its senses,
+ * The Mind section: the circuit toy on the gentle egg's brain. A visitor flips its senses,
  * watches it decide and its gates light, and X Layer's processor answers the same, on the starter circuit taped out
  * there.
  */
@@ -84,7 +84,7 @@ export function TeachDemo({ reduce }: { reduce: boolean }) {
         <Chips when={chips.when} then={chips.then} want={chips.want} mood={chips.mood} />
       </motion.div>
       {/* these are Pet School lessons, words and rule written together; words a player types are turned into a rule
-          when they teach (A110) */}
+          when they teach */}
       <p className="teach-note">
         {lang === "zh"
           ? "宠物学堂的课：话和规则是一起写好的。你自己写的话，会在教它时变成规则。"
@@ -117,7 +117,7 @@ export function SparDemo({ reduce }: { reduce: boolean }) {
     return () => clearInterval(id);
   }, [reduce, result.rounds.length]);
   const r = result.rounds[Math.min(n, result.rounds.length) - 1]!;
-  // the spar's own words for each move (B7), lower case in the running text of this demo
+  // the spar's own words for each move, lower case in the running text of this demo
   const MOVES: Record<string, [string, string]> = Object.fromEntries(
     Object.entries(MOVE_WORDS).map(([k, [en, zh]]) => [k, [en.toLowerCase(), zh]]),
   );

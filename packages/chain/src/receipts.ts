@@ -7,7 +7,7 @@ import { type Address, type Hex, type PublicClient, type TransactionReceipt, dec
 import { petRegistryAbi } from "./registryAbi";
 
 /**
- * A transaction X Layer mined and turned down (A22). It was sent, so its network fee was spent: a screen that says
+ * A transaction X Layer mined and turned down. It was sent, so its network fee was spent: a screen that says
  * "nothing was charged" must not say it of this. The message keeps the old "<what> failed" form.
  */
 export class RevertedOnChain extends Error {
@@ -21,7 +21,7 @@ export class RevertedOnChain extends Error {
 }
 
 /**
- * A paid call the player cancelled in the wallet after signing it (HB7-4, W19): the wallet sent another transaction
+ * A paid call the player cancelled in the wallet after signing it: the wallet sent another transaction
  * with the same nonce (a cancel, or a different one), so this one never reached X Layer and nothing was bought. Only
  * the replacing transaction's network fee was spent.
  */
@@ -36,7 +36,7 @@ export class CancelledInWallet extends Error {
   }
 }
 
-/** A write sent but not confirmed in time (A30): it may still land, so the game must not send it again. */
+/** A write sent but not confirmed in time: it may still land, so the game must not send it again. */
 export class StillPending extends Error {
   constructor(
     readonly what: string,
@@ -47,12 +47,12 @@ export class StillPending extends Error {
   }
 }
 
-/** How long a paid call is followed before the game says it was sent and is not confirmed yet (HB8-18). */
+/** How long a paid call is followed before the game says it was sent and is not confirmed yet. */
 export const PAID_WAIT_MS = 180_000;
 /**
  * How long one look at it lasts. Each look is a fresh wait: viem's watcher drops a block that arrives while it is
  * checking for a replacement, and on a quiet chain no later block wakes it, so a call mined in that block was never
- * seen and timed out after three minutes (HB8-18, the fork; `qa/play/2026-12-08/hb8-ci-e2e1/hb8-18`).
+ * seen and timed out after three minutes (the fork; `qa/play/2026-12-08/hb8-ci-e2e1/hb8-18`).
  */
 export const PAID_LOOK_MS = 20_000;
 /** A look that failed at once (a node that is down) is not repeated faster than this. */
@@ -60,9 +60,9 @@ const PAID_PAUSE_MS = 1_000;
 
 /**
  * The receipt of a paid call, following a wallet's speed-up (the same call at a higher fee, taken as the call itself);
- * a cancel or any other replacement is thrown as CancelledInWallet, never read as the call's own receipt (HB7-4).
+ * a cancel or any other replacement is thrown as CancelledInWallet, never read as the call's own receipt.
  *
- * The call has been sent, so a look that times out or a node that fails to answer says nothing about it (HB8-18): it
+ * The call has been sent, so a look that times out or a node that fails to answer says nothing about it: it
  * is asked for again, its receipt read straight as well, until `waitMs` has passed; then it is StillPending, never a
  * failure that "changed nothing" (a purchase told so was bought, and a player told so might pay twice).
  */

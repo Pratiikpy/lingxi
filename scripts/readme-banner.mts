@@ -1,5 +1,5 @@
 /**
- * Renders the README banner (`docs/readme/banner.png`) from its source, `docs/readme/banner.html` (A86): the art with
+ * Renders the README banner (`docs/readme/banner.png`) from its source, `docs/readme/banner.html`: the art with
  * no English lines, and the words set in the game's own font. Run with `pnpm readme:banner` after changing the words.
  */
 import { join } from "node:path";

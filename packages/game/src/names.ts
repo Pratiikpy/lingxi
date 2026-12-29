@@ -1,5 +1,5 @@
 /**
- * Names hatched from the brain's own code (PRD F14, after TapeFly). The default
+ * Names hatched from the brain's own code. The default
  * name is read from a hash of the pet's actual circuit, so a different egg or a
  * different instinct switch gives a different name; `draw` picks another name
  * from the same circuit. The player can always type their own and claim it on
@@ -103,11 +103,11 @@ export function nameFromBrain(netlist: Uint8Array, draw = 0): BrainName {
   return { en, zh, from: h };
 }
 
-/* ── names that cannot pass for another (A16) ───────────────────────────── */
+/* ── names that cannot pass for another ───────────────────────────── */
 
 /**
  * Invisible or direction-changing code points a name may not carry: those PetLook refuses on chain, and every other
- * code point Unicode 18 marks Default_Ignorable (A16: U+061C, U+17B4..17B5, U+180B..180D, U+180F, U+1BCA0..1BCA3 and
+ * code point Unicode 18 marks Default_Ignorable (U+061C, U+17B4..17B5, U+180B..180D, U+180F, U+1BCA0..1BCA3 and
  * U+1D173..1D17A pass PetLook, so the game refuses them itself and shows them where a name carries one).
  */
 export function hiddenCodePoint(cp: number): boolean {
@@ -219,12 +219,12 @@ export function revealHidden(name: string): { text: string; hidden: number } {
 /** The most of a name ever looked at: a name is cut far shorter, and a hostile one cannot make the work grow. */
 const NAME_READ_MAX = 256;
 
-/** The longest a pet's name may be, in visible characters (P5). */
+/** The longest a pet's name may be, in visible characters. */
 export const NAME_MAX = 12;
 
 // one visible character is one grapheme cluster: an emoji with its skin tone, a family joined by ZWJ, a flag, a letter
 // with its accents. Every browser the game supports and Node have Intl.Segmenter; code points are the fallback.
-// CI-1: the segmenter is made the first time a name needs it, not as the module loads: making one takes about 12 ms
+// The segmenter is made the first time a name needs it, not as the module loads: making one takes about 12 ms
 // (50 ms on a slow phone), and the egg screen's first seconds paid it for names that never need it
 let segmenter: Intl.Segmenter | null | undefined;
 const grapheme = (): Intl.Segmenter | null =>
@@ -241,17 +241,17 @@ const grapheme = (): Intl.Segmenter | null =>
  */
 const ONE_PER_CODE_POINT = /^[\x20-\x7e\u00a0-\u024f\u4e00-\u9fff\uff01-\uff5e]*$/;
 
-/** The visible characters of `text`, in order (P5). */
+/** The visible characters of `text`, in order. */
 export function graphemes(text: string): string[] {
   if (ONE_PER_CODE_POINT.test(text)) return Array.from(text);
   const s = grapheme();
   return s ? Array.from(s.segment(text), (g) => g.segment) : Array.from(text);
 }
 
-/** How many characters `text` shows (P5). */
+/** How many characters `text` shows. */
 export const visibleLength = (text: string): number => graphemes(text).length;
 
-/** `text` cut to its first `max` visible characters, never inside one (P5). */
+/** `text` cut to its first `max` visible characters, never inside one. */
 export function takeVisible(text: string, max: number): string {
   const g = graphemes(text);
   return g.length <= max ? text : g.slice(0, max).join("");
@@ -265,7 +265,7 @@ export function takeVisible(text: string, max: number): string {
 export function shownName(raw: unknown, max: number): string {
   if (typeof raw !== "string") return "";
   const text = revealHidden(raw.slice(0, NAME_READ_MAX).replace(/[\u0000-\u001f\u007f<>]/g, "")).text.trim();
-  // P5: measured and cut in visible characters, never inside an emoji, a flag or an accented letter; and held to
+  // measured and cut in visible characters, never inside an emoji, a flag or an accented letter; and held to
   // UNITS_PER_CHAR code units a character, so one "character" built of a thousand invisible tags stays short
   return capUnits(takeVisible(text, max), max * UNITS_PER_CHAR).trimEnd();
 }

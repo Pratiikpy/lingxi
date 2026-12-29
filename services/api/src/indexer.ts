@@ -19,7 +19,7 @@ const EVENTS = [
 ] as const;
 
 export interface PetHistory {
-  /** `by` is who sent the hatch: the owner's own wallet when it equals `to`, Lingxi's relayer for a sponsored keep (H10) */
+  /** `by` is who sent the hatch: the owner's own wallet when it equals `to`, Lingxi's relayer for a sponsored keep */
   hatched?: { block: number; tx: string; line: number; brainId: string; state: string; to?: string; by?: string };
   parents?: [string, string];
   children: string[];
@@ -213,7 +213,7 @@ export function createIndexer(opts: {
       }
       return { hatched, children, saves, savedSince, hatchers: hatchers.size };
     },
-    /** What happened on chain since `sinceSec` (H10): pets hatched and born, days saved, pets saved, wallets that hatched. */
+    /** What happened on chain since `sinceSec`: pets hatched and born, days saved, pets saved, wallets that hatched. */
     activity(sinceSec: number): {
       hatched: number;
       children: number;
@@ -239,7 +239,7 @@ export function createIndexer(opts: {
       return { hatched, children, saves, petsSaved, hatchers: hatchers.size };
     },
     /**
-     * Who kept each pet on X Layer (H10), by the hatch's sender: its owner's own wallet (the sender is the wallet it was
+     * Who kept each pet on X Layer, by the hatch's sender: its owner's own wallet (the sender is the wallet it was
      * hatched for), Lingxi's relayer (a sponsored keep), or another wallet. A pet whose sender is not known yet is in none.
      */
     keepers(sponsors: readonly string[]): { own: number; sponsored: number; other: number } {
@@ -257,7 +257,7 @@ export function createIndexer(opts: {
       return { own, sponsored, other };
     },
     /**
-     * The share of every pet figure that belongs to the team's own wallets (C2), all time and since `sinceSec`: pets
+     * The share of every pet figure that belongs to the team's own wallets, all time and since `sinceSec`: pets
      * hatched and born to them, their days saved, and how many of them hatched a pet. Everyone else's is the rest.
      */
     byTeam(teamWallets: readonly string[], sinceSec: number) {

@@ -1,5 +1,5 @@
 /**
- * The arena run kept on this device (PRD A2): the run in progress, if any, and
+ * The arena run kept on this device: the run in progress, if any, and
  * the best result so far. A run is saved after every choice, so closing the
  * tab mid-run loses nothing.
  */

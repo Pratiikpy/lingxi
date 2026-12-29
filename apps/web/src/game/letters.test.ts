@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * H13: pet letters over TapeRelay, the game's side. The relay client is replaced at its module boundary by a small relay
+ * pet letters over TapeRelay, the game's side. The relay client is replaced at its module boundary by a small relay
  * that keeps letters in memory, so what the store does with it is checked: an identity made once and kept, a friend's
  * address approved, a letter sealed for its address and kept with where it stands, letters read only by the tab that
  * holds the save, a stranger's letter waiting, and the relay being down said and recovered.
@@ -96,7 +96,7 @@ async function open() {
   return { useLetters, useSaveState };
 }
 
-describe("pet letters (H13)", () => {
+describe("pet letters", () => {
   it("makes one identity, publishes its key once, keeps it, and gives the same address after a reload", async () => {
     const { useLetters } = await open();
     expect(useLetters.getState().saved).toBeNull();
@@ -213,7 +213,7 @@ describe("pet letters (H13)", () => {
   });
 });
 
-describe("the letters save (H13)", () => {
+describe("the letters save", () => {
   it("is read back on a reload as what it is, never held as damaged", async () => {
     const { READERS } = await import("./saveReaders");
     const { useLetters } = await open();
@@ -225,7 +225,7 @@ describe("the letters save (H13)", () => {
   });
 });
 
-describe("the letters identity travels in the save file, never to our server (H13)", () => {
+describe("the letters identity travels in the save file, never to our server", () => {
   it("restores to the same address on a fresh browser, and is left out of a device move", async () => {
     const { useLetters } = await open();
     await useLetters.getState().ensure();

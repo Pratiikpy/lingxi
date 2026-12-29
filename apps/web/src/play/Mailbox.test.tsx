@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * R36: an empty mailbox is drawn as every other empty list in the game is, the resident cat with a line (CuteState),
+ * an empty mailbox is drawn as every other empty list in the game is, the resident cat with a line (CuteState),
  * not a bare line; a mailbox still fetching shows the cat looking up, as the game's other waits do.
  *
- * R40: a mailbox whose letters could not be fetched says so, and offers to fetch them again; it never claims to be
+ * a mailbox whose letters could not be fetched says so, and offers to fetch them again; it never claims to be
  * empty (a dropped connection read as "No letters yet.", and a gift waiting in a letter looked like none was sent).
  */
 import { act, createElement } from "react";
@@ -67,7 +67,7 @@ async function openMailbox(lang: "en" | "zh", net: Net) {
   };
 }
 
-describe("the mailbox's empty and waiting states (R36)", () => {
+describe("the mailbox's empty and waiting states", () => {
   for (const [lang, empty] of [
     ["en", "No letters yet."],
     ["zh", "还没有信。"],
@@ -101,7 +101,7 @@ describe("the mailbox's empty and waiting states (R36)", () => {
   }
 });
 
-describe("a mailbox whose letters could not be fetched (R40)", () => {
+describe("a mailbox whose letters could not be fetched", () => {
   for (const [lang, said, again, empty] of [
     ["en", "The mail couldn't be fetched just now. Nothing in it is lost.", "Try again", "No letters yet."],
     ["zh", "暂时取不到信。信都还在，不会丢。", "再试一次", "还没有信。"],

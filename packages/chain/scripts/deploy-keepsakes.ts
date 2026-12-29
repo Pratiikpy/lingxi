@@ -1,5 +1,5 @@
 /**
- * Deploys the growing-up keepsakes (plan 47, A5; BUILD-STATUS section 404): Keepsakes, reading the pet registry,
+ * Deploys the growing-up keepsakes: Keepsakes, reading the pet registry,
  * PetLook, and the founder eggs and FounderLook (so a founder's keepsake carries its number and dawn picture). The
  * founders must be deployed first: a keepsake contract made without them could never show a founder, so this refuses
  * to deploy without them unless `--no-founders` says so on purpose. Every value is read back.
@@ -31,7 +31,7 @@ import { keepsakesAbi } from "../src/keepsakesAbi";
 import { xLayer } from "../src/tapeout";
 import { assertLocal } from "./lib/forkFund";
 
-/** Plan 47's terms (A2, D6, D7). */
+/** The terms of the sale. */
 export const KEEPSAKE_TERMS = {
   price: parseEther("0.05"),
   treasury: "0x83240ae16af4c76637d51ab0ef2a42a8df776361" as Address,

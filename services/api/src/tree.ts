@@ -1,5 +1,5 @@
 /**
- * The tree of life (PRD Z6): every pet ever hatched or bred on X Layer as one
+ * The tree of life: every pet ever hatched or bred on X Layer as one
  * family, with each pet's generation, its ancestors and the owners who raised
  * them, credited down the generations. Built from the indexer's chain events.
  */
@@ -14,9 +14,9 @@ export interface TreePet {
   tx: string;
   at: number;
   name?: string;
-  /** its name colour on X Layer (plan 4.9), when it has one */
+  /** its name colour on X Layer, when it has one */
   colour?: number;
-  /** its founder number on FounderEggs (plan 47, A3), when it has one */
+  /** its founder number on FounderEggs, when it has one */
   founder?: number;
 }
 
@@ -50,7 +50,7 @@ export function buildTree(pets: readonly TreePet[]): Tree {
     gen.set(id, g);
     return g;
   };
-  // each ancestor once, found with a set and a moving index: linear in the ancestors, not cubic (A147)
+  // each ancestor once, found with a set and a moving index: linear in the ancestors, not cubic
   const ancestorsOf = (id: string): string[] => {
     const out: string[] = [];
     const seen = new Set<string>([id]);

@@ -1,7 +1,7 @@
 /**
  * The pet's circuit over the room. The thinking strip stays at the room's foot while the circuit is open, and on a
  * phone it runs to two lines, so the overlay keeps clear of the strip's real height, measured, rather than a guess:
- * the circuit's caption and its download buttons always sit above the strip (row B5).
+ * the circuit's caption and its download buttons always sit above the strip.
  */
 
 import { useLayoutEffect, useRef } from "react";

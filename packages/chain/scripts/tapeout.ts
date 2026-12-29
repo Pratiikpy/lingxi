@@ -8,7 +8,7 @@
  *   tsx scripts/tapeout.ts --redpacket-only [--key-file <path>] [--out <json>]
  *     tapes out the LX-SEAL/1 circuit and deploys the red packet escrow
  *
- * The key is read from a file (default tapeout/.secrets/deployer.env), never
+ * The key is read from a file (default .secrets/deployer.env), never
  * from the command line. Every step reads before it writes and prints what it
  * costs. Works the same on a local fork and on X Layer mainnet.
  */

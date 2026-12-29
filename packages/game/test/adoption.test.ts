@@ -61,7 +61,7 @@ function chainOf(p: Pet, opts: { day?: number } = {}): ChainPetView {
   };
 }
 
-describe("adoption papers (plan 4.8)", () => {
+describe("adoption papers", () => {
   it("papers of a child just saved match the chain", () => {
     const p = live(newChild(), 90);
     expect(p.pendingLog.length).toBeGreaterThan(10);

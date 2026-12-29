@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-/** C3: a check that only reads a wallet asks for its address and nothing else: no network switch, no signature. */
+/** a check that only reads a wallet asks for its address and nothing else: no network switch, no signature. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("reading a wallet's address (C3)", () => {
+describe("reading a wallet's address", () => {
   it("asks only for the accounts, never to switch or add a network", async () => {
     const asked: string[] = [];
     vi.stubGlobal("ethereum", {

@@ -1,5 +1,5 @@
 /**
- * VillageBook's ABI (contracts/src/VillageBook.sol, row V of plan 41): the village pet's brain week by week. Copied
+ * VillageBook's ABI (contracts/src/VillageBook.sol): the village pet's brain week by week. Copied
  * from forge's compiled output; a test checks it still matches the contract.
  */
 export const villageBookAbi = [

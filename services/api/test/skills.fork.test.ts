@@ -1,6 +1,6 @@
 /**
  * Skills on chain, on a fork of X Layer mainnet (skipped unless FORK_RPC, RELAY_KEY_FILE and DEPLOYMENT_FILE are
- * set). A pet holding capstone rule skills (plan 4.4) has its brain taped out by the relayer with those rules in
+ * set). A pet holding capstone rule skills has its brain taped out by the relayer with those rules in
  * it; the pet's brain on chain is set to that circuit; and the chain's own replay of the circuit must answer every
  * input exactly as the game's brain with the same skills does, including the inputs where a skill rule decides.
  */

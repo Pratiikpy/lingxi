@@ -1,5 +1,5 @@
 /**
- * P7: who drops by the room, out of PlayApp. Relatives on this device visit the home now and then (PRD G3), each with
+ * who drops by the room, out of PlayApp. Relatives on this device visit the home now and then, each with
  * a hello when it arrives this hour, and their arrival is said once a visit; at night something shy watches from the
  * Butterfly Forest's trees once it has been seen, and comes closer once it is a friend (Flit's story, quests 42 and 43).
  */

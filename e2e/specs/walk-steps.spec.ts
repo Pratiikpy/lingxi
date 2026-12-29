@@ -1,5 +1,5 @@
 /**
- * P9 / R1: a walk counts real steps. On a phone the game reads the motion sensor (game/steps.ts): each rise of the
+ * a walk counts real steps. On a phone the game reads the motion sensor (game/steps.ts): each rise of the
  * acceleration through a threshold is a step. The browser here is fed the readings a walking phone sends (about two
  * steps a second), and the walk is played as a player would: started from the map, steps counted and shown, ended
  * early, and the steps kept in the walk's summary. A device that sends no readings is said to count minutes instead.
@@ -31,7 +31,7 @@ for (const look of [
   { lang: "en", scheme: "light", size: "phone" },
   { lang: "zh", scheme: "dark", size: "desktop" },
 ] as const) {
-  test(`a walk counts the steps a phone's sensor reports (${look.lang}, ${look.scheme}, ${look.size}) (P9, R1)`, async ({
+  test(`a walk counts the steps a phone's sensor reports (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(240_000);
@@ -68,7 +68,7 @@ for (const look of [
   { lang: "en", scheme: "light", size: "phone" },
   { lang: "zh", scheme: "dark", size: "desktop" },
 ] as const) {
-  test(`a device with no step sensor walks by minutes, and says so before and during the walk (${look.lang}, ${look.scheme}, ${look.size}) (P9, R1)`, async ({
+  test(`a device with no step sensor walks by minutes, and says so before and during the walk (${look.lang}, ${look.scheme}, ${look.size})`, async ({
     player,
   }) => {
     test.setTimeout(180_000);
@@ -76,7 +76,7 @@ for (const look of [
     const { page } = p;
     await hatch(p, "Momo");
     await sheet(page, "map");
-    // Prateek, 2026-11-29: the card said only how a phone counts; a computer's walk is counted by the clock, and it says so
+    // a computer's walk is counted by the clock, and it says so
     await expect(page.locator(".outing-card").first()).toContainText(
       p.t("on a computer, each minute counts as 100 steps", "用电脑时，每分钟算 100 步"),
     );

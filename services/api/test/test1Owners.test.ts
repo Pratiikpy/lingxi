@@ -24,7 +24,7 @@ function chain(supply: number, failFirst = 0) {
   return { client, calls: () => calls };
 }
 
-describe("the TapeCode-Test1 owner index (H9)", () => {
+describe("the TapeCode-Test1 owner index", () => {
   it("reads every owner in a handful of calls and answers which tokens a wallet holds", async () => {
     const c = chain(10_000);
     const index = createTest1Index({ pub: c.client, collection: COLLECTION, now: () => 1_000 });

@@ -1,6 +1,6 @@
 /**
- * Whether a live page's own script loads and is the page's code, not a stub (A56). A 200 from a page shell is not a
- * page: its entry script must answer as JavaScript. Since R39 and R43 a page drawn at build time starts its code from a
+ * Whether a live page's own script loads and is the page's code, not a stub. A 200 from a page shell is not a
+ * page: its entry script must answer as JavaScript. A page drawn at build time starts its code from a
  * small loader that imports it, so the entry alone can be under a kilobyte; the check follows the site's own scripts
  * the entry imports, statically or not, one step deep, and every one of them must answer as JavaScript. The page's code,
  * the entry and those imports together, must reach MIN_BYTES: a stub that imports nothing stays a failure.

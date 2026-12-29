@@ -14,7 +14,7 @@
  *   bit  219      sick
  *   bits 220-225  care mistakes (0..63)
  *   bits 226-233  kinship (0..255)
- *   bits 234-240  level (plan 4.4; 0 in words from before levels were kept, read as 1)
+ *   bits 234-240  level (0 in words from before levels were kept, read as 1)
  *   bits 241-255  reserved, zero
  */
 

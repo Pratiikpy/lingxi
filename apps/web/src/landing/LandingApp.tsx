@@ -61,7 +61,7 @@ function Residents() {
 }
 
 /**
- * P3: the hero's living scene (PIXI) loads after the first paint; it lies over the header, so nothing moves when it does.
+ * the hero's living scene (PIXI) loads after the first paint; it lies over the header, so nothing moves when it does.
  * A device whose WebGL is software only gets the same landscape as a still instead (heroArt.ts), and never loads PIXI.
  */
 const HeroScene = lazy(() => import("./HeroScene").then((m) => ({ default: m.HeroScene })));
@@ -81,7 +81,7 @@ export function LandingApp() {
   // the page it writes is the one most visitors get)
   const [living] = useState(() => typeof document === "undefined" || hardwareWebGl());
   const gates = useMemo(() => gateCount(compileProgram(STARTERS.gentle)), []);
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("index");
   return (
     <>
@@ -126,10 +126,10 @@ export function LandingApp() {
           </div>
           <HeroNow lang={lang} />
           {/* the hint invites taps on the living scene (the still has nothing to tap); under the buttons, where the pet
-              never stands, so it covers none of the ground (Prateek, 2026-11-29) */}
+              never stands, so it covers none of the ground */}
           {living && <p className="l-hint">{c.hint}</p>}
         </div>
-        {/* R28: after the headline in the page, so it is reached after it; on a phone it sits in its own row under the
+        {/* after the headline in the page, so it is reached after it; on a phone it sits in its own row under the
             buttons, clear of the pet (landing.css) */}
         <div className="l-phase" role="radiogroup" aria-label={lang === "zh" ? "时间" : "Time of day"}>
           {PHASES.map((p) => (
@@ -372,7 +372,7 @@ function weekCount(week: VillageWeek, zh: boolean): string {
 }
 
 /**
- * B3: the first screen says what is happening in Lingxi now, not only what it is: the village pet the whole town is
+ * the first screen says what is happening in Lingxi now, not only what it is: the village pet the whole town is
  * teaching this week (its count read from the live board once the page is open) and the miner's lamp. Both lines are in
  * the page the build writes, so they read before any script; the count joins the first when the board answers.
  */

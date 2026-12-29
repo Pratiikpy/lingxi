@@ -1,5 +1,5 @@
 /**
- * HB1-7: a value that cannot name anything is refused one way on every route, 400 `invalid` with words. An invented
+ * a value that cannot name anything is refused one way on every route, 400 `invalid` with words. An invented
  * season week (2026-W99, a year's W53 that does not exist, a week not begun) was answered as an open, empty week, and
  * pet number 0 got three answers: no consents, an unknown pet, a bad request.
  */
@@ -17,7 +17,7 @@ import { RateLimiter } from "../src/limit";
 
 const NOW = Date.UTC(2026, 11, 5, 12);
 
-describe("weeks that exist (HB1-7)", () => {
+describe("weeks that exist", () => {
   it("ISO weeks only: W01 to the year's last, never W00, W99 or a W53 the year lacks", () => {
     for (const w of ["2026-W01", "2026-W49", "2026-W53", "2020-W53"]) expect(isIsoWeek(w), w).toBe(true);
     for (const w of ["2026-W00", "2026-W99", "2027-W53", "2026-W1", "2026W49", "26-W49"])
@@ -25,7 +25,7 @@ describe("weeks that exist (HB1-7)", () => {
   });
 });
 
-describe("the season's week route refuses a week that is not real (HB1-7)", () => {
+describe("the season's week route refuses a week that is not real", () => {
   const app = withSeason(
     new Hono(),
     createSeasonStore(undefined, () => NOW),
@@ -56,7 +56,7 @@ describe("the season's week route refuses a week that is not real (HB1-7)", () =
   });
 });
 
-describe("pet number 0 gets one answer everywhere (HB1-7)", () => {
+describe("pet number 0 gets one answer everywhere", () => {
   const app = new Hono();
   withHistory(app, { history: () => null, head: () => 1 } as never);
   withConsents(app, { of: () => [], head: () => 1 });

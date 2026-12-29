@@ -1,5 +1,5 @@
 /**
- * A spar as it happens (P7: out of Arena.tsx), round by round.
+ * A spar as it happens (out of Arena.tsx), round by round.
  */
 /**
  * Friendly spars. Pick a partner, watch the fight round by round (every move is
@@ -110,9 +110,9 @@ export function FightView({
     if (outcome === "w") useBadges.getState().note("sparWins");
     if (outcome === "w") noteTally("SPAR_WIN");
     if (outcome === "w" && partner.look === "behemoth") useBadges.getState().note("behemothWins");
-    // Spar skills (plan 4.4): more for a win, and something even for a loss; friendly matches pay nothing, as before
+    // Spar skills: more for a win, and something even for a loss; friendly matches pay nothing, as before
     const skill = sparMods(growth);
-    // G6: the day's first PAID_SPARS_PER_DAY paying spars pay; after that a spar is practice, counted but unpaid
+    // the day's first PAID_SPARS_PER_DAY paying spars pay; after that a spar is practice, counted but unpaid
     const owed = partner.id.startsWith("friend:")
       ? 0
       : outcome === "w"
@@ -193,7 +193,7 @@ export function FightView({
     <div className="sp-fight">
       <div className="sp-head">
         <span>{lang === "zh" ? zhText`第 ${Math.max(1, shown)} / 16 回合` : `Round ${Math.max(1, shown)} of 16`}</span>
-        {/* B7: the daily is marked as the daily while it is fought */}
+        {/* the daily is marked as the daily while it is fought */}
         {daily && <span className="sp-cheering">{lang === "zh" ? "今日挑战" : "Today's challenge"}</span>}
         {cheer && <span className="sp-cheering">{lang === "zh" ? "你在加油" : "You're cheering"}</span>}
         {instinct && (

@@ -1,8 +1,8 @@
 /**
- * The result of the start-up rules check (plan 4.11): a short mark when every rule matches its circuit on X Layer,
+ * The result of the start-up rules check: a short mark when every rule matches its circuit on X Layer,
  * a warning that stays until closed when one does not, and nothing when X Layer could not be read (no claim either way).
  * Either waits while a sheet or a dialog is open over the room, and steps aside when one opens, so it never covers
- * what the player is reading (A3). The mark pops up once for a set of rules, not on every load (B5): after that the
+ * what the player is reading. The mark pops up once for a set of rules, not on every load: after that the
  * proof stays in the circuit view's caption (BrainView), one tap away. A warning shows every time.
  */
 
@@ -31,7 +31,7 @@ const markSeen = (set: string): void => {
   }
 };
 /** A sheet or a dialog over the room: every one in the game marks itself so. The circuit view counts too: its own
- * caption carries the check, and the mark would lie over its input labels (B5). */
+ * caption carries the check, and the mark would lie over its input labels. */
 const OVERLAY = '[role="dialog"], [aria-modal="true"], .circuit-overlay';
 
 /** A set of rules, as the circuits it was checked against. */
@@ -95,7 +95,7 @@ export function RulesMark() {
   );
   return (
     <>
-      {/* P5: the news is read out from a live region that is always on the page; the mark itself stays a plain link
+      {/* the news is read out from a live region that is always on the page; the mark itself stays a plain link
           (a link given the status role lost its name and its role to screen readers) */}
       <span className="sr-only" role="status">
         {state === "verified" && shown ? verified : ""}
@@ -116,7 +116,7 @@ export function RulesMark() {
             <span className="rules-tick" aria-hidden="true">
               ✓
             </span>
-            {/* R21: where the lane is narrow the mark keeps to one line: the count steps out of sight, not out of its name */}
+            {/* where the lane is narrow the mark keeps to one line: the count steps out of sight, not out of its name */}
             <span>
               {L("Rules verified on X Layer", "规则已在 X Layer 上核对")}
               <span className="rules-count">

@@ -1,5 +1,5 @@
 /**
- * R72: the Pet sheet's "Shops, friends and more" in named parts. It held some twenty panels one after another (about
+ * the Pet sheet's "Shops, friends and more" in named parts. It held some twenty panels one after another (about
  * sixteen screens on a phone) with nothing to say where anything was. The parts are listed at its top; a tap on one
  * jumps the sheet there and puts the focus on its heading, and each part's heading has a way back to the list. Every
  * panel is still drawn, in its part, so nothing a player had is further than a tap and a glance.

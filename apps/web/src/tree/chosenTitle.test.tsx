@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * HB2-5 (Half B batch 2, the family tree at a founder whose name is not on X Layer): the chosen pet's heading read
+ * Seen on the family tree at a founder whose name is not on X Layer: the chosen pet's heading read
  * "#4 #4" and its chip "#4" over "#4 · 0xf39F…2266": a pet with no name was given its number as a name, and the number
  * was said again beside it. A pet with no name is now called by its number once.
  */
@@ -11,7 +11,7 @@ import { ChosenTitle, chipLine } from "./TreeApp";
 
 const count = (html: string, s: string) => html.split(s).length - 1;
 
-describe("a pet's number on the family tree, said once (HB2-5)", () => {
+describe("a pet's number on the family tree, said once", () => {
   it("heads a pet with no name with its number alone", () => {
     const html = renderToStaticMarkup(createElement(ChosenTitle, { name: "", id: "4" }));
     expect(count(html, "#4")).toBe(1);

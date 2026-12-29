@@ -1,5 +1,5 @@
 /**
- * The adoption centre on this device (plan 4.8).
+ * The adoption centre on this device.
  *
  * A breeder offers a young child: it is saved first if today has not been saved, the centre is allowed to move
  * this one pet, it is listed, and its papers (its whole record) are signed with the wallet and left at our server.
@@ -46,7 +46,7 @@ interface Papers {
   record: ChainRecord;
 }
 
-/** Another player's papers as this game shows them: the pet's name and its parents' as shownName shows them (A16). */
+/** Another player's papers as this game shows them: the pet's name and its parents' as shownName shows them. */
 function shownPapers(p: Papers): Papers {
   const family = p.pet.family && {
     ...p.pet.family,
@@ -78,7 +78,7 @@ export type OfferResult =
     };
 
 /**
- * P9: whether a kept pet has never changed hands. The centre takes only a little one still with the wallet that bred
+ * whether a kept pet has never changed hands. The centre takes only a little one still with the wallet that bred
  * it (AlreadyMoved otherwise), so an adopted pet, or one moved to another wallet, is not offered. Null when X Layer
  * cannot be read: the offer is not shown until it can say.
  */

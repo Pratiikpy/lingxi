@@ -1,5 +1,5 @@
 /**
- * The sandbox (PRD F29): set up any situation and ask the pet's brain what it
+ * The sandbox: set up any situation and ask the pet's brain what it
  * would do, rule by rule, without touching the pet. With a lesson on the table,
  * the same situation is asked of the brain as it is now and as it would be with
  * the lesson, side by side. Nothing here is saved, logged or sent anywhere.

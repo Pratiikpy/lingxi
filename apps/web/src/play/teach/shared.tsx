@@ -1,5 +1,5 @@
 /**
- * What the teaching parts share (P7: out of Teach.tsx): a lesson previewed on the pet, its cost in gates,
+ * What the teaching parts share (out of Teach.tsx): a lesson previewed on the pet, its cost in gates,
  * the gate meter, and the traps a lesson walks into.
  */
 /**
@@ -31,7 +31,7 @@ export const REASON_KEY: Record<string, Key> = {
   error: "teach.error",
 };
 
-/** Why teaching in words is not on offer, in the player's language (H11). */
+/** Why teaching in words is not on offer, in the player's language. */
 export const NOT_ON_OFFER: Record<Exclude<TeachingState, "ready">, Key> = {
   noServer: "teach.noServer",
   offline: "teach.offline",
@@ -68,14 +68,14 @@ export const specOf = (pet: Pet) => ({
  */
 export function useSpec(pet: Pet) {
   const { line, lessons, family, instincts, outside, growth } = pet;
-  // the pet's skills too: its Mind skills widen the budget it is measured against (G7)
+  // the pet's skills too: its Mind skills widen the budget it is measured against
   return useMemo(
     () => ({ line, lessons, family, instincts, outside, growth }),
     [line, lessons, family, instincts, outside, growth],
   );
 }
 
-/** What a lesson costs in gates against the stage's taught budget, and what sharing logic saves (PRD F6, G7). */
+/** What a lesson costs in gates against the stage's taught budget, and what sharing logic saves. */
 export function CostLine({ pet, rule }: { pet: Pet; rule: Rule }) {
   const t = useT();
   const spec = useSpec(pet);
@@ -90,7 +90,7 @@ export function CostLine({ pet, rule }: { pet: Pet; rule: Rule }) {
   if (!c) return null;
   return (
     <p className={`cost${c.fits ? "" : " over"}`}>
-      {/* D3: when sharing saves gates, the line gives the lesson alone and what it adds, so its sums add up */}
+      {/* when sharing saves gates, the line gives the lesson alone and what it adds, so its sums add up */}
       {c.saved > 0
         ? t("teach.costShared", { alone: c.alone, adds: c.adds, taught: c.taught, max: c.taughtMax })
         : t("teach.cost", { adds: c.adds, taught: c.taught, max: c.taughtMax })}
@@ -101,7 +101,7 @@ export function CostLine({ pet, rule }: { pet: Pet; rule: Rule }) {
   );
 }
 
-/** The gates its lessons use against what its stage and Mind skills allow (G7), and the whole circuit beside it. */
+/** The gates its lessons use against what its stage and Mind skills allow, and the whole circuit beside it. */
 export function GateMeter({ pet }: { pet: Pet }) {
   const t = useT();
   const spec = useSpec(pet);
@@ -120,7 +120,7 @@ export function GateMeter({ pet }: { pet: Pet }) {
   );
 }
 
-/** A lesson order that takes stars from another lesson, said plainly with the rule that gets in the way (PRD F7). */
+/** A lesson order that takes stars from another lesson, said plainly with the rule that gets in the way. */
 export function TrapNote({ pet, traps }: { pet: Pet; traps: Trap[] }) {
   const t = useT();
   const { lang } = useLang();

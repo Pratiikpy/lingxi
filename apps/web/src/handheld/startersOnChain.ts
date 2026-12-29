@@ -1,5 +1,5 @@
 /**
- * The starters recorded in the handheld's firmware, compared with X Layer's own (A59; P7: out of HandheldApp). The
+ * The starters recorded in the handheld's firmware, compared with X Layer's own. The
  * firmware checks itself against the record it was built with; here, where X Layer can be read, the record is held to
  * the chain: each starter circuit's netlist read from the processor and hashed.
  */

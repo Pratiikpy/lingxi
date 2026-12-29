@@ -1,5 +1,5 @@
 /**
- * Circuits Lingxi has taped out (H10): every circuit on Lingxi's processor is an ERC-721 token minted when it is taped
+ * Circuits Lingxi has taped out: every circuit on Lingxi's processor is an ERC-721 token minted when it is taped
  * out, so its mint (a Transfer from the zero address) dates it. The counter walks the processor's mints from its deploy
  * block in the same 100-block windows as the other walkers, keeps its place in a file, and says how many were minted
  * in all and since a time. The page's total is the processor's own `nextId` (the id of its latest circuit, ids starting
@@ -26,7 +26,7 @@ interface Stored {
 /**
  * `fromBlock` is where the walk of mints starts; `deployBlock` is the processor's deployment (the same unless the walk is
  * told to start later, as LINGXI_PROCESSOR_FROM does). The week's count searches from the deployment, so a walk that
- * starts after the week began still counts only the week's circuits (P3a).
+ * starts after the week began still counts only the week's circuits.
  */
 export function createCircuitCounter(opts: {
   rpc: string;
@@ -136,7 +136,7 @@ export function createCircuitCounter(opts: {
     );
 
   /**
-   * Circuits taped out since `sinceSec`, from the processor's own count (C7): `nextId` is the id of its latest circuit, so
+   * Circuits taped out since `sinceSec`, from the processor's own count: `nextId` is the id of its latest circuit, so
    * the window's circuits are `nextId` at the head less `nextId` just before the window's first block (none before the
    * processor existed). Two state reads and a search by block time, so the figure never waits on the walk of mints, which
    * a restart sends back to the deploy block; the walk stays as the recount's independent count.

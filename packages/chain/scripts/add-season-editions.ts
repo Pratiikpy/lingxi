@@ -1,7 +1,7 @@
 /**
- * Adds the seasons the deployed SeasonPass still lacks (plan 47 A4; BUILD-STATUS section 403): for each, on the BEM
+ * Adds the seasons the deployed SeasonPass still lacks: for each, on the BEM
  * market (owned by the deployer) its five item kinds made ready to sell and each granted to the pass as a minter, then
- * the season's edition at plan 47's price. Nothing else is touched: the seasons already on chain, their items, their
+ * the season's edition at the season's price. Nothing else is touched: the seasons already on chain, their items, their
  * prices and the pass itself stay as they are. Every step prints its transaction and gas, and every value is read
  * back (each item's name, each grant, the edition's season, price and items).
  *

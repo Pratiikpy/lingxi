@@ -1,5 +1,5 @@
 /**
- * The three mini-games (PRD C3): Catch the Treats, Follow the Pattern, and a
+ * The three mini-games: Catch the Treats, Follow the Pattern, and a
  * seasonal Hide-and-Seek whose dress changes with the time of year. Each lasts
  * well under a minute; up to three stars make the play more cheering.
  */
@@ -46,7 +46,7 @@ export function GamesPanel({ pet, onDone, onSchool }: { pet: Pet; onDone: () => 
   const act = useGame((s) => s.act);
   const [game, setGame] = useState<GameId | null>(null);
   const [result, setResult] = useState<{ game: GameId; score: number; stars: number } | null>(null);
-  // D11: the world's season, the one the home screen names
+  // the world's season, the one the home screen names
   const season = gameSeasonAt(now());
   const seasonal = SEASONAL[season];
   const block = pet.asleep
@@ -161,7 +161,7 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => 
   const [score, setScore] = useState(0);
   const [left, setLeft] = useState(20);
   const st = useRef({ x: 50, drops: [] as Drop[], score: 0, next: 0, id: 0, start: 0, ended: false });
-  // N2: the round's clock starts once; the screen redrawing (a new onEnd each time) must never restart it
+  // the round's clock starts once; the screen redrawing (a new onEnd each time) must never restart it
   const endRef = useRef(onEnd);
   useEffect(() => {
     endRef.current = onEnd;
@@ -172,7 +172,7 @@ export function CatchGame({ pet, onEnd }: { pet: Pet; onEnd: (score: number) => 
     [pet],
   );
   const room = useWorld((s) => s.world.room);
-  // the room as it looks now: its evening or night picture after dark, as the room itself shows (P6)
+  // the room as it looks now: its evening or night picture after dark, as the room itself shows
   const backdrop = roomOrHome(room).bgs[phaseNow()];
 
   useEffect(() => {
@@ -299,7 +299,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
   const [lit, setLit] = useState<number | null>(null);
   const [phase, setPhase] = useState<"show" | "input">("show");
   const [pos, setPos] = useState(0);
-  // the light of the player's last press; the showing cancels it and puts it out itself (A9)
+  // the light of the player's last press; the showing cancels it and puts it out itself
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // the showing: its steps, and the one on screen (-1 before the first)
   const steps = useMemo(() => showSteps(seq, reduce ? 700 : 560), [seq, reduce]);
@@ -380,7 +380,7 @@ function PatternGame({ onEnd }: { onEnd: (score: number) => void }) {
 
 /* ── Seasonal Hide-and-Seek ───────────────────────────────────────────────── */
 
-/** R75: a hiding place drawn as pixel art, as crisp at any scale as the pet beside it. */
+/** a hiding place drawn as pixel art, as crisp at any scale as the pet beside it. */
 function SeekCover({ season, lifted }: { season: keyof typeof SEASONAL; lifted: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const art = SEEK_COVERS[season];
@@ -426,7 +426,7 @@ function SeekGame({ pet, season, onEnd }: { pet: Pet; season: keyof typeof SEASO
     [pet],
   );
   const swaps = useMemo(() => shuffles(round, seed + round * 7919), [round, seed]);
-  // R75: the game is played in the room the pet is in, as it looks now, as the catch game is
+  // the game is played in the room the pet is in, as it looks now, as the catch game is
   const room = useWorld((s) => s.world.room);
   const backdrop = roomOrHome(room).bgs[phaseNow()];
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * A97: the red packet card a friend opens judges the packet's end by X Layer's clock. On a device whose clock runs two
+ * the red packet card a friend opens judges the packet's end by X Layer's clock. On a device whose clock runs two
  * days ahead, a one-day packet with an hour of its day left still offers "Open it"; judged by the device's clock it would
  * say "Expired" and refuse a claim the contract would take.
  */
@@ -53,7 +53,7 @@ afterEach(() => {
   location.hash = "";
 });
 
-describe("the arrival card judges a packet's end by X Layer's clock (A97)", () => {
+describe("the arrival card judges a packet's end by X Layer's clock", () => {
   it("under a device clock two days ahead, a packet with an hour left still offers Open it", async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const { encodePacketLink, usePackets } = await import("../game/packets");

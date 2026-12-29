@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * The design studio's publish terms (H8): a creator chooses the coin, and each coin says where its fee goes.
+ * The design studio's publish terms: a creator chooses the coin, and each coin says where its fee goes.
  */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -36,7 +36,7 @@ async function openStudio(lang: "en" | "zh" = "en") {
   return { host, radios, terms, close: () => (act(() => root.unmount()), host.remove()) };
 }
 
-describe("publishing a design (H8)", () => {
+describe("publishing a design", () => {
   it("offers BEM and OKB, BEM first, each saying where the 3% goes", async () => {
     const s = await openStudio();
     expect(s.radios().map((r) => r.textContent)).toEqual(["BEM", "OKB"]);
@@ -67,7 +67,7 @@ describe("publishing a design (H8)", () => {
   });
 });
 
-describe("the studio's colours (R36, R40)", () => {
+describe("the studio's colours", () => {
   /** sets a colour input as a player's picker does, through the setter React watches */
   const pick = (input: HTMLInputElement, value: string) => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
@@ -111,7 +111,7 @@ describe("the studio's colours (R36, R40)", () => {
     s.close();
   });
 
-  it("names every swatch and ink by its colour in the player's language, never by a hex code (R40)", async () => {
+  it("names every swatch and ink by its colour in the player's language, never by a hex code", async () => {
     for (const [lang, names, first, erase] of [
       ["en", ["Deep plum", "White", "Coral", "Pink", "Sunny yellow"], "Colour 1: deep plum", "Erase"],
       ["zh", ["深紫", "白色", "珊瑚红", "粉红", "明黄"], "颜色 1：深紫", "擦除"],
@@ -128,7 +128,7 @@ describe("the studio's colours (R36, R40)", () => {
     }
   });
 
-  it("a swatch tapped while erasing turns Erase off and colours the ink chosen before it (R40)", async () => {
+  it("a swatch tapped while erasing turns Erase off and colours the ink chosen before it", async () => {
     const s = await openStudio();
     await act(async () => inks(s.host)[1]!.click());
     await act(async () => inks(s.host)[3]!.click());
@@ -141,7 +141,7 @@ describe("the studio's colours (R36, R40)", () => {
     s.close();
   });
 
-  it("the well works while erasing too: it shows the ink chosen before, and a colour from it turns Erase off (R40)", async () => {
+  it("the well works while erasing too: it shows the ink chosen before, and a colour from it turns Erase off", async () => {
     const s = await openStudio("zh");
     const well = s.host.querySelector<HTMLInputElement>("input[type=color]")!;
     expect(well.getAttribute("aria-label")).toBe("自己调颜色，现在是深紫");
@@ -158,7 +158,7 @@ describe("the studio's colours (R36, R40)", () => {
     s.close();
   });
 
-  it("drawing on the grid after a swatch ended Erase draws in that colour, not erases (R40)", async () => {
+  it("drawing on the grid after a swatch ended Erase draws in that colour, not erases", async () => {
     const s = await openStudio();
     const cell = (x: number, y: number) =>
       s.host.querySelector<HTMLButtonElement>(`.studio-cell[aria-label='${x},${y}']`)!;

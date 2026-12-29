@@ -1,12 +1,12 @@
 /**
- * R17: the watchdog remembers its last action across its own restarts. It kept the action in memory only, and is
+ * the watchdog remembers its last action across its own restarts. It kept the action in memory only, and is
  * itself restarted with each release of its code and each reboot, so the health report then said "no action yet" and
  * the one line telling that the server had been restarted, and when, was gone.
  */
 import { describe, expect, it } from "vitest";
 import { lastFrom } from "../../../deploy/watchdog-rules.mjs";
 
-describe("the watchdog's last action, read back from its status (R17)", () => {
+describe("the watchdog's last action, read back from its status", () => {
   it("is what the status it last wrote says", () => {
     const status = JSON.stringify({
       at: "2026-11-26T16:30:34.719Z",

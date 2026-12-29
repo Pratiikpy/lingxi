@@ -5,7 +5,7 @@ const settle = async () => {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 };
 
-describe("a newborn's history is asked for again while it is empty (A31)", () => {
+describe("a newborn's history is asked for again while it is empty", () => {
   afterEach(() => vi.useRealTimers());
 
   it("asks again after the indexer's interval and shows the history once it is there", async () => {

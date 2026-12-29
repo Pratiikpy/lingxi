@@ -38,7 +38,7 @@ export type LessonRule = z.input<typeof LessonRule>;
  * The most characters of a pet card (its lessons, skills, instincts, family and owned instinct, as the game shares it):
  * what `parseCard` accepts, ten thousand for the pet and room for an owned instinct's circuit.
  */
-/** The longest card a request may carry: the game's own card budget (A26). */
+/** The longest card a request may carry: the game's own card budget. */
 export const CARD_MAX = GAME_CARD_MAX;
 
 export const TeachBody = z.object({
@@ -46,9 +46,9 @@ export const TeachBody = z.object({
   name: z.string().max(40).optional(),
   line: LINE,
   stage: STAGE,
-  /** the lessons it holds, as many as any pet can (A11) */
+  /** the lessons it holds, as many as any pet can */
   lessons: z.array(LessonRule).max(MAX_LESSONS),
-  /** its whole mind, as its card: the lesson is checked against this with the game's own rule (A11) */
+  /** its whole mind, as its card: the lesson is checked against this with the game's own rule */
   card: z.string().max(CARD_MAX).optional(),
   /** the lesson slots the player's quests gave its pets (quest 65) */
   slots: z.number().int().min(0).max(QUEST_SLOTS_MAX).optional(),
@@ -68,7 +68,7 @@ export type RelayEnvelope = z.input<typeof RelayEnvelope>;
 /** The envelope one route takes: "brain" at /api/tapeout, "child" at /api/tapeout-child, "instinct" at /api/tapeout-instinct. */
 export type RelayEnvelopeOf<K extends RelayEnvelope["kind"]> = RelayEnvelope & { kind: K };
 
-/** A pet's own brain: its line, its lessons, its instinct switches and its capstone rule skills (plan 4.4). */
+/** A pet's own brain: its line, its lessons, its instinct switches and its capstone rule skills. */
 export const BrainRelayPayload = z.object({
   line: LINE,
   lessons: z.array(LessonRule).max(MAX_LESSONS),
@@ -84,7 +84,7 @@ export const ChildRelayPayload = z.union([
 ]);
 export type ChildRelayPayload = z.input<typeof ChildRelayPayload>;
 
-/** X1: an owned circuit as an everyday instinct, REF'd beside the pet's own brain. */
+/** an owned circuit as an everyday instinct, REF'd beside the pet's own brain. */
 export const InstinctRelayPayload = z.object({
   own: z.string().regex(ID),
   processor: z.string().regex(WALLET),
@@ -120,7 +120,7 @@ export const VoiceBody = z.object({
   asleep: z.boolean(),
   /** "decided": its circuit just chose this; "petted": its owner just petted it */
   moment: z.enum(["decided", "petted"]).default("decided"),
-  /** G9: the pet's habits, strongest first (traits at the habit level), and whether a lesson its owner taught decided */
+  /** the pet's habits, strongest first (traits at the habit level), and whether a lesson its owner taught decided */
   habits: z
     .array(z.enum(["brave", "curious", "greedy", "calm", "playful", "gentle", "shy"]))
     .max(3)
@@ -194,7 +194,7 @@ export const LessonKeyBody = z.object({ key: z.string().regex(/^[0-9a-f]{24}$/) 
 export type LessonKeyBody = z.input<typeof LessonKeyBody>;
 
 /**
- * P8: an uncaught error the game reports about itself: its message, where it happened and the build, nothing else (no
+ * an uncaught error the game reports about itself: its message, where it happened and the build, nothing else (no
  * player, pet or address). Every field is capped; anything more is refused.
  */
 export const ClientErrorBody = z
@@ -258,7 +258,7 @@ export type PushPlanBody = z.input<typeof PushPlanBody>;
 export const PushStopBody = z.object({ endpoint: z.string().max(800) });
 export type PushStopBody = z.input<typeof PushStopBody>;
 
-/* ── TG3: reminders by Lingxi's Telegram bot, for a player inside the mini app ── */
+/* ── reminders by Lingxi's Telegram bot, for a player inside the mini app ── */
 
 /** The mini app's signed launch data (Telegram.WebApp.initData), checked by the server against the bot's token. */
 const INIT_DATA = z.string().min(1).max(4096);

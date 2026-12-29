@@ -13,7 +13,7 @@ function site(...answers: Array<number | "timeout">) {
   return { fetchFn, asked: () => asked, sleep: async () => undefined };
 }
 
-describe("reading the live site through one hiccup (A5)", () => {
+describe("reading the live site through one hiccup", () => {
   it("tries again after a passing edge error, and says that it did", async () => {
     const s = site(520, 200);
     const { res, retried } = await steadyFetch("https://x/verify.html", s);

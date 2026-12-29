@@ -1,5 +1,5 @@
 /**
- * Designs one sparring partner per stage by search (PRD F27) and writes
+ * Designs one sparring partner per stage by search and writes
  * src/designed.generated.ts. Each stage's search fights the hand-written
  * partners, the three starter brains and the partners already designed for
  * earlier stages. A design is kept only if a pet of that stage, holding no more
@@ -8,7 +8,7 @@
  *
  *   npx tsx scripts/design-partners.ts
  *   npx tsx scripts/design-partners.ts --remeasure   re-scores each kept counter in the current fight version and
- *                                                    rewrites only its recorded win rate (D20: a new fight version
+ *                                                    rewrites only its recorded win rate (a new fight version
  *                                                    changes how often a counter wins, not who the partners are)
  */
 

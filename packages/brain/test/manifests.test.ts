@@ -25,7 +25,7 @@ describe("interface manifests", () => {
     );
   });
 
-  it("a pet's brain reads 16 input pins and answers on 8 output pins, and a starter keeps 8 bits of memory (A56)", () => {
+  it("a pet's brain reads 16 input pins and answers on 8 output pins, and a starter keeps 8 bits of memory", () => {
     expect([PET_MANIFEST.id, PET_MANIFEST.nIn, PET_MANIFEST.nOut]).toEqual(["PET-16x8/1", 16, 8]);
     for (const line of ["gentle", "bold", "curious"] as const) expect(stateBits(STARTERS[line]), line).toBe(8);
   });

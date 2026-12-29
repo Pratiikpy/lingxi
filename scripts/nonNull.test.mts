@@ -1,5 +1,5 @@
 /**
- * P7, check 5: the files allowed non-null assertions (`x!`) are listed in lint/non-null-allowed.json, and the lint
+ * The files allowed non-null assertions (`x!`) are listed in lint/non-null-allowed.json, and the lint
  * holds every other file to none. The list only shrinks: a listed file that no longer holds one must leave the list,
  * or new assertions could come back into it unseen.
  */
@@ -29,7 +29,7 @@ const assertionsIn = (file: string): number => {
   return n;
 };
 
-describe("non-null assertions only where still listed (P7)", () => {
+describe("non-null assertions only where still listed", () => {
   it("every listed file still holds one", () => {
     expect(allowed.filter((f) => assertionsIn(f) === 0)).toEqual([]);
   });

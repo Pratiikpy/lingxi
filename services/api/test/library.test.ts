@@ -130,7 +130,7 @@ describe("the lesson library", () => {
   });
 });
 
-describe("a full library makes room instead of closing (A64)", () => {
+describe("a full library makes room instead of closing", () => {
   // distinct lessons a pet can hold
   const lessons = (n: number) => {
     const out: Array<typeof share> = [];
@@ -170,7 +170,7 @@ describe("a full library makes room instead of closing (A64)", () => {
     expect(left.has(6) && left.has(7)).toBe(true);
   });
 
-  it("two addresses cannot close it: with every lesson used by a second address, an honest share still gets in (A79)", () => {
+  it("two addresses cannot close it: with every lesson used by a second address, an honest share still gets in", () => {
     const rules = lessons(4);
     const lib = createLibrary(undefined, { max: 3, perSharer: 3 });
     // one address shares, a second "learns" each: every lesson has two uses
@@ -189,7 +189,7 @@ describe("a full library makes room instead of closing (A64)", () => {
   });
 });
 
-describe("a lesson's seen-sets, compact in memory (P10)", () => {
+describe("a lesson's seen-sets, compact in memory", () => {
   const ip = (k: number) => `10.${(k >> 16) & 255}.${(k >> 8) & 255}.${k & 255}`;
   const rule = (i: number) => {
     const v = (x: number) => [x % 4];
@@ -210,7 +210,7 @@ describe("a lesson's seen-sets, compact in memory (P10)", () => {
           l.report(key, ip(2_000_000 + u));
         }
     };
-    // R102: the same paths run once first, on a library thrown away, so what the engine allocates the first time it runs
+    // the same paths run once first, on a library thrown away, so what the engine allocates the first time it runs
     // them (its compiled code, its caches) is not counted as the lessons': measured cold, a lesson at its largest read
     // 14 KB in a fresh process and 11.0 KB under CI's coverage, and warm 9.6 to 10.0 KB, run after run
     {

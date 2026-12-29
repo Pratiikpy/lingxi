@@ -1,5 +1,5 @@
 /**
- * Public diaries, as players publish and read them (Z1, A39, A109). A pet kept on X Layer has its day saved, its owner
+ * Public diaries, as players publish and read them. A pet kept on X Layer has its day saved, its owner
  * publishes its diary, and the pet's proof page reads it back and checks it against the chain. A diary longer than its
  * pet has lived on chain is refused by its age, and the game says so.
  */
@@ -46,7 +46,7 @@ test("a kept pet's diary is published and its proof page reads it back, checked 
   );
   await page.screenshot({ path: test.info().outputPath("diary-published-en-light-phone.png") });
 
-  // the first read of its diary fails at the server: the page says it could not be read, not that there is none (A109)
+  // the first read of its diary fails at the server: the page says it could not be read, not that there is none
   const logRoute = new RegExp(`/api/pets/${petId}/log$`);
   await page.route(logRoute, (r) =>
     r.request().method() === "GET" ? r.fulfill({ status: 502, body: "Bad Gateway" }) : r.continue(),
@@ -59,7 +59,7 @@ test("a kept pet's diary is published and its proof page reads it back, checked 
   });
   await unread.scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("diary-unread-en-light-phone.png") });
-  // the page asked twice before saying so (A133); the browser logs each refused read, and those lines are this flow's
+  // the page asked twice before saying so; the browser logs each refused read, and those lines are this flow's
   await expectedErrors(p, /the server responded with a status of 502/, 2);
   await page.unroute(logRoute);
   await unread.getByRole("button", { name: "Try again" }).click();
@@ -92,7 +92,7 @@ test("a diary longer than its pet has lived on chain is refused, and the game sa
   await sheet(page, "me");
   await keepOnChain(p, run);
   // after keeping, a log of more moments than a pet kept minutes ago can have lived, with its own fingerprint, so the
-  // chain agrees (put in after keeping: keeping starts the log at the kept state, A66)
+  // chain agrees (put in after keeping: keeping starts the log at the kept state)
   const words = Array.from({ length: DIARY_FLOOR_WORDS + 500 }, (_, i) => (i * 7919) & 0xffff);
   const hash = chainAll(ZERO_HASH, words);
   await page.addInitScript(
@@ -148,7 +148,7 @@ async function livedInBrowser(page: import("@playwright/test").Page, minutes: nu
   await page.locator(".stage").waitFor();
 }
 
-test("a pet that lived in the browser before it was kept has a diary that checks (en, light, phone) (A66)", async ({
+test("a pet that lived in the browser before it was kept has a diary that checks (en, light, phone)", async ({
   player,
   run,
 }) => {
@@ -211,7 +211,7 @@ test("a pet that lived in the browser before it was kept has a diary that checks
   await diary.screenshot({ path: test.info().outputPath("diary-played-first-en-light-phone.png") });
 });
 
-test("a pet kept before its log started at the kept state is said plainly (zh, dark, desktop) (A66)", async ({
+test("a pet kept before its log started at the kept state is said plainly (zh, dark, desktop)", async ({
   player,
   run,
 }) => {

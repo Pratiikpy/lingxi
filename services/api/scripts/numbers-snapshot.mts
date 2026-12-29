@@ -1,7 +1,7 @@
 /**
  * `pnpm numbers:snapshot`: the numbers stores a running server has built (the pet history, the goals, the circuits, the
  * sales and, once deployed, the founder eggs), copied into snapshots/xlayer with what they were taken from, so a fresh
- * server starts there instead of walking X Layer from each contract's deployment (snapshot.ts, P3). The contracts and
+ * server starts there instead of walking X Layer from each contract's deployment (snapshot.ts). The contracts and
  * their starting blocks are read from the deploy configuration the server runs with (deploy/pm2.config.cjs) and the
  * deployment record, so a snapshot can only fit the walk that made it. Only chain data is copied: the team's private wallet list (data/team.json) is never read here.
  */
@@ -37,7 +37,7 @@ const stores = {
 };
 for (const [name, file] of Object.entries(stores))
   if (!existsSync(file)) throw new Error(`no ${name} store at ${file}: take a snapshot where the server has run`);
-// the founder eggs' index (plan 47, A3), once the deployment record has the contract
+// the founder eggs' index, once the deployment record has the contract
 const foundersFrom = Number(env.LINGXI_FOUNDERS_FROM ?? deployment.founderEggsBlock ?? 0);
 if (deployment.founderEggs && foundersFrom > 0) {
   const file = env.LINGXI_FOUNDERS_STORE ?? join(root, "services", "api", "data", "founders.json");

@@ -1,5 +1,5 @@
 /**
- * Pet homes and letters (PRD Z4, Z5). A pet's home is the TapeOut container
+ * Pet homes and letters. A pet's home is the TapeOut container
  * (an ERC-6551 account) of a circuit its owner holds: the pet's own brain,
  * taped out by the owner. Opening the container is TapeOut's paid step. With a
  * home, a pet has a TapeSend mailbox on X Layer: a key derived from one wallet
@@ -398,7 +398,7 @@ export async function moveIntoHome(
 }
 
 /**
- * Whether letters between homes can open for circuits on this processor (A12): "open" when TapeSend's hub runs an
+ * Whether letters between homes can open for circuits on this processor: "open" when TapeSend's hub runs an
  * implementation on TapeKit's allow-list and pins this processor's code; "processor" when the approved hub pins another
  * processor's; "hub" when the hub runs code TapeKit has not approved (nothing of it is called) or its pin cannot be read.
  */

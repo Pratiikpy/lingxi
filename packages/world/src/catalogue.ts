@@ -1,5 +1,5 @@
 /**
- * The world's catalogue (P7: out of world.ts): every item and what it is worth, the shops' shelves, the drops
+ * The world's catalogue (out of world.ts): every item and what it is worth, the shops' shelves, the drops
  * a room can give, and every recipe with what it takes and makes.
  */
 /**
@@ -23,7 +23,7 @@ export interface Recipe {
   out: number;
   outAmount: number;
   ins: Array<{ item: number; amount: number }>;
-  /** a tool that must be in the bag; it is not used up (plan 4.5) */
+  /** a tool that must be in the bag; it is not used up */
   tool?: number;
   /** pet energy the work costs */
   energy: number;
@@ -84,17 +84,17 @@ export function pickDrop(drops: ReadonlyArray<{ item: number; weight: number }>,
 }
 
 /**
- * The workbench's recipes with the source's own amounts (plan 4.5): no more squashing hundreds of pollen into a
- * handful, which made one extraction last a hundred brews. Its stamina becomes pet energy at the same ratio as a
- * move (5 stamina to 15 energy); its account XP becomes pet experience by square root, so a 10,000-XP recipe gives
+ * The workbench's recipes in bulk amounts: an extraction makes hundreds of pollen and a brew uses hundreds, so
+ * one extraction does not last a hundred brews. A recipe's stamina becomes pet energy at the same ratio as a move
+ * (5 stamina to 15 energy); its listed XP becomes pet experience by square root, so a 10,000-XP recipe gives
  * 100 against a caring day's 27.
  */
 export const craftEnergy = (stamina: number) => stamina * 3;
 
-export const craftXp = (sourceXp: number) => Math.round(Math.sqrt(Math.max(0, sourceXp)));
+export const craftXp = (listedXp: number) => Math.round(Math.sqrt(Math.max(0, listedXp)));
 
 /**
- * Small batches beside the source's bulk recipes (G6, G8): a handful made by hand at the bench, no tool, for a player
+ * Small batches beside the bulk recipes: a handful made by hand at the bench, no tool, for a player
  * who needs one now. Quest 37's "three pebbles make a stone block" is the first. Every building material (plank, metal
  * bar, stone block, from either source) has one.
  */
@@ -119,7 +119,7 @@ export const SMALL_BATCH_RECIPES: readonly Recipe[] = [
 
 /**
  * The source's bulk recipes turn 100 of a material into one plank, bar or block with a tool and 150 energy: worse in
- * every way than three of it by hand (G6). A bulk batch now yields BULK_YIELD, so a player who gathered a hundred and
+ * every way than three of it by hand. A bulk batch now yields BULK_YIELD, so a player who gathered a hundred and
  * owns the tool makes more per piece and per energy than by hand.
  */
 export const BULK_YIELD = 50;
@@ -198,7 +198,7 @@ export const TRAVEL_RECIPES: readonly Recipe[] = [
     xp: 5,
   },
   // taught by friends at trust level 3 (friends/residents.ts), each the thing their shelf would otherwise sell
-  // G6: two a stir, and Wick hands over two Glow Roots with the recipe (a root is a 0.19% find; the shelf sells one tonic for 60)
+  // two a stir, and Wick hands over two Glow Roots with the recipe (a root is a 0.19% find; the shelf sells one tonic for 60)
   {
     index: 20004,
     name: { en: "Stir Moon Tonic", zh: "调月光补剂" },
@@ -235,7 +235,7 @@ export const TRAVEL_RECIPES: readonly Recipe[] = [
     energy: 30,
     xp: 5,
   },
-  // G6: two from two candies (25 each at the shop), so it beats Twain's shelf price of 45
+  // two from two candies (25 each at the shop), so it beats Twain's shelf price of 45
   {
     index: 20007,
     name: { en: "Double Wisdom Candy", zh: "炼大智慧糖" },
@@ -248,7 +248,7 @@ export const TRAVEL_RECIPES: readonly Recipe[] = [
     energy: 30,
     xp: 5,
   },
-  // G6: Bolt's trick beats three scrap by hand and needs no burner (it used to need thirty and an Old Coin for one bar)
+  // Bolt's trick beats three scrap by hand and needs no burner (it used to need thirty and an Old Coin for one bar)
   {
     index: 20008,
     name: { en: "Bolt's Quick Melt", zh: "阿栓的快熔法" },

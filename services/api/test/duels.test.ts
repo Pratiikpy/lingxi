@@ -1,5 +1,5 @@
 /**
- * A32: short duel links. The server keeps a duel code under the start of its SHA-256, so the link carries only that
+ * short duel links. The server keeps a duel code under the start of its SHA-256, so the link carries only that
  * id; it keeps only real challenges and results, and refuses everything else without keeping it.
  */
 import { mkdtempSync, rmSync } from "node:fs";
@@ -32,7 +32,7 @@ function server(limit = 30) {
   return { app, store, post };
 }
 
-describe("short duel links on the server (A32)", () => {
+describe("short duel links on the server", () => {
   it("keeps a challenge under the start of its own hash, and gives it back", async () => {
     const s = server();
     const r = await s.post(challenge);
@@ -104,7 +104,7 @@ describe("short duel links on the server (A32)", () => {
   });
 });
 
-describe("one address cannot push out the duel links people share (A51)", () => {
+describe("one address cannot push out the duel links people share", () => {
   const code = (n: number) =>
     encodeChallenge({ id: `abcdef01234567${String(n).padStart(2, "0")}`, from: pet("Mochi"), at: n });
   const at = (ip: string, app: Hono, c: string) =>
@@ -149,7 +149,7 @@ describe("one address cannot push out the duel links people share (A51)", () => 
     ]);
   });
 
-  it("the order links were kept and opened in survives a restart, whatever the real date (A96)", () => {
+  it("the order links were kept and opened in survives a restart, whatever the real date", () => {
     for (const base of [Date.UTC(2001, 0, 1), Date.UTC(2099, 0, 1)]) {
       const dir = mkdtempSync(join(tmpdir(), "lingxi-duels-"));
       try {
@@ -193,7 +193,7 @@ describe("one address cannot push out the duel links people share (A51)", () => 
   });
 });
 
-describe("no few makers hold the duel shelf, however often they open their links (A83)", () => {
+describe("no few makers hold the duel shelf, however often they open their links", () => {
   const ids = (n: number, tag: string) =>
     Array.from({ length: n }, (_, i) => `${tag}${String(i).padStart(16 - tag.length, "0")}`);
 

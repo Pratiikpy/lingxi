@@ -1,11 +1,11 @@
 /**
- * Story quests and dailies (plan 4.2), after the source's quest lifecycle (note A §2): a quest is available when
+ * Story quests and dailies: a quest is available when
  * its requirements pass, accepted (its INC objectives snapshot), ready when every objective passes, and handed in
- * for its rewards. Differences from the source, each fixing a defect the study found (note A §2.13):
+ * for its rewards. The rules that matter most:
  * - a story quest is done once and stays done; a daily's history is kept per day, never erased by the next day;
- * - dailies follow the player's local calendar day (theirs: 18 hours after the last accept, which drifts);
- * - an active quest can be dropped and taken again fresh (theirs exists on chain but no button ever calls it);
- * - a locked quest can say what opens it (theirs are invisible until available).
+ * - dailies follow the player's local calendar day;
+ * - an active quest can be dropped and taken again fresh;
+ * - a locked quest can say what opens it.
  */
 
 import { type Condition, type ConditionView, checkAll, progressOf, snapshotOf, type Progress } from "./conditions";
@@ -41,14 +41,14 @@ export interface QuestDef {
   kind: "story" | "daily";
   /** story arc (1 to 12); dailies have a group instead */
   arc?: number;
-  /** a daily's slot; "request" is a resident's errand, offered in the social slot every other day (G4) */
+  /** a daily's slot; "request" is a resident's errand, offered in the social slot every other day */
   group?: "care" | "social" | "explore" | "request" | "village";
   /** "pet", a resident id, or a Builders' Lane resident (`lane:<id>`) */
   giver: string;
   title: Text;
   intro: readonly QuestLine[];
   outro: readonly QuestLine[];
-  /** checked when the quest is offered (CURR and BOOL only, as the source) */
+  /** checked when the quest is offered (CURR and BOOL only) */
   requires: readonly Condition[];
   objectives: readonly Objective[];
   rewards: readonly Reward[];
@@ -56,7 +56,7 @@ export interface QuestDef {
   opensWhen?: Text;
   /** for the first quests: the id of the control to point at */
   hint?: string;
-  /** D9: the parts of the game a daily sends the player to (the map, the bag), so a day offers none behind a lock */
+  /** the parts of the game a daily sends the player to (the map, the bag), so a day offers none behind a lock */
   needs?: readonly Part[];
   /** a daily offered only on these days of the player's week (0 Sunday to 6 Saturday): the village vote's weekend */
   weekdays?: readonly number[];
@@ -66,7 +66,7 @@ export interface QuestDef {
 export type Part = "map" | "bag" | "spar";
 
 /**
- * D15: the parts a condition sends the player to, worked out from what it counts rather than a hand-written list.
+ * the parts a condition sends the player to, worked out from what it counts rather than a hand-written list.
  * Talking to a resident, meeting one, walking, moving between rooms and time outdoors (home counts as inside) need the
  * map; giving from the bag needs the bag; handing a resident something needs both. Of a choice of ways (ANY), a way that
  * waits on another player (a friend's pet visiting) is not one a player can take alone, so it does not count; the rest
@@ -87,7 +87,7 @@ export function partsOf(c: Condition): Part[] {
     out.add("map");
   if (c.type === "GIVE" || c.type === "GIVE_TO") out.add("bag");
   if (c.type === "TOGETHER_WHEN" && typeof c.index === "string" && c.index.endsWith("-outside")) out.add("map");
-  // row V: the village board and Sprout stand on the green, a walk away from home
+  // the village board and Sprout stand on the green, a walk away from home
   if (c.type === "EVENT" && typeof c.index === "string" && GREEN_EVENTS.has(c.index)) out.add("map");
   return [...out];
 }
@@ -209,7 +209,7 @@ export function completeQuest(
     };
   }
   let next: WorldState = { ...w, quests: book };
-  // a deed a milestone already paid for is not paid for in coins again; what the quest opens still opens (B6)
+  // a deed a milestone already paid for is not paid for in coins again; what the quest opens still opens
   const paid = q.kind === "story" && paidByMilestone(q.id, w);
   const rewards = paid ? q.rewards.filter((r) => r.kind !== "coins") : q.rewards;
   for (const r of rewards) next = payReward(next, r);
@@ -253,7 +253,7 @@ function hash(s: string): number {
 
 /**
  * Today's three: one care, one social, one explore, picked from the player's seed and the day. On about half the days
- * the social one is a resident's request instead (G4), so the residents keep asking after their stories end.
+ * the social one is a resident's request instead, so the residents keep asking after their stories end.
  */
 export function pickDailies(
   pool: readonly QuestDef[],
@@ -262,7 +262,7 @@ export function pickDailies(
   closed: readonly Part[] = [],
 ): string[] {
   const out: string[] = [];
-  // D9: a daily that sends the player to a part not open yet is not offered (a slot with none left stays empty)
+  // a daily that sends the player to a part not open yet is not offered (a slot with none left stays empty)
   const reachable = (q: QuestDef) => !partsNeeded(q).some((p) => closed.includes(p));
   // about every other day, chosen from the seed and the day rather than by turns, so a player who comes every other
   // day still meets both kinds
@@ -278,7 +278,7 @@ export function pickDailies(
       of[g === "request" ? (hash(`${seed}:request`) + dayNo) % of.length : hash(`${seed}:${day}:${g}`) % of.length]!.id,
     );
   }
-  // row V: on its days of the week (the vote's weekend) the village's daily comes as a fourth, so the three picked as
+  // on its days of the week (the vote's weekend) the village's daily comes as a fourth, so the three picked as
   // ever stay the same and a player meets the vote every weekend
   const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
   for (const q of pool)
@@ -301,10 +301,10 @@ export function rollDailies(
   const day = localDay(v.now, tzOffsetMin);
   const b = bookOf(w);
   // a day only moves forward: a clock turned back keeps today's dailies rather than offering an earlier day's again; the
-  // player's time zone is kept current all the same, so the village follows their own day (D2)
+  // player's time zone is kept current all the same, so the village follows their own day
   if (b.today && b.today.day > day) return w.tz === tzOffsetMin ? w : { ...w, tz: tzOffsetMin };
   if (b.today && b.today.day === day) {
-    // D22: a slot left empty this morning because its part was closed is filled once the part opens (the map at the pet's
+    // a slot left empty this morning because its part was closed is filled once the part opens (the map at the pet's
     // day 2, an "open everything" tap), the same day; the errands already offered keep their counts
     const slotOf = (id: string) =>
       pool.find((x) => x.id === id)?.group === "request" ? "social" : pool.find((x) => x.id === id)?.group;

@@ -68,7 +68,7 @@ describe("TapeFly-format brains (DUEL-12x3/1)", () => {
   });
 });
 
-describe("chip names as a player reads them (G8)", () => {
+describe("chip names as a player reads them", () => {
   it("every chip has its name in both languages, and an unknown id is shown as it came", () => {
     for (const c of DUEL_CHIPS) {
       expect(chipName(c.id, "en")).toBe(c.name.en);

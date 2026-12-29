@@ -7,7 +7,7 @@
   overflow: hidden;
   background: #8ec27a;
   color: #2b2140;
-  /* R75: the light words drawn over the scene (the name, the links, "See how it thinks") carry a plum outline a pixel
+  /* the light words drawn over the scene (the name, the links, "See how it thinks") carry a plum outline a pixel
      wide and a drop under it, as a game draws its words over art, so they read on bright foliage at every size and hour
      without a box over the picture */
   --over-art:
@@ -16,7 +16,7 @@
     -2px -1px 0 #2b2140, 2px -1px 0 #2b2140, -2px 1px 0 #2b2140, 2px 1px 0 #2b2140, -1px -2px 0 #2b2140,
     1px -2px 0 #2b2140, -1px 2px 0 #2b2140, 1px 2px 0 #2b2140, 0 4px 0 rgba(43, 33, 64, 0.75);
 }
-/* Prateek, 2026-11-29: the words over the scene blurred into bright leaves (the links, "See how it thinks", the title
+/* Without a shade, the words over the scene blur into bright leaves (the links, "See how it thinks", the title
    at day and dusk). Two soft plum shades sit between the scene and the words, never over the pet's ground: one down
    from the top behind the links, one round the title. Neither takes a tap; the scene under them still does. */
 .l-hero::before,
@@ -65,7 +65,7 @@
 .l-brand {
   display: flex;
   align-items: baseline;
-  /* R9: 44 px tall to a finger (it was 39), its two names still on one baseline */
+  /* 44 px tall to a finger (it was 39), its two names still on one baseline */
   padding-block: 3px;
   gap: 8px;
   color: #fff7e8;
@@ -92,7 +92,7 @@
   font-size: 16px;
   text-decoration: none;
   text-shadow: var(--over-art);
-  /* R9: each link 44 px tall and at least 44 wide (a two-character Chinese link was 34 by 35) */
+  /* each link 44 px tall and at least 44 wide (a two-character Chinese link was 34 by 35) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -173,7 +173,7 @@
 }
 .l-copy h1 {
   margin: 14px 0 0;
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-weight: 700;
   font-size: clamp(42px, 8vw, 92px);
@@ -408,7 +408,7 @@
 .rule-out .op {
   color: var(--ink-soft);
 }
-/* R34: a Chinese connector (且, 就) is one character: room of its own either side, as in the game */
+/* a Chinese connector (且, 就) is one character: room of its own either side, as in the game */
 :lang(zh) .think-line .op,
 :lang(zh) .rule-out .op {
   margin-inline: 3px;
@@ -857,7 +857,7 @@
   pointer-events: none;
 }
 /* top right, under the header, on the page's column: in a bottom corner it stood on the pet's ground, and a wide and
-   short screen put the pet behind it (Prateek, 2026-11-29) */
+   short screen put the pet behind it */
 .l-phase {
   color: #2b2140;
   position: absolute;
@@ -873,7 +873,7 @@
   box-shadow: 0 3px 0 #2b2140;
 }
 .l-phase button {
-  /* R9: drawn 34 px tall as designed; the area that takes a tap is 44 */
+  /* drawn 34 px tall as designed; the area that takes a tap is 44 */
   position: relative;
   min-height: 34px;
   padding: 0 12px;
@@ -895,7 +895,7 @@
   background: #2b2140;
   color: #fff7e8;
 }
-/* R28: on a phone, and a phone held sideways, the band is too small to hold the headline, its buttons, the switch and the
+/* on a phone, and a phone held sideways, the band is too small to hold the headline, its buttons, the switch and the
    pet in one picture, and the switch and the link sat on the pet. There the band grows to fit its words, the switch
    takes its own row under the buttons, and the band ends in a stage where the pet stands, walks and hops with nothing
    drawn over it. The stage is the band's bottom padding: the scene stands the pet on the band's bottom edge and scales
@@ -933,7 +933,7 @@
 }
 .l-note {
   padding: 0 16px 40px;
-  /* P5: the theme's ink, so the note reads on the dark page too (a fixed plum was 1.47:1 there) */
+  /* the theme's ink, so the note reads on the dark page too (a fixed plum was 1.47:1 there) */
   color: var(--ink);
 }
 /* long resident names wrap inside their card rather than pushing the page sideways on phones */
@@ -959,7 +959,7 @@
   object-fit: contain;
 }
 .l-foot-link {
-  /* R9: each link its own 44 px row (they were 20 px tall, 27 apart), and 44 px wide at least: a two-character Chinese
+  /* each link its own 44 px row (they were 20 px tall, 27 apart), and 44 px wide at least: a two-character Chinese
      label such as 掌机 is only 28 px across */
   display: inline-flex;
   align-items: center;
@@ -974,13 +974,13 @@
   text-underline-offset: 3px;
 }
 
-/* P3: each living demo's place, held at the size it draws at (measured at 360-1280 px, both languages), so the page does
+/* each living demo's place, held at the size it draws at (measured at 360-1280 px, both languages), so the page does
    not move when a demo loads as it comes near the screen */
 .demo-slot {
   display: block;
 }
 .demo-mind {
-  /* the circuit toy (row T), measured 2026-12-01 in both languages, light and dark */
+  /* the circuit toy, measured 2026-12-01 in both languages, light and dark */
   min-height: 576px;
 }
 .demo-teach {
@@ -1314,7 +1314,7 @@
   font-weight: 700;
 }
 
-/* the founder eggs' card (plan 47 A3): the dawn shell's sky, a link to the founders' wall */
+/* the founder eggs' card: the dawn shell's sky, a link to the founders' wall */
 .l-founder {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1363,7 +1363,7 @@
   }
 }
 
-/* B3: what is happening in Lingxi now, on the first screen: the town teaching Sprout this week and the miner's lamp.
+/* what is happening in Lingxi now, on the first screen: the town teaching Sprout this week and the miner's lamp.
    Two light pills under the buttons, in the hero's own plum and cream, so they read on the scene at every hour; each
    is a link, pressed in as every button on the page is */
 .l-now {

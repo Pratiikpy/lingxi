@@ -58,7 +58,7 @@ function contractsOnXLayer() {
     breedRefusal: null as Revert | null,
     revertMined: null as string | null,
     refuseReceiver: false,
-    /** how many times a pet's record was read from the registry (R18) */
+    /** how many times a pet's record was read from the registry */
     petReads: 0,
   };
   let nextPet = 41n;
@@ -347,7 +347,7 @@ async function open(
   if (o.hatch !== false) useGame.getState().hatch("gentle", "Kiri", o.hatch?.instincts ?? 0);
   const pet = () => useGame.getState().pet!;
   const c = () => chain.useChain.getState();
-  // this device's key is fixed for the visit, so its address is read once (the account itself loads on demand, P3)
+  // this device's key is fixed for the visit, so its address is read once (the account itself loads on demand)
   const sessionAddress = (await sessionAccount()).address;
   return {
     ...v,
@@ -388,7 +388,7 @@ afterEach(() => {
 });
 
 /**
- * Waits until `done`, a game second at a time, for at most `seconds` of the game's clock and 30 s of the runner's. HB9-10: a
+ * Waits until `done`, a game second at a time, for at most `seconds` of the game's clock and 30 s of the runner's. a
  * fixed count of fake seconds passed in an instant on a fast machine and also on a slow one, where viem's own polling of
  * a receipt had not had its turn yet, so the same hatch was kept on one runner and not on another (CI 48046709635).
  */
@@ -404,7 +404,7 @@ async function until(done: () => boolean, seconds: number): Promise<void> {
   );
 }
 
-describe("keeping a pet on X Layer with no wallet (H4)", () => {
+describe("keeping a pet on X Layer with no wallet", () => {
   it("the server says whether it keeps pets for free, and the game asks it", async () => {
     const on = await open({ wallet: false, sponsor: { on: true } });
     await settle(on.c().checkFree());
@@ -551,7 +551,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "setBrain")).toEqual([]);
   });
 
-  // A20: keep() stores the record once the hatch is mined; the panel shows it from then on, whatever fails after, so it
+  // keep() stores the record once the hatch is mined; the panel shows it from then on, whatever fails after, so it
   // never offers "keep on X Layer" again for a pet that is already on chain.
   it("after the relayer turns the circuit down, the panel shows the pet as kept, so it is never hatched twice", async () => {
     const p = await open({ hatch: { instincts: 5 }, relay: () => ({ ok: false, reason: "busy" }) });
@@ -559,7 +559,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.c().record).toEqual(p.chain.recordOf(p.pet()));
   });
 
-  it("keeping again after the circuit was turned down mints nothing new and finishes the pet's own circuit (A20)", async () => {
+  it("keeping again after the circuit was turned down mints nothing new and finishes the pet's own circuit", async () => {
     let refuse = true;
     const p = await open({
       hatch: { instincts: 5 },
@@ -579,7 +579,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.x.pets.get(41n)?.brainId).toBe(88n);
   });
 
-  it("a move onto the pet's own circuit that fails on chain keeps the record, and keeping again only retries the move (A20)", async () => {
+  it("a move onto the pet's own circuit that fails on chain keeps the record, and keeping again only retries the move", async () => {
     const p = await open({ hatch: { instincts: 5 } });
     p.x.rules.revertMined = "setBrain";
     await settle(p.c().keep(p.pet()));
@@ -595,7 +595,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     });
   });
 
-  it("keep pressed twice at once hatches the pet once (A20)", async () => {
+  it("keep pressed twice at once hatches the pet once", async () => {
     const p = await open();
     await settle(Promise.all([p.c().keep(p.pet()), p.c().keep(p.pet())]));
     expect(mined(p, "hatch")).toHaveLength(1);
@@ -630,12 +630,12 @@ describe("the chain store: keeping a pet on X Layer", () => {
     );
   });
 
-  it("the player refusing the hatch in the wallet keeps nothing and says nothing was signed (HB7-3)", async () => {
+  it("the player refusing the hatch in the wallet keeps nothing and says nothing was signed", async () => {
     const p = await open();
     p.wallet.approves = false;
     await settle(p.c().keep(p.pet()));
     expect(p.c()).toMatchObject({ busy: "idle", error: "User rejected the request.", record: null });
-    // the panel says it as every paid screen does: nothing was signed (HB7-3)
+    // the panel says it as every paid screen does: nothing was signed
     const { panelError } = await import("../play/ChainPanel");
     expect(panelSays(panelError(p.c().error!))).toEqual([
       "Nothing was signed, so nothing changed.",
@@ -644,7 +644,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.storage.getItem(CHAIN)).toBeNull();
   });
 
-  // A21: a wallet may reject with a bare message or with nothing; the panel is freed and says it did not go through
+  // a wallet may reject with a bare message or with nothing; the panel is freed and says it did not go through
   it("a wallet that refuses with a bare message frees the panel and says it did not go through", async () => {
     const p = await open();
     p.wallet.request = async () => Promise.reject("User denied account access");
@@ -652,14 +652,14 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.c()).toMatchObject({ busy: "idle", error: "User denied account access" });
   });
 
-  it("a wallet that refuses with nothing at all frees the panel too (A21)", async () => {
+  it("a wallet that refuses with nothing at all frees the panel too", async () => {
     const p = await open();
     p.wallet.request = async () => Promise.reject(undefined);
     await settle(p.c().keep(p.pet()));
     expect(p.c()).toMatchObject({ busy: "idle", error: "failed" });
   });
 
-  it("a wallet whose address refuses pets is told so before anything is signed, and nothing is kept (A13)", async () => {
+  it("a wallet whose address refuses pets is told so before anything is signed, and nothing is kept", async () => {
     const p = await open();
     p.x.rules.refuseReceiver = true;
     await settle(p.c().keep(p.pet()));
@@ -670,7 +670,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(zh).toMatch(/收不了宠物或道具/);
   });
 
-  it("a hatch whose receipt does not come in time says so, and keeping again never sends a second (A30)", async () => {
+  it("a hatch whose receipt does not come in time says so, and keeping again never sends a second", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -688,7 +688,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "hatch")).toHaveLength(1);
   });
 
-  it("a hatch confirmed after the wait is taken up by itself, with no second press and no wallet asked (P7a)", async () => {
+  it("a hatch confirmed after the wait is taken up by itself, with no second press and no wallet asked", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -707,7 +707,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.storage.getItem(CHAIN), "the record is kept across a reload").toMatch(/"petId":"41"/);
   });
 
-  it("a hatch whose page closed before its receipt is taken up on the next visit, with no press and no wallet asked (HB7-2)", async () => {
+  it("a hatch whose page closed before its receipt is taken up on the next visit, with no press and no wallet asked", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -728,7 +728,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.wallet.asked.slice(asked), "the wallet is not asked for anything").toEqual([]);
   });
 
-  it("on a slow chain the watch asks once at a time: a question still out is not asked again (R18)", async () => {
+  it("on a slow chain the watch asks once at a time: a question still out is not asked again", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -745,7 +745,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "hatch"), "one hatch").toHaveLength(1);
   });
 
-  it("a pending hatch is watched only as long as one is waited for, then left for the player (P7a)", async () => {
+  it("a pending hatch is watched only as long as one is waited for, then left for the player", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -761,7 +761,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "hatch")).toHaveLength(1);
   });
 
-  it("a hatch whose check fails while X Layer is down is never taken for one that was not sent, however long ago (A82)", async () => {
+  it("a hatch whose check fails while X Layer is down is never taken for one that was not sent, however long ago", async () => {
     const p = await open();
     p.xl.node.holdReceipts = true;
     await settle(p.c().keep(p.pet()), 1_000, 400);
@@ -785,7 +785,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(mined(p, "hatch")).toHaveLength(1);
   });
 
-  it("a hatch that failed on chain while it was waiting lets a new one go (A30)", async () => {
+  it("a hatch that failed on chain while it was waiting lets a new one go", async () => {
     const p = await open();
     p.x.rules.revertMined = "hatch";
     p.xl.node.holdReceipts = true;
@@ -798,7 +798,7 @@ describe("the chain store: keeping a pet on X Layer", () => {
     expect(p.c()).toMatchObject({ error: null, record: { petId: "41" } });
   });
 
-  it("a hatch the block refuses after the simulation passed is not kept, and the panel says its fee was spent (A22)", async () => {
+  it("a hatch the block refuses after the simulation passed is not kept, and the panel says its fee was spent", async () => {
     const p = await open();
     p.x.rules.revertMined = "hatch";
     await settle(p.c().keep(p.pet()));
@@ -879,7 +879,7 @@ describe("the chain store: saving the day", () => {
     expect(saved).not.toHaveBeenCalled();
   });
 
-  it("a checkpoint the registry refuses (another device already saved this day) is not counted, and says so (A19)", async () => {
+  it("a checkpoint the registry refuses (another device already saved this day) is not counted, and says so", async () => {
     const p = await open();
     await kept(p);
     p.x.pets.get(41n)!.day = 1;
@@ -891,7 +891,7 @@ describe("the chain store: saving the day", () => {
     expect(p.useBadges.getState().ledger.chainDays).toBeUndefined();
   });
 
-  it("a pet that has changed hands on chain is not saved, and the panel says whose it is to save (A19)", async () => {
+  it("a pet that has changed hands on chain is not saved, and the panel says whose it is to save", async () => {
     const p = await open();
     await kept(p);
     p.x.pets.get(41n)!.owner = "0x00000000000000000000000000000000000000ee";
@@ -903,7 +903,7 @@ describe("the chain store: saving the day", () => {
     expect(mined(p, "checkpoint")).toEqual([]);
   });
 
-  it("a save X Layer mines and turns down is not counted, and says its fee was spent (A22)", async () => {
+  it("a save X Layer mines and turns down is not counted, and says its fee was spent", async () => {
     const p = await open();
     await kept(p);
     p.x.rules.revertMined = "checkpoint";
@@ -1091,7 +1091,7 @@ describe("the chain store: the pet's mind on chain", () => {
     expect(mined(p, "setBrain").map((m) => m.args[2])).toEqual([77n, 1n, 77n]);
   });
 
-  it("a wallet that refuses the move with a bare message, or with nothing, frees the panel (A21)", async () => {
+  it("a wallet that refuses the move with a bare message, or with nothing, frees the panel", async () => {
     for (const refusal of ["User denied transaction signature", undefined]) {
       const p = await open();
       await kept(p);
@@ -1393,7 +1393,7 @@ describe("the chain store: a family on chain", () => {
     expect(p.x.bemHeld.get(lower(OWNER))).toBe(99n * OKB);
   });
 
-  // A33: the Breeder records only the child's mixed memory, so until a day is saved X Layer reads it as an egg with every
+  // the Breeder records only the child's mixed memory, so until a day is saved X Layer reads it as an egg with every
   // meter at 0; its first day is saved at once, from the same wallet, with the memory the chain mixed
   it("a newborn's first day is saved on chain right after its birth, as the baby it is", async () => {
     const p = await open();
@@ -1433,9 +1433,9 @@ describe("the chain store: a family on chain", () => {
     expect(p.chain.recordOf(child)).toMatchObject({ lastDay: 1 });
   });
 
-  // HB5-2: a birth turned down in Rabby on the fork said "Being born on chain didn't work (User rejected the request.)",
+  // a birth turned down in Rabby on the fork said "Being born on chain didn't work (User rejected the request.)",
   // the wallet's English, and nothing about the BEM
-  it("a birth turned down in the wallet is said as nothing signed, in the game's own words (HB5-2)", async () => {
+  it("a birth turned down in the wallet is said as nothing signed, in the game's own words", async () => {
     const p = await open();
     await kept(p);
     const partner = partnerOnChain(p);
@@ -1448,8 +1448,8 @@ describe("the chain store: a family on chain", () => {
   /** The owner has bred before: the Breeder may already spend its BEM, so the birth is the only transaction sent. */
   const approvedBefore = (p: Page) => p.x.allowances.set(`${lower(OWNER)}:${lower(BREEDER)}`, 10n * OKB);
 
-  // A48: a birth is kept the moment it is sent, so a slow receipt or a closed page never loses a child the chain made
-  it("a birth's fee allowance slow to confirm is followed and said so; once it lands Try again finishes the birth with no second allowance (HB8-18)", async () => {
+  // a birth is kept the moment it is sent, so a slow receipt or a closed page never loses a child the chain made
+  it("a birth's fee allowance slow to confirm is followed and said so; once it lands Try again finishes the birth with no second allowance", async () => {
     const p = await open();
     await kept(p);
     const partner = partnerOnChain(p);
@@ -1470,7 +1470,7 @@ describe("the chain store: a family on chain", () => {
     expect(mined(p, "breed")).toHaveLength(1);
   });
 
-  it("a birth whose receipt does not come in time says so, and welcoming again records that child with no second birth (A48)", async () => {
+  it("a birth whose receipt does not come in time says so, and welcoming again records that child with no second birth", async () => {
     const p = await open();
     await kept(p);
     const partner = partnerOnChain(p);
@@ -1499,7 +1499,7 @@ describe("the chain store: a family on chain", () => {
     expect(p.storage.getItem(BIRTHS) ?? "{}").toBe("{}");
   });
 
-  it("a birth whose check fails while X Layer is down is kept, past the half hour, and no second birth is sent (A82)", async () => {
+  it("a birth whose check fails while X Layer is down is kept, past the half hour, and no second birth is sent", async () => {
     const p = await open();
     await kept(p);
     const partner = partnerOnChain(p);
@@ -1526,7 +1526,7 @@ describe("the chain store: a family on chain", () => {
     expect(mined(p, "breed"), "still one birth").toHaveLength(1);
   });
 
-  it("a birth refused on chain while it waited lets a new one go (A48)", async () => {
+  it("a birth refused on chain while it waited lets a new one go", async () => {
     const p = await open();
     await kept(p);
     const partner = partnerOnChain(p);
@@ -1544,7 +1544,7 @@ describe("the chain store: a family on chain", () => {
     expect(mined(p, "breed").map((m) => m.status)).toEqual(["reverted", "success"]);
   });
 
-  it("a birth found after the page closed is finished on the next visit, its child joining the pets (A48)", async () => {
+  it("a birth found after the page closed is finished on the next visit, its child joining the pets", async () => {
     const p = await open();
     await kept(p);
     const child = childOf(p.pet());
@@ -1609,7 +1609,7 @@ describe("the chain store: a family on chain", () => {
     expect(mined(p, "breed")).toEqual([]);
   });
 
-  // A19: the Breeder refuses with custom errors (NotAdult(uint256), TooSoon(uint256), ...); viem puts the error's name
+  // the Breeder refuses with custom errors (NotAdult(uint256), TooSoon(uint256), ...); viem puts the error's name
   // on a later line of its message ('The contract function "breed" reverted.' first), so the reason is read from the
   // decoded error, and the Family screen says why instead of showing that first line.
   it("a birth the Breeder refuses because a parent is not grown on chain tells the player so", async () => {
@@ -1661,7 +1661,7 @@ describe("the chain store: a family on chain", () => {
   });
 });
 
-describe("the chain store: a write sent and not confirmed yet (HB8-18)", () => {
+describe("the chain store: a write sent and not confirmed yet", () => {
   const lesson = { when: { event: [2] }, then: { want: 2, mood: 3 } };
   /** Runs `p`'s fake time on until `done` says so or `ms` pass. */
   const runFor = async (ms: number, done: () => boolean = () => false) => {

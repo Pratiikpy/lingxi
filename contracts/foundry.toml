@@ -10,7 +10,7 @@ evm_version = "shanghai"
 optimizer = true
 optimizer_runs = 2000
 fs_permissions = [{ access = "read", path = "./test/fixtures" }]
-# every remapping written out (R4): the deployed contracts were built when OpenZeppelin's own test libraries sat in
+# every remapping written out: the deployed contracts were built when OpenZeppelin's own test libraries sat in
 # lib/ and Foundry added remappings for them, and the compiler records the list in each contract's metadata; with the
 # list fixed here, a checkout with or without those folders builds the same bytes, metadata included
 remappings = [

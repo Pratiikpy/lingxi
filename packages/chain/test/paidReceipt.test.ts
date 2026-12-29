@@ -1,5 +1,5 @@
 /**
- * HB7-4 (W19): a paid call the player sped up in the wallet is followed to its replacement; one cancelled there (or
+ * a paid call the player sped up in the wallet is followed to its replacement; one cancelled there (or
  * replaced by anything else) is never read as the call's own receipt. Played with Rabby on the fork, a cancelled pass
  * purchase was told as "That didn't go through. Nothing changed", as if X Layer had refused it.
  */
@@ -20,7 +20,7 @@ const pubReplacedBy = (reason: "cancelled" | "replaced" | "repriced") =>
     },
   }) as unknown as PublicClient;
 
-describe("the receipt of a paid call (HB7-4)", () => {
+describe("the receipt of a paid call", () => {
   it("is the replacement's when the wallet sped the same call up", async () => {
     await expect(paidReceipt(pubReplacedBy("repriced"), "0xaa", "pass")).resolves.toMatchObject({
       transactionHash: "0xbb",
@@ -56,7 +56,7 @@ const pubWith = (looks: Array<Error | typeof mined>, direct: typeof mined | null
 };
 const quick = { waitMs: 200, lookMs: 20, pauseMs: 1 };
 
-describe("a paid call sent but slow to confirm (HB8-18)", () => {
+describe("a paid call sent but slow to confirm", () => {
   // the fork, 2 of 7 setups: the purchase was mined in the block viem's watcher dropped while it checked for a
   // replacement, no block came after it, the wait timed out, and the card said nothing changed
   it("is its mined receipt when a look times out, read straight from the node", async () => {

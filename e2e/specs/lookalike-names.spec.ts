@@ -1,5 +1,5 @@
 /**
- * A16: no pet in a room can pass for another. A visitor whose client sends "Mochi" plus an invisible Arabic letter mark
+ * no pet in a room can pass for another. A visitor whose client sends "Mochi" plus an invisible Arabic letter mark
  * (U+061C), as a hand-made client could, is shown as "Mochi" with the mark drawn as U+FFFD, never as plain "Mochi".
  */
 import { randomBytes } from "node:crypto";
@@ -23,7 +23,7 @@ for (const look of [
     const { page } = p;
     await hatch(p, "Kiri");
     const home = `home:${(await stored(page, "lingxi.player.v1"))!}`;
-    // a visitor, wherever its lane: the room stands it where a phone shows it (A69)
+    // a visitor, wherever its lane: the room stands it where a phone shows it
     const secret = randomBytes(16).toString("hex");
     const visitorId = keyedId(secret);
     const visitor = await RoomSocket.open(`${run.api.replace("http", "ws")}/live`, p.web);

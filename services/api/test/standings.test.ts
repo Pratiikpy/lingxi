@@ -1,5 +1,5 @@
 /**
- * A38: season standings are fought out off the request thread. A full season of the largest honest pets takes seconds
+ * season standings are fought out off the request thread. A full season of the largest honest pets takes seconds
  * to fight (measured 4.3 s on 2026-11-19), which on the request thread stalled every visitor; the runner fights each
  * set of entries once, in a worker thread with a time budget, keeps the result on disk, and meanwhile serves the last
  * standings it knows for that week, marked pending.
@@ -50,7 +50,7 @@ function held() {
   };
 }
 
-describe("season standings, fought off the request thread (A38)", () => {
+describe("season standings, fought off the request thread", () => {
   it("answers at once, pending, then with the standings once they are fought, fighting each set of entries once", async () => {
     const h = held();
     const runner = createStandingsRunner({ compute: h.compute });

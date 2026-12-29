@@ -1,5 +1,5 @@
 /**
- * The pet's own life in the room (P7: out of RoomScene): its face and breath, the habit it shows while it rests, the
+ * The pet's own life in the room (out of RoomScene): its face and breath, the habit it shows while it rests, the
  * hop when tapped, the food that arcs in and is eaten bite by bite, the ball it plays with, what the living room brings
  * (a toy, a friend, a noise), the light bulb of a taught lesson, the thought of food when it is hungry, Zzz while it
  * sleeps, a note when it is happy, and the dust that gathers when it has not been cleaned.
@@ -69,7 +69,7 @@ export function createPetLife(ctx: {
   const thoughtFood = new Sprite();
   thoughtFood.anchor.set(0.5);
   thoughtFood.visible = false;
-  // G1: what the living room brings (a toy, a friend, a noise) and the light bulb of a taught lesson
+  // what the living room brings (a toy, a friend, a noise) and the light bulb of a taught lesson
   const visitorToy = new Sprite(BITS.ball());
   visitorToy.anchor.set(0.5, 1);
   visitorToy.visible = false;
@@ -140,7 +140,7 @@ export function createPetLife(ctx: {
     const lit = face.lit;
     let squash: -1 | 0 | 1 = 0;
     let lift = 0;
-    // D6: a small habit while its circuit chooses to rest (habitPose: timed by the clock, never at random)
+    // a small habit while its circuit chooses to rest (habitPose: timed by the clock, never at random)
     const resting =
       !p.asleep && !p.sick && p.want === 0 && !(p.lastCare && now - p.lastCare.at < 2600) && !p.reduceMotion;
     const pose = habitPose(p.habit, now, resting);
@@ -242,7 +242,7 @@ export function createPetLife(ctx: {
       }
     }
 
-    // G1: the living room's event, for five seconds from the beat that brought it
+    // the living room's event, for five seconds from the beat that brought it
     const ev = p.event ?? 0;
     const ek = p.eventAt !== undefined ? (now - p.eventAt) / 5000 : 2;
     const showing = ev !== 0 && ek >= 0 && ek < 1 && !p.covered;

@@ -1,12 +1,12 @@
 /**
- * What /api/health reports (P7: out of server.ts): the build running, the last backup, the watchdog, and the
+ * What /api/health reports (out of server.ts): the build running, the last backup, the watchdog, and the
  * stores' sizes.
  */
 /**
  * Lingxi's own small server (web build only): teaching in plain words now;
  * presence, chat and the indexer join it later. The DeWEB build never calls it.
  *
- * The Claude key is read from tapeout/.secrets/anthropic.env (or the
+ * The Claude key is read from .secrets/anthropic.env (or the
  * ANTHROPIC_API_KEY environment variable) and never leaves this process.
  */
 
@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir, stat } from "node:fs/promises";
 
-/** The build this server runs, read from build.json beside the built server (P3b); "source" when run through tsx. */
+/** The build this server runs, read from build.json beside the built server; "source" when run through tsx. */
 export function serverBuild(): { commit: string; dirty: boolean; builtAt: string } | "source" {
   try {
     const j = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "build.json"), "utf8")) as {
@@ -84,7 +84,7 @@ export function watchdogStatus(): {
 
 /**
  * Sizes of the server's data files and folders, in KB, so a store growing without bound shows before it hurts. Walked
- * without blocking the request thread (a folder can hold tens of thousands of files), and kept five minutes (A64).
+ * without blocking the request thread (a folder can hold tens of thousands of files), and kept five minutes.
  */
 export const STORE_SIZES_MS = 5 * 60_000;
 

@@ -1,5 +1,5 @@
 /**
- * The parts of `@taperelay/client` (0.1.0-test.132, MIT, plain JavaScript) that pet letters use (H13), typed from its
+ * The parts of `@taperelay/client` (0.1.0-test.132, MIT, plain JavaScript) that pet letters use, typed from its
  * own source: client/src/selfmsg.mjs, client.mjs, core.mjs, encrypted.mjs, inbox.mjs.
  */
 declare module "@taperelay/client" {

@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * R37: the bag keeps the keyboard's place. Its rows were a component made inside the bag's own render, so each render
+ * the bag keeps the keyboard's place. Its rows were a component made inside the bag's own render, so each render
  * (the game's clock, a coin, anything in the world) made a new kind of row and React rebuilt every one: the button a
  * keyboard player had tabbed to was thrown away and the focus fell to the page. Enter then went nowhere; the browser
- * suite's keyboard spec saw it as a feed that did not land, now and then (P7g, R37).
+ * suite's keyboard spec saw it as a feed that did not land, now and then.
  */
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,7 +13,7 @@ import { leave, visit } from "../game/testGame";
 
 afterEach(() => leave());
 
-describe("the bag keeps the keyboard's place (R37)", () => {
+describe("the bag keeps the keyboard's place", () => {
   it("a button the focus is on is the same button after the bag renders again", async () => {
     await visit({ at: Date.UTC(2026, 10, 27, 9) });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

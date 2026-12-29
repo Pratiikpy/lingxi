@@ -1,5 +1,5 @@
 /**
- * A real wallet extension, driven as a person drives it (QA_MASTER_GUIDE Part 7, HUMAN_QA_AUTOMATION_GUIDE §4): Rabby
+ * A real wallet extension, driven as a person drives it: Rabby
  * (RabbyHub/Rabby v0.94.16, its GitHub release, sha256 e217124786b10482896287e17308c0d1609db3e2084fd0f62cf2b7a54b114110,
  * unpacked into e2e/fixtures/rabby/ext and ignored by git) in a persistent, headed Chrome profile of its own, a throwaway
  * key imported on first run, usage data left off, and X Layer's RPC in Rabby pointed at the suite's fork, so nothing
@@ -80,7 +80,7 @@ export async function rawClick(page: Page, box: Box): Promise<void> {
 }
 
 /**
- * The look a wallet journey is played in (plan 47 step 4): a phone-sized or desktop game page, light or dark, English or
+ * The look a wallet journey is played in: a phone-sized or desktop game page, light or dark, English or
  * Chinese. It comes from LINGXI_RABBY_LOOK (`phone-dark-zh`); the default is the look the journeys were first played in,
  * desktop, light, English. Rabby's own popups stay desktop windows whatever the look, as a phone-sized browser window
  * with an extension gets them; the colour scheme is the browser's, so Rabby follows it as it would on that machine.
@@ -136,7 +136,7 @@ export async function setUpRabby(
     addressStart: string;
     rpc?: string;
     shot: (page: Page, name: string) => Promise<unknown>;
-    /** the password set on first run, for a journey that locks Rabby and unlocks it again (W11) */
+    /** the password set on first run, for a journey that locks Rabby and unlocks it again */
     password?: string;
   },
 ): Promise<Page> {
@@ -180,7 +180,7 @@ export async function setUpRabby(
   // the chain list slides up: a press while it moves can miss the row, so it is pressed until the chain's RPC form (a
   // second drawer with an input of its own) has opened over the list
   const inputs = await rabby.locator("input").count();
-  // batch 4 (HB4-2): four presses were once not enough while the PC was busy; it is pressed up to ten times, then said
+  // four presses were once not enough while the PC was busy; it is pressed up to ten times, then said
   let formOpen = false;
   for (let i = 0; i < 10 && !formOpen; i++) {
     await rabby.waitForTimeout(600 + i * 300);
@@ -205,7 +205,6 @@ export async function setUpRabby(
   await url.fill(o.rpc);
   await o.shot(rabby, "03-rpc");
   // the form slides up under the chain list; on the busy PC its Save took longer than a click's 20 s to be pressable
-  // (HB6-3, batch 6 journey 38 run 3)
   await rabby
     .getByRole("button", { name: rabbySays("Save", "Confirm", "Add") })
     .first()
@@ -341,7 +340,7 @@ export function serveWalletGame(rpc: string, api: string, port: number, env: Nod
 }
 
 /**
- * Locks Rabby as a person does it: the dashboard's settings (the gear), then "Lock Wallet" (batch 7, W11). Returns the
+ * Locks Rabby as a person does it: the dashboard's settings (the gear), then "Lock Wallet". Returns the
  * page left on Rabby's unlock screen.
  */
 export async function lockRabby(ctx: BrowserContext, id: string): Promise<Page> {
@@ -424,7 +423,7 @@ export async function switchAccount(ctx: BrowserContext, id: string, addressStar
   return rabby;
 }
 
-/** Sets a transaction popup's gas limit in its Advanced Settings, as a player can (F10, W17). */
+/** Sets a transaction popup's gas limit in its Advanced Settings, as a player can. */
 export async function setGasLimitIn(popup: Page, limit: bigint): Promise<void> {
   await popup.getByText(rabbySays("Advanced Settings")).first().click();
   const input = popup.locator("input.popup-input").first();

@@ -1,5 +1,5 @@
-/* P6: the privacy and terms pages, in the proof page's look. R75: in its frame too (880 px, the same space above and at
-   the sides), so the name in the header sits where every page's does; the reading column inside stays 760 px. R94: the
+/* the privacy and terms pages, in the proof page's look. In its frame too (880 px, the same space above and at
+   the sides), so the name in the header sits where every page's does; the reading column inside stays 760 px. The
    header takes the reading column's width too, so its language button lines up with the cards' edge (it sat 88 px past
    them on a desktop) */
 .info {
@@ -14,7 +14,7 @@
 }
 .info h1 {
   margin: 18px 0 0;
-  /* R29: the Chinese title in the pixel face too */
+  /* the Chinese title in the pixel face too */
   font-family: var(--display-cjk);
   font-size: clamp(30px, 6vw, 44px);
 }
@@ -23,7 +23,7 @@
   color: var(--ink-soft);
   font-size: 14px;
 }
-/* R34: a heading sits on its first paragraph, not a blank line above it (the card's own 12-pixel gap and the heading's
+/* a heading sits on its first paragraph, not a blank line above it (the card's own 12-pixel gap and the heading's
    and paragraph's margins made 26 pixels, a whole line of the body); paragraphs keep a little more room between them */
 .info-card {
   margin-top: 14px;
@@ -49,7 +49,7 @@
 .info-foot a {
   display: inline-flex;
   align-items: center;
-  /* R9: 44 px wide as well as tall (a two-character Chinese link was 42) */
+  /* 44 px wide as well as tall (a two-character Chinese link was 42) */
   justify-content: center;
   min-height: 44px;
   min-width: 44px;

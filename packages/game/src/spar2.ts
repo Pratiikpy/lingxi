@@ -1,8 +1,8 @@
 /**
- * Friendly spars, version 2 (LX-SPAR/2, G2): the same 16 rounds and the same pins as LX-SPAR/1 (spar.ts), with a fight
+ * Friendly spars, version 2 (LX-SPAR/2): the same 16 rounds and the same pins as LX-SPAR/1 (spar.ts), with a fight
  * worth reading. LX-SPAR/1 stays exactly as it was, so every spar already fought replays and verifies under it.
  *
- * What changed, and why (38-PLAN-GAME-DESIGN.md G2):
+ * What changed, and why:
  *   - Every move has its own number on the other pet's action pins, so a brain can tell a guard from a rest and answer
  *     it (in LX-SPAR/1 tap, rest, dodge and guard all read as 0).
  *   - A soft triangle. A guard answers a pounce: a quarter of it gets through (a fifth when grumpy), the attacker
@@ -110,7 +110,7 @@ export interface SparRules {
   skillDodgeShare: number;
   /** the share of the snack skills' heal a snack adds (LX-SPAR/2 and /3: all of it) */
   skillHealShare: number;
-  /** D14: a bag item's bonus is applied at face value (`Fighter.boost`); before LX-SPAR/4 it was folded into the skills */
+  /** a bag item's bonus is applied at face value (`Fighter.boost`); before LX-SPAR/4 it was folded into the skills */
   boostAtFaceValue?: true;
 }
 
@@ -154,7 +154,7 @@ export const V2_RULES: SparRules = {
 };
 
 /**
- * LX-SPAR/3 (Milestone B review, row B1). Two things LX-SPAR/2 got wrong. Mood was free power: a happy pet hit harder
+ * LX-SPAR/3 (Milestone B review). Two things LX-SPAR/2 got wrong. Mood was free power: a happy pet hit harder
  * for nothing and an excited one paid a single stamina, so an excited pacer beat a calm one 342 to 34; now mood is how
  * hard a pet plays, a trade both ways, and calm still recovers while it taps. The action pins are kept as LX-SPAR/2 has
  * them, every move apart: hiding rest and dodge again (they read as "lights off" and "medicine" to a pet's care rules)
@@ -164,7 +164,7 @@ export const V3_RULES: SparRules = {
   ...V2_RULES,
   version: "LX-SPAR/3",
   // each step of mood hits one harder and takes one more, grumpy one softer and one less; a pet braced in a guard or a
-  // dodge takes no more; measured (row B1): a pacer, a pouncer and a tapper at every mood score 41-52% against the same
+  // dodge takes no more; measured: a pacer, a pouncer and a tapper at every mood score 41-52% against the same
   // brain calm, and no guard-only against pounce-only pairing at any two moods falls outside 35-89%
   moodPower: [-1, 0, 1, 2],
   moodCost: [0, 0, 0, 0],
@@ -200,7 +200,7 @@ function wordOf(r: SparRules, me: Side, them: Side, round: number, cheering: boo
 const costAt = (r: SparRules, m: Move, mood: number) => r.moveCost[m] + (r.moveCost[m] > 0 ? r.moodCost[mood]! : 0);
 
 /**
- * LX-SPAR/4 (row D8). The Spar skills decided fights: a pet with the whole tree that snacks once it is hurt (the coach's
+ * LX-SPAR/4. The Spar skills decided fights: a pet with the whole tree that snacks once it is hurt (the coach's
  * own "eats when very hungry" lesson) beat the same brain unskilled in 86 to 92% of spars, where the plan says skills
  * tilt and never decide. Half the skills' health and a fifth of their snack heal (their power left as it was: at half, a
  * rank of Strong Paws gave nothing in a fight): measured over 1,200 fights, the whole tree with either pair of capstones
@@ -217,12 +217,12 @@ export const V4_RULES: SparRules = {
 };
 
 /**
- * LX-SPAR/5 (row D20). A tap cost nothing and hit for 6, so a brain that only ever tapped beat the opponents players
+ * LX-SPAR/5. A tap cost nothing and hit for 6, so a brain that only ever tapped beat the opponents players
  * actually meet (the sparring partners, the designed partners, coached and school-taught pets) more often than the brain
  * that reads the fight (69.7% against 66.7%, 24 seeds): the laziest play was the best. A tap now hits for 4: the reader
  * leads (65.7% against 64.2%) and guard and dodge stay fair answers to a pounce (58% and 48%). A hard 60% for one-rule
- * brains was not reachable without making the tap useless (at any damage tap-only stays near 61%), and Prateek left the
- * choice to the product. Everything else is LX-SPAR/4's; LX-SPAR/4 is kept for the practice spars and duels fought in it
+ * brains was not reachable without making the tap useless (at any damage tap-only stays near 61%).
+ * Everything else is LX-SPAR/4's; LX-SPAR/4 is kept for the practice spars and duels fought in it
  * on 23 November 2026, and no daily or season fight was ever fought in it.
  */
 export const V5_RULES: SparRules = { ...V4_RULES, version: "LX-SPAR/5", tapHit: 4 };

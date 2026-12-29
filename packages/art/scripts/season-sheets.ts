@@ -1,5 +1,5 @@
 /**
- * The season passes' pieces on pets (BUILD-STATUS 403): every line, stage and adult form wearing the Blossom, Lantern,
+ * The season passes' pieces on pets: every line, stage and adult form wearing the Blossom, Lantern,
  * Harvest and Frost sets, in the lines' own colours and in their founder dawn colours, at 4x. Also writes single pets (feet at
  * the bottom row) that the courtyard sheets stand in the paintings.
  *

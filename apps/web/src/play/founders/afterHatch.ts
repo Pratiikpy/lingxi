@@ -1,5 +1,5 @@
 /**
- * The egg screen's founder hatch, after the egg has cracked (plan 47 A3): the new pet exists on this device a moment
+ * The egg screen's founder hatch, after the egg has cracked: the new pet exists on this device a moment
  * later (the game's own hatching, PlayApp or the first visit's hand-over), and is then kept on X Layer from the founder
  * egg through the chain store's keep, with the same starter brain and state rules as any keep. Its progress is kept in
  * a small store the home screen's notice reads. If the wallet is closed or refuses, nothing is lost: the pet is an
@@ -34,7 +34,7 @@ export async function keepNewbornAsFounder(egg: number, name: string, line: stri
       import("../../game/gameClock"),
     ]);
     // `since` is the press on the device's clock; a pet's birth is on the game's (the server's), which can be minutes
-    // apart (HB4-11): the press is put on the game's clock before the newborn is looked for
+    // apart: the press is put on the game's clock before the newborn is looked for
     const pressed = since + (gameNow() - Date.now());
     const deadline = Date.now() + WAIT_MS;
     let pet = null as ReturnType<typeof useGame.getState>["pet"];
@@ -53,7 +53,7 @@ export async function keepNewbornAsFounder(egg: number, name: string, line: stri
       useFounderMarks.setState({ task: { egg, name, state: "done" } });
       return;
     }
-    // sent and not yet confirmed (P47-11): the chain store keeps watching and takes the pet up when the hatch lands, so
+    // sent and not yet confirmed: the chain store keeps watching and takes the pet up when the hatch lands, so
     // the note says so, never that nothing changed, and turns to done when the pet's founder number arrives
     if (error === "hatchPending" || error === "hatchUnchecked") {
       useFounderMarks.setState({ task: { egg, name, state: "pending" } });

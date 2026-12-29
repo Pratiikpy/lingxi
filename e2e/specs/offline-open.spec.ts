@@ -1,5 +1,5 @@
 /**
- * P6 (carried from P4): a visited game opens with the network off. A player hatches a pet on the built site, whose
+ * A visited game opens with the network off. A player hatches a pet on the built site, whose
  * service worker (public/sw.js) keeps the game; with the connection gone, the game page opens again to the same pet,
  * and a note says the player is offline. Played on a site built as released, with the worker on.
  */

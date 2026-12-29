@@ -1,5 +1,5 @@
 /**
- * HB8-18: every paid or on-chain write the game sends is handled the honest way when it is sent and not confirmed yet:
+ * every paid or on-chain write the game sends is handled the honest way when it is sent and not confirmed yet:
  * the screen says so and stays busy while it is followed (game/sent.ts `whileSent`), or the flow is followed and goes
  * on once X Layer confirms it (`withFollow`, or its own follow-up). No screen may then say the write "didn't go
  * through", nor offer to send it again while it is on its way. Each write is listed here by the call that sends it; a
@@ -53,7 +53,7 @@ function handled(lines: string[], at: number): boolean {
   return lines.slice(c, c + 12).some((l) => /whileSent\(|sentTx\(|instanceof StillPending/.test(l));
 }
 
-describe("every write the game sends, sent and not confirmed yet (HB8-18)", () => {
+describe("every write the game sends, sent and not confirmed yet", () => {
   for (const [file, call] of SITES)
     it(`${file}: ${call.slice(0, 60)}`, () => {
       const lines = readFileSync(join(SRC, file), "utf8").split("\n");

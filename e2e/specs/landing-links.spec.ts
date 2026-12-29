@@ -1,6 +1,6 @@
 /**
- * A60: the landing page links the contracts on X Layer and the source code. The contracts link opens the proof page's
- * contract table (A72); the source link points at the public repository.
+ * the landing page links the contracts on X Layer and the source code. The contracts link opens the proof page's
+ * contract table; the source link points at the public repository.
  */
 import { expect, test } from "../fixtures";
 

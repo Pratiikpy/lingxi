@@ -1,5 +1,5 @@
 /**
- * Deploys the item shop (plan 4.6) beside the BEM market, makes the game's on-chain pieces as item kinds on the
+ * Deploys the item shop beside the BEM market, makes the game's on-chain pieces as item kinds on the
  * market, grants the shop their supply, prices the shop pieces, and records it all in the deployment file.
  * Reads before it writes, so a second run only does what is missing; every value is read back from the chain.
  *
@@ -30,7 +30,7 @@ import { xLayer } from "../src/tapeout";
 
 /** 0.05 BEM per shop piece (BEM has 8 decimals). */
 export const SHOP_PRICE = 5_000_000n;
-/** 0.1 BEM per limited outfit (plan 4.9 section 5). */
+/** 0.1 BEM per limited outfit. */
 export const DROP_PRICE = 10_000_000n;
 const KEEPSAKE_SUPPLY = 100_000;
 
@@ -109,7 +109,7 @@ const signer = (await pub.readContract({ address: shop, abi: itemShopAbi, functi
 if (signer.toLowerCase() !== voucherSigner.toLowerCase()) throw new Error(`the shop's signer is ${signer}`);
 
 // 2. each piece: an item kind on the market, granted to the shop, priced if it is sold. Decorations come first
-// (plan 4.6), then the limited outfits (plan 4.9).
+//, then the limited outfits.
 interface OnChainPiece {
   id: string;
   name: string;

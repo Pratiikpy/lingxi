@@ -91,7 +91,7 @@ describe("shop, workbench, bag", () => {
     expect(buy({ ...w, room: HOME }, item).ok).toBe(false);
     expect(buy({ ...w, coins: 0 }, item).ok).toBe(false);
   });
-  it("every recipe works with exactly its inputs, tool, energy and room, and says what is missing otherwise (plan 4.5)", () => {
+  it("every recipe works with exactly its inputs, tool, energy and room, and says what is missing otherwise", () => {
     expect(RECIPES.length).toBeGreaterThan(30);
     for (const r of RECIPES) {
       const name = r.name.en;
@@ -107,7 +107,7 @@ describe("shop, workbench, bag", () => {
         if (x.item !== r.out) expect(made.world.bag[x.item] ?? 0, `${name}: ${x.item} used up`).toBe(0);
       if (r.tool !== undefined) expect(made.world.bag[r.tool], `${name}: the tool stays`).toBe(1);
       expect([made.energy, made.xp]).toEqual([r.energy, r.xp]);
-      // work costs energy, except the offering at the shrine (no stamina in the source either)
+      // work costs energy, except the offering at the shrine
       if (r.room === undefined) expect(r.energy, name).toBeGreaterThan(0);
       // each missing piece is named
       if (r.tool !== undefined)
@@ -126,8 +126,8 @@ describe("shop, workbench, bag", () => {
     }
   });
 
-  it("quest 37 says what the bench does: three pebbles make a stone block, no tool needed (G8, small batch beside the bulk)", () => {
-    // G6 adds small batches from fossil too; quest 37's is the pebble one
+  it("quest 37 says what the bench does: three pebbles make a stone block, no tool needed (small batch beside the bulk)", () => {
+    // the forge adds small batches from fossil too; quest 37's is the pebble one
     const small = RECIPES.filter(
       (r) => r.out === 1301 && r.tool === undefined && r.room === undefined && r.ins.some((x) => x.item === 1002),
     );
@@ -136,11 +136,11 @@ describe("shop, workbench, bag", () => {
     w = give(w, 1002, 3);
     const made = craft(w, small[0]!.index, small[0]!.energy);
     expect(made.ok && made.world.bag[1301]).toBe(1);
-    // the source's bulk recipe is still there beside it
+    // the bulk recipe is still there beside it
     expect(RECIPES.some((r) => r.out === 1301 && r.ins[0]!.amount === 100)).toBe(true);
   });
 
-  it("keeps the source's own amounts: an extraction makes 500 and a brew uses hundreds (no more squashing to 3)", () => {
+  it("keeps bulk amounts: an extraction makes 500 and a brew uses hundreds", () => {
     const pollen = RECIPES.find((r) => r.out === 1104)!;
     expect(pollen.outAmount).toBe(500);
     const study = RECIPES.find((r) => r.out === 11401)!;
@@ -188,7 +188,7 @@ describe("quests", () => {
     expect(claim(r.world, "playtime", playView).ok).toBe(false);
   });
 
-  // B6: a milestone that repeats a story quest's deed pays nothing of its own: it is done when the story quest is
+  // a milestone that repeats a story quest's deed pays nothing of its own: it is done when the story quest is
   it("a milestone that repeats a story quest is done with it, never paid twice", () => {
     const mirrored = QUESTS.filter((q) => q.story);
     expect(mirrored.map((q) => q.id).sort()).toEqual([

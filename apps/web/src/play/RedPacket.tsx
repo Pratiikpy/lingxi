@@ -37,7 +37,7 @@ type Lang = "en" | "zh";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 /**
- * Why the list of who opened a packet is not shown (A1): the server's index is still reading up to it, the packet
+ * Why the list of who opened a packet is not shown: the server's index is still reading up to it, the packet
  * closed more than 30 days ago, this is the on-chain copy (no server; the counts above come from the contract), or
  * the server could not be reached. A shown list needs no note.
  */
@@ -87,7 +87,7 @@ export function RedPacketPanel({ pet }: { pet: Pet }) {
   useEffect(() => {
     if (packetsAvailable()) void balance().then(setBal);
   }, [balance, link]);
-  // a packet sent and not yet matched to its link is looked for now, and every 15 seconds while one waits (A42)
+  // a packet sent and not yet matched to its link is looked for now, and every 15 seconds while one waits
   useEffect(() => {
     if (!packetsAvailable() || pending.length === 0) return;
     void recover();
@@ -313,7 +313,7 @@ export function SentList() {
   const { sent, refund } = usePackets();
   const [views, setViews] = useState<Record<string, PacketView>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  /** the chain's own time: a packet's expiry is X Layer's, and a device's clock may be off (A42) */
+  /** the chain's own time: a packet's expiry is X Layer's, and a device's clock may be off */
   const [chainNow, setChainNow] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -349,7 +349,7 @@ export function SentList() {
                     : ` · ${v.paid}/${v.count} opened · ${usdt(v.remaining)} left`}
                 </span>
               )}
-              {/* the link again, for a packet sent earlier or found after its tab closed (A42) */}
+              {/* the link again, for a packet sent earlier or found after its tab closed */}
               {v && chainNow !== null && !expired && v.paid < v.count && (
                 <button
                   type="button"
@@ -394,14 +394,14 @@ export function PacketArrival() {
   const [owed, setOwed] = useState<bigint>(0n);
   const [link, setLink] = useState<PacketLink | null>(null);
   const [view, setView] = useState<PacketView | null>(null);
-  /** the chain's own time when the packet was read: its expiry is X Layer's, not this device's (A42) */
+  /** the chain's own time when the packet was read: its expiry is X Layer's, not this device's */
   const [chainNow, setChainNow] = useState<number | null>(null);
   const [read, setRead] = useState<ClaimsRead | null>(null);
   const claims = read?.kind === "list" ? read.claims : [];
   const [stage, setStage] = useState<"idle" | "signing" | "claiming" | "luck" | "revealing" | "done" | "error">("idle");
   const [result, setResult] = useState<{ amount: bigint; best: boolean } | null>(null);
   const [reason, setReason] = useState<string | null>(null);
-  /** a collect under way, followed until X Layer confirms it: never pressed twice (HB8-18) */
+  /** a collect under way, followed until X Layer confirms it: never pressed twice */
   const [collecting, setCollecting] = useState(false);
 
   useEffect(() => {
@@ -423,7 +423,7 @@ export function PacketArrival() {
     };
     read();
     // a link opened in a tab that already shows the game only changes the hash; Back or Forward onto a packet's link
-    // that was already opened does not open it again (P6)
+    // that was already opened does not open it again
     return watchLinks(read, () => {});
     // the store's action keeps one identity, so this runs once, as a page's link handler should
   }, [owedFn]);
@@ -449,7 +449,7 @@ export function PacketArrival() {
     ],
     petUsed: ["This pet has already opened this red packet.", "这只宠物已经领过这个红包了。"],
     badKey: ["This link's key doesn't match the packet.", "这个链接的钥匙和红包对不上。"],
-    // HB8-18: a claim or reveal that was sent and confirmed later, or still not confirmed
+    // a claim or reveal that was sent and confirmed later, or still not confirmed
     confirmedOpenAgain: [
       "X Layer has confirmed it. Open the link again to see your share: nothing is claimed twice.",
       "X Layer 已经确认了。再打开一次链接就能看到你领到的：不会重复领取。",

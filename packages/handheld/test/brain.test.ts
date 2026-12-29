@@ -85,7 +85,7 @@ const PETS: Array<[string, Pet]> = [
   ["a child with an owned instinct", base({ family, outside, lessons: [lesson] })],
 ];
 
-describe("the brain that travels (plan 4.14)", () => {
+describe("the brain that travels", () => {
   for (const [name, p] of PETS) {
     it(`${name}: the travelling circuit thinks exactly as the game, on every input`, async () => {
       const pet = lived(p);

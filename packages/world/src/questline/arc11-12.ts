@@ -1,7 +1,7 @@
 /**
- * Arc 11, Builders' Lane, and arc 12, Growing up (36-QUEST-LINE.md §3). Builders' Lane residents give their own
+ * Arc 11, Builders' Lane, and arc 12, Growing up. Builders' Lane residents give their own
  * quests (giver `lane:<id>`), handed in at their card on the lane. The pet gives arc 12. Quests that need another
- * player keep a solo path (36 §6), named in the objective.
+ * player keep a solo path, named in the objective.
  */
 
 import type { QuestDef } from "../story";

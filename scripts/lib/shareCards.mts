@@ -1,5 +1,5 @@
 /**
- * The share card of each page (P6): its title in both languages and the line under it, for the card image
+ * The share card of each page: its title in both languages and the line under it, for the card image
  * (scripts/share-cards.mts) and the tags in the page's head that point at it.
  */
 

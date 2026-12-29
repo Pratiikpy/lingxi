@@ -1,5 +1,5 @@
 /**
- * Live numbers (plan 4.10): what Lingxi has done on X Layer, read from the chain by Lingxi's indexer and the
+ * Live numbers: what Lingxi has done on X Layer, read from the chain by Lingxi's indexer and the
  * contracts' own totals. Every number says where it comes from and what it counts, with a link to the contract,
  * so anyone can check it.
  */
@@ -29,7 +29,7 @@ interface Market {
   paid: string;
   sales: number;
   indexedTo: number;
-  /** who bought (C2): the team's own wallets, a creator or seller buying their own, and everyone else */
+  /** who bought: the team's own wallets, a creator or seller buying their own, and everyone else */
   byTeam?: { copies: number; paid: string };
   selfBuys?: { copies: number; paid: string };
   byPlayers?: { copies: number; paid: string; buyers: number };
@@ -59,11 +59,11 @@ interface Numbers {
     indexedTo: number;
     byTeam?: PetSplit;
   };
-  /** the team's own wallets (C2): named, and how many more are kept private */
+  /** the team's own wallets: named, and how many more are kept private */
   team?: { wallets: string[]; hidden: number } | null;
   outfits: { okb: Market | null; bem: Market | null };
   burned: { market: string; breeding: string; shop?: string; adoption?: string; extras?: string; total: string };
-  /** the last 7 days, who kept the pets, and the circuits taped out (H10) */
+  /** the last 7 days, who kept the pets, and the circuits taped out */
   week?: {
     since: number;
     hatched: number;
@@ -76,7 +76,7 @@ interface Numbers {
   } | null;
   kept?: { own: number; sponsored: number; other: number; sponsors: string[]; sponsorOn?: boolean } | null;
   circuits?: { total: number; minted: number; last7d: number | null; indexedTo: number; processor: string } | null;
-  /** what the OKB market's fee has paid the project (H8) */
+  /** what the OKB market's fee has paid the project */
   earned?: {
     okb: string;
     feeBps: number;
@@ -86,16 +86,16 @@ interface Numbers {
     fromTeam?: string;
   } | null;
   extras?: { room: number; looks: number; colours: number } | null;
-  /** the founder eggs (plan 47 A3), from FounderEggs' own counts: OKB in wei; null before the contract exists */
+  /** the founder eggs, from FounderEggs' own counts: OKB in wei; null before the contract exists */
   founders?: { sold: number; gifted: number; made: number; okbReceived: string; okbWithdrawn: string } | null;
-  /** the season passes (plan 47 A4), from SeasonPass itself: each season's passes sold, and OKB in and out (wei) */
+  /** the season passes, from SeasonPass itself: each season's passes sold, and OKB in and out (wei) */
   passes?: {
     seasons: Array<{ season: string; edition: number; price: string; sold: number }>;
     sold: number;
     okbReceived: string;
     okbWithdrawn: string;
   } | null;
-  /** the growing-up keepsakes (plan 47 A5), from Keepsakes itself: made per day, and OKB in and out (wei) */
+  /** the growing-up keepsakes, from Keepsakes itself: made per day, and OKB in and out (wei) */
   keepsakes?: { made: Record<string, number>; total: number; okbReceived: string; okbWithdrawn: string } | null;
   pins: number | null;
   usedByOthers?: {
@@ -109,7 +109,7 @@ interface Numbers {
 }
 
 type Lang = "en" | "zh";
-/** `team`: how much of the figure is the team's own activity (C2), shown under the value */
+/** `team`: how much of the figure is the team's own activity, shown under the value */
 export type Row = {
   label: [string, string];
   value: string;
@@ -143,12 +143,12 @@ const dateText = (sec: number, lang: Lang) =>
     timeZone: "UTC",
   });
 
-/** Community goals (plan 4.10): each goal's total against its target, counted from the same chain events. */
+/** Community goals: each goal's total against its target, counted from the same chain events. */
 function goalRows(g: GoalsBody, lang: Lang): { title: [string, string]; readTo: number; items: Row[] } {
   return {
     title: ["Community goals", "共同目标"],
     readTo: g.indexedTo,
-    // the round running now (G4); a round that has ended keeps its totals in its own row until the next begins
+    // the round running now; a round that has ended keeps its totals in its own row until the next begins
     items: goalRoundAt(Math.floor(Date.now() / 1000)).goals.map((d) => {
       const r = g.goals.find((x) => x.id === d.id);
       const when = `${dateText(d.start, lang)} – ${dateText(d.end, lang)} (UTC)`;
@@ -190,7 +190,7 @@ const PASS_SEASON: Record<string, [string, string]> = {
 };
 
 /**
- * The season passes and the growing-up keepsakes (plan 47 A4, A5): passes sold each season, keepsakes made for each
+ * The season passes and the growing-up keepsakes: passes sold each season, keepsakes made for each
  * day, and the OKB each took in, read from SeasonPass and Keepsakes themselves. Absent before either is deployed.
  */
 function passesSection(n: Numbers): Section[] {
@@ -254,7 +254,7 @@ function passesSection(n: Numbers): Section[] {
   ];
 }
 
-/** The founder eggs (plan 47 A3): eggs sold and given, founders made, and the OKB the sale took in, from FounderEggs. */
+/** The founder eggs: eggs sold and given, founders made, and the OKB the sale took in, from FounderEggs. */
 function foundersSection(n: Numbers): Section[] {
   const f = n.founders;
   if (!f) return [];
@@ -688,7 +688,7 @@ function earnedSection(n: Numbers): Section[] {
     : [];
 }
 
-/** Who bought a market's copies (C2): the team's own wallets, creators or sellers buying their own, and other players. */
+/** Who bought a market's copies: the team's own wallets, creators or sellers buying their own, and other players. */
 function buyersLine(m: Market, coin: "OKB" | "BEM"): [string, string] | undefined {
   if (!m.byTeam || !m.selfBuys || !m.byPlayers) return undefined;
   const paid = (x: string) => (coin === "OKB" ? formatEther(BigInt(x)) : formatBem(BigInt(x)));
@@ -700,7 +700,7 @@ function buyersLine(m: Market, coin: "OKB" | "BEM"): [string, string] | undefine
 }
 
 /**
- * Whose activity the figures are (C2): the team's own wallets, named (and how many more are kept private), and the plain
+ * Whose activity the figures are: the team's own wallets, named (and how many more are kept private), and the plain
  * truth when nobody outside the team has hatched a pet or bought an outfit yet.
  */
 function TeamCard({ data, team: t, lang }: { data: Numbers; team: NonNullable<Numbers["team"]>; lang: Lang }) {
@@ -760,7 +760,7 @@ export function NumbersApp() {
     setTries((n) => n + 1);
   };
 
-  // the page's language, title and description, in the reader's language (A111)
+  // the page's language, title and description, in the reader's language
   usePageMeta("numbers");
   useEffect(() => {
     // the on-chain copy reads the same public endpoint; it is open to any origin
@@ -789,7 +789,7 @@ export function NumbersApp() {
         .catch(() => undefined);
     };
     read();
-    // read again each minute, as the page says, while it is in view (A65)
+    // read again each minute, as the page says, while it is in view
     const every = setInterval(() => document.visibilityState === "visible" && read(), REFRESH_MS);
     const shown = () => document.visibilityState === "visible" && read();
     document.addEventListener("visibilitychange", shown);

@@ -1,9 +1,9 @@
 /**
- * G8: the pet's own choices made while the player is away count, as its choices while watched do. catchUp reports each
+ * the pet's own choices made while the player is away count, as its choices while watched do. catchUp reports each
  * beat's choice while the pet is awake, and over a few untaught days every line chooses each want a "the pet chooses"
  * quest asks for (read from the quest line), so no such quest waits on a moment that never comes.
  *
- * Since G5 a pet cared for twice a day is never starving, so it chooses to eat when it is fed while hungry (its own
+ * A pet cared for twice a day is never starving, so it chooses to eat when it is fed while hungry (its own
  * "fed when hungry" rule) rather than alone between visits; the game's tally counts a watched minute's choice as it
  * counts one made away (tallyRules.ts minuteTally), and so does this test.
  */
@@ -52,7 +52,7 @@ const chosenAway = (line: StarterLine, days: number) => {
   return chose;
 };
 
-describe("the pet's own choices while away (G8)", () => {
+describe("the pet's own choices while away", () => {
   it("the quest line asks the pet to choose to eat and to explore", () => expect(WANTED).toEqual(["eat", "explore"]));
   for (const line of ["gentle", "bold", "curious"] as const)
     it(`an untaught ${line} pet makes every choice the quest line asks for within a week of twice-daily care`, () => {

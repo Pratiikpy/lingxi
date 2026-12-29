@@ -46,7 +46,7 @@
   cursor: pointer;
   box-shadow: 0 0 0 2px var(--sunny);
   transition: transform var(--t-micro) var(--ease);
-  /* R75: a room the pet can walk to answers on 44 px. Its tile is as wide as the map allows (37 px on a 360 phone), so
+  /* a room the pet can walk to answers on 44 px. Its tile is as wide as the map allows (37 px on a 360 phone), so
      its touch area reaches past it, over the gaps and the tiles round it, which are not open (they are the room the
      pet is in, rooms out of reach, or the corners of the other rooms it can walk to); the picture keeps the corners */
   overflow: visible;
@@ -153,7 +153,7 @@
 .quest.ready {
   background: var(--band);
 }
-/* R35: a quest handed in reads as finished by its "Done" and a fainter edge, its words in the soft ink, not faded */
+/* a quest handed in reads as finished by its "Done" and a fainter edge, its words in the soft ink, not faded */
 .quest.claimed {
   border-color: color-mix(in srgb, var(--ink-soft) 45%, transparent);
   color: var(--ink-soft);
@@ -244,14 +244,14 @@
   font-size: 13px;
   cursor: pointer;
 }
-/* R21: where the room is wide its name and how well the pet knows it are two chips and each action reads as its words */
+/* where the room is wide its name and how well the pet knows it are two chips and each action reads as its words */
 .room-name {
   display: contents;
 }
 .room-act-icon {
   display: none;
 }
-/* R21: a narrow room keeps its controls to one row, so the pet below has the scene: the name and how well the pet knows
+/* a narrow room keeps its controls to one row, so the pet below has the scene: the name and how well the pet knows
    the place share one chip, each action is its icon (its words stay its name, for a screen reader), and a long room
    name gives way before anything wraps. Narrow is under 350 px of room: a phone 375 px wide or less, and any phone
    turned sideways. A 390 px phone's room (358 px) keeps the words, which a new player reads sooner than an icon and
@@ -260,7 +260,7 @@
   .room-pill {
     /* clear of the circuit button's column (10 px in, 44 wide) by 8 px */
     max-width: calc(100% - 72px);
-    /* R35: one row, unless a room's name would be cut to nothing: at 320 px a room with three actions left its name
+    /* one row, unless a room's name would be cut to nothing: at 320 px a room with three actions left its name
        17 px ("野…"). There the name keeps three characters' room at least (below), and an action that no longer fits
        takes a second row */
     flex-wrap: wrap;
@@ -311,7 +311,7 @@
     width: 20px;
   }
   .room-pill .room-act {
-    /* drawn 36 px, answering on 44 (play.css P5); 8 px apart, their touch areas meet and never overlap */
+    /* drawn 36 px, answering on 44 (play.css); 8 px apart, their touch areas meet and never overlap */
     flex: none;
     width: 36px;
     padding: 0;
@@ -516,7 +516,7 @@
   text-align: left;
   cursor: pointer;
 }
-/* R35: drawn as a button that cannot be used now (R30), not faded */
+/* drawn as a button that cannot be used now, not faded */
 .outing-place:disabled {
   background: var(--track);
   color: var(--ink-soft);
@@ -584,7 +584,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* how well the pet knows this room (plan 4.5): a full bar shows a hidden find. B5: a labelled chip, not a bare bar */
+/* how well the pet knows this room: a full bar shows a hidden find. A labelled chip, not a bare bar */
 .familiar-wrap {
   display: inline-flex;
 }
@@ -617,7 +617,7 @@
     transition: none;
   }
 }
-/* P4: the explanation is a notice of the room's lane (Familiar.tsx), drawn as the lane's other notices are */
+/* the explanation is a notice of the room's lane (Familiar.tsx), drawn as the lane's other notices are */
 .notice-lane > .familiar-why,
 .notice-lane > .host-away {
   position: relative;
@@ -651,7 +651,7 @@
   gap: 4px;
   font-size: 14px;
 }
-/* G6: the gardener's next plot */
+/* the gardener's next plot */
 .garden-dig {
   align-items: center;
   justify-content: space-between;
@@ -663,7 +663,7 @@
   flex: 1 1 12rem;
 }
 
-/* R33: in a sheet wide enough for two columns (a phone held sideways), the lists and pairs of cards take two, so the
+/* in a sheet wide enough for two columns (a phone held sideways), the lists and pairs of cards take two, so the
    sheet shows twice the rows rather than one long column; a phone's sheet and the desktop's keep one */
 @container sheet (min-width: 640px) {
   .bag-list,
@@ -698,7 +698,7 @@
   }
 }
 
-/* R75: the bag's patterns: what can be made, then the rest in a fold, calm, with what the bag holds towards each */
+/* the bag's patterns: what can be made, then the rest in a fold, calm, with what the bag holds towards each */
 .make-patterns {
   display: grid;
   gap: var(--s2);
@@ -746,7 +746,7 @@
   color: var(--ink-soft);
 }
 
-/* HB8-7: under an empty food list, where food is sold and the way to the map */
+/* under an empty food list, where food is sold and the way to the map */
 .bag-where {
   margin: 4px 0 8px;
   color: var(--ink-soft);

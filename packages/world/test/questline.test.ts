@@ -16,7 +16,7 @@ const base = STORY[0]!;
 const bad = (over: Partial<QuestDef>): string[] => questLineErrors([{ ...base, ...over }]);
 
 describe("the quest line", () => {
-  it("has the 81 story quests in 12 arcs (the village pet's, row V, last), the 16 dailies (36-QUEST-LINE.md and the village vote) and the residents' 27 requests (G4), and passes every check", () => {
+  it("has the 81 story quests in 12 arcs (the village pet's last), the 16 dailies (with the village vote) and the residents' 27 requests, and passes every check", () => {
     expect(STORY).toHaveLength(81);
     expect(STORY.map((q) => q.id)).toEqual(Array.from({ length: 81 }, (_, i) => `q${String(i + 1).padStart(2, "0")}`));
     const perArc = [11, 7, 8, 7, 7, 6, 6, 6, 8, 5, 5, 5];
@@ -82,7 +82,7 @@ describe("the quest line", () => {
   });
 });
 
-describe("one name for each place, in both languages (G8)", () => {
+describe("one name for each place, in both languages", () => {
   it("wherever a quest says Builders' Lane, its Chinese says 建设者小巷", () => {
     const said = QUESTLINE.flatMap((q) => [...q.intro, ...q.outro, ...q.objectives.map((o) => o.text), q.title]);
     const lane = said.filter((l) => l.en.includes("Builders' Lane"));
@@ -92,7 +92,7 @@ describe("one name for each place, in both languages (G8)", () => {
   });
 });
 
-describe("a quest names the item it asks for by the item's own name (B6)", () => {
+describe("a quest names the item it asks for by the item's own name", () => {
   it("every hand-over objective says the item's Chinese and English names", () => {
     for (const q of STORY)
       for (const o of q.objectives) {
@@ -106,7 +106,7 @@ describe("a quest names the item it asks for by the item's own name (B6)", () =>
   });
 });
 
-describe("the first-lesson quest (B9)", () => {
+describe("the first-lesson quest", () => {
   it("is the arc 1 quest that asks for a lesson, titled First lesson", () => {
     const q = STORY.find((x) => x.id === FIRST_LESSON_QUEST)!;
     expect(q.title.en).toBe("First lesson");
@@ -114,7 +114,7 @@ describe("the first-lesson quest (B9)", () => {
   });
 });
 
-describe("residents' requests are offered (G4)", () => {
+describe("residents' requests are offered", () => {
   it("on about half the days the social daily is a resident's request, the village vote comes as a fourth every weekend day, and every request comes round within four months", async () => {
     const { pickDailies } = await import("../src/story");
     const offered = new Set<string>();
@@ -124,7 +124,7 @@ describe("residents' requests are offered (G4)", () => {
       const at = new Date(Date.UTC(2026, 10, 23) + d * 86_400_000);
       const day = at.toISOString().slice(0, 10);
       const ids = pickDailies(DAILIES, "seed-g4", day);
-      // row V: the village votes at the weekend, so its daily is a fourth then, and never on a weekday
+      // the village votes at the weekend, so its daily is a fourth then, and never on a weekday
       const weekend = at.getUTCDay() === 0 || at.getUTCDay() === 6;
       expect(ids, day).toHaveLength(weekend ? 4 : 3);
       expect(ids.includes("d-green-vote"), day).toBe(weekend);
@@ -140,7 +140,7 @@ describe("residents' requests are offered (G4)", () => {
   });
 });
 
-describe("no daily sends a player to a lock (D9)", () => {
+describe("no daily sends a player to a lock", () => {
   it("every daily that needs the map or the bag says so, and a day with them closed offers none of them", async () => {
     const { DAILIES, pickDailies } = await import("../src");
     const needs = (id: string) => DAILIES.find((q) => q.id === id)?.needs ?? [];
@@ -164,7 +164,7 @@ describe("no daily sends a player to a lock (D9)", () => {
   });
 });
 
-describe("each daily's parts are worked out from what it counts (D15)", () => {
+describe("each daily's parts are worked out from what it counts", () => {
   it("time outdoors needs the map (home counts as inside), a friend's visit is not a way in alone, and no hand-written list says less than the objective", async () => {
     const { DAILIES, STORY, partsNeeded, partsOf, pickDailies } = await import("../src");
     const of = (id: string) => partsNeeded(DAILIES.find((q) => q.id === id)!);

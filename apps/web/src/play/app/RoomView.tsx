@@ -1,5 +1,5 @@
 /**
- * P7: the room as it is drawn and named, out of PlayApp. RoomView hands the scene everything it draws: the pet as it
+ * the room as it is drawn and named, out of PlayApp. RoomView hands the scene everything it draws: the pet as it
  * is (or as a lesson being tried shows it), the room's picture for the time of day, its decorations (the player's own
  * or the friend's being visited), and everyone in it: other players' pets, relatives, the shy one, a builder's pet and
  * the room's character. RoomPill names the room and holds what can be done in it.
@@ -9,7 +9,7 @@ import { foundersOnSite } from "../../game/foundersHere";
 import { inTelegram, openInBrowser } from "../../game/telegram";
 
 /**
- * The Clearing's plaque (plan 47 A3) opens the founders' wall, the same page the landing links to, beside the game (in a
+ * The Clearing's plaque opens the founders' wall, the same page the landing links to, beside the game (in a
  * new tab, or the browser from Telegram), so the game stays where the player left it.
  */
 function openFoundersWall(): void {
@@ -57,7 +57,7 @@ import type { Tab } from "../parts";
 import { zhText } from "../../i18n/spaced";
 
 /**
- * The courtyard the home shows (plan 47 A4): the player's own while a pass is held (its chosen dress), or, visiting a
+ * The courtyard the home shows: the player's own while a pass is held (its chosen dress), or, visiting a
  * friend, the one the server vouches for from the friend's linked wallets. Null when there is none to step into.
  */
 function useCourtyard(visiting: string | null): string | null {
@@ -132,10 +132,10 @@ export function RoomView({
   const homeDecor = useLive((s) => s.homeDecor);
   const others = useLive((s) => s.members);
   const lastCare = useGame((s) => s.lastCare);
-  // X2: a rig holder's own home wears the rig-bay skin (a friend's home keeps its own look)
+  // a rig holder's own home wears the rig-bay skin (a friend's home keeps its own look)
   const rigSkin = useHoldings((s) => !!s.held?.rig && s.skinOn);
   const room = roomOrHome(worldRoom);
-  // row V: Sprout lives on the green; coming by is counted once a day, as is feeding and petting it
+  // Sprout lives on the green; coming by is counted once a day, as is feeding and petting it
   const onGreen = worldRoom === VILLAGE_GREEN && !visiting && API_BASE !== "";
   const sprout = useSprout();
   useEffect(() => {
@@ -148,7 +148,7 @@ export function RoomView({
         if (s.known && !s.cared.includes("visit")) void s.care("visit");
       });
   }, [onGreen]);
-  // the courtyard (plan 47 A4): still Home to the pet and the world, seen from behind the house
+  // the courtyard: still Home to the pet and the world, seen from behind the house
   const courtyard = useCourtyard(visiting);
   const inYardUi = useYardUi((s) => s.inYard);
   const yardBgs = worldRoom === HOME && inYardUi ? courtyardBgs(courtyard) : null;
@@ -158,10 +158,10 @@ export function RoomView({
   }, [worldRoom, courtyard, visiting]);
   const homeBgs = worldRoom === HOME && rigSkin && !visiting ? RIG_HOME_BGS : room.bgs;
   const bgs = yardBgs ?? homeBgs;
-  // Z2: while the scene's code arrives, the room's own picture stands in, so a just-hatched pet's room is never an
+  // while the scene's code arrives, the room's own picture stands in, so a just-hatched pet's room is never an
   // empty green box
   const waitBg = bgs[phase];
-  // F7: the scene's code already in hand (the egg screen fetched it) is drawn at once; a lazy component suspends on its
+  // the scene's code already in hand (the egg screen fetched it) is drawn at once; a lazy component suspends on its
   // first render even then, which painted the waiting picture for a turn. Chosen once, so the scene is never remounted
   const [RoomScene] = useState(() => loadedRoomScene()?.RoomScene ?? RoomSceneLazy);
   return (
@@ -207,7 +207,7 @@ export function RoomView({
         }
         decorating={decorating !== null && worldRoom === HOME && !visiting}
         onPlace={(x, y) => {
-          // a piece put down leaves the player's hand, and the bar opens again for the next (P3a); in the courtyard
+          // a piece put down leaves the player's hand, and the bar opens again for the next; in the courtyard
           // it goes into the courtyard's own eight spaces
           const w = useWorld.getState();
           if (decorating && (yardBgs ? w.placeInYard(decorating, x, y) : w.placeDecor(decorating, x, y)))
@@ -286,7 +286,7 @@ export function RoomPill({
         : room.name[lang];
   return (
     <div className="room-pill">
-      {/* R21: the room's name carries how well the pet knows it; where the room is narrow the two read as one chip */}
+      {/* the room's name carries how well the pet knows it; where the room is narrow the two read as one chip */}
       <span className="room-name">
         <b>{roomName}</b>
         {room.drops.length > 0 && room.familiarSize > 0 && !visiting && (
@@ -364,7 +364,7 @@ const YARD_NAMES: Record<(typeof YARD_SEASONS)[number], [string, string]> = {
 /**
  * One of the room's actions. Where the room is wide it reads as its words; where it is narrow (a phone, a phone turned
  * sideways) it is its icon alone, its words kept for a screen reader and for every test that finds it by them, so
- * the room's controls take one row above the pet (R21).
+ * the room's controls take one row above the pet.
  */
 function RoomAct({
   icon,

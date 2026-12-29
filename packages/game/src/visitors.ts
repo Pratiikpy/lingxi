@@ -1,5 +1,5 @@
 /**
- * The visitor album (PRD M9, after Neko Atsume): while you are away, the friends
+ * The visitor album: while you are away, the friends
  * who wander by (U4's "friend" surprises) are travelling pets from other
  * villages, each with a name. Some are common, a few are rare. Who came on a
  * beat is fixed by the pet and the beat, like every away surprise, so an
@@ -19,7 +19,7 @@ export interface Visitor {
   id: string;
   name: { en: string; zh: string };
   note: { en: string; zh: string };
-  /** "epic": one kind of pet in one season of the world, a once-in-a-season meeting (G4) */
+  /** "epic": one kind of pet in one season of the world, a once-in-a-season meeting */
   rarity: "common" | "uncommon" | "rare" | "epic";
   /** how it is drawn: an egg line's body in a palette, with an outfit */
   look: {
@@ -30,11 +30,11 @@ export interface Visitor {
     outfit?: { head?: string; face?: string; held?: string };
   };
   /**
-   * G4: what brings it. A visitor with a need wanders by only to a pet that knows that school lesson, has that habit
+   * what brings it. A visitor with a need wanders by only to a pet that knows that school lesson, has that habit
    * (the trait at HABIT or more), is of that line, has reached that stage, wears that form, or in that world season.
    */
   need?: VisitorNeed;
-  /** G4: what it leaves on its 3rd and its 10th visit (and every visitor its FRIENDSHIP_GIFT on its 25th); things, never coins, so a day of visitors never pushes coin income past its daily bound (D3's measure) */
+  /** what it leaves on its 3rd and its 10th visit (and every visitor its FRIENDSHIP_GIFT on its 25th); things, never coins, so a day of visitors never pushes coin income past its daily bound (D3's measure) */
   keepsakes?: { third: VisitorGift; tenth: VisitorGift };
 }
 
@@ -45,7 +45,7 @@ export interface VisitorNeed {
   stage?: Exclude<Stage, "egg">;
   form?: "puff" | "blossom" | "dumpling" | "scholar" | "moonpetal";
   season?: WorldSeasonId;
-  /** D11: only at night where the pet lives (21:00 to 06:00 its local time, the brain's night) */
+  /** only at night where the pet lives (21:00 to 06:00 its local time, the brain's night) */
   night?: true;
 }
 
@@ -54,7 +54,7 @@ export type VisitorGift =
   | { kind: "coins"; n: number }
   | { kind: "decor"; id: string };
 
-/** What any visitor leaves on its 25th visit: a pot of tea shared, an old friend by now (G4). */
+/** What any visitor leaves on its 25th visit: a pot of tea shared, an old friend by now. */
 export const FRIENDSHIP_VISITS = 25;
 export const FRIENDSHIP_GIFT: VisitorGift = { kind: "item", item: 11405, n: 1 };
 
@@ -166,7 +166,7 @@ export const VISITORS: readonly Visitor[] = [
     look: { line: "curious", stage: "adult", palette: "night", form: "moonpetal" },
     need: { night: true },
   },
-  // ── G4: visitors who come for what a pet is: a lesson it knows, a habit, its line, stage or form, or the season ──
+  // ── visitors who come for what a pet is: a lesson it knows, a habit, its line, stage or form, or the season ──
   {
     id: "tansy",
     rarity: "uncommon",
@@ -383,7 +383,7 @@ export const VISITORS: readonly Visitor[] = [
     need: { season: "harvest" },
     keepsakes: { third: { kind: "decor", id: "pumpkin" }, tenth: { kind: "item", item: 11404, n: 2 } },
   },
-  // ── G4: once-in-a-season meetings, each for one line of pet in one season ──
+  // ── once-in-a-season meetings, each for one line of pet in one season ──
   {
     id: "blossom-gentle",
     rarity: "epic",
@@ -547,7 +547,7 @@ function mix(a: number, b: number): number {
 }
 
 /**
- * Who a friend surprise on this beat was: one of the visitors who would come to this pet then (G4), chosen by rarity.
+ * Who a friend surprise on this beat was: one of the visitors who would come to this pet then, chosen by rarity.
  * Fixed by the pet, the beat and what the pet is, like every away surprise.
  */
 export function visitorOn(petSeed: number, beat: number, ctx?: VisitContext): Visitor {
@@ -602,7 +602,7 @@ export interface HintNames {
   form: (f: string) => string;
 }
 
-/** The album's hint for a visitor: what brings it, in plain words (G4). */
+/** The album's hint for a visitor: what brings it, in plain words. */
 export function visitorHint(v: Visitor, lang: "en" | "zh", names: HintNames): string {
   const n = v.need;
   if (!n) return lang === "zh" ? "谁都有可能遇到。" : "Might wander by anyone.";

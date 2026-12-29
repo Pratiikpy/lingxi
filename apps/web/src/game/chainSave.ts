@@ -1,6 +1,6 @@
 /**
  * The chain store's actions for saving the day on X Layer: by hand, automatically with the device's key, and a friend
- * sitting a pet (P7: out of chain.ts, which composes them).
+ * sitting a pet (out of chain.ts, which composes them).
  */
 import { useBadges } from "./badges";
 import { isAddress, type Hex } from "viem";
@@ -42,7 +42,7 @@ export function saveActions(
           set({ busy: "idle", error: quiet ? null : "alreadySaved" });
           return;
         }
-        // HB8-18: a save sent and not confirmed yet is said so and followed, the panel busy, never told as failed
+        // a save sent and not confirmed yet is said so and followed, the panel busy, never told as failed
         const dep = deployment;
         const tx = await withFollow(
           () =>
@@ -64,7 +64,7 @@ export function saveActions(
         noteTally("SAVE");
         onSaved();
       } catch (e) {
-        // a state of another line is never written over a pet (A18), and a refusal says the registry's reason (A19)
+        // a state of another line is never written over a pet, and a refusal says the registry's reason
         set({ busy: "idle", error: quiet ? null : chainReason(e) });
       }
     },

@@ -1,5 +1,5 @@
 /**
- * A123: stores write only what changed, clear what a crashed write left behind, and hold their daily character limits
+ * stores write only what changed, clear what a crashed write left behind, and hold their daily character limits
  * for an IPv6 /48 as well as for an address.
  */
 import { existsSync, mkdtempSync, readdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
@@ -78,7 +78,7 @@ describe("the arena writes only the rounds that changed (A123)", () => {
     store.save(1, seasonPet("One"), [], "device-one-00001");
     store.save(2, seasonPet("Two"), [], "device-two-00001");
     await store.flush();
-    // the rounds' files, beside the folder of the cards their lines carry (P10)
+    // the rounds' files, beside the folder of the cards their lines carry
     expect(readdirSync(`${file}.d`).sort()).toEqual(["1.json", "2.json", "cards"]);
     utimesSync(join(`${file}.d`, "1.json"), OLD, OLD);
     store.save(2, seasonPet("Two again"), [], "device-two-00002");

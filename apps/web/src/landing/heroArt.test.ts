@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The hero's pet and cat keep to clear ground (Prateek, 2026-11-29): on a 1024 by 768 laptop the pet stood behind "See
+ * The hero's pet and cat keep to clear ground: on a 1024 by 768 laptop the pet stood behind "See
  * how it thinks", and on a wide and short screen behind the time-of-day switch. clearSpans takes out of the band every
  * word or button that overlaps the figure's height, widened by half the figure and a gap; the scene and the still then
  * place the figure on the clear point nearest where it would have stood.

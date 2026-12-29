@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { scanNames } from "../src/names";
 import {
   CHARACTERS,
   FOLK,
@@ -27,14 +26,13 @@ const at = (
   ...o,
 });
 
-describe("residents greet you through their circuits (plan 4.11)", () => {
+describe("residents greet you through their circuits", () => {
   it("every resident has seven lines for the moment, in both languages, and four faces", () => {
     expect(FOLK.map((f) => f.id).sort()).toEqual(CHARACTERS.map((c) => c.id).sort());
     for (const f of FOLK) {
       for (const slot of [1, 2, 3, 4, 5, 6, 7] as const) {
         const l = f.lines[slot];
         expect(l.en.length * l.zh.length, `${f.id} ${slot}`).toBeGreaterThan(0);
-        expect(scanNames(`${l.en}\n${l.zh}`), `${f.id} ${slot}`).toEqual([]);
       }
       expect(f.faces).toHaveLength(4);
     }

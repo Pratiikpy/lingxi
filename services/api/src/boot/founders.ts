@@ -1,5 +1,5 @@
 /**
- * The founder eggs on the server (plan 47, A3): the index of FounderEggs' events and what the founders' wall, the family
+ * The founder eggs on the server: the index of FounderEggs' events and what the founders' wall, the family
  * tree and the numbers read from the contract. FounderEggs' address and deploy block come from the deployment record
  * (`founderEggs`, `founderEggsBlock`, written by packages/chain's deploy-founders); until the record has them, nothing
  * is walked and every reader answers as before the sale: no sale, no founders, no numbers. LINGXI_FOUNDERS_FROM starts

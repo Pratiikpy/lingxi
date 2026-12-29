@@ -1,5 +1,5 @@
 /**
- * The community goals (plan 4.10): four at once, one for each thing the chain can count, over the same two weeks.
+ * The community goals: four at once, one for each thing the chain can count, over the same two weeks.
  * Targets are set for the players Lingxi has, so each goal can be finished by a small town working together; the
  * tiers pay along the way, so a goal that falls short still pays for what was done.
  */
@@ -149,7 +149,7 @@ const ROUND_ONE: readonly GoalDef[] = [
 ];
 
 /**
- * G4: the goals keep a monthly rhythm. After the first round, the same four goals start again on the first of each
+ * the goals keep a monthly rhythm. After the first round, the same four goals start again on the first of each
  * month for a year, each round its own goal (its own id, window and claims), told by the same giver. Their rewards are
  * coins and things for the bag; the home pieces and the on-chain keepsakes belong to the first round.
  */

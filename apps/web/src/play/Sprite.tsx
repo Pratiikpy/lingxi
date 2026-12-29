@@ -20,7 +20,7 @@ export function Sprite({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const c = crop ?? { x: 0, y: 0, w: canvas.w, h: canvas.h };
-  // drawn before the browser paints (F7): with a passive effect a new sprite, such as the header's face of a pet just
+  // drawn before the browser paints: with a passive effect a new sprite, such as the header's face of a pet just
   // hatched, was painted as an empty box first, for up to 0.15 s on a slow phone
   useLayoutEffect(() => {
     const el = ref.current;
@@ -30,12 +30,12 @@ export function Sprite({
     const rgba = toRgba(canvas, palette, 1);
     if (overlay?.length) paintOverlay(rgba, canvas.w, overlay);
     img.data.set(rgba);
-    // CI-1: the crop's pixels are written straight into the canvas (putImageData replaces every pixel it covers, and
+    // The crop's pixels are written straight into the canvas (putImageData replaces every pixel it covers, and
     // the crop covers the whole canvas), with no second canvas to draw from: a context made for every sprite drawn was
     // most of the egg screen's first commit on a slow phone
     ctx.putImageData(img, -c.x, -c.y, c.x, c.y, c.w, c.h);
   }, [canvas, palette, overlay, c.x, c.y, c.w, c.h]);
-  // rendered at build time (P3: the prerendered hatch screen) there is no canvas to draw on: the same pixels as an SVG
+  // rendered at build time (the prerendered hatch screen) there is no canvas to draw on: the same pixels as an SVG
   if (typeof window === "undefined")
     return <SpriteSvg canvas={canvas} palette={palette} scale={scale} c={c} label={label} overlay={overlay} />;
   return (

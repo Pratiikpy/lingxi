@@ -1,6 +1,6 @@
 /**
- * Team spars (PRD A1, LX-TEAM/1): your pet and up to four companions stand in a
- * line, as in Super Auto Pets, against another team. Every round every unit's
+ * Team spars (LX-TEAM/1): your pet and up to four companions stand in a
+ * line against another team. Every round every unit's
  * own brain circuit chooses its move through the same 16 fight pins as a 1v1
  * spar (see spar.ts). The two front units fight each other; units behind them
  * support: a gift heals the front ally, a charm weakens the enemy front, a snack
@@ -21,7 +21,7 @@ import { type SparRules, V3_RULES } from "./spar2";
 
 /**
  * Team battle versions. LX-TEAM/1 (teamSparV1) is kept exactly, so every team battle fought in it replays. LX-TEAM/2
- * (row B3c) fights by the spar's own rules, LX-SPAR/3 (spar2.ts V3_RULES): every move apart on the action pins, strict
+ * fights by the spar's own rules, LX-SPAR/3 (spar2.ts V3_RULES): every move apart on the action pins, strict
  * stamina, mood as a trade, the soft triangle at the front (a guard answers a pounce with a stagger and a throw-back, a
  * clean dodge with a counter-hit, a charm slips past a guard, a pounce punishes a rest, a snack or a charm). The back
  * line supports as before, and a guard's throw-back or a dodge's counter-hit only reaches an attacker at the front.

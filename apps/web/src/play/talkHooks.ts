@@ -1,6 +1,6 @@
 /**
- * Two things a conversation with a resident does on its own (P7: out of Talk): the gift a resident hands over on its
- * village gift day (D2), and each line typed out from its start, standing written in full with reduced motion.
+ * Two things a conversation with a resident does on its own (out of Talk): the gift a resident hands over on its
+ * village gift day, and each line typed out from its start, standing written in full with reduced motion.
  */
 import { useEffect, useState } from "react";
 import { useWorld } from "../game/world";

@@ -1,5 +1,5 @@
 /**
- * Right after a lesson is taught, what brings it about (G1's light bulb, row B4; lightBulb.ts in @lingxi/game):
+ * Right after a lesson is taught, what brings it about (the light bulb; lightBulb.ts in @lingxi/game):
  *   event    the room stages the friend, toy or noise in the next beats (the store does it): go and watch
  *   care     the player is asked to give the care the lesson answers
  *   watched  it shows by itself while the owner is near: go and watch
@@ -52,7 +52,7 @@ export function TryIt({ pet, lesson, onDone }: { pet: Pet; lesson: Rule; onDone:
   const t = useT();
   const lang = useLang((s) => s.lang) === "zh" ? "zh" : "en";
   const trigger = lessonTrigger(lesson);
-  // while it is on screen, a badge earned by the same teaching waits rather than covering it (B5)
+  // while it is on screen, a badge earned by the same teaching waits rather than covering it
   useEffect(() => {
     useTrial.setState({ offering: true });
     return () => useTrial.setState({ offering: false });

@@ -1,5 +1,5 @@
 /**
- * A pet's growing-up days in the game (plan 47 A5): on its 满月 (day 30) and 百日 (day 100), by its own age on this
+ * A pet's growing-up days in the game: on its 满月 (day 30) and 百日 (day 100), by its own age on this
  * device, a party plays once at home, a letter arrives, and on 满月 red eggs go in the bag. For every pet, with no
  * wallet: the keepsake made on X Layer is apart (keepsakes.ts). The party waits until the player is home with nothing
  * else open, then is marked as played in the save (WorldState.flags), so it plays once whatever happens after.

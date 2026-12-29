@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * HB8-7: with the food run out, the Bag said only "Nothing here yet. Look around on your walks", though the Corner Shop
+ * with the food run out, the Bag said only "Nothing here yet. Look around on your walks", though the Corner Shop
  * and the Vending Machine sell food for coins. It names both, with the price each starts at, and opens the map.
  */
 import { act, createElement } from "react";
@@ -20,7 +20,7 @@ const cheapest = (room: number) =>
       .map((it) => it.price!),
   );
 
-describe("the Bag with no food (HB8-7)", () => {
+describe("the Bag with no food", () => {
   it("names where food is sold, from what price, in both languages, and opens the map", async () => {
     await visit({ at: Date.UTC(2026, 10, 27, 9) });
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => canvasStandIn()) as never);

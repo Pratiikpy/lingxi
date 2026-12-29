@@ -1,5 +1,5 @@
 /**
- * Every skill of the four trees, one row each (P7: the table out of skills.ts, which holds the rules that read it):
+ * Every skill of the four trees, one row each (the table out of skills.ts, which holds the rules that read it):
  * its id (tree, tier, place), its name and what it does in both languages, the number of the pet's life it changes,
  * by how much per point, and, for four capstones, the rule it adds to the pet's circuit.
  */

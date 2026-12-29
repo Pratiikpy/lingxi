@@ -1,12 +1,12 @@
 /**
- * Arena snapshots (PRD A1, A2, the Super Auto Pets pattern): when a player goes
+ * Arena snapshots: when a player goes
  * into a battle, the line they fielded is saved under that round. Later players
  * at the same round meet one of these real lines instead of a ghost team. A
  * snapshot is the pet's card (its taught lessons, instincts, family and memory)
  * plus the companions behind it; nothing else about the player is kept, and a
  * player never meets their own line.
  *
- * P10: a line's card is kept on disk, not in memory: see cardShelf below.
+ * a line's card is kept on disk, not in memory: see cardShelf below.
  */
 
 import { createHash } from "node:crypto";
@@ -20,7 +20,7 @@ import { BLOCKED_WORDS } from "./words";
 
 export const MAX_ROUND = 30;
 const PER_ROUND = 60;
-/** lines one sender keeps in a round; an IPv6 /48 four senders' worth (A144) */
+/** lines one sender keeps in a round; an IPv6 /48 four senders' worth */
 const LINES_PER_SENDER = 2;
 const LINES = new Set(["gentle", "bold", "curious"]);
 const STAGES = new Set(["baby", "child", "teen", "adult", "elder"]);
@@ -32,8 +32,8 @@ export interface Snapshot {
   by: string;
   at: number;
   /**
-   * the code of the address that sent it (never the address, P6a), kept here and never served: what holds a sender to
-   * its share of a round (A144)
+   * the code of the address that sent it (never the address), kept here and never served: what holds a sender to
+   * its share of a round
    */
   from?: string;
   /** the code of that address's IPv6 /48, when it has one */
@@ -50,11 +50,11 @@ export interface ArenaStore {
   ) => { ok: true } | { ok: false; reason: "invalid" | "busy" };
   pick: (round: number, device: string, roll?: number) => Omit<Snapshot, "by"> | null;
   count: (round: number) => number;
-  /** writes every round that changed since the last write (A123) */
+  /** writes every round that changed since the last write */
   flush: () => Promise<void>;
 }
 
-/** a device's tag: the same 16 hex digits as ever, made on their own rather than cut from the whole digest (P10) */
+/** a device's tag: the same 16 hex digits as ever, made on their own rather than cut from the whole digest */
 const tag = (device: string) =>
   createHash("sha256").update(`lingxi-arena:${device}`).digest().subarray(0, 8).toString("hex");
 
@@ -68,11 +68,11 @@ export function validSnapshot(pet: unknown, team: unknown): { pet: DuelPet; team
     return null;
   const p = pet as Partial<DuelPet> | null;
   if (!p || typeof p.name !== "string" || p.name.length < 1 || p.name.length > 24) return null;
-  // the name as every player is shown it: no direction overrides or hidden characters, and no blocked words (A144)
+  // the name as every player is shown it: no direction overrides or hidden characters, and no blocked words
   const name = shownName(p.name, 24);
   if (!name) return null;
   if (!LINES.has(p.line as string) || !STAGES.has(p.stage as string) || typeof p.card !== "string") return null;
-  // the card in its own shape: nothing a sender adds is kept or served to others (A78)
+  // the card in its own shape: nothing a sender adds is kept or served to others
   const card = canonicalCard(p.card);
   if (!card) return null;
   const clean: DuelPet = {
@@ -90,7 +90,7 @@ export function validSnapshot(pet: unknown, team: unknown): { pet: DuelPet; team
   return { pet: clean, team: team as string[] };
 }
 
-/** A line as memory keeps it (P10): its pet without the card, which the card shelf keeps under its digest. */
+/** A line as memory keeps it: its pet without the card, which the card shelf keeps under its digest. */
 interface Line extends Omit<Snapshot, "pet"> {
   pet: Omit<DuelPet, "card">;
   /** the card's digest on the shelf */
@@ -101,7 +101,7 @@ interface Line extends Omit<Snapshot, "pet"> {
 const CARDS_HELD = 16;
 
 /**
- * The arena's cards (P10). Each round held its 60 lines' whole cards in memory, up to 34,000 characters each: 49 MB at
+ * The arena's cards. Each round held its 60 lines' whole cards in memory, up to 34,000 characters each: 49 MB at
  * the cap of 31 rounds. With a folder, each card is a file of its own named by its digest (so lines with one card share
  * it), read when a pick serves it, with the most recent few held; a card's file goes once no line holds it. The rounds'
  * own files keep their lines whole, cards and all, as before: the card files are made from them again at a start.
@@ -112,7 +112,7 @@ function cardShelf(want: string | null) {
   /** cards held whole: every card with no folder, and with one, any card its file could not be written for */
   const all = new Map<string, string>();
   const recent = new Map<string, string>();
-  /** a folder that cannot be made leaves every card in memory, as with none: the arena still starts (P10) */
+  /** a folder that cannot be made leaves every card in memory, as with none: the arena still starts */
   const dir = ((): string | null => {
     if (!want) return null;
     try {
@@ -218,7 +218,7 @@ export function createArenaStore(
   opts: { every?: number } = {},
 ): ArenaStore {
   const rounds = new Map<number, Line[]>();
-  // one file a round (A123): the timer writes the rounds that changed, never all thirty
+  // one file a round: the timer writes the rounds that changed, never all thirty
   const shards = file ? openShards(file, ".before-rounds", "arena round") : null;
   const cards = cardShelf(file ? join(`${file}.d`, "cards") : null);
   const toLine = (s: Snapshot): Line => {
@@ -234,7 +234,7 @@ export function createArenaStore(
   };
   /**
    * a round whole, each card read from the shelf; a card not there is mended from the round's own file, and when it
-   * cannot be, null: a round is never written short of a line (P10)
+   * cannot be, null: a round is never written short of a line
    */
   const whole = (n: number): Snapshot[] | null => {
     let kept: Snapshot[] | null = null;
@@ -259,7 +259,7 @@ export function createArenaStore(
       process.stderr.write(`arena round ${n}: a card cannot be read, so its file is kept as it was
 `);
   };
-  /** rounds kept before addresses were coded, whose senders' addresses are coded on load (P6a) */
+  /** rounds kept before addresses were coded, whose senders' addresses are coded on load */
   const raw = new Set<number>();
   for (const [r, list] of shards?.all() ?? []) {
     const n = Number(r);
@@ -308,9 +308,9 @@ export function createArenaStore(
       const before = rounds.get(round) ?? [];
       // one line per device per round: a newer run replaces the older line
       const list = before.filter((s) => s.by !== by);
-      // a sender holds two lines a round, and its IPv6 /48 eight (A144)
+      // a sender holds two lines a round, and its IPv6 /48 eight
       if (heldOverCoded(list.map(sender), from, LINES_PER_SENDER)) return { ok: false, reason: "busy" };
-      // a full round lets go of the oldest line of the sender holding the most, never a quiet sender's (A144)
+      // a full round lets go of the oldest line of the sender holding the most, never a quiet sender's
       if (list.length >= PER_ROUND) {
         const network = (s: Line) => (s.from ? networkOf(sender(s)) : `line:${s.by}`);
         const held = new Map<string, number>();

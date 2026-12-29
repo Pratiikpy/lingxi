@@ -1,5 +1,5 @@
 /**
- * What a store writes in place of a player's network address (P6a): a keyed one-way code. A store that holds a caller
+ * What a store writes in place of a player's network address: a keyed one-way code. A store that holds a caller
  * to a share (so many pets, entries, packs or tokens an address) needs to know which records came from the same
  * address, and from the same IPv6 /48; it never needs the address itself. So it keeps the HMAC-SHA256 of the address,
  * and of its /48, under a key only this server holds, cut to 16 hex characters (64 bits: no two callers a store will
@@ -57,7 +57,7 @@ export function pseudonymKey(file = keyFile()): Buffer {
 
 /**
  * The code of `value` in `domain`: the same value always has the same code under one key, and another under another.
- * Its 16 characters are made on their own from the digest's first 8 bytes (P10): taken as a slice of the hex digest,
+ * Its 16 characters are made on their own from the digest's first 8 bytes: taken as a slice of the hex digest,
  * each code kept its whole 64-character parent alive, 122.5 bytes a code kept against 42.5, and stores keep many.
  */
 export function pseudonym(domain: string, value: string, key: Buffer = pseudonymKey()): string {
@@ -86,7 +86,7 @@ export function codeOf(address: string): Coded {
 }
 
 /**
- * A caller as read from a store, coded if it was kept before codes (P6a): a code stays as it is with the /48 code kept
+ * A caller as read from a store, coded if it was kept before codes: a code stays as it is with the /48 code kept
  * beside it; anything else is the raw caller a store wrote then, and is coded now as it would be today, so the shares
  * it counted keep counting.
  */

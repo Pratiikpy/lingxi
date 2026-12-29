@@ -1,5 +1,5 @@
 /**
- * Row T, the circuit toy (BUILD-STATUS 398), shared by the landing and the game's Mind tab. A person flips the pet's
+ * Row T, the circuit toy, shared by the landing and the game's Mind tab. A person flips the pet's
  * senses; the pet's own brain answers at once in the page (the face, the deciding rule, the gates that carried a 1),
  * and the same situation is asked of X Layer, whose answer is marked beside it. Nothing is saved or changes the pet.
  */
@@ -109,7 +109,7 @@ export function CircuitToy({ pet, brain, target, hour, reduceMotion, ask, palett
     [online, asked, word],
   );
 
-  // a disagreement should never happen: raised as an error, which the error reporter sends to the server (P8)
+  // a disagreement should never happen: raised as an error, which the error reporter sends to the server
   useEffect(() => {
     if (view.phase !== "answered") return;
     const a = view.a;
@@ -209,7 +209,7 @@ function whoOf(target: ToyTarget, L: ChainProps["L"]): string {
 const LONG_BLOCK = 999_999_999n;
 
 /**
- * T16-2: the line under the pet changes while the sheet is open (asking, then X Layer's answer), and the answer is
+ * the line under the pet changes while the sheet is open (asking, then X Layer's answer), and the answer is
  * longer: it grew by a line and pushed the brain below it down 21 px with nothing pressed. Its slot holds, unseen, the
  * longest lines it can become, so it is as tall from its first frame as it will ever be, at any width and in either
  * language. A line that never changes (no brain on X Layer, or offline) needs no slot.

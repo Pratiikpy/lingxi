@@ -1,5 +1,5 @@
 /**
- * R75: the seasonal hide-and-seek's hiding places, as pixel art in the game's own hand: an outlined mound in the
+ * the seasonal hide-and-seek's hiding places, as pixel art in the game's own hand: an outlined mound in the
  * plum ink with a light from the upper left, its shade below and to the right, and a soft shadow on the ground, then
  * what makes it the season's (spring's flowers on a bush, summer's shell ridges, autumn's leaves, winter's sparkle). They
  * were flat pink domes of a smooth gradient beside the pixel pet and its pixel room.

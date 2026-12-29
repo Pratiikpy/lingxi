@@ -58,7 +58,7 @@ export interface RpcProxyOptions {
   reserve?: { url: string; perMinute: number };
   /** calls per caller */
   limiter?: RateLimiter;
-  /** calls for everyone together, shared fairly among the callers asking (A83) */
+  /** calls for everyone together, shared fairly among the callers asking */
   global?: FairCeiling;
   fetch?: typeof fetch;
   timeoutMs?: number;
@@ -146,7 +146,7 @@ export function withRpcProxy(app: Hono, opts: RpcProxyOptions) {
     const { calls, batch, refused } = vetted;
     // every call in a batch counts, for the caller (the first was taken above) and for everyone together
     for (let i = 1; i < calls.length; i++) if (!limiter.take(who(c))) return busy();
-    // the ceiling is shared: a caller past its share of it waits while others are served (A83)
+    // the ceiling is shared: a caller past its share of it waits while others are served
     for (let i = 0; i < calls.length; i++) if (!global.take(who(c))) return busy();
     let answers: unknown[] = [];
     if (calls.length) {
@@ -191,7 +191,7 @@ async function forward(
         signal: ctl.signal,
       });
       if (!r.ok) {
-        // HB1-1: a node that turns a call down as bad input says so with HTTP 400 and a JSON-RPC error in the body; that
+        // a node that turns a call down as bad input says so with HTTP 400 and a JSON-RPC error in the body; that
         // is the answer (every node would give it), not a failure to try past, so it goes back to the caller as it came
         const answer = r.status === 400 ? await jsonRpcAnswer(r) : null;
         if (answer) return answer;

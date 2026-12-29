@@ -1,5 +1,5 @@
 /**
- * Where this page's proofs come from: which hosts answered, how many reads each, and a box for the judge's own X Layer
+ * Where this page's proofs come from: which hosts answered, how many reads each, and a box for the reader's own X Layer
  * RPC, which is then asked before any of ours. If Lingxi's server ever had to answer, it says so in plain words.
  */
 
@@ -10,7 +10,7 @@ const T = {
   en: {
     title: "Where these proofs come from",
     lede: "Every read of X Layer on this page comes from your browser: your own RPC first if you add one, then X Layer's public RPCs, and Lingxi's server only if all of those fail. Three things come from Lingxi's server instead: Sourcify's verdicts on the contracts (each row links to Sourcify itself), a pet's history (each row links to its transaction on X Layer) and its published diary (checked against X Layer before it is shown).",
-    // the on-chain copy has no server: its own wording (A127)
+    // the on-chain copy has no server: its own wording
     ledeOnChain:
       "Every read of X Layer on this page comes from your browser: your own RPC first if you add one, then X Layer's public RPCs. This copy of the page is served from X Layer itself and has no server to fall back on. Sourcify's verdicts on the contracts are asked of Sourcify directly; a pet's history and its published diary come from Lingxi's indexer (each history row links to its transaction on X Layer, and the diary is checked against X Layer before it is shown).",
     asked: "Asked, in order",
@@ -51,7 +51,7 @@ const T = {
   },
 };
 
-/** What the page says of where its proofs come from: the live site has a server to fall back on; the on-chain copy has none (A127). */
+/** What the page says of where its proofs come from: the live site has a server to fall back on; the on-chain copy has none. */
 export function sourcesLede(lang: "en" | "zh", hasServer: boolean): string {
   return hasServer ? T[lang].lede : T[lang].ledeOnChain;
 }
@@ -100,7 +100,7 @@ export function EndpointPanel({ lang }: { lang: "en" | "zh" }) {
           {answered.length ? answered.map(([h, n]) => `${h} ${n.toLocaleString()}`).join(" · ") : t.none}
         </dd>
       </dl>
-      {/* the on-chain copy has no server to count answers from (A127) */}
+      {/* the on-chain copy has no server to count answers from */}
       {ends.fallback ? (
         <p className={fallback ? "v-bad" : "v-note"} data-testid="fallback">
           {fallback ? t.fallback.replace("{n}", fallback.toLocaleString()) : t.noFallback}

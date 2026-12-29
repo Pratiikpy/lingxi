@@ -1,5 +1,5 @@
 /**
- * Row V (BUILD-STATUS 399): a proposal or a vote is signed by the voter's key (made in the browser, no funds), and a
+ * Row V: a proposal or a vote is signed by the voter's key (made in the browser, no funds), and a
  * vote for a pet kept on X Layer may also carry its keeper's signature. The server recovers both signers and refuses
  * anything tampered with, malformed or stale; nonces it has seen are its own to refuse.
  */

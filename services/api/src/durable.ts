@@ -1,5 +1,5 @@
 /**
- * A store's file, written and read so that a crash cannot lose it (A139).
+ * A store's file, written and read so that a crash cannot lose it.
  *
  * A write goes to a temporary file that is flushed to disk before it takes the file's place, and the file it replaces
  * is kept as `<file>.bak`, so a crash at any moment leaves either the new file or the one before it. A file that cannot
@@ -22,7 +22,7 @@ export function writeFlushed(path: string, text: string): void {
       closeSync(fd);
     }
   } catch (e) {
-    // R45: a failed write is noted, so the health report says the server cannot save, and still thrown to its caller
+    // a failed write is noted, so the health report says the server cannot save, and still thrown to its caller
     noteWriteFailure(path, e);
     throw e;
   }

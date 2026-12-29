@@ -31,10 +31,10 @@ describe("Little Mars's tape-out count", () => {
     expect(c.view()).toEqual({ ok: false });
   });
 
-  it("never takes a baseline counted the old way (C1), nor a reading that missed a processor", async () => {
+  it("never takes a baseline counted the old way, nor a reading that missed a processor", async () => {
     const t = Date.UTC(2026, 10, 22, 11);
     const file = join(mkdtempSync(join(tmpdir(), "lane-")), "t.json");
-    // saved before C1, when each processor was counted one short: 325 fewer than the same chain counted now
+    // saved before the current version, when each processor was counted one short: 325 fewer than the same chain counted now
     writeFileSync(
       file,
       JSON.stringify({

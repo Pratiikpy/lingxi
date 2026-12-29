@@ -1,6 +1,6 @@
 /**
  * Materials, tools, care, experience, what helps the next look around or spar, kind treats a gift can carry,
- * boxes, and the one source key with a use here. (P7: out of the item table in items.ts, which merges every group.)
+ * boxes, and the one source key with a use here. (out of the item table in items.ts, which merges every group.)
  */
 import type { ItemDef } from "./items";
 import { I } from "./itemMaker";

@@ -1,5 +1,5 @@
 /**
- * The agent API's answers, signed (plan H7): every /api/v1 operation is also a TAP-13 method at
+ * The agent API's answers, signed: every /api/v1 operation is also a TAP-13 method at
  * `POST /api/v1/<method>`, and every answer that reaches a method route comes back as an envelope signed by the key
  * the TAP-11 manifest names (`.well-known/tapeapi.json`, delegated by the holder of circuit #1, our DeWEB container).
  *

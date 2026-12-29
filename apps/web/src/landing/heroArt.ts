@@ -9,7 +9,7 @@ export const ROOM = 128;
 /** The ground line in the room's own pixels, where the pet and the cat stand. */
 export const GROUND = 121;
 /**
- * R28: the widest band drawn as a phone's (landing.css's 860 px layout): it ends in a stage of its own where the pet
+ * the widest band drawn as a phone's (landing.css's 860 px layout): it ends in a stage of its own where the pet
  * stands clear of every word and button, and the pet there is the smaller child, whose hop the stage is measured for.
  */
 export const NARROW_BAND = 860;
@@ -42,8 +42,7 @@ export interface Figure {
 export type Span = readonly [number, number];
 
 /**
- * Where across the band a figure may stand without being drawn behind a word or a button, in room pixels (Prateek,
- * 2026-11-29: on a 1024 by 768 laptop the pet stood behind "See how it thinks", on a wide and short screen behind the
+ * Where across the band a figure may stand without being drawn behind a word or a button, in room pixels (on a 1024 by 768 laptop the pet stood behind "See how it thinks", on a wide and short screen behind the
  * time-of-day switch). Each thing over the band that overlaps the figure's height takes its width, widened by half the
  * figure and a gap, out of the band; the figure also stays whole on screen. The clear stretches, left to right.
  */
@@ -122,7 +121,7 @@ export const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic r
 /**
  * Whether this device draws WebGL on its graphics chip. Where WebGL is software only (no GPU, a blocked driver, a
  * headless server), the animated scene turns every frame into a long task on the main thread, so the hero shows its
- * still instead (P3). Software is recognised two ways: the browser refuses a context that would carry a major
+ * still instead. Software is recognised two ways: the browser refuses a context that would carry a major
  * performance caveat, or the renderer it names is a known software one (Chrome's SwiftShader grants the context).
  */
 export function hardwareWebGl(): boolean {

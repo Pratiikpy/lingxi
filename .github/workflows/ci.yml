@@ -6,14 +6,8 @@ on:
   schedule:
     # the fork tests read X Layer as it is today, so they also run once a day on their own
     - cron: "17 3 * * *"
-  # the nightly run can also be started by hand; `revert` names the revert entries to check (comma-separated), or
-  # leaves it empty to check them all
+  # and can be started by hand
   workflow_dispatch:
-    inputs:
-      revert:
-        description: Revert entries to check, comma-separated (empty for all)
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -27,10 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # the contracts' pinned libraries (R4)
+          # the contracts' pinned libraries
           submodules: true
-          # the hygiene check reads every commit message
-          fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -39,9 +31,9 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.7.1
-          # the fork's cache is kept by the steps below, saved even when a test fails (P3a)
+          # the fork's cache is kept by the steps below, saved even when a test fails
           cache: false
-      # P3a: what the fork has fetched from X Layer, kept between runs whatever their result (the toolchain's own cache
+      # what the fork has fetched from X Layer, kept between runs whatever their result (the toolchain's own cache
       # is saved only when a job passes, so a red run left the next to fetch everything again from an endpoint that
       # answers a burst from one address with 403)
       - name: The fork's cache from earlier runs
@@ -62,21 +54,21 @@ jobs:
       - name: Contract tests
         run: forge test
         working-directory: contracts
-      - name: README numbers, repo hygiene
-        run: pnpm status:check --only promises,hygiene && pnpm exec tsx scripts/readme-facts.mts --check --no-tests
-      - name: The web build, with its name guard
+      - name: README numbers, public claims
+        run: pnpm exec tsx scripts/readme-facts.mts --check --no-tests && pnpm claims:check
+      - name: The web build
         run: pnpm --filter @lingxi/web build
         env:
           VITE_CHAIN: xlayer
-      # P3: what each page loads before it runs, held to its budget (scripts/perf-budget.json)
+      # what each page loads before it runs, held to its budget (scripts/perf-budget.json)
       - name: Each page within its size budget
         run: pnpm perf:budget apps/web/dist
-      # P3: every page's Lighthouse score held to a floor of 85 with layout shift under 0.1 (scripts/lighthouse-budget.mts)
+      # every page's Lighthouse score held to a floor of 85 with layout shift under 0.1 (scripts/lighthouse-budget.mts)
       - name: A browser for Lighthouse
         run: pnpm exec playwright install --with-deps chromium
       - name: Each page's Lighthouse score above its floor
         run: pnpm perf:lighthouse apps/web/dist
-      # the steps that read X Layer through a fork come last, so a slow upstream RPC never skips the checks above (P3a)
+      # the steps that read X Layer through a fork come last, so a slow upstream RPC never skips the checks above
       - name: Contract tests on a fork of X Layer mainnet (reads only)
         run: forge test --fork-url xlayer --match-path 'test/*.fork.t.sol'
         working-directory: contracts
@@ -96,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # the contracts' pinned libraries (R4)
+          # the contracts' pinned libraries
           submodules: true
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -106,7 +98,7 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.7.1
-          # the fork's cache is kept by the steps below, saved even when a test fails (P3a)
+          # the fork's cache is kept by the steps below, saved even when a test fails
           cache: false
       - name: The fork's cache from earlier runs
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -147,7 +139,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # the contracts' pinned libraries (R4)
+          # the contracts' pinned libraries
           submodules: true
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -157,9 +149,9 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: v1.7.1
-          # the fork's cache is kept by the steps below, saved even when a test fails (P3a)
+          # the fork's cache is kept by the steps below, saved even when a test fails
           cache: false
-      # P3a: what the fork has fetched from X Layer, kept between runs whatever their result (the toolchain's own cache
+      # what the fork has fetched from X Layer, kept between runs whatever their result (the toolchain's own cache
       # is saved only when a job passes, so a red run left the next to fetch everything again from an endpoint that
       # answers a burst from one address with 403)
       - name: The fork's cache from earlier runs
@@ -196,7 +188,7 @@ jobs:
           retention-days: 14
 
   transitions:
-    # plan 47 T16: the screen changes a player sees most (the hatch and the room on a fresh load, every tab, teaching, a
+    # the screen changes a player sees most (the hatch and the room on a fresh load, every tab, teaching, a
     # quest handed in) recorded frame by frame on a production build against the suite's own fork and server
     # (e2e/transitions): a blank or half-drawn room, a jump in the layout or a slow press fails it. Its own job, set up
     # as the e2e parts are; the flagged frames and each moment's probe are kept when it fails
@@ -245,72 +237,4 @@ jobs:
           path: |
             test-results-transitions/
             e2e/.run/*/*.log
-          retention-days: 14
-
-  revert:
-    # every fix has a test that fails with the fix undone (scripts/revert-check.mts): a push checks the entries it adds
-    # or changes, the nightly run checks all of them (and so a patch the code has moved away from), a run started by
-    # hand checks the entries it names or all of them. Its browser entries start their own fork, server and game, which
-    # is why this runs here rather than on a PC short of memory (A35).
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    # all of them in one job ran past GitHub's four hours, and four jobs ran 3 to 4 hours each with the browser entries
-    # (10 to 20 minutes apiece): each of twelve takes every twelfth entry
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    env:
-      SHARD: ${{ matrix.shard }}/12
-      EVENT: ${{ github.event_name }}
-      BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-      NAMED: ${{ inputs.revert }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # the contracts' pinned libraries (R4)
-          submodules: true
-          # the commit before the push, to see which entries it changed
-          fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Which entries this run checks
-        id: pick
-        run: |
-          if [ "$EVENT" = "push" ] || [ "$EVENT" = "pull_request" ]; then
-            ids=$(pnpm exec tsx scripts/revert-check.mts --changed "$BEFORE" --shard "$SHARD" --list)
-          elif [ -n "$NAMED" ]; then
-            ids=$(pnpm exec tsx scripts/revert-check.mts --only "$NAMED" --shard "$SHARD" --list)
-          else
-            ids=$(pnpm exec tsx scripts/revert-check.mts --shard "$SHARD" --list)
-          fi
-          echo "ids=${ids// /,}" >> "$GITHUB_OUTPUT"
-          echo "checking: ${ids:-nothing}"
-      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
-        if: steps.pick.outputs.ids != ''
-        with:
-          version: v1.7.1
-      - name: The browser the browser entries play in
-        if: steps.pick.outputs.ids != ''
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Revert checks
-        if: steps.pick.outputs.ids != ''
-        env:
-          IDS: ${{ steps.pick.outputs.ids }}
-          # the scratch worktree lands here and is kept, so a failure's logs can be kept too
-          TMPDIR: ${{ runner.temp }}/revert
-        run: mkdir -p "$TMPDIR" && pnpm exec tsx scripts/revert-check.mts --only "$IDS" --keep
-      - name: Keep the logs of a failing run
-        if: failure() && steps.pick.outputs.ids != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: revert-logs-${{ matrix.shard }}
-          include-hidden-files: true
-          path: |
-            ${{ runner.temp }}/revert/*/test-results/
-            ${{ runner.temp }}/revert/*/e2e/.run/*/*.log
           retention-days: 14

@@ -1,5 +1,5 @@
 /**
- * Adoption papers (plan 4.8): a little one offered at the adoption centre travels to its new home as its whole
+ * Adoption papers: a little one offered at the adoption centre travels to its new home as its whole
  * record, written by the breeder's game. Before a buyer pays, their game checks the papers against X Layer, so a
  * buyer always gets the pet that is on chain:
  *

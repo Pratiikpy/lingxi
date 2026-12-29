@@ -29,7 +29,7 @@ function richOldSave(): WorldState {
   });
 }
 
-describe("old saves load with nothing lost (plan 4.9)", () => {
+describe("old saves load with nothing lost", () => {
   it("a real save taken from the live game before the extras loads exactly as it was", () => {
     const w = live as unknown as WorldState;
     expect(w.version).toBe(1);
@@ -61,7 +61,7 @@ describe("old saves load with nothing lost (plan 4.9)", () => {
   });
 });
 
-describe("an edited save cannot give itself what it never had (plan 4.9)", () => {
+describe("an edited save cannot give itself what it never had", () => {
   it("packs beyond the contract's limit, negative or not whole, are clamped", () => {
     const w = stored({ ...richOldSave(), extras: { room: 99, looks: -1 } });
     expect(cleanWorld(w).extras).toEqual({ room: 3, looks: 0 });
@@ -113,7 +113,7 @@ describe("an edited save cannot give itself what it never had (plan 4.9)", () =>
   });
 });
 
-describe("the courtyard and the passes' pieces in a save (plan 47 A4, A5)", () => {
+describe("the courtyard and the passes' pieces in a save", () => {
   const held = ["blossom-vase", "frame-30", "fern-not-a-piece"];
   const withYard = (): WorldState => {
     const w: WorldState = {

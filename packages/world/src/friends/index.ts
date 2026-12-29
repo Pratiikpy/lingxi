@@ -1,4 +1,4 @@
-/** Every friend (plan 4.3): the nine residents and the five Builders' Lane pets. */
+/** Every friend: the nine residents and the five Builders' Lane pets. */
 
 import type { FriendSheet } from "../friendship";
 import { LANE_FRIENDS } from "./lane";

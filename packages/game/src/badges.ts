@@ -1,5 +1,5 @@
 /**
- * Care badges that keep building over every pet you raise (D5). Each badge counts a
+ * Care badges that keep building over every pet you raise. Each badge counts a
  * lifetime total on the player's ledger, not on one pet, so a new egg carries on
  * where the last pet left off. Three tiers each: bronze, silver, gold.
  */
@@ -31,7 +31,7 @@ export interface Badge {
   tiers: readonly [number, number, number];
   name: { en: string; zh: string };
   /**
-   * what to do, with {n} for the next tier's number; `one` is the English for a count of exactly one (R65: "Teach 1
+   * what to do, with {n} for the next tier's number; `one` is the English for a count of exactly one ("Teach 1
    * lessons"), on every badge that counts, so a tier changed to 1 never reads wrong. Chinese has no plural.
    */
   how: { en: string; zh: string; one?: string };
@@ -94,7 +94,7 @@ export const BADGES: readonly Badge[] = [
     name: { en: "Growing up", zh: "长大啦" },
     how: { en: "Raise a pet to {n}", zh: "把宠物养到{n}" },
   },
-  // hatching the first pet is where everyone starts, not an achievement: the badge begins with a second pet (G8)
+  // hatching the first pet is where everyone starts, not an achievement: the badge begins with a second pet
   {
     id: "keeper",
     metric: "pets",
@@ -179,7 +179,7 @@ export const BADGES: readonly Badge[] = [
 ];
 
 /**
- * What a badge asks for its next tier, `n`, in the player's language: the singular in English for one (R65). A stage or
+ * What a badge asks for its next tier, `n`, in the player's language: the singular in English for one. A stage or
  * a season place reads as words, not a count; the page gives that word as `shown`.
  */
 export function badgeGoal(b: Badge, n: number, lang: "en" | "zh", shown = String(n)): string {

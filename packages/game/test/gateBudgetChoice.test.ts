@@ -1,5 +1,5 @@
 /**
- * G7: the gate budget as a real choice. Lessons are paid for out of a budget per stage, counted over the gates they add
+ * the gate budget as a real choice. Lessons are paid for out of a budget per stage, counted over the gates they add
  * to the pet's circuit; every Mind gate skill widens it; a lesson that does not fit says so and names what could make
  * room. The whole circuit still has to fit the on-chain limit.
  */
@@ -20,7 +20,7 @@ import { slow } from "./slow";
 
 const school = PET_SCHOOL.map((s) => s.rule);
 
-describe("a budget per stage, counted over taught gates (G7)", () => {
+describe("a budget per stage, counted over taught gates", () => {
   it("grows with each stage and counts only what the lessons add", () => {
     const order = ["baby", "child", "teen", "adult", "elder"] as const;
     for (let i = 1; i < order.length; i++)
@@ -60,7 +60,7 @@ describe("a budget per stage, counted over taught gates (G7)", () => {
     expect(gateSkills.map((s) => s.id).sort()).toEqual([211, 221, 233, 241, 251, 263]);
     for (const s of gateSkills) {
       const g = { level: 99, points: 0, skills: { [s.id]: 1 } };
-      // D3: a third of what it adds to the whole brain, still a number the player sees
+      // a third of what it adds to the whole brain, still a number the player sees
       expect(taughtBudget("teen", g), s.name.en).toBe(TAUGHT_BUDGET.teen + Math.floor(s.value / TAUGHT_SHARE));
       expect(taughtBudget("teen", g)).toBeGreaterThan(TAUGHT_BUDGET.teen);
       expect(brainSize({ line: "gentle", lessons: [], growth: g }, "teen").taughtMax).toBe(
@@ -82,7 +82,7 @@ describe("a budget per stage, counted over taught gates (G7)", () => {
   });
 
   it(
-    "stays a choice over every set and order (D13): with no Mind points at most half of a teen's four-lesson school sets fit, even in their cheapest order (not all, with every instinct); five points of Wide Mind fit them all",
+    "stays a choice over every set and order; with no Mind points at most half of a teen's four-lesson school sets fit, even in their cheapest order (not all, with every instinct); five points of Wide Mind fit them all",
     async () => {
       const sets: number[][] = [];
       for (let a = 0; a < 8; a++)
@@ -94,7 +94,7 @@ describe("a budget per stage, counted over taught gates (G7)", () => {
       for (const line of ["gentle", "bold", "curious"] as const)
         for (const instincts of [0, 15]) {
           // a turn of the event loop between the six passes, so no stretch holds the worker past its runner's one-minute
-          // wait under coverage (P7)
+          // wait under coverage
           await new Promise<void>((r) => setTimeout(r, 0));
           const cheapest = sets.map((set) =>
             Math.min(...orders(set).map((o) => taughtGates({ line, instincts, lessons: o.map((i) => school[i]!) }))),
@@ -129,7 +129,7 @@ describe("a budget per stage, counted over taught gates (G7)", () => {
     const spec = { line: "gentle" as const, lessons };
     expect(taughtGates(spec)).toBeGreaterThan(TAUGHT_BUDGET.teen);
     expect(brainSize(spec, "teen").taught).toBeGreaterThan(brainSize(spec, "teen").taughtMax);
-    // an elder with two points of Wide Mind has room for a seventh (D13: with none, 60 gates hold no seven of these)
+    // an elder with two points of Wide Mind has room for a seventh (with none, 60 gates hold no seven of these)
     const r = checkMindLesson({ ...spec, growth: { level: 40, points: 0, skills: { 211: 2 } } }, "elder", school[7]!);
     expect(r.ok, JSON.stringify(r)).toBe(true);
   });

@@ -111,7 +111,7 @@ describe("reminders by web push", () => {
     expect(sent).toHaveLength(1);
   });
 
-  it("lets go of a subscription with nothing left to send, and still keeps the three-hour gap (A83)", async () => {
+  it("lets go of a subscription with nothing left to send, and still keeps the three-hour gap", async () => {
     const { pusher, sent } = fake();
     pusher.plan(plan(), NOON_UTC);
     await pusher.tick(NOON_UTC + H);
@@ -126,7 +126,7 @@ describe("reminders by web push", () => {
     expect(pusher.size()).toBe(0);
   });
 
-  it("one address holds a few devices' subscriptions, and a /48 four addresses' worth (A83)", () => {
+  it("one address holds a few devices' subscriptions, and a /48 four addresses' worth", () => {
     const { pusher } = fake();
     const device = (i: number) => plan({ subscription: sub(`https://fcm.googleapis.com/fcm/send/d${i}`) });
     for (let i = 0; i < MAX_DEVICES_PER_ADDRESS; i++)
@@ -157,7 +157,7 @@ describe("reminders by web push", () => {
   });
 });
 
-describe("what a reminder needs, held in memory; the rest in its own file (P10)", () => {
+describe("what a reminder needs, held in memory; the rest in its own file", () => {
   const folderStore = () => join(mkdtempSync(join(tmpdir(), "push-p10-")), "push-subscriptions.json");
   const largest = (i: number): Plan => ({
     subscription: {

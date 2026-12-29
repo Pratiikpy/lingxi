@@ -1,5 +1,5 @@
 /**
- * G2: LX-SPAR/2, a fight with real strategy. A soft triangle (guard answers a pounce, a charm answers a guard, a pounce
+ * LX-SPAR/2, a fight with real strategy. A soft triangle (guard answers a pounce, a charm answers a guard, a pounce
  * punishes resting, snacking and charming), mood as a cost, strict stamina, and reading that pays. LX-SPAR/1 is kept
  * exactly for the spars already fought (spar.test.ts).
  */
@@ -39,7 +39,7 @@ const winRate = (a: Fighter, b: Fighter, n = 200) => {
   return w / n;
 };
 
-/** the fight new spars are fought in (LX-SPAR/3 since row B1) */
+/** the fight new spars are fought in (LX-SPAR/3) */
 const now = (a: Fighter, b: Fighter, seed: number) => fight(CURRENT_SPAR, a, b, seed);
 
 /** A long test hands the event loop back between cases, so the test worker can answer its runner while it works. */
@@ -47,7 +47,7 @@ const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
 /**
  * How many of `seeds` `me` wins against `opp`, letting the event loop run every 20 fights: under coverage a few hundred
  * fights in one stretch kept the test worker from answering its runner for over a minute ("Timeout calling
- * onTaskUpdate", P7), so the long tests count their wins in short stretches.
+ * onTaskUpdate"), so the long tests count their wins in short stretches.
  */
 async function winsOver(seeds: readonly number[], me: Fighter, opp: () => Fighter): Promise<number> {
   let w = 0;
@@ -58,7 +58,7 @@ async function winsOver(seeds: readonly number[], me: Fighter, opp: () => Fighte
   return w;
 }
 
-describe("the fight new spars are fought in (G2, B1)", () => {
+describe("the fight new spars are fought in", () => {
   it("shows every move apart on the action pins, so a guard is not read as a rest", () => {
     const seen: number[] = [];
     now(
@@ -108,7 +108,7 @@ describe("the fight new spars are fought in (G2, B1)", () => {
     }
   });
 
-  it("mood is a trade, never free power: the same moves at any mood score 35-65% against them calm (B1)", () => {
+  it("mood is a trade, never free power: the same moves at any mood score 35-65% against them calm", () => {
     // a win 1, a draw a half, from both sides
     const score = (a: Fighter, b: Fighter, n = 150) => {
       let w = 0;
@@ -155,7 +155,7 @@ describe("the fight new spars are fought in (G2, B1)", () => {
 });
 
 /**
- * LX-SPAR/1 results recorded with the engine as it stood before G2 (recomputed from that commit's spar.ts and found
+ * LX-SPAR/1 results recorded with the engine as it stood before the current version (recomputed from that commit's spar.ts and found
  * identical): the hand-written partners against each starter, and a pet with Spar skills. Every spar already fought
  * must replay to exactly these.
  */
@@ -187,7 +187,7 @@ const V1_PINS: [string, "gentle" | "bold" | "curious", number, string][] = [
   ["skilled", "bold", 77, "dddb58d4"],
 ];
 
-describe("LX-SPAR/1 is kept for the spars already fought (G2)", () => {
+describe("LX-SPAR/1 is kept for the spars already fought", () => {
   it("replays every recorded fight to the same fingerprint, directly and through the version switch", () => {
     const skilled = (): Fighter => ({
       ...fighterFrom("s", STARTERS.bold, 1),
@@ -226,7 +226,7 @@ describe("LX-SPAR/1 is kept for the spars already fought (G2)", () => {
     expect(dailySparVersion(SPAR_V5_FROM_DAY)).toBe(SPAR_V5);
   });
 
-  it("LX-SPAR/4 changes only what the Spar skills bring: a fight without skills is the same fight (D8)", () => {
+  it("LX-SPAR/4 changes only what the Spar skills bring: a fight without skills is the same fight", () => {
     const pets = (["gentle", "bold", "curious"] as const).map((l) => fighterFrom(l, STARTERS[l], 1));
     for (const a of pets)
       for (const b of pets)
@@ -239,7 +239,7 @@ describe("LX-SPAR/1 is kept for the spars already fought (G2)", () => {
   });
 });
 
-describe("Spar skills tilt a fight and never decide it (G2, G8 item 4)", () => {
+describe("Spar skills tilt a fight and never decide it", () => {
   const only = (want: number): Fighter => ({
     ...fighterFrom(`only${want}`, composeProgram("gentle", []), 1),
     brain: brain(() => MOVES[want]!),
@@ -288,7 +288,7 @@ describe("Spar skills tilt a fight and never decide it (G2, G8 item 4)", () => {
   });
 });
 
-describe("the coach's advice wins in practice (G2)", () => {
+describe("the coach's advice wins in practice", () => {
   it("a lesson the coach suggests wins more spars on seeds it never practised on, against every hand-written partner", () => {
     const fresh = Array.from({ length: 120 }, (_, i) => 900_001 + i * 104_729);
     const wins = (lessons: Rule[], line: "gentle" | "bold" | "curious", opp: () => Fighter) =>
@@ -310,7 +310,7 @@ describe("the coach's advice wins in practice (G2)", () => {
   });
 });
 
-describe("the coach's suggestion never makes a pet worse (G2, B3)", () => {
+describe("the coach's suggestion never makes a pet worse", () => {
   it(
     "holds where a coach of 24 practice spars and no margin made a pet worse (curious against Mallow fell from 142 to 106 of 200)",
     async () => {
@@ -382,10 +382,10 @@ describe("the coach's suggestion never makes a pet worse (G2, B3)", () => {
   );
 });
 
-/** LX-SPAR/2 fingerprints recorded before the rules table (row B1) and found identical after it: duel links answered in v2 replay. */
+/** LX-SPAR/2 fingerprints recorded before the rules table and found identical after it: duel links answered in v2 replay. */
 /** the four designed partners as they were when LX-SPAR/2 was current (they were searched again for LX-SPAR/3) */
 const V2_DESIGNED = V2_DESIGNED_JSON as unknown as Parameters<typeof fighterOfPartner>[0][];
-/** Behemoth as it fought while LX-SPAR/2 was current: level 2, happy (B1 made it calm) */
+/** Behemoth as it fought while LX-SPAR/2 was current: level 2, happy (a later change made it calm) */
 const behemothAtLevel = (level: number): Fighter => {
   const b = behemothFighter("Behemoth");
   return {
@@ -487,9 +487,9 @@ const V2_PINS: [number, number, number, string][] = [
   [4, 8, 1009, "ffd91ec5"],
 ];
 
-describe("LX-SPAR/2 is kept for the spars fought in it (B1)", () => {
+describe("LX-SPAR/2 is kept for the spars fought in it", () => {
   it("replays every recorded v2 fight to the same fingerprint", () => {
-    // recorded with the reader as it was before row D8
+    // recorded with the reader as it was before the change
     const pets = [
       ...(["gentle", "bold", "curious"] as const).map((l) => fighterFrom(l, STARTERS[l], 1)),
       fighterFrom("reader", READER_BEFORE_D8, 1),
@@ -514,7 +514,7 @@ describe("LX-SPAR/2 is kept for the spars fought in it (B1)", () => {
   });
 });
 
-describe("Juniper charms you early (B3b)", () => {
+describe("Juniper charms you early", () => {
   const juniper = PARTNERS.find((p) => p.id === "juniper")!;
   const foes = (["gentle", "bold", "curious"] as const).map((l) => fighterFrom(l, STARTERS[l], 1));
   const movesOf = (version: SparVersion) => {
@@ -550,7 +550,7 @@ describe("Juniper charms you early (B3b)", () => {
   });
 });
 
-describe("the coach with a full mind (B2)", () => {
+describe("the coach with a full mind", () => {
   it(
     "names a lesson to swap out when nothing it has room for helps, and the swap wins more on fresh seeds",
     async () => {
@@ -558,7 +558,7 @@ describe("the coach with a full mind (B2)", () => {
       let swaps = 0;
       for (const p of PARTNERS)
         for (const line of ["gentle", "bold", "curious"] as const) {
-          // a baby holds two lessons (D7): give it two that are no help in a fight
+          // a baby holds two lessons: give it two that are no help in a fight
           const lessons: Rule[] = [
             { when: { time: [0], owner: [1] }, then: { want: 1, mood: 0 } } as Rule,
             { when: { time: [1], owner: [1] }, then: { want: 3, mood: 0 } } as Rule,
@@ -580,7 +580,7 @@ describe("the coach with a full mind (B2)", () => {
   );
 });
 
-describe("reading pays across the field (D8, target spar-reading-pays)", () => {
+describe("reading pays across the field (target spar-reading-pays)", () => {
   it(
     "the fight-reading brain wins more of its spars against the field than Pip, the plain pouncer that led it",
     async () => {
@@ -599,7 +599,7 @@ describe("reading pays across the field (D8, target spar-reading-pays)", () => {
   );
 });
 
-describe("the fight-reading brain reads its own wounds (D8)", () => {
+describe("the fight-reading brain reads its own wounds", () => {
   it("snacks once it is hurt, before it is nearly beaten, rather than chasing an opening", async () => {
     const { READER } = await import("../scripts/sim90/field");
     const { runBeat, encodeSenses, decodeOutput, stateBits } = await import("@lingxi/brain");
@@ -617,7 +617,7 @@ describe("the fight-reading brain reads its own wounds (D8)", () => {
   });
 });
 
-describe("a bag item's spar bonus is what its label says (D14)", () => {
+describe("a bag item's spar bonus is what its label says", () => {
   it("every spar item changes fights in the current version, at face value; earlier versions never read the bonus", async () => {
     const { ITEM } = await import("@lingxi/world");
     const items = Object.values(ITEM).filter((i) => i.buff && (i.buff.sparHp || i.buff.sparPower));
@@ -645,7 +645,7 @@ describe("a bag item's spar bonus is what its label says (D14)", () => {
   });
 });
 
-describe("against the opponents players meet, reading beats tapping (D20, LX-SPAR/5)", () => {
+describe("against the opponents players meet, reading beats tapping (LX-SPAR/5)", () => {
   it(
     "the reader wins more of its spars against the partners and taught pets than any tap-only brain; in LX-SPAR/4 tapping won",
     async () => {

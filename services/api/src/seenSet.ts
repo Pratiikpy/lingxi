@@ -19,7 +19,7 @@ export interface SeenSet {
   /** the filter, base64; null while the set is exact */
   bloom: string | null;
   /**
-   * a filter filled before ids were keyed (P6a): it holds the old ids' bits, which cannot be turned into the new ids',
+   * a filter filled before ids were keyed: it holds the old ids' bits, which cannot be turned into the new ids',
    * so whoever it saw is looked for by their old id as well (library.ts)
    */
   legacy?: true;
@@ -81,7 +81,7 @@ function packed(id: string): Uint8Array {
 const unpacked = (b: Uint8Array): string => Buffer.from(b.buffer, b.byteOffset, 8).toString("hex");
 
 /**
- * The same set, compact in memory (P10). A store holding thousands of these held each exact id as a 16-character string
+ * The same set, compact in memory. A store holding thousands of these held each exact id as a 16-character string
  * (42.5 bytes kept, so 10.9 KB for 256) and each filter as its 5,464-character base64 text: the lesson library at its cap
  * of 5,000 held 124 MB of them. Here an id is its 8 bytes and the filter its 4,096, binary, and it answers as the set it is
  * made from, bit for bit: the filter's positions come from the id's hex digits as before, and JSON.stringify writes the

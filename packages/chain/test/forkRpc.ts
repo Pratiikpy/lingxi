@@ -1,5 +1,5 @@
 /**
- * P7c: how the chain package's fork tests talk to their fork. A fork answers what it already holds at once, but a first
+ * how the chain package's fork tests talk to their fork. A fork answers what it already holds at once, but a first
  * read of a large contract's storage (a processor's netlist, hundreds of slots) is fetched from X Layer one slot at a
  * time, and once ran past viem's default 10 s on a cold fork ("The request took too long to respond", fork.test.ts,
  * netlist(1)). Each request waits up to two minutes and is sent once: a retried read only doubles the load on an

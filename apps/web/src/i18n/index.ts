@@ -7,7 +7,7 @@ export type Lang = "en" | "zh";
 const KEY = "lingxi.lang";
 
 function initialLang(): Lang {
-  // a page rendered at build time names its language (P3: the prerendered hatch screen); a browser never sets this
+  // a page rendered at build time names its language (the prerendered hatch screen); a browser never sets this
   const prerender = (globalThis as { __lingxiPrerenderLang?: unknown }).__lingxiPrerenderLang;
   if (prerender === "en" || prerender === "zh") return prerender;
   try {
@@ -48,7 +48,7 @@ export function translate(lang: Lang, key: Key, vars?: Vars): string {
   return raw.replace(/\{(\w+)\}/g, (whole: string, k: string, at: number) => {
     if (!(k in vars)) return `{${k}}`;
     const v = String(vars[k]);
-    // F9: a Latin name in Chinese text is spaced from the characters beside it
+    // a Latin name in Chinese text is spaced from the characters beside it
     return lang === "zh" ? spaceAround(v, raw.slice(0, at), raw.slice(at + whole.length)) : v;
   });
 }

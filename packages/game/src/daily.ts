@@ -1,5 +1,5 @@
 /**
- * The daily challenge (PRD F22) and where its seed comes from (PRD F19).
+ * The daily challenge and where its seed comes from.
  *
  * Every day (UTC) has one challenge, the same for everyone: one sparring partner
  * and one seed. The seed is read from the first X Layer block of that day, a
@@ -18,13 +18,12 @@ import { DAY_MS } from "./pet";
 export const dayIndex = (ms: number): number => Math.floor(ms / DAY_MS);
 
 /**
- * The first day fought in the new rules, LX-SPAR/3 (Monday 23 November 2026, UTC, with the season's week 2026-W48; G2
- * and row B1). A day before it stays LX-SPAR/1, so a day is never split between two fights, whenever a device picks up
+ * The first day fought in the new rules, LX-SPAR/3 (Monday 23 November 2026, UTC, with the season's week 2026-W48). A day before it stays LX-SPAR/1, so a day is never split between two fights, whenever a device picks up
  * the new version. (LX-SPAR/2 was never used for the daily challenge.)
  */
 export const SPAR_V3_FROM_DAY = dayIndex(Date.UTC(2026, 10, 23));
 /**
- * The first day fought in the next rules, Tuesday 24 November 2026, UTC: LX-SPAR/5 (rows D8 and D20: the Spar skills tilt
+ * The first day fought in the next rules, Tuesday 24 November 2026, UTC: LX-SPAR/5 (the Spar skills tilt
  * and no longer decide; a tap hits for 4). LX-SPAR/4 lived one day, for practice and duels only, so the daily goes from
  * LX-SPAR/3 straight to LX-SPAR/5.
  */

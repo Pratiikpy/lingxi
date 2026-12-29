@@ -1,7 +1,7 @@
 /**
  * Whether a pet is on its way aboard as the handheld opens: one waits in its inbox, or one was aboard before a reload
  * (handheldKeys.ts). Until the firmware has started, the page says it is bringing that pet aboard rather than only
- * waking up. R39: the page is also rendered at build time, where there is no storage, once for each answer; that render
+ * waking up. The page is also rendered at build time, where there is no storage, once for each answer; that render
  * names its answer through `PrerenderAboard`, and the page's first script picks the one this browser's storage gives.
  */
 import { createContext } from "react";
