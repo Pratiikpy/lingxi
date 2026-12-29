@@ -444,18 +444,21 @@ for (const look of SALE_LOOKS) {
     await page.keyboard.press("Enter");
     const confirm = page.getByRole("dialog", { name: p.t("Use founder egg #2?", "用掉创始蛋 #2？") });
     await expect(confirm, "the confirm is a dialog named by its question").toBeVisible();
-    expect(await page.evaluate(() => !!document.activeElement?.closest(".founder-confirm")), "it took the focus").toBe(
-      true,
-    );
+    await expect
+      .poll(() => page.evaluate(() => !!document.activeElement?.closest(".founder-confirm")), {
+        message: "it took the focus",
+      })
+      .toBe(true);
     expect(await focusStaysIn(page, ".founder-confirm"), "the focus stays in the confirm").toEqual([]);
     await expect(confirm.getByRole("button", { name: p.t("Use egg #2", "用蛋 #2") })).toBeVisible();
     expect(await tabTo(page, confirm.getByRole("button", { name: p.t("Not now", "先不用") }), 10)).toBe(true);
     await page.keyboard.press("Enter");
     await expect(confirm).toHaveCount(0);
-    expect(
-      await page.evaluate(() => document.activeElement?.classList.contains("hatch-go") ?? false),
-      "the focus is back on the hatch button",
-    ).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.classList.contains("hatch-go") ?? false), {
+        message: "the focus is back on the hatch button",
+      })
+      .toBe(true);
 
     // buying an egg by keyboard, on the game of a wallet that has bought nothing: the outcome is announced
     const b = await player({ ...look, web: saleFork.buyer });
@@ -488,10 +491,11 @@ for (const look of SALE_LOOKS) {
     expect(await tabTo(page, passBtn, 60), "the pass card's controls are reached by Tab").toBe(true);
     await page.keyboard.press("Escape");
     await expect(page.locator(".sheet")).toHaveCount(0);
-    expect(
-      await page.evaluate(() => document.activeElement?.classList.contains("season-open") ?? false),
-      "the focus is back on the season line",
-    ).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.classList.contains("season-open") ?? false), {
+        message: "the focus is back on the season line",
+      })
+      .toBe(true);
 
     // making a keepsake: Dawn's raiser a month on (the game's clock answered ahead, as journeys 6 and 14 do)
     const o = await player({ ...look, web: saleFork.game, storageState: saleFork.owner });

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     # every stage passing takes about 32 minutes (2026-11-24: the server's fork tests end at 27, the chain package's
     # follow); runs used to fail before the fork stages and never reached the old 30-minute limit
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,8 +54,8 @@ jobs:
       - name: Contract tests
         run: forge test
         working-directory: contracts
-      - name: README numbers, public claims
-        run: pnpm exec tsx scripts/readme-facts.mts --check --no-tests && pnpm claims:check
+      - name: README numbers
+        run: pnpm exec tsx scripts/readme-facts.mts --check --no-tests
       - name: The web build
         run: pnpm --filter @lingxi/web build
         env:
@@ -74,6 +74,9 @@ jobs:
         working-directory: contracts
       - name: Server tests with its fork tests, on a pinned fork (reads X Layer only)
         run: pnpm test:fork
+      # last, so a claim the chain no longer bears out never hides the checks above
+      - name: Every public claim, against X Layer and the live site
+        run: pnpm claims:check
       - name: Keep the fork's cache
         if: always()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
