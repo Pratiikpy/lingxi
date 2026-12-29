@@ -10,7 +10,6 @@ import {
   ITEM,
   RECIPES,
   ROOMS,
-  TYPES,
   WALK_MINUTES,
   type WorldState,
   assertSheet,

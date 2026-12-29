@@ -1,9 +1,9 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { join, relative, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { homeNeighbourArt, homeRoomArt, offlineFiles, starterBagArt } from "./src/boot/offlineList";
 
 /** build.json beside the pages: the commit a build came from, so anyone can check what a site is serving. */
