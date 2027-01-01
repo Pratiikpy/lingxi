@@ -2,6 +2,10 @@
   <img src="docs/readme/banner.png" alt="Lingxi 灵犀: a pet whose mind is a real circuit you can read" width="100%">
 </p>
 
+# Lingxi · 灵犀
+
+A pet you teach in your own words, with a mind that is a real circuit on X Layer. 一只你亲口教出来的宠物，它的大脑是 X Layer 上一块真正的电路。
+
 <p align="center">
   <a href="https://lingxi.knole.me"><img alt="Live" src="https://img.shields.io/badge/play-lingxi.knole.me-FF7A59?style=flat-square"></a>
   <a href="https://1-2-419.tapekit.org/"><img alt="DeWEB" src="https://img.shields.io/badge/on_chain-1.2.419.tape-2B2140?style=flat-square"></a>
